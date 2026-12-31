@@ -175,7 +175,9 @@ function exchangeCodeForTokens(
 					data += c;
 				});
 				res.on('end', () => {
-					if (res.statusCode !== 200) {
+					const status = res.statusCode ?? 0;
+					// Some providers answer a new token with 201 Created.
+					if (status < 200 || status >= 300) {
 						reject(new Error(`Token exchange failed: ${data}`));
 						return;
 					}

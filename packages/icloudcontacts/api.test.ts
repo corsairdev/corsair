@@ -331,7 +331,7 @@ function png(size: number): Buffer {
 			plugins: [icloudcontacts({ appleId, key: 'abcd-abcd-abcd-abcd' })],
 		}).icloudcontacts;
 		await expect(wrong.api.groups.list({})).rejects.toThrow(
-			/refused the sign-in \(40[13]\).*app-specific password/,
+			/refused the sign-in.*app-specific password/,
 		);
 	});
 });

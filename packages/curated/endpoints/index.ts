@@ -51,6 +51,8 @@ const listPublications: Endpoint<
 	const body = await call<unknown>(ctx, {
 		method: 'GET',
 		path: '/api/v3/publications',
+		// This call names no publication, so only the key can be unknown.
+		notFound: 'Invalid API key, Curated has no account for it',
 	});
 	return PublicationOutput.parse(projectPublications(body));
 };

@@ -1,0 +1,5522 @@
+{
+  "id": "authentik",
+  "displayName": "authentik",
+  "description": "Run your authentik: find, add and lock users, end sessions, manage groups, roles and access to applications, set up OpenID Connect, SAML and proxy sign-ins, invite people, and look into events, tasks and certificates.",
+  "npmPackageName": "@corsair-dev/authentik",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 119,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://auth.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API token",
+        "placeholder": "With API Token as its intent"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "authentik.api.account.get",
+      "shortPath": "account.get",
+      "description": "Shows the user the token belongs to, with groups, roles and rights. is_superuser says whether it may do everything.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null, type?: string | number | null, is_superuser: boolean, groups?: { id: string, name?: string | number | null }[] | null, roles?: { id: string, name?: string | number | null }[] | null, permissions?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.addAccess",
+      "shortPath": "applications.addAccess",
+      "description": "Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in, with match all fewer. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, the first rule and any rule with match all needs deleteSyncedAccounts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the application, from applications.list"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string",
+            "description": "Members of this group and of groups below it"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number",
+            "description": "This user"
+          },
+          {
+            "key": "policyId",
+            "optional": true,
+            "type": "string",
+            "description": "Whoever this policy lets in"
+          },
+          {
+            "key": "negate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Turn the rule around, so it lets in everybody it would keep out. Left out, false"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the rules, lowest first. Left out, after the last one"
+          },
+          {
+            "key": "deleteSyncedAccounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to go on although people who lose access lose their account in a SCIM app too"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id: string, kind: string, group?: { id: string, name?: string | number | null } | null, user?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null, policy?: { id: string, name?: string | number | null } | null, enabled?: boolean | number | string | null, negate?: boolean | number | string | null, dry_run?: boolean | number | string | null, order?: number | string | null, timeout?: number | string | null, failure_result?: boolean | number | string | null, expiring?: boolean | number | string | null, expires?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.checkAccess",
+      "shortPath": "applications.checkAccess",
+      "description": "Says whether a user may open an application, by working through its access rules now. A policy with Python runs its code, as in every sign-in. Asking for another user needs a token with full rights. messages and log come without the values users.get hides, and are left out when the token may not read the user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the application, from applications.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "passing",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.create",
+      "shortPath": "applications.create",
+      "description": "Adds an application. Sign-ins go to the addresses of its provider: show them with providers.get first. Unless authentik is set otherwise, everybody can open it from now on, until applications.addAccess names who may. To avoid that, leave providerId out, add the rules, and give the provider with applications.update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name people see"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Short name for addresses"
+          },
+          {
+            "key": "match",
+            "optional": true,
+            "type": "any | all",
+            "description": "Whether one access rule is enough or all have to let the user in. Left out, any"
+          },
+          {
+            "key": "providerId",
+            "optional": true,
+            "type": "number",
+            "description": "Provider that signs people in to it, not used by another application"
+          },
+          {
+            "key": "launchUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address it opens at. %(username)s and the like stand for values of the user. Left out, worked out from the provider"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "Heading it stands under on the page of applications"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description"
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "string",
+            "description": "Who makes it"
+          },
+          {
+            "key": "openInNewTab",
+            "optional": true,
+            "type": "boolean",
+            "description": "Open it in a new tab"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep it off the page of applications. It still works"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "{ slug: string, url: string, name?: string | number | null, launchUrl?: string | number | null, opens_at?: string | number | null, provider?: { id: number, name?: string | number | null, kind?: string | number | null } | null, group?: string | number | null, description?: string | number | null, publisher?: string | number | null, match?: string | number | null, hidden?: boolean | number | string | null, openInNewTab?: boolean | number | string | null, syncProviders?: { id: number, name?: string | number | null, kind?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.delete",
+      "shortPath": "applications.delete",
+      "description": "Deletes an application with its access rules and consents for good. Nobody can sign in to it any more. The provider for the sign-in stays, but its syncProviders are deleted too, such as one for SCIM or LDAP, with their settings. The accounts these made elsewhere stay there.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the application, from applications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.get",
+      "shortPath": "applications.get",
+      "description": "Shows an application. applications.listAccess shows who may open it. syncProviders are the systems its users are synced to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the application, from applications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "{ slug: string, url: string, name?: string | number | null, launchUrl?: string | number | null, opens_at?: string | number | null, provider?: { id: number, name?: string | number | null, kind?: string | number | null } | null, group?: string | number | null, description?: string | number | null, publisher?: string | number | null, match?: string | number | null, hidden?: boolean | number | string | null, openInNewTab?: boolean | number | string | null, syncProviders?: { id: number, name?: string | number | null, kind?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.list",
+      "shortPath": "applications.list",
+      "description": "Lists all applications the token may see. applications.listForUser shows what one person may open.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in name, slug, description, publisher or heading"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applications",
+            "optional": false,
+            "type": "{ slug: string, url: string, name?: string | number | null, launchUrl?: string | number | null, opens_at?: string | number | null, provider?: { id: number, name?: string | number | null, kind?: string | number | null } | null, group?: string | number | null, description?: string | number | null, publisher?: string | number | null, match?: string | number | null, hidden?: boolean | number | string | null, openInNewTab?: boolean | number | string | null, syncProviders?: { id: number, name?: string | number | null, kind?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.listAccess",
+      "shortPath": "applications.listAccess",
+      "description": "Lists the rules for who may open an application: groups, users and policies. Without any active rule it is open to everybody, unless authentik is set otherwise. One with expiring goes away by itself. A token without full rights only gets the rules it may see.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the application, from applications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "match",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ id: string, kind: string, group?: { id: string, name?: string | number | null } | null, user?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null, policy?: { id: string, name?: string | number | null } | null, enabled?: boolean | number | string | null, negate?: boolean | number | string | null, dry_run?: boolean | number | string | null, order?: number | string | null, timeout?: number | string | null, failure_result?: boolean | number | string | null, expiring?: boolean | number | string | null, expires?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.listForUser",
+      "shortPath": "applications.listForUser",
+      "description": "Lists the applications a user may open, without hidden ones. Policies with Python run their code, as in every sign-in. Asking for another user needs a token with full rights.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in name, slug or description"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applications",
+            "optional": false,
+            "type": "{ slug: string, url: string, name?: string | number | null, launchUrl?: string | number | null, opens_at?: string | number | null, provider?: { id: number, name?: string | number | null, kind?: string | number | null } | null, group?: string | number | null, description?: string | number | null, publisher?: string | number | null, match?: string | number | null, hidden?: boolean | number | string | null, openInNewTab?: boolean | number | string | null, syncProviders?: { id: number, name?: string | number | null, kind?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.removeAccess",
+      "shortPath": "applications.removeAccess",
+      "description": "Removes an access rule, so whom it let in may lose access. With match all, one rule less lets more people in. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, removing a rule with match any, or the last one, needs deleteSyncedAccounts. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the rule, from applications.listAccess"
+          },
+          {
+            "key": "application",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the application, from applications.list"
+          },
+          {
+            "key": "allowEverybody",
+            "optional": true,
+            "type": "boolean",
+            "description": "Go on when no active rule is left"
+          },
+          {
+            "key": "deleteSyncedAccounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to go on although people who lose access lose their account in a SCIM app too"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.update",
+      "shortPath": "applications.update",
+      "description": "Changes an application. What is left out stays. Sign-ins go to the addresses of its provider: show them with providers.get first. A new slug changes the addresses the application signs in with, so its own settings have to follow. Going from match any to all can take access from people. SCIM apps delete the accounts of people who lose access, at the next full sync: then the change needs deleteSyncedAccounts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the application, from applications.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name people see"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string",
+            "description": "New short name"
+          },
+          {
+            "key": "match",
+            "optional": true,
+            "type": "any | all",
+            "description": "Whether one access rule is enough or all have to let the user in"
+          },
+          {
+            "key": "providerId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Provider that signs people in to it. null takes it off, which stops the sign-in"
+          },
+          {
+            "key": "launchUrl",
+            "optional": true,
+            "type": "string | \"\"",
+            "description": "Address it opens at. An empty text has it worked out from the provider"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "Heading it stands under on the page of applications"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description"
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "string",
+            "description": "Who makes it"
+          },
+          {
+            "key": "openInNewTab",
+            "optional": true,
+            "type": "boolean",
+            "description": "Open it in a new tab"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep it off the page of applications. It still works"
+          },
+          {
+            "key": "deleteSyncedAccounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to go on although people who lose access lose their account in a SCIM app too"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application",
+            "optional": false,
+            "type": "{ slug: string, url: string, name?: string | number | null, launchUrl?: string | number | null, opens_at?: string | number | null, provider?: { id: number, name?: string | number | null, kind?: string | number | null } | null, group?: string | number | null, description?: string | number | null, publisher?: string | number | null, match?: string | number | null, hidden?: boolean | number | string | null, openInNewTab?: boolean | number | string | null, syncProviders?: { id: number, name?: string | number | null, kind?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.applications.updateAccess",
+      "shortPath": "applications.updateAccess",
+      "description": "Changes an access rule. What is left out stays. With match all, one rule less lets more people in. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, a change that can take access needs deleteSyncedAccounts. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the rule, from applications.listAccess"
+          },
+          {
+            "key": "application",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the application, from applications.list"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false switches the rule off"
+          },
+          {
+            "key": "negate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Turn the rule around, so it lets in everybody it would keep out"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the rules, lowest first"
+          },
+          {
+            "key": "allowEverybody",
+            "optional": true,
+            "type": "boolean",
+            "description": "Go on when no active rule is left"
+          },
+          {
+            "key": "deleteSyncedAccounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to go on although people who lose access lose their account in a SCIM app too"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id: string, kind: string, group?: { id: string, name?: string | number | null } | null, user?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null, policy?: { id: string, name?: string | number | null } | null, enabled?: boolean | number | string | null, negate?: boolean | number | string | null, dry_run?: boolean | number | string | null, order?: number | string | null, timeout?: number | string | null, failure_result?: boolean | number | string | null, expiring?: boolean | number | string | null, expires?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.blueprints.apply",
+      "shortPath": "blueprints.apply",
+      "description": "Applies a blueprint again. Everything it describes is set back to what the file says, over changes made by hand. The one for the sign-in flow brings its standard steps back, such as the password step. authentik Bootstrap makes the user akadmin with full rights again if it was deleted. It runs after the answer: blueprints.list shows how it went.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprintId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the blueprint, from blueprints.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprint",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, path?: string | number | null, status?: string | number | null, enabled?: boolean | number | string | null, last_applied?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.blueprints.list",
+      "shortPath": "blueprints.list",
+      "description": "Lists blueprints, the files that set up flows, groups and other parts of authentik, and whether each went through.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in name or path"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprints",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, path?: string | number | null, status?: string | number | null, enabled?: boolean | number | string | null, last_applied?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.brands.list",
+      "shortPath": "brands.list",
+      "description": "Lists brands: which domain shows which title and logo, and which flows it uses for signing in, out and recovery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brands",
+            "optional": false,
+            "type": "{ id: string, domain?: string | number | null, default?: boolean | number | string | null, title?: string | number | null, logo?: string | number | null, flows?: Record<string, string> | null, certificateId?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.certificates.delete",
+      "shortPath": "certificates.delete",
+      "description": "Deletes a certificate and its private key for good. One that something still uses is refused. Only a token with full rights can do this, since authentik does not tell others all that uses it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificateId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the certificate, from certificates.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.certificates.generate",
+      "shortPath": "certificates.generate",
+      "description": "Makes a new self-signed certificate with a private key, which stays in authentik. Nothing uses it yet.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, also the common name"
+          },
+          {
+            "key": "altNames",
+            "optional": true,
+            "type": "string[]",
+            "description": "Host names it is for"
+          },
+          {
+            "key": "days",
+            "optional": false,
+            "type": "number",
+            "description": "How many days it is valid"
+          },
+          {
+            "key": "algorithm",
+            "optional": true,
+            "type": "rsa | ecdsa | ed25519 | ed448",
+            "description": "Kind of key. Left out, rsa. SAML only takes rsa and ecdsa"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, subject?: string | number | null, expires?: string | number | null, key_type?: string | number | null, has_private_key?: boolean | number | string | null, fingerprint_sha256?: string | number | null, managed?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.certificates.get",
+      "shortPath": "certificates.get",
+      "description": "Shows a certificate with its public part as PEM text and what uses it, as far as the token may see that. authentik keeps an event of this look.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificateId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the certificate, from certificates.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, subject?: string | number | null, expires?: string | number | null, key_type?: string | number | null, has_private_key?: boolean | number | string | null, fingerprint_sha256?: string | number | null, managed?: string | number | null }"
+          },
+          {
+            "key": "pem",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "used_by",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.certificates.list",
+      "shortPath": "certificates.list",
+      "description": "Lists certificates with the day they end. Private keys never come back.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "hasPrivateKey",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for those that can sign"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificates",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, subject?: string | number | null, expires?: string | number | null, key_type?: string | number | null, has_private_key?: boolean | number | string | null, fingerprint_sha256?: string | number | null, managed?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.consents.list",
+      "shortPath": "consents.list",
+      "description": "Lists which users agreed to share their data with which applications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number",
+            "description": "Only of this user"
+          },
+          {
+            "key": "application",
+            "optional": true,
+            "type": "string",
+            "description": "Only for this application, by its slug"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consents",
+            "optional": false,
+            "type": "{ id: number, user?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null, application?: { slug?: string | number | null, name?: string | number | null } | null, permissions?: string | number | null, expires?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.consents.revoke",
+      "shortPath": "consents.revoke",
+      "description": "Takes back a consent, so the user is asked again next time. Grants the application already has stay: see grants.revoke.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consentId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the consent, from consents.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.events.get",
+      "shortPath": "events.get",
+      "description": "Shows an event with its details. The text of mails, ids of invitations and values that look like secrets are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the event, from events.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, action?: string | number | null, app?: string | number | null, user?: { id?: number | string | null, username?: string | number | null, email?: string | number | null } | null, client_ip?: string | number | null, created?: string | number | null, request?: { method?: string | number | null, path?: string | number | null, user_agent?: string | number | null } | null, context?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.events.getTopApplications",
+      "shortPath": "events.getTopApplications",
+      "description": "Shows which applications people signed in to most, with the number of sign-ins and of different users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "How many. Left out, 15"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applications",
+            "optional": false,
+            "type": "{ name?: string | number | null, sign_ins?: number | string | null, users?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.events.getVolume",
+      "shortPath": "events.getVolume",
+      "description": "Counts events by kind over the last days, in steps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": true,
+            "type": "login | login_failed | logout | user_write | user_offboarded | user_expiration_warning | suspicious_request | password_set | authenticator_locked | authenticator_unlocked | required_action_completed | secret_view | secret_rotate | invitation_used | authorize_application | source_linked | impersonation_started | impersonation_ended | flow_execution | policy_execution | policy_exception | property_mapping_exception | system_task_execution | system_task_exception | system_exception | configuration_error | configuration_warning | model_created | model_updated | model_deleted | email_sent | update_available | export_ready | review_initiated | review_overdue | review_attested | review_completed | access_request_created | access_request_approved | access_request_denied | access_request_revoked",
+            "description": "Only this kind of event. Those about access requests and reviews only come up with an Enterprise license"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Only what this user did"
+          },
+          {
+            "key": "clientIp",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only from this IP address"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "How many days to look back. Left out, 7"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "{ time?: string | number | null, action?: string | number | null, count?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.events.list",
+      "shortPath": "events.list",
+      "description": "Lists what happened in authentik, newest first: sign-ins, failed ones, changes, mails and errors. Failed sign-ins have action login_failed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": true,
+            "type": "login | login_failed | logout | user_write | user_offboarded | user_expiration_warning | suspicious_request | password_set | authenticator_locked | authenticator_unlocked | required_action_completed | secret_view | secret_rotate | invitation_used | authorize_application | source_linked | impersonation_started | impersonation_ended | flow_execution | policy_execution | policy_exception | property_mapping_exception | system_task_execution | system_task_exception | system_exception | configuration_error | configuration_warning | model_created | model_updated | model_deleted | email_sent | update_available | export_ready | review_initiated | review_overdue | review_attested | review_completed | access_request_created | access_request_approved | access_request_denied | access_request_revoked",
+            "description": "Only this kind of event. Those about access requests and reviews only come up with an Enterprise license"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Only what this user did"
+          },
+          {
+            "key": "clientIp",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only from this IP address"
+          },
+          {
+            "key": "application",
+            "optional": true,
+            "type": "string",
+            "description": "Only sign-ins to the application with this name"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "created | -created",
+            "description": "Left out, newest first"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id: string, action?: string | number | null, app?: string | number | null, user?: { id?: number | string | null, username?: string | number | null, email?: string | number | null } | null, client_ip?: string | number | null, created?: string | number | null, request?: { method?: string | number | null, path?: string | number | null, user_agent?: string | number | null } | null, context?: JsonValue | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.flows.get",
+      "shortPath": "flows.get",
+      "description": "Shows a flow. flows.listStages shows its steps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow",
+            "optional": false,
+            "type": "{ id: string, slug: string, url: string, name?: string | number | null, title?: string | number | null, designation?: string | number | null, authentication?: string | number | null, denied_action?: string | number | null, stage_count?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.flows.list",
+      "shortPath": "flows.list",
+      "description": "Lists flows. A flow is the series of steps people go through to sign in, make an account, recover a password or sign out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in name, slug or title"
+          },
+          {
+            "key": "designation",
+            "optional": true,
+            "type": "authentication | authorization | invalidation | enrollment | unenrollment | recovery | stage_configuration",
+            "description": "What the flow is for"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flows",
+            "optional": false,
+            "type": "{ id: string, slug: string, url: string, name?: string | number | null, title?: string | number | null, designation?: string | number | null, authentication?: string | number | null, denied_action?: string | number | null, stage_count?: number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.flows.listStages",
+      "shortPath": "flows.listStages",
+      "description": "Lists the steps of a flow in their order, with the policies that decide whether a step is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stages",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, kind?: string | number | null, order?: number | string | null, match?: string | number | null, on_invalid?: string | number | null, policies: { id: string, kind: string, group?: { id: string, name?: string | number | null } | null, user?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null, policy?: { id: string, name?: string | number | null } | null, enabled?: boolean | number | string | null, negate?: boolean | number | string | null, dry_run?: boolean | number | string | null, order?: number | string | null, timeout?: number | string | null, failure_result?: boolean | number | string | null, expiring?: boolean | number | string | null, expires?: string | number | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.grants.list",
+      "shortPath": "grants.list",
+      "description": "Lists the OAuth access or refresh tokens applications hold for users, without the tokens themselves.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "access | refresh",
+            "description": "access for short access tokens, refresh for the ones an application renews them with"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number",
+            "description": "Only of this user"
+          },
+          {
+            "key": "providerId",
+            "optional": true,
+            "type": "number",
+            "description": "Only of this provider"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "grants",
+            "optional": false,
+            "type": "{ id: number, user?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null, provider?: { id?: number | string | null, name?: string | number | null } | null, application?: string | number | null, scopes?: string[] | null, expires?: string | number | null, revoked?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.grants.revoke",
+      "shortPath": "grants.revoke",
+      "description": "Deletes an access or refresh token, so the application can no longer use it for this user. An application that checks tokens itself may accept an access token until it runs out.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "access | refresh",
+            "description": "access for short access tokens, refresh for the ones an application renews them with"
+          },
+          {
+            "key": "grantId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the grant, from grants.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.groups.addMember",
+      "shortPath": "groups.addMember",
+      "description": "Puts a user in a group, with all its roles and access. In a group with is_superuser, or below one, they may do everything. An access rule with negate shuts out who comes into its group. Where the application has a SCIM provider, their account there is deleted at the next full sync, and this does not ask first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Adds an empty group without rights of its own. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group is made there too.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of your own, which members get too"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string, url: string, name?: string | number | null, is_superuser?: boolean | number | string | null, parentIds?: string[] | null, childIds?: string[] | null, roles?: { id: string, name?: string | number | null }[] | null, member_count?: number | string | null, members?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null }[] | null, attributes?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Deletes a group for good. Its members stay, but lose what it gave them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group there is deleted too, unless the provider is set otherwise, and SCIM apps delete the accounts of people who lose access, at the next full sync: both need deleteSyncedAccounts. Access rules for the group go too: with match all, one less lets more people in, and the last rule of an application is refused. So are a group the user of the token is in, one with full rights, and one that gives them to the last person. Notification rules for it then tell nobody. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "deleteSyncedAccounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to go on although the group or accounts are deleted in other systems too, or when the token cannot see whether that happens"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Shows a group with its roles, the groups above and below it, and its first 100 direct members. users.list with groupId shows all.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the group, from groups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string, url: string, name?: string | number | null, is_superuser?: boolean | number | string | null, parentIds?: string[] | null, childIds?: string[] | null, roles?: { id: string, name?: string | number | null }[] | null, member_count?: number | string | null, members?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null }[] | null, attributes?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "Lists or searches groups, with the number of direct members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Exact name"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number",
+            "description": "Only groups this user is a direct member of"
+          },
+          {
+            "key": "superuser",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for groups that give full rights themselves"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ id: string, url: string, name?: string | number | null, is_superuser?: boolean | number | string | null, parentIds?: string[] | null, childIds?: string[] | null, roles?: { id: string, name?: string | number | null }[] | null, member_count?: number | string | null, members?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null }[] | null, attributes?: JsonValue | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.groups.removeMember",
+      "shortPath": "groups.removeMember",
+      "description": "Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync, and this does not ask first. The last person with full rights is refused. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. SCIM apps delete the accounts of people who lose access, at the next full sync: taking the group out of one that opens an application with such a provider needs deleteSyncedAccounts. New parents do not ask, and an access rule with negate can shut the members out there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "parentIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "All groups it should be in. An empty list takes it out of all"
+          },
+          {
+            "key": "roleIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "All roles it should give, from roles.list. An empty list removes them"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values to add or change, by their names on the top level, each whole. null removes one, the others stay"
+          },
+          {
+            "key": "deleteSyncedAccounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to go on although people who lose access lose their account in a SCIM app too, or when the token cannot see whether that happens"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string, url: string, name?: string | number | null, is_superuser?: boolean | number | string | null, parentIds?: string[] | null, childIds?: string[] | null, roles?: { id: string, name?: string | number | null }[] | null, member_count?: number | string | null, members?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null }[] | null, attributes?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Makes an invitation, with which somebody can make their own account through an enrollment flow. Nobody is told: invitations.sendEmail or invitations.getLink come next.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, only letters, digits, - and _"
+          },
+          {
+            "key": "flow",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the enrollment flow, from flows.list with designation enrollment. It needs an invitation stage"
+          },
+          {
+            "key": "expires",
+            "optional": false,
+            "type": "string",
+            "description": "Until when it works"
+          },
+          {
+            "key": "singleUse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it ends after one use. Left out, true"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values the account gets and the guest cannot change, such as {\"email\":\"sam@example.org\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitation",
+            "optional": false,
+            "type": "{ name?: string | number | null, flow?: string | number | null, expires?: string | number | null, singleUse?: boolean | number | string | null, data?: JsonValue | null, created_by?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.invitations.delete",
+      "shortPath": "invitations.delete",
+      "description": "Deletes an invitation for good, so its link stops working. Accounts made with it stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the invitation, from invitations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.invitations.getLink",
+      "shortPath": "invitations.getLink",
+      "description": "Gives the link of an invitation. Whoever has it can make an account, so show it only to the person it is for.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the invitation, from invitations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "singleUse",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "Lists invitations to make an account. Their links are left out: invitations.getLink gives one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name or who made it"
+          },
+          {
+            "key": "flow",
+            "optional": true,
+            "type": "string",
+            "description": "Only for this enrollment flow, by its slug"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitations",
+            "optional": false,
+            "type": "{ name?: string | number | null, flow?: string | number | null, expires?: string | number | null, singleUse?: boolean | number | string | null, data?: JsonValue | null, created_by?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.invitations.sendEmail",
+      "shortPath": "invitations.sendEmail",
+      "description": "Emails the link of an invitation to people. One for single use works for the first of them only. authentik sends it after the answer: tasks.list shows whether it went out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the invitation, from invitations.list"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Email addresses. Each gets a mail of their own"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string[]",
+            "description": "Who gets a copy of each mail, with the link"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.mappings.get",
+      "shortPath": "mappings.get",
+      "description": "Shows a property mapping with its Python. Texts given to a name such as password or api_key, Bearer values and logins in addresses come back as [hidden]. A secret in another place of the Python is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mappingId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the mapping, from mappings.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mapping",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, kind?: string | number | null, scope?: string | number | null, managed?: string | number | null, expression?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.mappings.list",
+      "shortPath": "mappings.list",
+      "description": "Lists property mappings: small pieces of Python that say what applications are told about people, or what is taken over from a source.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "oauth2 | saml | scim | google_workspace | microsoft_entra | rac | radius | ldap_source",
+            "description": "Only those for this kind of provider, or for LDAP sources. oauth2 are scopes"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mappings",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, kind?: string | number | null, scope?: string | number | null, managed?: string | number | null, expression?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.mappings.test",
+      "shortPath": "mappings.test",
+      "description": "Runs a property mapping for a user now and shows its result or error, without the values users.get hides. It runs its own code, which can also send or change something.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mappingId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the mapping, from mappings.list"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values the mapping can read"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successful",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notificationRules.create",
+      "shortPath": "notificationRules.create",
+      "description": "Has authentik tell a group about certain events from now on, by the ways given, such as email. Makes the rule and an event matcher policy with the same name for it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "login | login_failed | logout | user_write | user_offboarded | user_expiration_warning | suspicious_request | password_set | authenticator_locked | authenticator_unlocked | required_action_completed | secret_view | secret_rotate | invitation_used | authorize_application | source_linked | impersonation_started | impersonation_ended | flow_execution | policy_execution | policy_exception | property_mapping_exception | system_task_execution | system_task_exception | system_exception | configuration_error | configuration_warning | model_created | model_updated | model_deleted | email_sent | update_available | export_ready | review_initiated | review_overdue | review_attested | review_completed | access_request_created | access_request_approved | access_request_denied | access_request_revoked",
+            "description": "Kind of event to tell about"
+          },
+          {
+            "key": "clientIp",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only from this IP address"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string",
+            "description": "Group whose members are told"
+          },
+          {
+            "key": "notifyActor",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also tell the user who caused the event. Left out, false"
+          },
+          {
+            "key": "transportIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Ways to tell, from notificationTransports.list. Left out, only inside authentik"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "notice | warning | alert",
+            "description": "How serious it is. Left out, notice"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, severity?: string | number | null, transportIds?: string[] | null, group?: { id: string, name?: string | number | null } | null, notifyActor?: boolean | number | string | null, matches?: { policy: string, action?: string | number | null, clientIp?: string | number | null, app?: string | number | null, model?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notificationRules.delete",
+      "shortPath": "notificationRules.delete",
+      "description": "Deletes a notification rule for good, so nobody is told by it any more. The event matcher made with it goes too, unless something else uses it. note tells when it could not be deleted.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the rule, from notificationRules.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notificationRules.get",
+      "shortPath": "notificationRules.get",
+      "description": "Shows a notification rule with the events it looks for.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the rule, from notificationRules.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, severity?: string | number | null, transportIds?: string[] | null, group?: { id: string, name?: string | number | null } | null, notifyActor?: boolean | number | string | null, matches?: { policy: string, action?: string | number | null, clientIp?: string | number | null, app?: string | number | null, model?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notificationRules.list",
+      "shortPath": "notificationRules.list",
+      "description": "Lists the rules for who is told about which events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, severity?: string | number | null, transportIds?: string[] | null, group?: { id: string, name?: string | number | null } | null, notifyActor?: boolean | number | string | null, matches?: { policy: string, action?: string | number | null, clientIp?: string | number | null, app?: string | number | null, model?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notificationRules.update",
+      "shortPath": "notificationRules.update",
+      "description": "Changes who is told and how. What is left out stays, also the events it looks for. Without a group, and with notifyActor false, nobody is told.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the rule, from notificationRules.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Group whose members are told. null for none"
+          },
+          {
+            "key": "notifyActor",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also tell the user who caused the event"
+          },
+          {
+            "key": "transportIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "All ways to tell it should use"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "notice | warning | alert",
+            "description": "How serious it is"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, severity?: string | number | null, transportIds?: string[] | null, group?: { id: string, name?: string | number | null } | null, notifyActor?: boolean | number | string | null, matches?: { policy: string, action?: string | number | null, clientIp?: string | number | null, app?: string | number | null, model?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "Lists the notifications authentik shows the user of the token, newest first. events.get with the eventId shows what happened.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for unread ones, false for the others"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ id: string, severity?: string | number | null, text?: string | number | null, read?: boolean | number | string | null, created?: string | number | null, eventId?: string | number | null, action?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notifications.markAllRead",
+      "shortPath": "notifications.markAllRead",
+      "description": "Marks all notifications of the user of the token as read.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notificationTransports.list",
+      "shortPath": "notificationTransports.list",
+      "description": "Lists the ways notifications go out: inside authentik, by email, or to a webhook such as Slack. Webhook addresses are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transports",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, mode?: string | number | null, send_once?: boolean | number | string | null, email_subject_prefix?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.notificationTransports.test",
+      "shortPath": "notificationTransports.test",
+      "description": "Sends a test notification for the user of the token. By email it goes to their address, to a webhook such as Slack everybody in the channel sees it. status is the answer of a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transportId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the transport, from notificationTransports.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sent",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.outposts.addProvider",
+      "shortPath": "outposts.addProvider",
+      "description": "Has an outpost serve a provider, so its application is reachable through it at once. The kinds have to match.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outpostId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the outpost, from outposts.list"
+          },
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outpost",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, type?: string | number | null, providers?: { id: number, name?: string | number | null }[] | null, managed?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.outposts.getHealth",
+      "shortPath": "outposts.getHealth",
+      "description": "Shows the running copies of an outpost: when each was last seen, its version and whether that is out of date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outpostId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the outpost, from outposts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "copies",
+            "optional": false,
+            "type": "{ host?: string | number | null, last_seen?: string | number | null, version?: string | number | null, version_should?: string | number | null, version_outdated?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.outposts.list",
+      "shortPath": "outposts.list",
+      "description": "Lists outposts, the parts of authentik that run next to applications for proxy, LDAP, RADIUS and remote desktops, with their providers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outposts",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, type?: string | number | null, providers?: { id: number, name?: string | number | null }[] | null, managed?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.outposts.removeProvider",
+      "shortPath": "outposts.removeProvider",
+      "description": "Takes a provider off an outpost, so its application is no longer reachable through it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outpostId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the outpost, from outposts.list"
+          },
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outpost",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, type?: string | number | null, providers?: { id: number, name?: string | number | null }[] | null, managed?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.permissions.list",
+      "shortPath": "permissions.list",
+      "description": "Lists or searches the rights authentik knows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name of the right, such as password"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Only rights for this kind of record, such as user or application"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "{ permission: string, name?: string | number | null, object?: { model: string, id: string, name?: string | number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.policies.get",
+      "shortPath": "policies.get",
+      "description": "Shows a policy with its settings, also the Python of an expression policy. Texts given to a name such as password or api_key, Bearer values and logins in addresses come back as [hidden]. A secret in another place of the Python is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the policy, from policies.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policy",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, kind?: string | number | null, bound_to?: number | string | null, created?: string | number | null, last_updated?: string | number | null, settings?: {} | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.policies.list",
+      "shortPath": "policies.list",
+      "description": "Lists policies. A policy decides whether somebody may go on, such as rules for passwords or a piece of Python.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "unused",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for policies nothing uses, false for the others"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policies",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, kind?: string | number | null, bound_to?: number | string | null, created?: string | number | null, last_updated?: string | number | null, settings?: {} | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.policies.test",
+      "shortPath": "policies.test",
+      "description": "Runs a policy for a user now and says whether it lets them pass. An expression policy runs its own code, which can also send or change something. messages and log come without the values users.get hides.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the policy, from policies.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values the policy can read, such as {\"prompt_data\":{\"password\":\"example\"}}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "passing",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.createOAuth2",
+      "shortPath": "providers.createOAuth2",
+      "description": "Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. Whoever owns the redirect addresses gets the sign-ins. Give its id to applications.create, then read the addresses with providers.getSetupUrls. The client secret does not come back here: copy it in authentik.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "redirectUris",
+            "optional": false,
+            "type": "{ url: string, matching?: strict | regex, type?: authorization | logout }[]",
+            "description": "Addresses the application may send people back to"
+          },
+          {
+            "key": "clientType",
+            "optional": true,
+            "type": "confidential | public",
+            "description": "confidential for applications that can keep a secret, public for apps in the browser or on a phone, which use PKCE. Left out, confidential"
+          },
+          {
+            "key": "grantTypes",
+            "optional": true,
+            "type": "(authorization_code | implicit | hybrid | refresh_token | client_credentials | password | urn:ietf:params:oauth:grant-type:device_code | urn:ietf:params:oauth:grant-type:token-exchange)[]",
+            "description": "Ways to get a token. Left out, authorization_code and refresh_token"
+          },
+          {
+            "key": "accessTokenValidity",
+            "optional": true,
+            "type": "string",
+            "description": "How long access tokens work, such as hours=1"
+          },
+          {
+            "key": "refreshTokenValidity",
+            "optional": true,
+            "type": "string",
+            "description": "How long refresh tokens work, such as days=30"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "hashed_user_id | user_id | user_uuid | user_username | user_email | user_upn",
+            "description": "What the application knows a user by. A change makes it take people for new ones"
+          },
+          {
+            "key": "mappingIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Scopes, as ids from mappings.list with kind oauth2. Left out, openid, email and profile. offline_access is needed for refresh tokens"
+          },
+          {
+            "key": "logoutUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the application that authentik tells when somebody signs out"
+          },
+          {
+            "key": "signingKeyId",
+            "optional": true,
+            "type": "string",
+            "description": "Certificate that signs the tokens, from certificates.list. Left out, the only one with a private key"
+          },
+          {
+            "key": "authorizationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow people pass on the way to the application, from flows.list with designation authorization. Left out, the default one that does not ask for consent"
+          },
+          {
+            "key": "invalidationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow for signing out, with designation invalidation. Left out, the default one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "{ id: number, url: string, name?: string | number | null, kind?: string | number | null, application?: string | number | null, settings?: { clientType?: string | null, clientId?: string | null, grantTypes?: string[] | null, accessTokenValidity?: string | null, refreshTokenValidity?: string | null, subject?: string | null, issuerMode?: string | null, mappingIds?: string[] | null, logoutUrl?: string | null, signingKeyId?: string | null, redirectUris?: { url?: string | null, matching?: string | null, type?: string | null }[] | null, authorizationFlowId?: string | null, invalidationFlowId?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.createProxy",
+      "shortPath": "providers.createProxy",
+      "description": "Adds a proxy provider, which puts a sign-in in front of an application that has none. It works once it has an application (applications.create) and an outpost (outposts.addProvider)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "proxy | forward_single | forward_domain",
+            "description": "proxy when authentik passes the pages on, forward_single when nginx, Traefik or the like asks authentik for one application, forward_domain for a whole domain"
+          },
+          {
+            "key": "externalUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Address people open"
+          },
+          {
+            "key": "internalUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the application inside your network, for mode proxy"
+          },
+          {
+            "key": "cookieDomain",
+            "optional": true,
+            "type": "string",
+            "description": "For forward_domain: the domain the sign-in counts for, such as example.org"
+          },
+          {
+            "key": "checkCertificate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Check the certificate of the inside address. Left out, true"
+          },
+          {
+            "key": "openPaths",
+            "optional": true,
+            "type": "string",
+            "description": "Regular expressions, one on each line, for addresses anybody may open without signing in"
+          },
+          {
+            "key": "accessTokenValidity",
+            "optional": true,
+            "type": "string",
+            "description": "How long a sign-in counts, such as hours=1"
+          },
+          {
+            "key": "authorizationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow people pass on the way to the application, from flows.list with designation authorization. Left out, the default one that does not ask for consent"
+          },
+          {
+            "key": "invalidationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow for signing out, with designation invalidation. Left out, the default one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "{ id: number, url: string, name?: string | number | null, kind?: string | number | null, application?: string | number | null, settings?: { mode?: string | null, externalUrl?: string | null, internalUrl?: string | null, cookieDomain?: string | null, checkCertificate?: boolean | null, openPaths?: string | null, accessTokenValidity?: string | null, authorizationFlowId?: string | null, invalidationFlowId?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.createSaml",
+      "shortPath": "providers.createSaml",
+      "description": "Adds a SAML provider for an application that is not there yet. Whoever owns the ACS address gets the sign-ins. Give its id to applications.create, then read its addresses with providers.get and its metadata with providers.getSamlMetadata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "acsUrl",
+            "optional": false,
+            "type": "string",
+            "description": "ACS address of the application"
+          },
+          {
+            "key": "audience",
+            "optional": true,
+            "type": "string",
+            "description": "Who the answer is for, mostly the entity id of the application"
+          },
+          {
+            "key": "logoutUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the application for signing out"
+          },
+          {
+            "key": "binding",
+            "optional": true,
+            "type": "redirect | post",
+            "description": "How the answer gets to the application. Left out, redirect"
+          },
+          {
+            "key": "issuer",
+            "optional": true,
+            "type": "string",
+            "description": "Name authentik gives itself. Left out, its own address for the application"
+          },
+          {
+            "key": "signAssertion",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sign the assertion. Left out, true"
+          },
+          {
+            "key": "signResponse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sign the whole answer. Left out, false"
+          },
+          {
+            "key": "mappingIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Attributes to send, as ids from mappings.list with kind saml. Left out, the ones that come with authentik"
+          },
+          {
+            "key": "nameIdMappingId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mapping for the NameID. Left out or null, what the application asks for"
+          },
+          {
+            "key": "signingKeyId",
+            "optional": true,
+            "type": "string",
+            "description": "Certificate that signs, from certificates.list. Left out, the only one with a private key"
+          },
+          {
+            "key": "authorizationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow people pass on the way to the application, from flows.list with designation authorization. Left out, the default one that does not ask for consent"
+          },
+          {
+            "key": "invalidationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow for signing out, with designation invalidation. Left out, the default one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "{ id: number, url: string, name?: string | number | null, kind?: string | number | null, application?: string | number | null, settings?: { acsUrl?: string | null, audience?: string | null, issuer?: string | null, binding?: string | null, logoutUrl?: string | null, signAssertion?: boolean | null, signResponse?: boolean | null, mappingIds?: string[] | null, nameIdMappingId?: string | null, signingKeyId?: string | null, addresses?: { issuer?: string | null, ssoRedirect?: string | null, ssoPost?: string | null, ssoInit?: string | null, sloRedirect?: string | null, sloPost?: string | null } | null, authorizationFlowId?: string | null, invalidationFlowId?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.delete",
+      "shortPath": "providers.delete",
+      "description": "Deletes a provider for good, with its client id, secret and grants. Nobody can sign in to its application until it has a new one.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.get",
+      "shortPath": "providers.get",
+      "description": "Shows a provider with its settings. Secrets are left out: an administrator can read them in authentik.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "{ id: number, url: string, name?: string | number | null, kind?: string | number | null, application?: string | number | null, settings?: { clientType?: string | null, clientId?: string | null, grantTypes?: string[] | null, accessTokenValidity?: string | null, refreshTokenValidity?: string | null, subject?: string | null, issuerMode?: string | null, mappingIds?: string[] | null, logoutUrl?: string | null, signingKeyId?: string | null, redirectUris?: { url?: string | null, matching?: string | null, type?: string | null }[] | null, authorizationFlowId?: string | null, invalidationFlowId?: string | null, acsUrl?: string | null, audience?: string | null, issuer?: string | null, binding?: string | null, signAssertion?: boolean | null, signResponse?: boolean | null, nameIdMappingId?: string | null, addresses?: { issuer?: string | null, ssoRedirect?: string | null, ssoPost?: string | null, ssoInit?: string | null, sloRedirect?: string | null, sloPost?: string | null } | null, mode?: string | null, externalUrl?: string | null, internalUrl?: string | null, cookieDomain?: string | null, checkCertificate?: boolean | null, openPaths?: string | null, baseDn?: string | null, bindMode?: string | null, searchMode?: string | null, codeWithPassword?: boolean | null, compatibility?: string | null, tryOnly?: boolean | null, groupMappingIds?: string[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.getSamlMetadata",
+      "shortPath": "providers.getSamlMetadata",
+      "description": "Gives the SAML metadata as XML to put into the application, with the public certificate. The provider needs an application first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.getSetupUrls",
+      "shortPath": "providers.getSetupUrls",
+      "description": "Shows the addresses to put into the application for an OpenID Connect provider: issuer, authorize, token, user info, keys and logout. Some are only there once the provider has an application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issuer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "authorize",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_info",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "provider_info",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logout",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "jwks",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.getSyncStatus",
+      "shortPath": "providers.getSyncStatus",
+      "description": "Shows whether a provider that sends users to another system is at it now, and how the last run went.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protocol",
+            "optional": false,
+            "type": "scim | google_workspace | microsoft_entra",
+            "description": "Kind of the provider. All but scim need an Enterprise license"
+          },
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_running",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "last_successful_sync",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_sync_status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.list",
+      "shortPath": "providers.list",
+      "description": "Lists providers. A provider is the part that signs people in to an application, or that sends users to one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "unused",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for providers without an application, false for the others"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providers",
+            "optional": false,
+            "type": "{ id: number, url: string, name?: string | number | null, kind?: string | number | null, application?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.previewClaims",
+      "shortPath": "providers.previewClaims",
+      "description": "Shows what an application would be told about a user by an OpenID Connect or SAML provider. Nobody is signed in, but the mappings run their Python as in a sign-in. Values users.get hides are hidden here too.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protocol",
+            "optional": false,
+            "type": "oauth2 | saml",
+            "description": "Kind of the provider"
+          },
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "claims",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.syncObject",
+      "shortPath": "providers.syncObject",
+      "description": "Sends one user or group to the other system now, where it is added or changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protocol",
+            "optional": false,
+            "type": "scim | google_workspace | microsoft_entra",
+            "description": "Kind of the provider. All but scim need an Enterprise license"
+          },
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string",
+            "description": "Id of the group, from groups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.updateOAuth2",
+      "shortPath": "providers.updateOAuth2",
+      "description": "Changes an OpenID Connect provider at once for everybody who signs in with it. What is left out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "redirectUris",
+            "optional": true,
+            "type": "{ url: string, matching?: strict | regex, type?: authorization | logout }[]",
+            "description": "Addresses the application may send people back to. Replaces all of them: providers.get shows the present ones in the same form"
+          },
+          {
+            "key": "clientType",
+            "optional": true,
+            "type": "confidential | public",
+            "description": "confidential for applications that can keep a secret, public for apps in the browser or on a phone, which use PKCE"
+          },
+          {
+            "key": "grantTypes",
+            "optional": true,
+            "type": "(authorization_code | implicit | hybrid | refresh_token | client_credentials | password | urn:ietf:params:oauth:grant-type:device_code | urn:ietf:params:oauth:grant-type:token-exchange)[]",
+            "description": "Ways to get a token, all it should have"
+          },
+          {
+            "key": "accessTokenValidity",
+            "optional": true,
+            "type": "string",
+            "description": "How long access tokens work, such as hours=1"
+          },
+          {
+            "key": "refreshTokenValidity",
+            "optional": true,
+            "type": "string",
+            "description": "How long refresh tokens work, such as days=30"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "hashed_user_id | user_id | user_uuid | user_username | user_email | user_upn",
+            "description": "What the application knows a user by. A change makes it take people for new ones"
+          },
+          {
+            "key": "mappingIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "All scopes it should have, as ids from mappings.list with kind oauth2"
+          },
+          {
+            "key": "logoutUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the application that authentik tells when somebody signs out"
+          },
+          {
+            "key": "signingKeyId",
+            "optional": true,
+            "type": "string",
+            "description": "Certificate that signs the tokens. Applications that keep the old one have to read it again"
+          },
+          {
+            "key": "authorizationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow people pass on the way to the application, with designation authorization"
+          },
+          {
+            "key": "invalidationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow for signing out, with designation invalidation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "{ id: number, url: string, name?: string | number | null, kind?: string | number | null, application?: string | number | null, settings?: { clientType?: string | null, clientId?: string | null, grantTypes?: string[] | null, accessTokenValidity?: string | null, refreshTokenValidity?: string | null, subject?: string | null, issuerMode?: string | null, mappingIds?: string[] | null, logoutUrl?: string | null, signingKeyId?: string | null, redirectUris?: { url?: string | null, matching?: string | null, type?: string | null }[] | null, authorizationFlowId?: string | null, invalidationFlowId?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.updateProxy",
+      "shortPath": "providers.updateProxy",
+      "description": "Changes a proxy provider at once for everybody who uses it. What is left out stays. openPaths takes the sign-in away from the addresses it names.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "externalUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address people open"
+          },
+          {
+            "key": "internalUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the application inside your network, for mode proxy"
+          },
+          {
+            "key": "cookieDomain",
+            "optional": true,
+            "type": "string",
+            "description": "For forward_domain: the domain the sign-in counts for, such as example.org"
+          },
+          {
+            "key": "checkCertificate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Check the certificate of the inside address"
+          },
+          {
+            "key": "openPaths",
+            "optional": true,
+            "type": "string",
+            "description": "Regular expressions, one on each line, for addresses anybody may open without signing in"
+          },
+          {
+            "key": "accessTokenValidity",
+            "optional": true,
+            "type": "string",
+            "description": "How long a sign-in counts, such as hours=1"
+          },
+          {
+            "key": "authorizationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow people pass on the way to the application, with designation authorization"
+          },
+          {
+            "key": "invalidationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow for signing out, with designation invalidation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "{ id: number, url: string, name?: string | number | null, kind?: string | number | null, application?: string | number | null, settings?: { mode?: string | null, externalUrl?: string | null, internalUrl?: string | null, cookieDomain?: string | null, checkCertificate?: boolean | null, openPaths?: string | null, accessTokenValidity?: string | null, authorizationFlowId?: string | null, invalidationFlowId?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.providers.updateSaml",
+      "shortPath": "providers.updateSaml",
+      "description": "Changes a SAML provider at once for everybody who signs in with it. What is left out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the provider, from providers.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "acsUrl",
+            "optional": true,
+            "type": "string",
+            "description": "ACS address of the application"
+          },
+          {
+            "key": "audience",
+            "optional": true,
+            "type": "string",
+            "description": "Who the answer is for, mostly the entity id of the application"
+          },
+          {
+            "key": "logoutUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the application for signing out"
+          },
+          {
+            "key": "binding",
+            "optional": true,
+            "type": "redirect | post",
+            "description": "How the answer gets to the application"
+          },
+          {
+            "key": "issuer",
+            "optional": true,
+            "type": "string",
+            "description": "Name authentik gives itself"
+          },
+          {
+            "key": "signAssertion",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sign the assertion"
+          },
+          {
+            "key": "signResponse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sign the whole answer"
+          },
+          {
+            "key": "mappingIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "All attributes it should send, as ids from mappings.list with kind saml"
+          },
+          {
+            "key": "nameIdMappingId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mapping for the NameID. null for what the application asks for"
+          },
+          {
+            "key": "signingKeyId",
+            "optional": true,
+            "type": "string",
+            "description": "Certificate that signs. The application has to know the new one first"
+          },
+          {
+            "key": "authorizationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow people pass on the way to the application, with designation authorization"
+          },
+          {
+            "key": "invalidationFlowId",
+            "optional": true,
+            "type": "string",
+            "description": "Flow for signing out, with designation invalidation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "{ id: number, url: string, name?: string | number | null, kind?: string | number | null, application?: string | number | null, settings?: { acsUrl?: string | null, audience?: string | null, issuer?: string | null, binding?: string | null, logoutUrl?: string | null, signAssertion?: boolean | null, signResponse?: boolean | null, mappingIds?: string[] | null, nameIdMappingId?: string | null, signingKeyId?: string | null, addresses?: { issuer?: string | null, ssoRedirect?: string | null, ssoPost?: string | null, ssoInit?: string | null, sloRedirect?: string | null, sloPost?: string | null } | null, authorizationFlowId?: string | null, invalidationFlowId?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.reputation.list",
+      "shortPath": "reputation.list",
+      "description": "Lists reputation scores. Failed sign-ins lower the score of a username and an IP address, and a reputation policy can block low ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Exact username or email address as typed at sign-in"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | string",
+            "description": "Exact IP address"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scores",
+            "optional": false,
+            "type": "{ id: string, identifier?: string | number | null, ip?: string | number | null, score?: number | string | null, country?: string | number | null, network?: string | number | null, updated?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.reputation.reset",
+      "shortPath": "reputation.reset",
+      "description": "Deletes a score, so that username and IP address start again at zero, for example after somebody mistyped their password too often.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scoreId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the score, from reputation.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.addMember",
+      "shortPath": "roles.addMember",
+      "description": "Gives a role with all its rights to a user. Some rights amount to full control: see roles.addPermission. groups.update gives a role to a group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.addPermission",
+      "shortPath": "roles.addPermission",
+      "description": "Gives a right to everybody with a role, everywhere or only for one record. Some amount to full control of authentik: setting passwords, reading the keys of tokens, acting as another user, changing policies, mappings, flows or sources, and giving a group full rights.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list"
+          },
+          {
+            "key": "permission",
+            "optional": false,
+            "type": "string",
+            "description": "Right, such as authentik_core.view_user, from permissions.list"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "{ model: string, id: string }",
+            "description": "Only for this record. Left out, for all"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.create",
+      "shortPath": "roles.create",
+      "description": "Adds a role without rights.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role",
+            "optional": false,
+            "type": "{ id: string, url: string, name?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.delete",
+      "shortPath": "roles.delete",
+      "description": "Deletes a role for good. Everybody who has it loses its rights. A role the user of the token has is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Shows a role. roles.listPermissions shows what it may do.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role",
+            "optional": false,
+            "type": "{ id: string, url: string, name?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "Lists roles. A role is a set of rights inside authentik, for users and groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number",
+            "description": "Only roles of this user"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string",
+            "description": "Only roles of this group"
+          },
+          {
+            "key": "inherited",
+            "optional": true,
+            "type": "boolean",
+            "description": "With userId or groupId: also roles that come from groups"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "{ id: string, url: string, name?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.listPermissions",
+      "shortPath": "roles.listPermissions",
+      "description": "Lists what a role may do everywhere, or with onSingleObjects what it may do with single records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list"
+          },
+          {
+            "key": "onSingleObjects",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for rights on single records. Left out, rights that count everywhere"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "{ permission: string, name?: string | number | null, object?: { model: string, id: string, name?: string | number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.removeMember",
+      "shortPath": "roles.removeMember",
+      "description": "Takes a role from a user. What comes from a group stays. The user the token belongs to is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.removePermission",
+      "shortPath": "roles.removePermission",
+      "description": "Takes a right from a role. A role the user of the token has is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list"
+          },
+          {
+            "key": "permission",
+            "optional": false,
+            "type": "string",
+            "description": "Right, from roles.listPermissions"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "{ model: string, id: string }",
+            "description": "Only for this record. Left out, the right that counts everywhere"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.roles.rename",
+      "shortPath": "roles.rename",
+      "description": "Gives a role another name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role",
+            "optional": false,
+            "type": "{ id: string, url: string, name?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.schedules.list",
+      "shortPath": "schedules.list",
+      "description": "Lists what authentik does again and again, when it runs next and how it went last.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedules",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, description?: string | number | null, crontab?: string | number | null, paused?: boolean | number | string | null, next_run?: string | number | null, last_status?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.schedules.run",
+      "shortPath": "schedules.run",
+      "description": "Runs a schedule now, on top of its usual times. A sync of a directory can change or remove many users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduleId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the schedule, from schedules.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.server.getLicense",
+      "shortPath": "server.getLicense",
+      "description": "Shows the state of the enterprise license, until when it is valid and how many internal and external users it covers. unlicensed is normal for the open source version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "internal_users",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "external_users",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "latest_valid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flags",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.server.getVersion",
+      "shortPath": "server.getVersion",
+      "description": "Shows the version of authentik, the newest one it knows of, and whether it or an outpost is out of date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "outdated",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "outpost_outdated",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.sessions.end",
+      "shortPath": "sessions.end",
+      "description": "Signs a user out of one browser. Access tokens applications got in this session end too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the session, from sessions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.sessions.endAll",
+      "shortPath": "sessions.endAll",
+      "description": "Signs a user out of authentik in every browser. They can sign in again: users.disable stops that. Applications with a login of their own may keep it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ended",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "Lists who is signed in to authentik in a browser, with address, place and device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Only sessions of this user"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in username, IP address or browser"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessions",
+            "optional": false,
+            "type": "{ id: string, userId?: number | string | null, ip?: string | number | null, city?: string | number | null, country?: string | number | null, network?: string | number | null, browser?: string | number | null, system?: string | number | null, last_used?: string | number | null, expires?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.sources.get",
+      "shortPath": "sources.get",
+      "description": "Shows a source, without its secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the source, from sources.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{ id: string, slug: string, name?: string | number | null, kind?: string | number | null, enabled?: boolean | number | string | null, user_matching_mode?: string | number | null, user_path_template?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.sources.getSyncStatus",
+      "shortPath": "sources.getSyncStatus",
+      "description": "Shows whether users are being taken over from a directory now, and how the last run went.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protocol",
+            "optional": false,
+            "type": "ldap | kerberos",
+            "description": "Kind of the source"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Slug of the source, from sources.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_running",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "last_successful_sync",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_sync_status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.sources.list",
+      "shortPath": "sources.list",
+      "description": "Lists where users come from: LDAP and other directories, and sign-ins with Google, GitHub, SAML and the like.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in name or slug"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sources",
+            "optional": false,
+            "type": "{ id: string, slug: string, name?: string | number | null, kind?: string | number | null, enabled?: boolean | number | string | null, user_matching_mode?: string | number | null, user_path_template?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.stages.list",
+      "shortPath": "stages.list",
+      "description": "Lists the steps flows are made of, with the flows that use each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string",
+            "description": "Only this kind, such as email, password, identification or invitation"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stages",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, kind?: string | number | null, flows?: string[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Shows a background task with its log.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the task, from tasks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, description?: string | number | null, state?: string | number | null, status?: string | number | null, updated?: string | number | null, retries?: number | string | null, eta?: string | number | null, log?: { time?: string | number | null, level?: string | number | null, text?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.tasks.getSummary",
+      "shortPath": "tasks.getSummary",
+      "description": "Counts background tasks by outcome.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queued",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "running",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "done",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "warning",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rejected",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "Lists what authentik does in the background, newest first, such as sending mail, syncing users and applying blueprints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | running | done | info | warning | error | rejected",
+            "description": "Only with this outcome"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Exact name, such as authentik.stages.email.tasks.send_mail"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tasks",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, description?: string | number | null, state?: string | number | null, status?: string | number | null, updated?: string | number | null, retries?: number | string | null, eta?: string | number | null, log?: { time?: string | number | null, level?: string | number | null, text?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.tasks.retry",
+      "shortPath": "tasks.retry",
+      "description": "Runs a failed background task again. A mail that did go out is sent twice.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the task, from tasks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.tokens.create",
+      "shortPath": "tokens.create",
+      "description": "Makes an API token or app password with which a program can act as a user. It does not come back here: copy it at tokenPage, under its identifier.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the token, only letters, digits, - and _"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "User it acts as, from users.list"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "api | app_password",
+            "description": "api for the API of authentik, app_password to sign in where a browser cannot, such as LDAP"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "expiring",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it ends one day. Left out, true, after the time set in authentik"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "{ identifier: string, kind?: string | number | null, description?: string | number | null, user?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null, expires?: string | number | null, expiring?: boolean | number | string | null, managed?: string | number | null }"
+          },
+          {
+            "key": "tokenPage",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.tokens.delete",
+      "shortPath": "tokens.delete",
+      "description": "Deletes a token for good. What uses it stops working at once. API tokens of the user this connection belongs to are refused, since this may be one of them, and so are the ones authentik made for itself.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the token, from tokens.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.tokens.list",
+      "shortPath": "tokens.list",
+      "description": "Lists API tokens, app passwords and the like, with their users and when they end. The tokens themselves never come back.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Only of this user"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "api | app_password | recovery | verification",
+            "description": "Kind of token"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in identifier, username or description"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tokens",
+            "optional": false,
+            "type": "{ identifier: string, kind?: string | number | null, description?: string | number | null, user?: { id: number, username?: string | number | null, name?: string | number | null, email?: string | number | null } | null, expires?: string | number | null, expiring?: boolean | number | string | null, managed?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.create",
+      "shortPath": "users.create",
+      "description": "Adds a user, without a password and without an email to them. In the groups given, they get what these groups may do. They can sign in once a password is set or a source knows them. In a group with full rights, or below one, they may do everything. With the email address of somebody else they may be taken for that person in applications that know people by it. Where authentik syncs to Google Workspace, Entra or a SCIM app, they get an account there too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Username"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name people see"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "internal | external | service_account",
+            "description": "internal for your own people, external for customers and guests, service_account for programs. Left out, internal"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Folder the user is in, such as users or customers/acme. Left out, users"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Groups to put the user in, from groups.list"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of your own, such as {\"department\":\"Sales\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, url: string, username?: string | number | null, name?: string | number | null, email?: string | number | null, type?: string | number | null, path?: string | number | null, is_active?: boolean | number | string | null, is_superuser?: boolean | number | string | null, last_login?: string | number | null, date_joined?: string | number | null, password_locked?: boolean | number | string | null, groups?: { id: string, name?: string | number | null }[] | null, roles?: { id: string, name?: string | number | null }[] | null, attributes?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.createServiceAccount",
+      "shortPath": "users.createServiceAccount",
+      "description": "Adds a user for a program, with an app password. The password does not come back here: copy it at passwordPage, where it stands under the name of the account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Username of the account"
+          },
+          {
+            "key": "createGroup",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also make a group with the same name and put the account in it. Left out, false"
+          },
+          {
+            "key": "expiring",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the app password ends one day. Left out, true"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "string",
+            "description": "When it ends. Left out, after 360 days"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, username?: string | number | null }"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "passwordPage",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deletes a user for good, with sessions, consents, devices, tokens, memberships and the invitations they made. users.disable keeps them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the account there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. Access rules for the user go too: with match all, one less lets more people in, and the last rule of an application is refused. So is the last person with full rights. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "deleteSyncedAccounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to go on although the account is deleted in other systems too, or when the token cannot see whether that happens"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.deleteDevice",
+      "shortPath": "users.deleteDevice",
+      "description": "Removes a second factor from a user for good, for example after a lost phone. Without another one they may sign in with only a password, or be asked to set up a new one.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "duo | email | endpoint | sms | static | totp | webauthn",
+            "description": "Kind of device, from users.listDevices"
+          },
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the device, from users.listDevices"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.disable",
+      "shortPath": "users.disable",
+      "description": "Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. users.enable undoes the lock. The last person with full rights is refused. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, url: string, username?: string | number | null, name?: string | number | null, email?: string | number | null, type?: string | number | null, path?: string | number | null, is_active?: boolean | number | string | null, is_superuser?: boolean | number | string | null, last_login?: string | number | null, date_joined?: string | number | null, password_locked?: boolean | number | string | null, groups?: { id: string, name?: string | number | null }[] | null, roles?: { id: string, name?: string | number | null }[] | null, attributes?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.enable",
+      "shortPath": "users.enable",
+      "description": "Lets a disabled user sign in again, with all groups and roles they had.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, url: string, username?: string | number | null, name?: string | number | null, email?: string | number | null, type?: string | number | null, path?: string | number | null, is_active?: boolean | number | string | null, is_superuser?: boolean | number | string | null, last_login?: string | number | null, date_joined?: string | number | null, password_locked?: boolean | number | string | null, groups?: { id: string, name?: string | number | null }[] | null, roles?: { id: string, name?: string | number | null }[] | null, attributes?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.get",
+      "shortPath": "users.get",
+      "description": "Shows a user with groups, roles and attributes. Values under a name such as password or api_key come back as [hidden].",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, url: string, username?: string | number | null, name?: string | number | null, email?: string | number | null, type?: string | number | null, path?: string | number | null, is_active?: boolean | number | string | null, is_superuser?: boolean | number | string | null, last_login?: string | number | null, date_joined?: string | number | null, password_locked?: boolean | number | string | null, groups?: { id: string, name?: string | number | null }[] | null, roles?: { id: string, name?: string | number | null }[] | null, attributes?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists or searches users. A token without all rights only sees the users it may see.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words in username, name or email address"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Exact username"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Exact email address"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string",
+            "description": "Only direct members of this group, from groups.list"
+          },
+          {
+            "key": "roleId",
+            "optional": true,
+            "type": "string",
+            "description": "Only users who have this role themselves, from roles.list"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for active users, false for disabled ones"
+          },
+          {
+            "key": "superuser",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for direct members of a group with full rights. People who have them through a parent group are left out: is_superuser in each user counts them too"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "internal | external | service_account | internal_service_account",
+            "description": "Kind of user"
+          },
+          {
+            "key": "pathPrefix",
+            "optional": true,
+            "type": "string",
+            "description": "Only users in folders that start with this"
+          },
+          {
+            "key": "neverSignedIn",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for users who never signed in, false for the others"
+          },
+          {
+            "key": "lastLoginBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Only users whose last sign-in was before this time"
+          },
+          {
+            "key": "joinedAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only users added after this time"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "username | -username | name | -name | last_login | -last_login | date_joined | -date_joined",
+            "description": "Order, with - for the other way round. Left out, by username"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25. The server may allow fewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: number, url: string, username?: string | number | null, name?: string | number | null, email?: string | number | null, type?: string | number | null, path?: string | number | null, is_active?: boolean | number | string | null, is_superuser?: boolean | number | string | null, last_login?: string | number | null, date_joined?: string | number | null, password_locked?: boolean | number | string | null, groups?: { id: string, name?: string | number | null }[] | null, roles?: { id: string, name?: string | number | null }[] | null, attributes?: JsonValue | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.listDevices",
+      "shortPath": "users.listDevices",
+      "description": "Lists the second factors of a user: authenticator apps, security keys and passkeys, recovery codes, phones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "devices",
+            "optional": false,
+            "type": "{ id: string, kind: string, name?: string | number | null, confirmed?: boolean | number | string | null, created?: string | number | null, last_used?: string | number | null, details?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.listPaths",
+      "shortPath": "users.listPaths",
+      "description": "Lists the folders users are in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paths",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.sendRecoveryEmail",
+      "shortPath": "users.sendRecoveryEmail",
+      "description": "Emails a user a link to choose a new password. The brand needs a recovery flow, and authentik has to be able to send email. authentik sends it after the answer: tasks.list shows whether it went out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "emailStageId",
+            "optional": true,
+            "type": "string",
+            "description": "Email stage whose text and mail server to use, from stages.list. Left out, the only one there is"
+          },
+          {
+            "key": "validFor",
+            "optional": true,
+            "type": "string",
+            "description": "How long the link works, such as hours=2. Left out, the time set in authentik"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.setPassword",
+      "shortPath": "users.setPassword",
+      "description": "Sets a new password for a user, who is not told. The old one stops working. Password policies are not checked. A directory such as Active Directory gets the new password too, if its source writes them back. users.sendRecoveryEmail lets people choose their own. The user the token belongs to is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "New password, at least 12 characters"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "authentik.api.users.update",
+      "shortPath": "users.update",
+      "description": "Changes a user. What is left out stays. A new username or email address can break the sign-in to applications that know the user by it. Links for a new password go to the new address from then on, and with the address of somebody else the user may be taken for that person in applications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Username"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name people see"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | \"\"",
+            "description": "Email address. An empty text removes it"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Folder the user is in, such as users or customers/acme"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values to add or change, by their names on the top level, each whole. null removes one, the others stay"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, url: string, username?: string | number | null, name?: string | number | null, email?: string | number | null, type?: string | number | null, path?: string | number | null, is_active?: boolean | number | string | null, is_superuser?: boolean | number | string | null, last_login?: string | number | null, date_joined?: string | number | null, password_locked?: boolean | number | string | null, groups?: { id: string, name?: string | number | null }[] | null, roles?: { id: string, name?: string | number | null }[] | null, attributes?: JsonValue | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

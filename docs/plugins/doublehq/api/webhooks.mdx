@@ -1,0 +1,140 @@
+---
+title: "Double API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Double API reference for Webhooks: 4 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`webhooks.count`
+
+Count webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.webhooks.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`webhooks.create`
+
+Send one kind of change to an address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.webhooks.create({ url: 'https://example.org/hooks/double', type: 'clientCreation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The webhook URL that will receive the notifications |
+| `type` | `endCloseStatusUpdates \| clientPropertiesUpdates \| taskStatusUpdates \| clientPortalPostCreation \| commentCreation \| clientCreation` | Yes | The type of hook subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `practiceId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets nothing more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.doublehq.api.webhooks.delete({ hookId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hookId` | `string \| number` | Yes | The ID of the hook subscription to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of each address only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of hook subscriptions to return (maximum 100). Left out, Double uses 50. |
+| `offset` | `number` | No | Number of hook subscriptions to skip. Left out, Double uses 0. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  type?: string | number | null,
+  practiceId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

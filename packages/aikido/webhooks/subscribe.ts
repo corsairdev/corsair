@@ -75,6 +75,7 @@ export async function subscribe(
 	if (!event)
 		throw new WebhookSubscribeError(
 			'not_supported',
+			undefined,
 			'Choose one supported Aikido event.',
 		);
 	// Aikido signs with one dashboard-generated workspace secret. Its POST API cannot install the Hub-generated secret.
@@ -94,6 +95,7 @@ export async function subscribe(
 	if (!secret?.trim())
 		throw new WebhookSubscribeError(
 			'needs_admin',
+			undefined,
 			'Save the workspace HMAC secret as webhook_signature.',
 		);
 	const all = await list(ctx);

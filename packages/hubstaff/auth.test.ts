@@ -1,5 +1,13 @@
 import { AuthMissingError } from 'corsair/core';
+import { runCredentialCheck } from 'corsair/hub';
 import { hubstaff } from './index';
+
+// jest-yaml-transform turns the yaml into a plain object.
+const { check } = (
+	require('./plugin-docs.yaml') as {
+		connect: { check: { op: string } | { none: string } };
+	}
+).connect;
 
 function account(authType?: 'api_key' | 'managed' | 'oauth_2') {
 	const stored = {
@@ -107,4 +115,32 @@ it('sends what Hubstaff requires on the sign-in link', () => {
 		nonce: true,
 		scopes: ['openid', 'profile', 'email', 'hubstaff:read', 'hubstaff:write'],
 	});
+});
+
+it('leaves the refresh token unspent until it is saved', async () => {
+	// Hubstaff takes each refresh token once and gives the next one back.
+	let valid = 'previous';
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		if (String(url) !== 'https://account.hubstaff.com/access_tokens')
+			return Response.json({ user: { id: 1, name: 'Ada' } });
+		if (new URLSearchParams(String(init?.body)).get('refresh_token') !== valid)
+			return Response.json({ error: 'invalid_grant' }, { status: 400 });
+		valid += '+';
+		return Response.json({
+			access_token: 'next',
+			refresh_token: valid,
+			expires_in: 86_400,
+		});
+	});
+	const ctx = account('api_key');
+	// A form tries the pasted values on a copy, and saves them as they were pasted.
+	if ('op' in check)
+		await runCredentialCheck(hubstaff(), {
+			credentials: { refresh_token: ctx.stored.refresh },
+			op: check.op,
+		});
+	expect(tokenOf(await hubstaff().keyBuilder!(ctx as never, 'endpoint'))).toBe(
+		'next',
+	);
+	expect(ctx.stored.refresh).toBe('previous+');
 });

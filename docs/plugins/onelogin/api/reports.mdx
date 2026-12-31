@@ -1,0 +1,136 @@
+---
+title: "OneLogin API: Reports"
+sidebarTitle: "Reports"
+description: "OneLogin API reference for Reports: 3 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## emailResult
+
+`reports.emailResult`
+
+Run a saved report and have OneLogin email the result as a CSV file to one address. It can hold personal data of everybody, so check the address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.reports.emailResult({
+	report_id: 'example-report-id',
+	body: { email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List the saved reports of the account. All report calls need an API credential that a super user made.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.reports.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | How many there are on all pages. |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
+| `previous_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  report_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`reports.run`
+
+Run a saved report and read its rows. OneLogin stops after 20 seconds: a large report has to go by email with reports.emailResult.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.reports.run({ report_id: '4711' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+

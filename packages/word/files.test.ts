@@ -376,34 +376,59 @@ describe('files.edit', () => {
 			).rejects.toThrow('and 900000 are left');
 	});
 
+	// Compared with a smaller case in the same run, so a slow machine doesn't fail them.
+	const took = async (run: () => Promise<unknown>) => {
+		const started = performance.now();
+		await run();
+		return performance.now() - started;
+	};
+
 	it('refuses a template that would blow up before it does', async () => {
 		const names = Array.from({ length: 100 }, (_, i) => `p${i}`);
 		const file = given(
-			createDocument(names.map((n) => `{{${n}}}`.repeat(200)).join('\n\n')),
+			createDocument(names.map((n) => `{{${n}}}`.repeat(50)).join('\n\n')),
 		);
-		const values = Object.fromEntries(names.map((n) => [n, 'x'.repeat(1_000)]));
-		const started = Date.now();
-		await expect(
-			api().edit({ file, edits: [{ action: 'fillTemplate', values }] }),
-		).rejects.toThrow('One call may add 2000000');
-		expect(Date.now() - started).toBeLessThan(10_000);
+		const fill = (length: number) =>
+			api().edit({
+				file,
+				edits: [
+					{
+						action: 'fillTemplate',
+						values: Object.fromEntries(
+							names.map((n) => [n, 'x'.repeat(length)]),
+						),
+					},
+				],
+			});
+		// 1.9 million characters, just under the limit, then 100 million.
+		const allowed = await took(() => fill(380));
+		const refused = await took(() =>
+			expect(fill(20_000)).rejects.toThrow('One call may add 2000000'),
+		);
+		expect(refused).toBeLessThan(allowed * 3);
 	});
 
 	it('stays quick with a long insert', async () => {
-		const markdown = Array.from({ length: 4000 }, (_, i) => `P${i}`).join(
-			'\n\n',
-		);
-		const started = Date.now();
-		const out = await api().edit({
-			file: offer(),
-			edits: Array.from({ length: 5 }, () => ({
-				action: 'insertContent' as const,
-				position: 'start' as const,
-				markdown,
-			})),
+		const insert = (count: number) =>
+			api().edit({
+				file: offer(),
+				edits: Array.from({ length: 5 }, () => ({
+					action: 'insertContent' as const,
+					position: 'start' as const,
+					markdown: Array.from({ length: count }, (_, i) => `P${i}`).join(
+						'\n\n',
+					),
+				})),
+			});
+		await insert(500);
+		const small = await took(() => insert(500));
+		let out: Out | undefined;
+		const large = await took(async () => {
+			out = await insert(2000);
 		});
-		expect(open(out).blocks()).toHaveLength(20_005);
-		expect(Date.now() - started).toBeLessThan(15_000);
+		expect(open(out!).blocks()).toHaveLength(10_005);
+		// Four times the text: about 10 times as long today, 64 times if it grew with the cube.
+		expect(large).toBeLessThan(small * 30);
 	});
 
 	it('returns the same bytes when nothing matched', async () => {
@@ -439,5 +464,55 @@ describe('sign-in', () => {
 		await expect(
 			createCorsair({ plugins: [word()] }).word.api.documents.list({}),
 		).rejects.toMatchObject({ name: 'AuthMissingError' });
+	});
+});
+
+describe('input made to exhaust the machine, or to leak', () => {
+	const withBody = (inside: string) => {
+		const parts = unzipSync(createDocument('one'));
+		parts['word/document.xml'] = strToU8(
+			strFromU8(parts['word/document.xml'] as Uint8Array).replace(
+				'<w:body>',
+				inside,
+			),
+		);
+		return given(zipSync(parts));
+	};
+
+	it('refuses Markdown that takes the reader forever', async () => {
+		for (const marks of ['*a ', '!', '\\'])
+			await expect(
+				api().create({ markdown: marks.repeat(5000) }),
+			).rejects.toThrow('Markdown marks');
+		await expect(api().create({ markdown: '>'.repeat(9000) })).rejects.toThrow(
+			'nested too deep',
+		);
+		// Many marks are fine in a code block, and over many paragraphs, items or cells.
+		for (const markdown of [
+			`\`\`\`\n${'snake_case\n'.repeat(5000)}\`\`\``,
+			'**a** and *b*\n\n'.repeat(1500),
+			'- **a** and *b*\n'.repeat(1500),
+			`| a | b |\n|---|---|\n${'| **a** | b_c |\n'.repeat(1500)}`,
+		])
+			await expect(api().create({ markdown })).resolves.toHaveProperty('file');
+	});
+
+	it('refuses endless nesting', async () => {
+		const deep = 20_000;
+		await expect(
+			api().read({
+				file: withBody(
+					`<w:body>${'<w:x>'.repeat(deep)}${'</w:x>'.repeat(deep)}`,
+				),
+			}),
+		).rejects.toThrow('nested deeper');
+	});
+
+	it('quotes nothing of the document when its XML is broken', async () => {
+		const read = api().read({
+			file: withBody('<w:body w:a="secret merger" w:a="secret merger">'),
+		});
+		await expect(read).rejects.toThrow('word/document.xml is not valid XML');
+		await expect(read).rejects.not.toThrow('secret');
 	});
 });

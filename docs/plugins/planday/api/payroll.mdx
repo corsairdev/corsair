@@ -1,0 +1,256 @@
+---
+title: "Planday API: Payroll"
+sidebarTitle: "Payroll"
+description: "Planday API reference for Payroll: 1 `planday.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`payroll.query`
+
+Get the payroll of departments for up to 3 months: shifts, supplements, salaries, absence and leave pay. The salary of a shift already includes its supplements and leaves out unpaid breaks.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.payroll.query({
+	departmentIds: [6324],
+	from: '2027-03-01',
+	to: '2027-03-07',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentIds` | `(string \| number)[]` | Yes | Return data only for specified departments |
+| `from` | `string` | Yes | Return data from given date (inclusive). Use yyyy-mm-dd format |
+| `to` | `string` | Yes | Return data till given date (inclusive). Use yyyy-mm-dd format. The period can be at most 3 months |
+| `shiftStatus` | `Approved \| Nonapproved \| null` | No | Return data only for shifts with this status. If not provided, all shifts are returned |
+| `returnFullSalaryForMonthlyPaid` | `boolean \| null` | No | If set to true, then full monthly salary will be returned for monthly paid employees. If set to false or not provided, then only the salary for provided time period will be returned for those employees. |
+| `employeeIds` | `(string \| number)[] \| null` | No | Return data only for specified employees. If not provided, data for all employees in the given departments is returned. |
+| `employeeTypeIds` | `(string \| number)[] \| null` | No | Return data only for employees of the specified employee types. If not provided, data for all employee types is returned. |
+| `includeEmployeePurchases` | `boolean \| null` | No | If set to true, employee purchases are returned in employeePurchasesPayroll. |
+| `includeNonSalariedInAbsence` | `boolean \| null` | No | If set to true, absence is also returned for employees without a monthly salary, e.g. hourly paid employees, with a wage of 0. Version 1.0 calculates payroll with this set to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftsPayroll` | `object[]` | Yes | — |
+| `supplementsPayroll` | `object[]` | Yes | — |
+| `salariedPayroll` | `object[]` | Yes | — |
+| `absencePayroll` | `object[]` | Yes | — |
+| `leavePayPayroll` | `object[]` | Yes | — |
+| `employeePurchasesPayroll` | `object[]` | Yes | — |
+| `employees` | `object[]` | Yes | — |
+| `currencySymbol` | `string \| number \| null` | No | — |
+| `currencyFormatString` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shiftsPayroll full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  departmentId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  isApproved?: boolean | number | string | null,
+  salaryCode?: string | number | null,
+  salaryCode2?: string | number | null,
+  units?: number | string | null,
+  wage?: {
+    rate?: number | string | null,
+    type?: string | number | null
+  } | null,
+  salary?: number | string | null,
+  supplements?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    salaryCode?: string | number | null,
+    salaryCode2?: string | number | null,
+    units?: number | string | null,
+    wage?: {
+      rate?: number | string | null,
+      type?: string | number | null
+    } | null,
+    salary?: number | string | null,
+    start?: string | number | null,
+    end?: string | number | null
+  }[] | null,
+  breaks?: {
+    title?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null,
+    units?: number | string | null,
+    wage?: {
+      rate?: number | string | null,
+      type?: string | number | null
+    } | null,
+    salary?: number | string | null,
+    isPaid?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="supplementsPayroll full type">
+
+```text
+{
+  employeeId?: string | number | null,
+  departmentId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  name?: string | number | null,
+  date?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  salaryCode?: string | number | null,
+  salaryCode2?: string | number | null,
+  units?: number | string | null,
+  wage?: {
+    rate?: number | string | null,
+    type?: string | number | null
+  } | null,
+  salary?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="salariedPayroll full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  departmentId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  title?: string | number | null,
+  date?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  salaryCode?: string | number | null,
+  salaryCode2?: string | number | null,
+  units?: number | string | null,
+  wage?: {
+    rate?: number | string | null,
+    type?: string | number | null
+  } | null,
+  salary?: number | string | null,
+  expectedHours?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="absencePayroll full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  departmentId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  accountId?: string | number | null,
+  periodId?: string | number | null,
+  absenceType?: string | number | null,
+  calculationUnit?: string | number | null,
+  title?: string | number | null,
+  date?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  salaryCode?: string | number | null,
+  salaryCode2?: string | number | null,
+  units?: number | string | null,
+  wage?: {
+    rate?: number | string | null,
+    type?: string | number | null
+  } | null,
+  salary?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="leavePayPayroll full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  departmentId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  calculationUnit?: string | number | null,
+  title?: string | number | null,
+  date?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  wageSource?: string | number | null,
+  dailyBreakdown?: {
+    date?: string | number | null,
+    units?: number | string | null,
+    salary?: number | string | null
+  }[] | null,
+  salaryCode?: string | number | null,
+  salaryCode2?: string | number | null,
+  units?: number | string | null,
+  wage?: {
+    rate?: number | string | null,
+    type?: string | number | null
+  } | null,
+  salary?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="employeePurchasesPayroll full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  departmentId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  date?: string | number | null,
+  salaryCode?: string | number | null,
+  salaryCode2?: string | number | null,
+  units?: number | string | null,
+  wage?: {
+    rate?: number | string | null,
+    type?: string | number | null
+  } | null,
+  salary?: number | string | null,
+  discount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  salaryIdentifier?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

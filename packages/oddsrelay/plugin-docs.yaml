@@ -1,0 +1,134 @@
+displayName: OddsRelay
+domain: oddsrelay.io
+description: "Sports betting odds from OddsRelay: 240+ bookmakers live in the UK & Ireland and 20 more regions. It has prices before the start, in play and in the past. The UK & Ireland also has betting exchange prices. Matched boards there put back and lay prices side by side."
+category: entertainment
+readmeAuthLine: Create a server key in the OddsRelay dashboard at https://app.oddsrelay.io. It starts with or_live_. A new account has 50,000 tokens for 14 days.
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://app.oddsrelay.io
+    label: Create a key in OddsRelay
+    steps: Sign in to OddsRelay, or sign up for the free trial of 14 days, and copy a server key from the dashboard. It starts with or_live_. A browser key does not work here.
+    guide:
+      url: https://oddsrelay.io/docs
+      label: OddsRelay's documentation
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: or_live_…
+  check:
+    op: usage.get
+overviewNote: |-
+  Create a **server key** in the [OddsRelay dashboard](https://app.oddsrelay.io). It starts with `or_live_`. A new account has 50,000 tokens for 14 days, without a card.
+
+  **What spends tokens.** `odds.getBoard`, `odds.getRaw`, `odds.getEvent` and four of the `historical` operations. The others are free, and so is an answer with nothing in it.
+
+  **No call spends more than you allow.** Each of these asks OddsRelay for its price first, which is free, and stops when it is above `maxTokens`. That is 500 when left out. Pass `quote: true` to see the price only. For a file, `historical.listFiles` shows it. The answer says in `tokens` what it cost and, except for a file, what is left.
+
+  **How to keep the price down.** Name the markets and the bookmakers you need. For a few events, list them with `events.list` and pass their IDs as `eventIds` to `odds.getRaw`. A competition or a time window alone costs as much as the whole sport.
+
+  **Where to start.** `sports.search` finds the key of a competition by its name. `historical.getOdds` and `historical.getClosing` go by an event's `sport_key` instead. `events.listStates` shows it when you ask for the state `started` and give the time around which the events started. `coverage.get` lists the market keys of a board. They differ: a total is `over_under` in `odds.getRaw` and in the past, and `totals` on the `standard` and `dutching` boards.
+
+  **Regions.** Every region has `odds.getRaw`, `odds.getEvent` and past prices. The matched boards and the exchanges are for `uk`, the UK and Ireland. Past prices start on 17 October 2026 in `uk` and on 16 November 2026 elsewhere, and a day is added the night after it ends.
+
+  OddsRelay's paid Starter and Pro plans are for personal use. A business, or anyone who shows the prices to other people, needs its Enterprise plan: see the [terms](https://oddsrelay.io/terms). OddsRelay sells data. It takes no bets and gives no tips.
+
+  [OddsRelay API reference](https://oddsrelay.io/docs)
+examples:
+  read:
+    path: odds.getRaw
+    title: Compare the prices of three bookmakers for one match
+    args:
+      eventIds: [or_evt_080d3de01e80]
+      markets: [h2h]
+      bookmakers: [bet365, sky_bet, paddy_power]
+apiExamples:
+  sports.search:
+    args:
+      search: english premier league
+  sports.list:
+    args:
+      region: us
+  events.list:
+    args:
+      sport: soccer_english_premier_league
+  events.listStates:
+    args:
+      sports: [tennis]
+      states: [started]
+      commenceTimeFrom: "2026-12-26T00:00:00Z"
+      commenceTimeTo: "2026-12-28T00:00:00Z"
+  events.listChanges:
+    args:
+      since: 6a1b2c3d.1234
+      sports: [tennis]
+  bookmakers.list:
+    args:
+      region: uk
+  regions.list:
+    args: {}
+  coverage.get:
+    args:
+      product: raw
+      sport: soccer
+  coverage.getForKey:
+    args:
+      product: standard
+      sport: horse_racing
+  odds.getBoard:
+    args:
+      type: standard
+      sports: [soccer_english_premier_league]
+      markets: [h2h]
+      bookmakers: [bet365, sky_bet]
+  odds.getRaw:
+    args:
+      eventIds: [or_evt_080d3de01e80]
+      markets: [h2h, over_under]
+      bookmakers: [bet365, sky_bet, betfair_exchange]
+  odds.getEvent:
+    args:
+      id: or_evt_080d3de01e80
+      quote: true
+  historical.getOdds:
+    args:
+      date: "2026-12-26T12:00:00Z"
+      sports: [soccer_premier_league]
+      markets: [h2h]
+      bookmakers: [bet365]
+      maxTokens: 1000
+  historical.getEventOdds:
+    args:
+      id: or_evt_3341f672f07f
+      from: "2026-12-26T00:00:00Z"
+      to: "2026-12-26T12:30:00Z"
+      markets: [h2h]
+      bookmakers: [bet365]
+  historical.getClosing:
+    args:
+      date: "2026-12-26"
+      sports: [soccer_premier_league]
+      markets: [h2h]
+      bookmakers: [bet365]
+  historical.listFiles:
+    args:
+      tier: closing
+      sports: [tennis]
+      from: "2026-12-25"
+      to: "2026-12-27"
+  historical.downloadFile:
+    args:
+      tier: closing
+      sport: tennis
+      day: "2026-12-26"
+  usage.get:
+    args: {}
+  pricing.get:
+    args:
+      region: uk
+  status.get:
+    args:
+      region: uk
+  health.get:
+    args: {}

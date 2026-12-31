@@ -26,6 +26,37 @@ type Format = {
 };
 
 /**
+ * Most Markdown marks in one paragraph, list item or cell: the reader's time
+ * grows with the square of them. Marks in inline code count too. Telling them
+ * apart takes the reader itself, and no real paragraph has this many.
+ */
+const MAX_MARKS = 4000;
+/** Every character the reader stops at. */
+const MARK = /[*_~`[!<\\]/g;
+
+/** The Markdown reader, refusing text it would take forever over. Code blocks never get to inlineTokens. */
+class MarkdownLexer extends Lexer {
+	override inlineTokens(src: string, tokens?: Token[]): Token[] {
+		if ((src.match(MARK)?.length ?? 0) > MAX_MARKS) {
+			throw new DocxFormatError(
+				`One paragraph has more than ${MAX_MARKS} Markdown marks (such as * _ \` [ or !). Split it up.`,
+			);
+		}
+		return super.inlineTokens(src, tokens);
+	}
+}
+
+/** Runs the Markdown reader, and says so when the text exhausts its stack. */
+function read<T>(lex: (lexer: Lexer) => T): T {
+	try {
+		return lex(new MarkdownLexer({ gfm: true }));
+	} catch (error) {
+		if (!(error instanceof RangeError)) throw error;
+		throw new DocxFormatError('That Markdown is nested too deep to read.');
+	}
+}
+
+/**
  * Turns Markdown into WordprocessingML paragraphs and tables for one
  * document: headings use its own heading styles, lists get real Word
  * numbering, links become hyperlinks, and tables are Word tables.
@@ -44,7 +75,7 @@ export class MarkdownWriter {
 
 	/** Block-level Markdown as paragraphs and tables. */
 	blocks(markdown: string): Element[] {
-		const tokens = new Lexer({ gfm: true }).lex(markdown);
+		const tokens = read((lexer) => lexer.lex(markdown));
 		const out: Element[] = [];
 		for (const token of tokens) out.push(...this.block(token));
 		return out;
@@ -52,7 +83,7 @@ export class MarkdownWriter {
 
 	/** Inline Markdown (bold, italic, code, links) as runs, for one paragraph's text. */
 	inline(markdown: string): Node[] {
-		const tokens = new Lexer({ gfm: true }).inlineTokens(markdown);
+		const tokens = read((lexer) => lexer.inlineTokens(markdown));
 		return this.runs(tokens, {});
 	}
 

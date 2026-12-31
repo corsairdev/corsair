@@ -8,108 +8,138 @@ description: "API reference for the Perplexity plugin in Corsair: every `perplex
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Perplexity has 50 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Agent
+
+Reference: [Agent](/plugins/perplexityai/api/agent)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agent.ask`](/plugins/perplexityai/api/agent#ask) | `read` | Ask Perplexity a question and get an answer with web sources in seconds. |
+| [`agent.cancel`](/plugins/perplexityai/api/agent#cancel) | `write` | Stop an agent run that is still going. |
+| [`agent.cancelChild`](/plugins/perplexityai/api/agent#cancelchild) | `write` | Stop one child agent of a multi-agent run. |
+| [`agent.create`](/plugins/perplexityai/api/agent#create) | `destructive` | Run a Perplexity agent with any tool. |
+| [`agent.createLiveView`](/plugins/perplexityai/api/agent#createliveview) | `destructive` | Make a link that shows the browser of a running agent live. |
+| [`agent.downloadFile`](/plugins/perplexityai/api/agent#downloadfile) | `read` | Download a file an agent run shared (file_id from agent.listFiles). |
+| [`agent.get`](/plugins/perplexityai/api/agent#get) | `read` | Get the whole record of an agent run by id: every search result with its text, each tool call and the answer. |
+| [`agent.getAnswer`](/plugins/perplexityai/api/agent#getanswer) | `read` | Read the answer or report of an agent run by id: its status, the text, the pages it cites and what it cost. |
+| [`agent.getChild`](/plugins/perplexityai/api/agent#getchild) | `read` | Get one child agent of a multi-agent run: its status and output. |
+| [`agent.listFiles`](/plugins/perplexityai/api/agent#listfiles) | `read` | List the files an agent run made in its sandbox and shared. |
+| [`agent.research`](/plugins/perplexityai/api/agent#research) | `write` | Do deep research on a question: many searches, reading the pages, then a report with sources. |
+
+## Batches
+
+Reference: [Batches](/plugins/perplexityai/api/batches)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`batches.cancel`](/plugins/perplexityai/api/batches#cancel) | `write` | Stop a batch. |
+| [`batches.create`](/plugins/perplexityai/api/batches#create) | `destructive` | Run every request in an uploaded JSONL file (files.upload, up to 50,000 lines) within 24 hours. |
+| [`batches.get`](/plugins/perplexityai/api/batches#get) | `read` | Get a batch: its status, counts and the ids of its output and error files. |
+| [`batches.list`](/plugins/perplexityai/api/batches#list) | `read` | List batches, newest first. |
+
 ## Chat
 
-### completions
+Reference: [Chat](/plugins/perplexityai/api/chat)
 
-`chat.completions`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`chat.completions`](/plugins/perplexityai/api/chat#completions) | `read` | Ask a Sonar model and get an answer with web sources. |
 
-Create a chat completion
+## Context
 
-**Risk:** `read`
+Reference: [Context](/plugins/perplexityai/api/context)
 
-```ts
-await corsair.perplexityai.api.chat.completions({});
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`context.fetch`](/plugins/perplexityai/api/context#fetch) | `read` | Read 1 to 50 web pages by URL as Markdown, HTML, links or the passages that match a query. |
 
-**Input**
+## Decisions
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `model` | `string` | Yes | — |
-| `messages` | `object[]` | Yes | — |
-| `max_tokens` | `number` | No | — |
-| `temperature` | `number` | No | — |
-| `top_p` | `number` | No | — |
-| `top_k` | `number` | No | — |
-| `return_citations` | `boolean` | No | — |
-| `return_images` | `boolean` | No | — |
-| `stream` | `boolean` | No | — |
-| `presence_penalty` | `number` | No | — |
-| `frequency_penalty` | `number` | No | — |
+Reference: [Decisions](/plugins/perplexityai/api/decisions)
 
-<AccordionGroup>
-<Accordion title="messages full type">
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`decisions.create`](/plugins/perplexityai/api/decisions#create) | `read` | Ask named questions about a text, page or image (state) and get a typed answer with a probability for each: yes or no, one of several… |
 
-```text
-{
-  role: system | user | assistant,
-  content: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
+## Embeddings
 
+Reference: [Embeddings](/plugins/perplexityai/api/embeddings)
 
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`embeddings.create`](/plugins/perplexityai/api/embeddings#create) | `read` | Turn texts, chunked documents or images into vectors for semantic search. |
+| [`embeddings.createContextualized`](/plugins/perplexityai/api/embeddings#createcontextualized) | `read` | Turn the chunks of a document into vectors that know the rest of the document (one list of chunks per document). |
 
-**Output**
+## Files
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `model` | `string` | Yes | — |
-| `object` | `string` | No | — |
-| `created` | `number` | No | — |
-| `choices` | `object[]` | Yes | — |
-| `usage` | `object` | No | — |
-| `citations` | `string[]` | No | — |
-| `images` | `string[]` | No | — |
+Reference: [Files](/plugins/perplexityai/api/files)
 
-<AccordionGroup>
-<Accordion title="choices full type">
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`files.delete`](/plugins/perplexityai/api/files#delete) | `destructive` · irreversible | Delete a batch file. |
+| [`files.download`](/plugins/perplexityai/api/files#download) | `read` | Download a batch input, output or error file. |
+| [`files.get`](/plugins/perplexityai/api/files#get) | `read` | Get a batch file's name, size and dates. |
+| [`files.list`](/plugins/perplexityai/api/files#list) | `read` | List batch files: uploads, outputs and error files. |
+| [`files.upload`](/plugins/perplexityai/api/files#upload) | `write` | Upload a JSONL file of requests for batches.create (up to 200 MB; purpose is batch). |
 
-```text
-{
-  index: number,
-  finish_reason?: string | null,
-  message?: {
-    role: string,
-    content: string
-  },
-  delta?: {
-    role?: string,
-    content?: string
-  }
-}[]
-```
-</Accordion>
+## Models
 
-<Accordion title="usage full type">
+Reference: [Models](/plugins/perplexityai/api/models)
 
-```text
-{
-  prompt_tokens: number,
-  completion_tokens: number,
-  total_tokens: number,
-  search_context_size?: string | null,
-  citation_tokens?: number | null,
-  num_search_queries?: number | null,
-  reasoning_tokens?: number | null,
-  cost?: {
-    input_tokens_cost?: number,
-    output_tokens_cost?: number,
-    reasoning_tokens_cost?: number | null,
-    request_cost?: number | null,
-    citation_tokens_cost?: number | null,
-    search_queries_cost?: number | null,
-    total_cost: number
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`models.list`](/plugins/perplexityai/api/models#list) | `read` | List the models the agent calls can use, with token prices. |
 
+## Monitors
 
+Reference: [Monitors](/plugins/perplexityai/api/monitors)
 
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`monitors.create`](/plugins/perplexityai/api/monitors#create) | `destructive` | Start a monitor that runs on a schedule until it is paused or deleted: one search, up to 10 pages to watch for changes, or an agent task. |
+| [`monitors.delete`](/plugins/perplexityai/api/monitors#delete) | `destructive` · irreversible | Delete a monitor with its run history and saved state. |
+| [`monitors.get`](/plugins/perplexityai/api/monitors#get) | `read` | Get a monitor: settings, status, next run and last finished run. |
+| [`monitors.getRun`](/plugins/perplexityai/api/monitors#getrun) | `read` | Get one run of a monitor: status, what it found and page errors. |
+| [`monitors.list`](/plugins/perplexityai/api/monitors#list) | `read` | List monitors, newest first. |
+| [`monitors.listRuns`](/plugins/perplexityai/api/monitors#listruns) | `read` | List a monitor's runs with what each found (changes) and page errors, newest first. |
+| [`monitors.pause`](/plugins/perplexityai/api/monitors#pause) | `write` | Stop a monitor's scheduled runs and keep its state. |
+| [`monitors.resume`](/plugins/perplexityai/api/monitors#resume) | `destructive` | Start a paused monitor's schedule again from now. |
+| [`monitors.run`](/plugins/perplexityai/api/monitors#run) | `destructive` | Run a monitor once now, beside its schedule. |
+| [`monitors.testWebhook`](/plugins/perplexityai/api/monitors#testwebhook) | `write` | Send one signed test event to a monitor's webhook address and return what the receiver answered. |
+| [`monitors.update`](/plugins/perplexityai/api/monitors#update) | `destructive` | Change a monitor. |
 
+## Orchestrator
+
+Reference: [Orchestrator](/plugins/perplexityai/api/orchestrator)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orchestrator.createChatCompletion`](/plugins/perplexityai/api/orchestrator#createchatcompletion) | `read` | Send a conversation to a model from OpenAI, Anthropic, Google and others through Perplexity (ids from orchestrator.listModels). |
+| [`orchestrator.getModel`](/plugins/perplexityai/api/orchestrator#getmodel) | `read` | Get one orchestrator model and its token prices. |
+| [`orchestrator.listModels`](/plugins/perplexityai/api/orchestrator#listmodels) | `read` | List the models orchestrator.createChatCompletion can use, with token prices. |
+
+## Search
+
+Reference: [Search](/plugins/perplexityai/api/search)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`search.images`](/plugins/perplexityai/api/search#images) | `read` | Search for images: title, page URL, source, preview and size of each. |
+| [`search.videos`](/plugins/perplexityai/api/search#videos) | `read` | Search for videos: title, URL, source, text extract, channel and length of each. |
+| [`search.web`](/plugins/perplexityai/api/search#web) | `read` | Search the web and get ranked results with title, URL, dates and page text (no written answer). |
+
+## Skills
+
+Reference: [Skills](/plugins/perplexityai/api/skills)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`skills.create`](/plugins/perplexityai/api/skills#create) | `write` | Upload a skill for Perplexity's agents: a zip with a SKILL.md that gives its name and description. |
+| [`skills.delete`](/plugins/perplexityai/api/skills#delete) | `destructive` · irreversible | Delete a skill with all its revisions. |
+| [`skills.get`](/plugins/perplexityai/api/skills#get) | `read` | Get a skill, or an older revision of it. |
+| [`skills.getDownloadUrl`](/plugins/perplexityai/api/skills#getdownloadurl) | `read` | Get a short-lived link to download a skill's zip. |
+| [`skills.list`](/plugins/perplexityai/api/skills#list) | `read` | List the skills in the Perplexity project, newest first. |
+| [`skills.listRevisions`](/plugins/perplexityai/api/skills#listrevisions) | `read` | List a skill's revisions, newest first. |
+| [`skills.update`](/plugins/perplexityai/api/skills#update) | `write` | Upload a new zip as the next revision of a skill. |

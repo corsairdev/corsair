@@ -207,7 +207,14 @@ describe('limits and failures', () => {
 
 	it('refuses replies it cannot read, or that are far too large', async () => {
 		icloud.queue.push(answer(200, {}, 'x'.repeat(33 * 1024 * 1024)));
-		await expect(get()).rejects.toThrow(/over 32 MB/);
+		await expect(get()).rejects.toMatchObject({ status: 413 });
+		// iCloud may have saved it by then, so this is no refusal.
+		icloud.queue.push(answer(201, {}, 'x'.repeat(33 * 1024 * 1024)));
+		const saved = get({ op: 'events.create', method: 'PUT', write: true });
+		await expect(saved).rejects.toMatchObject({
+			status: 502,
+			message: expect.stringMatching(/over 32 MB.*check before you try again/),
+		});
 		icloud.queue.push(answer(207, {}, '<multistatus><response>'));
 		await expect(account(key)).rejects.toThrow(/can't be read/);
 	});

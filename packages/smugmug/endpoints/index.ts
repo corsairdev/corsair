@@ -117,7 +117,10 @@ export const User = {
 			{
 				method: 'GET',
 				path: `/api/v2/user/${value.nickname}!albums`,
-				query: pageQuery(value),
+				query: {
+					...(value.Order === undefined ? {} : { Order: value.Order }),
+					...pageQuery(value),
+				},
 			},
 			SmugMugEndpointOutputSchemas.userAlbums,
 		);
@@ -282,7 +285,7 @@ export const User = {
 		return request(
 			ctx,
 			'smugmug.user.authUser',
-			{ method: 'GET', path: '/api/v2!authuser' },
+			{ method: 'GET', path: '/api/v2!authuser', account: true },
 			SmugMugEndpointOutputSchemas.userAuthUser,
 		);
 	},

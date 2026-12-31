@@ -1,0 +1,271 @@
+---
+title: "impact.com API: Brand Catalogs"
+sidebarTitle: "Brand Catalogs"
+description: "impact.com API reference for Brand Catalogs: 4 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`brandCatalogs.get`
+
+Read one product catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandCatalogs.get({ CatalogId: '2001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CatalogId` | `number \| string` | Yes | Unique identifier for the catalog. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Filename` | `string \| null` | No | — |
+| `AdvertiserId` | `number \| string \| null` | No | — |
+| `CampaignId` | `number \| string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `NumberOfItems` | `number \| string \| null` | No | — |
+| `DateLastUpdated` | `string \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `ServiceAreas` | `string[] \| null` | No | — |
+| `UploadMethod` | `string \| null` | No | — |
+| `ShoppingCart` | `object \| null` | No | — |
+| `ItemsUri` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ShoppingCart full type">
+
+```text
+{
+  ShoppingCartType?: string | null,
+  BaseUrl?: string | null,
+  CollectionIds?: string[] | null,
+  CollectionTitles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandCatalogs.list`
+
+List the product catalogs of the brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandCatalogs.list({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | No | Filter catalogs by the ID of the program (campaign) they belong to. |
+| `Status` | `ACTIVE \| CLOSED \| DEACTIVATED \| PENDING` | No | Filter catalogs by their current state of use. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Catalogs` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Catalogs full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Filename?: string | null,
+  AdvertiserId?: number | string | null,
+  CampaignId?: number | string | null,
+  Status?: string | null,
+  NumberOfItems?: number | string | null,
+  DateLastUpdated?: string | null,
+  Currency?: string | null,
+  ServiceAreas?: string[] | null,
+  UploadMethod?: string | null,
+  ShoppingCart?: {
+    ShoppingCartType?: string | null,
+    BaseUrl?: string | null,
+    CollectionIds?: string[] | null,
+    CollectionTitles?: string[] | null
+  } | null,
+  ItemsUri?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPull
+
+`brandCatalogs.setPull`
+
+Have impact.com fetch the catalog from an address again and again, which replaces what is in it each time. pullFrequency is H2, H4 or H8 for hours, D1 for each day, W1 or M1.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandCatalogs.setPull({
+	CatalogId: 'example-catalog-id',
+	body: {
+		uploadType: 'CLIENT_PULL',
+		pullFromUrlSettings: { address: 'Address', fileName: 'File name', pullFrequency: 'H2' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CatalogId` | `number \| string` | Yes | Unique identifier for the catalog. |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  uploadType: CLIENT_PULL,
+  pullFromUrlSettings: {
+    address: string,
+    fileName: string,
+    pullFrequency: H2 | H4 | H8 | D1 | W1 | M1,
+    pullTime?: string,
+    timeZone?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Filename` | `string \| null` | No | — |
+| `AdvertiserId` | `number \| string \| null` | No | — |
+| `CampaignId` | `number \| string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `NumberOfItems` | `number \| string \| null` | No | — |
+| `DateLastUpdated` | `string \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `ServiceAreas` | `string[] \| null` | No | — |
+| `UploadMethod` | `string \| null` | No | — |
+| `ShoppingCart` | `object \| null` | No | — |
+| `ItemsUri` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ShoppingCart full type">
+
+```text
+{
+  ShoppingCartType?: string | null,
+  BaseUrl?: string | null,
+  CollectionIds?: string[] | null,
+  CollectionTitles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`brandCatalogs.upload`
+
+Replace a whole product catalog with a file, up to 25 MB here. Products that are not in the file are gone. The file is CSV or XML, or TXT or XML for the Google format, and can be compressed as gzip or zip.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandCatalogs.upload({ CatalogId: '<catalog ID>', body: { data: '<https link to a file with all products>' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CatalogId` | `number \| string` | Yes | Unique identifier for the catalog. |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+

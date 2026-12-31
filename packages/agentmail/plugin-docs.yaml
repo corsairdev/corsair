@@ -1,5 +1,57 @@
 displayName: AgentMail
-description: Email infrastructure for AI agents with programmatic inboxes and message handling.
+description: Give agents their own email inboxes. List and create inboxes, send, reply, search, label, trash and delete messages and threads, prepare and schedule drafts, and manage domains, webhooks, calendars and API keys.
+overviewNote: |
+  An AgentMail key can cover the whole account, one pod or one inbox, and can be limited to some permissions. When an action needs a permission the key doesn't have, the error names it.
+
+  Many actions take an optional `inbox_id` or `pod_id`. Leave both out to work on everything the key can reach: `threads.list` without them lists conversations across all inboxes.
+
+  AgentMail has no read or archive switch. It uses labels:
+
+  | To | Call `messages.update` or `threads.update` with |
+  | --- | --- |
+  | Mark as read | `add_labels: ['read'], remove_labels: ['unread']` |
+  | Mark as unread | `add_labels: ['unread'], remove_labels: ['read']` |
+  | Move to trash | `add_labels: ['trash']` |
+  | Restore from trash | `remove_labels: ['trash']` |
+  | Archive | a label of your own, such as `add_labels: ['archived']` |
+
+  `messages.delete` and `threads.delete` delete for good.
+
+  Keys of EU accounts (`am_eu_…`) are sent to AgentMail's EU API.
 connect:
+  key_help:
+    url: https://console.agentmail.to
+    label: Open the AgentMail console
+    steps: Go to API Keys, create a key and paste it here. It starts with am_. A key with full access lets every action work; one limited to an inbox or to some permissions works for those.
+    guide:
+      url: https://docs.agentmail.to/permissions
+      label: What each permission allows
+  fields:
+    api_key: { label: AgentMail API key, placeholder: am_us_… }
   check:
-    none: no read is free and runs without input
+    op: auth.me
+    refused: { status: 403, says: does not accept this API key }
+examples:
+  read:
+    path: threads.list
+    title: List unread conversations in every inbox
+    args:
+      labels: [unread]
+      limit: 10
+  write:
+    path: messages.update
+    title: Mark a message as read
+    args:
+      inbox_id: support@agentmail.to
+      message_id: <0100019abc@email.amazonses.com>
+      add_labels: [read]
+      remove_labels: [unread]
+dbExample:
+  entity: messages
+  note: 'Search saved messages without calling AgentMail.'
+  limit: 50
+exampleWebhook:
+  path: message.received
+  note: 'Fires when an inbox receives an email.'
+  after: |
+    console.log('New email, event', result.data?.event_id);

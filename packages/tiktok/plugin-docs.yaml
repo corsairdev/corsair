@@ -4,7 +4,10 @@
 displayName: TikTok
 domain: tiktok.com
 description: "Read the connected TikTok user's profile and public videos, and post videos and photos to TikTok through the Display and Content Posting APIs."
-recommendedAuth: api_key
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with TikTok through Corsair Hub. There is no app to register, and Hub renews the token. It reads their profile, stats and public videos, and sends video drafts to their TikTok inbox. To post straight to a profile, use your own TikTok app.
+  oauth_2: Create an app at developers.tiktok.com with Login Kit and the Content Posting API, and add the redirect URL shown here. Copy its client key and client secret.
 connect:
   check:
     op: creatorInfo.get
@@ -13,7 +16,7 @@ overviewNote: |
 
   Three ways to connect:
 
-  - **`managed`**: people sign in with TikTok through Corsair Hub, which holds the TikTok app. It reads their profile, stats and public videos, and sends drafts to their inbox. It can't post straight to a profile. It is not open to everyone yet, because TikTok is still reviewing the app.
+  - **`managed`**: people sign in with TikTok through Corsair Hub, so there is no app to register. It reads their profile, stats and public videos, and sends video drafts to their inbox. It can't post straight to a profile or send photos.
   - **`oauth_2`**: the same sign-in with your own TikTok app, through Hub. Set the app's redirect URI to `https://auth.corsair.dev/oauth/callback`.
   - **`api_key`** (the default): a user access token from your own TikTok app. It lasts 2 hours.
 
@@ -28,9 +31,9 @@ examples:
     title: List the connected user's videos
     args: {"fields": "id,title,cover_image_url,share_url,create_time", "max_count": 20}
   write:
-    path: videos.post
-    title: Post a video from a URL
-    args: {"post_info": {"title": "Trail report: the ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "disable_comment": false, "disable_duet": false, "disable_stitch": false}, "video": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}
+    path: videos.upload
+    title: Send a video to the user's TikTok inbox as a draft
+    args: {"video": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}
 apiExamples:
   creatorInfo.get:
     args: {}

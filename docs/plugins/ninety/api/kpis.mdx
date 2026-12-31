@@ -1,0 +1,235 @@
+---
+title: "Ninety API: Kpis"
+sidebarTitle: "Kpis"
+description: "Ninety API reference for Kpis: 3 `ninety.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninety API reference](/plugins/ninety/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`kpis.list`
+
+List KPIs with goal, owner and period, or find them by team, owner or text. Scores are not in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.kpis.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `excludeKpiIds` | `(string \| number)[]` | No | Array of KPI ids to exclude from the response |
+| `pageIndex` | `number` | No | Which page to give, from 0. |
+| `pageSize` | `number` | No | How many to give on a page. |
+| `periodInterval` | `weekly \| monthly \| quarterly \| annual` | No | Limits results to KPIs with the specified period interval |
+| `searchOwner` | `string` | No | The name, or part of the name, of the owner of the KPIs to retrieve |
+| `searchText` | `string` | No | Text to search for in the KPI title or description |
+| `searchTitle` | `string` | No | Text to search for in the KPI title only |
+| `teamId` | `string \| number` | No | Limits results to KPIs on the given Team's Scorecards. Omit to search every KPI the caller can see. |
+| `sortField` | `id \| owner \| title` | No | The field to sort KPIs by |
+| `sortDirection` | `ASC \| DESC` | No | The sort direction for the selected sort field |
+| `unassignedOnly` | `boolean` | No | Only include KPIs that have no owner assigned |
+| `userIds` | `(string \| number)[]` | No | An array of user ids to filter KPIs by owner |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentPage` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `itemsCount` | `number \| string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  _id?: string | number | null,
+  currency?: string | number | null,
+  defaultGoal?: JsonValue | null,
+  periodInterval?: string | number | null,
+  title?: string | number | null,
+  unit?: string | number | null,
+  userId?: string | number | null,
+  userFullName?: string | number | null,
+  type?: string | number | null,
+  attachmentCount?: number | string | null,
+  isSmart?: boolean | number | string | null,
+  isUsedInFormula?: boolean | number | string | null,
+  lastScoreUpdatedAt?: string | number | null,
+  teams?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  scorecards?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    periodInterval?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompany
+
+`kpis.listCompany`
+
+List the active KPIs of the whole company with their scores of up to 366 days, confidential ones too. Owners and Admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.kpis.listCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return. Left out, Ninety uses 20. |
+| `nextToken` | `string` | No | Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page. |
+| `scoresFrom` | `string` | No | The earliest periodDisplayDate of the scores returned with each KPI. Inclusive. Defaults to 365 days before scoresTo, and may be at most 366 days before it. |
+| `scoresTo` | `string` | No | The latest periodDisplayDate of the scores returned with each KPI. Inclusive. Defaults to today in UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  unit?: string | number | null,
+  currency?: string | number | null,
+  periodInterval?: string | number | null,
+  defaultGoal?: {
+    orientation?: string | number | null,
+    value?: number | string | null
+  } | {
+    orientation?: string | number | null,
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  isSmart?: boolean | number | string | null,
+  userId?: string | number | null,
+  userFullName?: string | number | null,
+  lastScoreUpdatedAt?: string | number | null,
+  teams?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  scorecards?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    periodInterval?: string | number | null
+  }[] | null,
+  scores?: {
+    periodStartDate?: string | number | null,
+    periodDisplayDate?: string | number | null,
+    value?: number | string | null,
+    goal?: JsonValue | null,
+    note?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`kpis.listGroups`
+
+List the KPI groups of all Scorecards with the ids of their KPIs. Owners and Admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.kpis.listGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return. Left out, Ninety uses 20. |
+| `nextToken` | `string` | No | Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  teamId?: string | number | null,
+  scorecardId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  kpiIds?: (string | number)[] | null,
+  updatedBy?: string | number | null,
+  ordinal?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

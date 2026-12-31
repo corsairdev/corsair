@@ -1,0 +1,457 @@
+---
+title: "AgentMail API: Domains"
+sidebarTitle: "Domains"
+description: "AgentMail API reference for Domains: 9 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`domains.create`
+
+Add a custom email domain. The answer lists the DNS records to publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.domains.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `domain` | `string` | Yes | The name of the domain (e.g., `example.com`). |
+| `client_id` | `string` | No | Client ID of domain. |
+| `allow_conflicting_provider` | `boolean` | No | Allow registration when the domain already has Google Workspace MX records. Defaults to false; registration otherwise returns 422 when a conflicting provider is detected. This flag does not configure DNS or inbound routing. For shared Google Workspace domains, follow the [Google Workspace guide](https://docs.agentmail.to/google-workspace). Only checked when `inbound_enabled` is true; a send-only domain skips the check. |
+| `feedback_enabled` | `boolean` | No | Bounce and complaint notifications are sent to your inboxes. |
+| `inbound_enabled` | `boolean` | No | Receive email for this domain. Defaults to `true`. Set `false` for a send-only domain: the apex MX record is not required and is omitted from `records`, so the domain's existing email provider keeps receiving its mail. Inboxes on a send-only domain can still send. |
+| `subdomains_enabled` | `boolean` | No | Allow inboxes on any subdomain of this domain. Adds a required wildcard MX record (`*.<domain>`) to `records`. |
+| `tracking_enabled` | `boolean` | No | Serve open tracking pixels from this domain. Adds a `link.<domain>` CNAME record to `records`. Open tracking reports its readiness in `tracking_status` and never changes the domain's `status`. Sends with `track_opens` are accepted once `tracking_status` is `VERIFIED`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string \| null` | No | ID of pod. |
+| `domain_id` | `string \| null` | No | The ID of the domain. |
+| `domain` | `string \| null` | No | The name of the domain (e.g., `example.com`). |
+| `status` | `NOT_STARTED \| PENDING \| INVALID \| FAILED \| VERIFYING \| VERIFIED \| string \| null` | No | The verification status of the domain. |
+| `reason` | `string \| null` | No | Why the domain is not (yet) VERIFIED, when known. `dns_records_missing` / `dns_records_invalid` point at the DNS records. The `ses_*` values mean the records look right and sending-infrastructure validation has not converged: `ses_dkim_pending` / `ses_mail_from_pending` (still checking), `ses_dkim_temporary_failure` / `ses_mail_from_temporary_failure` (a transient error the infrastructure keeps retrying on its own — usually resolves without changes), `ses_dkim_failed` / `ses_mail_from_failed`... |
+| `feedback_enabled` | `boolean \| null` | No | Bounce and complaint notifications are sent to your inboxes. |
+| `inbound_enabled` | `boolean \| null` | No | Absent on domains created before this field existed; those receive email. |
+| `subdomains_enabled` | `boolean \| null` | No | Allow inboxes on any subdomain of this domain. Adds a required wildcard MX record (`*.<domain>`) to `records`. |
+| `tracking_enabled` | `boolean \| null` | No | Serve open tracking pixels from this domain. Adds a `link.<domain>` CNAME record to `records`. Open tracking reports its readiness in `tracking_status` and never changes the domain's `status`. Sends with `track_opens` are accepted once `tracking_status` is `VERIFIED`. |
+| `tracking_status` | `NOT_STARTED \| PENDING \| INVALID \| FAILED \| VERIFYING \| VERIFIED \| string \| null` | No | Present when `tracking_enabled` is true. |
+| `tracking_reason` | `string \| null` | No | Why open tracking is not (yet) VERIFIED, when known. `dns_records_missing` / `dns_records_invalid` point at the `link.<domain>` CNAME. `caa_blocked` means the domain's CAA records leave Amazon out: add the `CAA` record listed in `records`, and AgentMail retries the certificate on its own within a few minutes. `certificate_failed` means the certificate was refused; fix the DNS, then turn tracking off and back on. Absent when `tracking_status` is VERIFIED. |
+| `records` | `object[] \| null` | No | A list of DNS records for the domain. Includes the apex MX record unless `inbound_enabled` is false, and a wildcard MX record (`*.<domain>`) when `subdomains_enabled` is true. When `tracking_enabled` is true it also lists the `link.<domain>` CNAME and, if the domain's CAA records restrict issuance, a `CAA` record. Those two are for open tracking only: they feed `tracking_status` and do not affect `status`. |
+| `client_id` | `string \| null` | No | Client ID of domain. |
+| `updated_at` | `string \| null` | No | Time at which the domain was last updated. |
+| `created_at` | `string \| null` | No | Time at which the domain was created. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+(
+  {
+    type?: TXT | CNAME | MX | CAA | string | null,
+    name?: string | null,
+    value?: string | null,
+    status?: MISSING | INVALID | VALID | string | null,
+    priority?: number | null,
+    reason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Remove a custom domain. Inboxes on it can no longer send or receive.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.domains.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `domain_id` | `string` | Yes | The ID of the domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Get a custom domain: its status and DNS records.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.domains.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `domain_id` | `string` | Yes | The ID of the domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string \| null` | No | ID of pod. |
+| `domain_id` | `string \| null` | No | The ID of the domain. |
+| `domain` | `string \| null` | No | The name of the domain (e.g., `example.com`). |
+| `status` | `NOT_STARTED \| PENDING \| INVALID \| FAILED \| VERIFYING \| VERIFIED \| string \| null` | No | The verification status of the domain. |
+| `reason` | `string \| null` | No | Why the domain is not (yet) VERIFIED, when known. `dns_records_missing` / `dns_records_invalid` point at the DNS records. The `ses_*` values mean the records look right and sending-infrastructure validation has not converged: `ses_dkim_pending` / `ses_mail_from_pending` (still checking), `ses_dkim_temporary_failure` / `ses_mail_from_temporary_failure` (a transient error the infrastructure keeps retrying on its own — usually resolves without changes), `ses_dkim_failed` / `ses_mail_from_failed`... |
+| `feedback_enabled` | `boolean \| null` | No | Bounce and complaint notifications are sent to your inboxes. |
+| `inbound_enabled` | `boolean \| null` | No | Absent on domains created before this field existed; those receive email. |
+| `subdomains_enabled` | `boolean \| null` | No | Allow inboxes on any subdomain of this domain. Adds a required wildcard MX record (`*.<domain>`) to `records`. |
+| `tracking_enabled` | `boolean \| null` | No | Serve open tracking pixels from this domain. Adds a `link.<domain>` CNAME record to `records`. Open tracking reports its readiness in `tracking_status` and never changes the domain's `status`. Sends with `track_opens` are accepted once `tracking_status` is `VERIFIED`. |
+| `tracking_status` | `NOT_STARTED \| PENDING \| INVALID \| FAILED \| VERIFYING \| VERIFIED \| string \| null` | No | Present when `tracking_enabled` is true. |
+| `tracking_reason` | `string \| null` | No | Why open tracking is not (yet) VERIFIED, when known. `dns_records_missing` / `dns_records_invalid` point at the `link.<domain>` CNAME. `caa_blocked` means the domain's CAA records leave Amazon out: add the `CAA` record listed in `records`, and AgentMail retries the certificate on its own within a few minutes. `certificate_failed` means the certificate was refused; fix the DNS, then turn tracking off and back on. Absent when `tracking_status` is VERIFIED. |
+| `records` | `object[] \| null` | No | A list of DNS records for the domain. Includes the apex MX record unless `inbound_enabled` is false, and a wildcard MX record (`*.<domain>`) when `subdomains_enabled` is true. When `tracking_enabled` is true it also lists the `link.<domain>` CNAME and, if the domain's CAA records restrict issuance, a `CAA` record. Those two are for open tracking only: they feed `tracking_status` and do not affect `status`. |
+| `client_id` | `string \| null` | No | Client ID of domain. |
+| `updated_at` | `string \| null` | No | Time at which the domain was last updated. |
+| `created_at` | `string \| null` | No | Time at which the domain was created. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+(
+  {
+    type?: TXT | CNAME | MX | CAA | string | null,
+    name?: string | null,
+    value?: string | null,
+    status?: MISSING | INVALID | VALID | string | null,
+    priority?: number | null,
+    reason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSetupLink
+
+`domains.getSetupLink`
+
+Get a link that helps a person publish the domain's DNS records at their DNS provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.domains.getSetupLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | The ID of the domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supported` | `boolean \| null` | No | Whether one-click setup is available for this domain. `false` means the domain's DNS provider does not support Domain Connect (or does not carry the AgentMail template yet) — add the domain's `records` manually instead. |
+| `provider_name` | `string \| null` | No | Display name of the domain's DNS provider, for the setup button label. |
+| `url` | `string \| null` | No | The signed Domain Connect apply URL. Open it in a browser: the domain owner signs in at their DNS provider, reviews the records, and approves — the provider writes them. |
+| `width` | `number \| null` | No | Suggested popup width from the provider, in pixels. |
+| `height` | `number \| null` | No | Suggested popup height from the provider, in pixels. |
+| `state` | `string \| null` | No | Opaque value echoed back on the provider's redirect. Store it before opening the URL and compare on return to tie the redirect to this request. |
+| `conflicting_provider` | `string \| null` | No | Set when the domain currently has another email provider's MX records (for example Google Workspace). Applying the template would replace them — warn before proceeding. |
+
+
+
+---
+
+## getZoneFile
+
+`domains.getZoneFile`
+
+Get the domain's DNS records as a zone file to import at a DNS provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.domains.getZoneFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `domain_id` | `string` | Yes | The ID of the domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`domains.list`
+
+List custom email domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+| `include_organization` | `boolean` | No | In pod scope, set to `true` to include organization domains shared by all pods alongside the current pod's domains. Domains assigned to other pods stay excluded. Defaults to `false`. Has no effect in organization scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+(
+  {
+    pod_id?: string | null,
+    domain_id?: string | null,
+    domain?: string | null,
+    feedback_enabled?: boolean | null,
+    inbound_enabled?: boolean | null,
+    subdomains_enabled?: boolean | null,
+    tracking_enabled?: boolean | null,
+    client_id?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`domains.search`
+
+Search custom email domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.domains.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `q` | `string` | Yes | — |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `include_organization` | `boolean` | No | In pod scope, set to `true` to include organization domains shared by all pods alongside the current pod's domains. Domains assigned to other pods stay excluded. Defaults to `false`. Has no effect in organization scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+(
+  {
+    pod_id?: string | null,
+    domain_id?: string | null,
+    domain?: string | null,
+    feedback_enabled?: boolean | null,
+    inbound_enabled?: boolean | null,
+    subdomains_enabled?: boolean | null,
+    tracking_enabled?: boolean | null,
+    client_id?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`domains.update`
+
+Change a custom domain's settings, such as open tracking and bounce feedback.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.domains.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `domain_id` | `string` | Yes | The ID of the domain. |
+| `feedback_enabled` | `boolean` | No | Bounce and complaint notifications are sent to your inboxes. |
+| `inbound_enabled` | `boolean` | No | Receive email for this domain. Defaults to `true`. Set `false` for a send-only domain: the apex MX record is not required and is omitted from `records`, so the domain's existing email provider keeps receiving its mail. Inboxes on a send-only domain can still send. |
+| `subdomains_enabled` | `boolean` | No | Allow inboxes on any subdomain of this domain. Adds a required wildcard MX record (`*.<domain>`) to `records`. |
+| `tracking_enabled` | `boolean` | No | Serve open tracking pixels from this domain. Adds a `link.<domain>` CNAME record to `records`. Open tracking reports its readiness in `tracking_status` and never changes the domain's `status`. Sends with `track_opens` are accepted once `tracking_status` is `VERIFIED`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string \| null` | No | ID of pod. |
+| `domain_id` | `string \| null` | No | The ID of the domain. |
+| `domain` | `string \| null` | No | The name of the domain (e.g., `example.com`). |
+| `status` | `NOT_STARTED \| PENDING \| INVALID \| FAILED \| VERIFYING \| VERIFIED \| string \| null` | No | The verification status of the domain. |
+| `reason` | `string \| null` | No | Why the domain is not (yet) VERIFIED, when known. `dns_records_missing` / `dns_records_invalid` point at the DNS records. The `ses_*` values mean the records look right and sending-infrastructure validation has not converged: `ses_dkim_pending` / `ses_mail_from_pending` (still checking), `ses_dkim_temporary_failure` / `ses_mail_from_temporary_failure` (a transient error the infrastructure keeps retrying on its own — usually resolves without changes), `ses_dkim_failed` / `ses_mail_from_failed`... |
+| `feedback_enabled` | `boolean \| null` | No | Bounce and complaint notifications are sent to your inboxes. |
+| `inbound_enabled` | `boolean \| null` | No | Absent on domains created before this field existed; those receive email. |
+| `subdomains_enabled` | `boolean \| null` | No | Allow inboxes on any subdomain of this domain. Adds a required wildcard MX record (`*.<domain>`) to `records`. |
+| `tracking_enabled` | `boolean \| null` | No | Serve open tracking pixels from this domain. Adds a `link.<domain>` CNAME record to `records`. Open tracking reports its readiness in `tracking_status` and never changes the domain's `status`. Sends with `track_opens` are accepted once `tracking_status` is `VERIFIED`. |
+| `tracking_status` | `NOT_STARTED \| PENDING \| INVALID \| FAILED \| VERIFYING \| VERIFIED \| string \| null` | No | Present when `tracking_enabled` is true. |
+| `tracking_reason` | `string \| null` | No | Why open tracking is not (yet) VERIFIED, when known. `dns_records_missing` / `dns_records_invalid` point at the `link.<domain>` CNAME. `caa_blocked` means the domain's CAA records leave Amazon out: add the `CAA` record listed in `records`, and AgentMail retries the certificate on its own within a few minutes. `certificate_failed` means the certificate was refused; fix the DNS, then turn tracking off and back on. Absent when `tracking_status` is VERIFIED. |
+| `records` | `object[] \| null` | No | A list of DNS records for the domain. Includes the apex MX record unless `inbound_enabled` is false, and a wildcard MX record (`*.<domain>`) when `subdomains_enabled` is true. When `tracking_enabled` is true it also lists the `link.<domain>` CNAME and, if the domain's CAA records restrict issuance, a `CAA` record. Those two are for open tracking only: they feed `tracking_status` and do not affect `status`. |
+| `client_id` | `string \| null` | No | Client ID of domain. |
+| `updated_at` | `string \| null` | No | Time at which the domain was last updated. |
+| `created_at` | `string \| null` | No | Time at which the domain was created. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+(
+  {
+    type?: TXT | CNAME | MX | CAA | string | null,
+    name?: string | null,
+    value?: string | null,
+    status?: MISSING | INVALID | VALID | string | null,
+    priority?: number | null,
+    reason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Ask AgentMail to check the domain's DNS records now. Read the result with domains.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.domains.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `domain_id` | `string` | Yes | The ID of the domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+

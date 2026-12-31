@@ -1,0 +1,338 @@
+---
+title: "RepairDesk API: Employees"
+sidebarTitle: "Employees"
+description: "RepairDesk API reference for Employees: 5 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`employees.get`
+
+Get one employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.employees.get({ employee_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  working_days?: string | number | null,
+  method_of_payment?: string | number | null,
+  sale_target?: number | string | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  status?: string | number | null,
+  role?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  store?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  pay_type?: number | string | null,
+  pay_schedule?: number | string | null,
+  hour_rate?: string | number | null,
+  salary?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayrollReport
+
+`employees.getPayrollReport`
+
+Get the payroll of a month.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.employees.getPayrollReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string \| number` | No | Employee ID |
+| `schedule` | `1 \| 2 \| 3` | No | Pay schedule filter. 1 = Daily, 2 = Weekly, 3 = Monthly |
+| `status` | `1 \| 2` | No | Payment status filter. 1 = Paid, 2 = UnPaid. Omitted = no status filter. |
+| `month` | `number` | No | Month number (1-12). Omitted = no month filter. |
+| `year` | `number` | No | Year. Omitted = no year filter. |
+| `page` | `number` | No | Page number (default 1) |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    Employee?: string | number | null,
+    Status?: string | number | null,
+    Store?: string | number | null,
+    PayPeriod?: string | number | null,
+    PaySchedule?: string | number | null,
+    WorkingDays?: number | string | null,
+    TotalHoursWorked?: string | number | null,
+    CalculationBase?: string | number | null,
+    HourRate?: string | number | null,
+    Commissions?: string | number | null,
+    Net Pay?: string | number | null
+  }[] | null,
+  paginate?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total_records?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShiftReport
+
+`employees.getShiftReport`
+
+Get worked hours by shift.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.employees.getShiftReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string \| number` | No | Employee ID. Omitted = all employees for the store. |
+| `from_date` | `string` | No | Start of date range. Format: YYYY-MM-DD or Unix timestamp. Default: first day of current month. |
+| `to_date` | `string` | No | End of date range. Format: YYYY-MM-DD or Unix timestamp. Default: today. |
+| `page` | `number` | No | Page number (default 1) |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    Employee?: string | number | null,
+    Store?: string | number | null,
+    Date?: string | number | null,
+    ClockIn?: string | number | null,
+    ClockOut?: string | number | null,
+    BreakHours?: string | number | null,
+    Notes?: string | number | null,
+    WorkingHours?: string | number | null,
+    HourRate?: string | number | null,
+    Pay?: string | number | null
+  }[] | null,
+  total?: {
+    working_hours?: string | number | null,
+    pay?: string | number | null
+  } | null,
+  paginate?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total_records?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`employees.list`
+
+List employees.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.employees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `id \| name \| email` | No | — |
+| `status` | `active \| inactive` | No | — |
+| `keyword` | `string` | No | Partial match on the employee's name or email. |
+| `role_id` | `string \| number` | No | Employees with this role. |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    status?: string | number | null,
+    role?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    store?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    pay_type?: number | string | null,
+    pay_schedule?: number | string | null,
+    hour_rate?: string | number | null,
+    salary?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHourlyRates
+
+`employees.listHourlyRates`
+
+List the hourly rates of an employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.employees.listHourlyRates({ employee_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_column` | `string` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    hour_rate?: string | number | null,
+    created_on?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

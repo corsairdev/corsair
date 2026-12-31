@@ -1,0 +1,61 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub.
+displayName: MailmanAPI
+domain: mailmanapi.com
+category: commerce
+description: "Mail one letter or postcard by USPS in the United States: get the exact price, make a draft that a person checks, approves and pays for on a private page, then follow tracking, delivery and the signed return receipt."
+readmeAuthLine: "Prices and drafts work without credentials. With a MailmanAPI key you can also read each letter by its ID, and test letters are free."
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://mailmanapi.com/account/keys
+    label: Make a key in MailmanAPI
+    steps: "Sign in with an email address and make a test key (mm_test_) or a live key (mm_live_). With a test key nothing is printed, mailed or charged."
+  fields:
+    api_key: { label: MailmanAPI key, needed_for: 'test letters, and reading a letter by its ID alone', placeholder: mm_test_…, example: mm_test_example }
+  without_key: choice
+  check:
+    op: quotes.create
+    args: { product: letter, service: certified_err, pages: 1 }
+overviewNote: |
+  [MailmanAPI](https://mailmanapi.com/developers) prints one letter or postcard at a time and mails it by USPS: First-Class, Certified Mail with or without a return receipt, Priority and Priority Express. It is for the letter a person asks their agent to send, such as a dispute, a cancellation or a notice.
+
+  **A person approves every piece.** `mail.create` makes a free draft and returns `approval_url`. Hand that link to the person exactly as it is. They see every page there, approve and pay, and can still cancel for 30 minutes. Nothing prints before that. The API itself has a `send: true` option that mails from a prepaid balance without a person; this plugin refuses it.
+
+  - **The links are private.** `approval_url`, `mail_url`, `preview_url` and `receipt_url` each open the letter without a sign-in, so give them only to the person it belongs to.
+  - **Test and live keys.** They use the same address. With an `mm_test_` key the whole flow runs and nothing is printed, mailed or charged. `mode` in the replies of `mail.create` and `mail.get` says which one it was.
+  - **Without a key** drafts are real: once the person has paid, the letter is printed. `mail.get` then needs the `token`, which is the value of `t` in `mail_url`. The limits count by IP address, which people on a hosted service share.
+  - **Retries are safe.** `idempotency_key` is required. The same key with the same input returns the same draft.
+  - **Addresses.** Both have to be in the United States. The recipient's is checked with every draft. Show `address_warning` to the person before they approve.
+examples:
+  read:
+    path: quotes.create
+    title: Get the price of a Certified letter
+    args: { product: letter, service: certified_err, pages: 1 }
+  write:
+    path: mail.create
+    title: Draft a Certified letter for a person to approve
+    args:
+      idempotency_key: lease-14-notice-2027-01
+      product: letter
+      service: certified_err
+      from: { name: Sam Rivera, line1: 206 Washington St SW, city: Atlanta, state: GA, zip: '30334' }
+      to: { name: R. Okafor, line1: 700 Poplar St, city: Macon, state: GA, zip: '31201' }
+      document: { text: "Dear R. Okafor,\n\nYour lease at 14 Elm St ends on January 31, 2027. Please return the keys by noon that day.\n\nSam Rivera" }
+apiExamples:
+  mail.create:
+    args:
+      idempotency_key: lease-14-notice-2027-01
+      product: letter
+      service: certified_err
+      from: { name: Sam Rivera, line1: 206 Washington St SW, city: Atlanta, state: GA, zip: '30334' }
+      to: { name: R. Okafor, line1: 700 Poplar St, city: Macon, state: GA, zip: '31201' }
+      document: { text: "Dear R. Okafor,\n\nYour lease at 14 Elm St ends on January 31, 2027. Please return the keys by noon that day.\n\nSam Rivera" }
+      reference: LEASE-14
+  mail.get:
+    args: { id: mp_3dstrhwmkwnrd5pkov5x, token: yqXd4ZN2l01FrWHGTSe1UQjNND4BL4pkb60CQctdQvo }
+  quotes.create:
+    args: { product: letter, service: certified_err, pages: 1 }
+apiNotes:
+  mail.create: 'Free. The reply has the exact price in `total_cents` and the private `approval_url`. A letter takes its content as `text`, `html`, `pdf_url`, `pdf_base64` or `docx_base64`, a postcard as `front` and `back`.'
+  mail.get: 'With an API key leave `token` out: the key that made the piece is enough. `approval_url` is null once the piece is approved, `tracking_number` and `receipt_url` stay null until there is one.'
+  quotes.create: 'For a letter give `pages` or `document`, for a postcard only `options.size`. A draft whose sender is in Georgia adds sales tax, so its total can be higher than the quote.'

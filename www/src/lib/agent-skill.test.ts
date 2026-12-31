@@ -14,8 +14,8 @@ const skill = readFileSync(
 const MCP_TOOLS = new Set([
 	'list_integrations',
 	'get_connect_link',
-	'list_operations',
-	'search',
+	'share_app',
+	'invite_teammate',
 	'run_script',
 	'repo',
 	'get_job',
@@ -66,7 +66,9 @@ describe('public/skill.md', () => {
 		);
 		const unknown = [...named].filter((name) => !MCP_TOOLS.has(name));
 		assert.deepEqual(unknown, []);
-		for (const core of ['search', 'list_operations', 'run_script']) {
+		// `search` left the tool list: it is a function a script calls, written `search()`.
+		assert.equal(skill.includes('`search`'), false);
+		for (const core of ['list_integrations', 'run_script', 'search()']) {
 			assert.ok(skill.includes(`\`${core}\``), core);
 		}
 	});

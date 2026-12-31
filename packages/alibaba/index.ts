@@ -28,7 +28,8 @@ export type AlibabaPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	/**
-	 * API origin. Defaults to https://dashscope-intl.aliyuncs.com. Model Studio
+	 * API origin. Defaults to the shared domain of the key's region: Singapore,
+	 * Beijing, Virginia or Hong Kong. Tokyo and Frankfurt have none. Model Studio
 	 * recommends the workspace domain, https://{WorkspaceId}.{region}.maas.aliyuncs.com
 	 * (a trailing /api/v1 is accepted).
 	 */

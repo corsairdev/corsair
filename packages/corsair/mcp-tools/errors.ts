@@ -27,6 +27,8 @@ export class McpToolAPIError extends Error {
 	/** The JSON-RPC error code, when the server sent one. */
 	readonly code?: string;
 	readonly body: { message: string };
+	/** The change may have been made, so core must not send the call again. */
+	readonly outcomeUnknown: boolean;
 
 	constructor(
 		message: string,
@@ -39,6 +41,7 @@ export class McpToolAPIError extends Error {
 		this.tool = detail.tool;
 		if (detail.code !== undefined) this.code = String(detail.code);
 		this.body = { message };
+		this.outcomeUnknown = detail.kind === 'may_have_run';
 	}
 }
 
@@ -51,20 +54,22 @@ const KINDS: readonly [McpFailure, RegExp][] = [
 	['rate_limited', /\brate.?limit|too many requests|\bthrottl/i],
 	[
 		'plan',
-		/\b(?:upgrade|paid plan|your plan|plan does|subscription|insufficient (?:credits?|funds|balance)|out of credits|quota)\b/i,
+		/\b(?:upgrade|paid plan|your plan|plan does|(?:active|paid|valid|your) subscription|subscription (?:required|expired|does|is (?:required|inactive|not active))|insufficient (?:credits?|funds|balance)|out of credits|quota)\b/i,
 	],
 	[
 		'not_found',
 		/\bnot[ _-]?found\b|\b(?:does not|doesn['’]t) exist\b|\bno such\b|\b(?:could not|couldn['’]t|cannot|can['’]t) find\b|\bno \w+ found\b/i,
 	],
 	[
+		'not_allowed',
+		/\b(?:permissions?|forbidden|unauthori[sz]ed|access denied|no access|do(?:es)? not have access|do(?:es)?n['’]t have\b.{0,20}\baccess)\b/i,
+	],
+	[
 		'bad_input',
 		/\b(?:invalid|validation|unrecogni[sz]ed|malformed|expected|required|must be|missing)\b/i,
 	],
-	[
-		'not_allowed',
-		/\b(?:permission|forbidden|not allowed|not permitted|unauthori[sz]ed|access denied|no access|do(?:es)? not have access|do(?:es)?n['’]t have\b.{0,20}\b(?:access|permission))\b/i,
-	],
+	// After bad_input: "additional properties are not allowed" is about an argument.
+	['not_allowed', /\bnot (?:allowed|permitted)\b/i],
 ];
 
 const SAYS: Record<McpFailure, string> = {

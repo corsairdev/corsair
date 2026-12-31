@@ -1,0 +1,247 @@
+---
+title: "Housecall Pro API: Estimate Options"
+sidebarTitle: "Estimate Options"
+description: "Housecall Pro API reference for Estimate Options: 4 `housecallpro.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Housecall Pro API reference](/plugins/housecallpro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`estimateOptions.approve`
+
+Mark estimate options as approved by the business. Housecall Pro may copy them to a new job, depending on the company settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.estimateOptions.approve({
+	body: {
+		option_ids: ['est_1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  option_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `last_updated_at` | `string \| null` | No | — |
+| `copied_on_approval_to_job_id` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`estimateOptions.create`
+
+Add an option to an estimate. Prices are in cents.
+
+**Risk:** `write`
+
+```ts
+await corsair.housecallpro.api.estimateOptions.create({
+	estimate_id: 'ref_123',
+	body: {
+		name: 'Panel and surge protection',
+		line_items: [{ name: 'Surge protector', quantity: 1, unit_price: 30000 }],
+		tax: { taxable: true, tax_rate: 0.0825, tax_name: 'Sales Tax' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  line_items?: {
+    name: string,
+    description?: string,
+    quantity?: number,
+    unit_price?: number,
+    unit_cost?: number,
+    taxable?: boolean
+  }[],
+  tax?: {
+    taxable: boolean,
+    tax_rate?: number,
+    tax_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `option_number` | `string \| number \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `approval_status` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## decline
+
+`estimateOptions.decline`
+
+Mark estimate options as declined by the business.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.estimateOptions.decline({
+	body: {
+		option_ids: ['est_1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  option_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `last_updated_at` | `string \| null` | No | — |
+| `copied_on_approval_to_job_id` | `string \| null` | No | — |
+
+
+
+---
+
+## schedule
+
+`estimateOptions.schedule`
+
+Set when an estimate option is scheduled. This is the visit, not the date of the estimate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.estimateOptions.schedule({
+	estimate_id: 'ref_123',
+	option_id: 'ref_123',
+	body: {
+		start_time: '2030-04-09T14:00:00Z',
+		end_time: '2030-04-09T15:00:00Z',
+		notify: false,
+		notify_pro: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | — |
+| `option_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_time: string,
+  end_time?: string,
+  arrival_window_in_minutes?: number,
+  notify: boolean,
+  notify_pro: boolean,
+  dispatched_employees?: {
+    employee_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string \| null` | No | — |
+| `assigned_employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assigned_employees full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

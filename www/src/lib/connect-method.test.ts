@@ -57,6 +57,43 @@ describe('connectMethodFor', () => {
 		);
 	});
 
+	it('asks for no key where the app runs without one, and trusts an older Hub that does not say', () => {
+		const body = { oneClick: [], corsairAccount: [] };
+		const hub = readConnectMethods({
+			...body,
+			noKey: ['wikipedia'],
+			keyOptional: ['zotero'],
+		});
+		assert.equal(connectMethodFor('wikipedia', ['api_key'], hub), 'no_key');
+		assert.equal(connectMethodFor('zotero', ['api_key'], hub), 'key_optional');
+		assert.equal(
+			connectMethodFor('wikipedia', ['api_key'], readConnectMethods(body)),
+			'api_key',
+		);
+		for (const said of [
+			connectBadge('no_key', 'Wikipedia'),
+			permissionsAnswer('no_key', 'Wikipedia', ['api_key']),
+		])
+			assert.doesNotMatch(said ?? '', /Needs your own|^Yes/);
+		assert.match(
+			permissionsAnswer('key_optional', 'Zotero', ['api_key']) ?? '',
+			/^Not for public data/,
+		);
+		assert.equal(needsNothingFromVendor('no_key'), true);
+	});
+
+	it('asks for a contact and not for a key where the app only wants to know who calls', () => {
+		assert.equal(connectMethodFor('secedgar', ['api_key'], index), 'contact');
+		for (const said of [
+			connectBadge('contact', 'SEC EDGAR'),
+			connectStep('contact', 'SEC EDGAR'),
+			permissionsAnswer('contact', 'SEC EDGAR', ['api_key']),
+		]) {
+			assert.match(said ?? '', /contact/);
+			assert.doesNotMatch(said ?? '', /Needs your own|^Yes|[Pp]aste/);
+		}
+	});
+
 	it('falls back to what the person must bring', () => {
 		assert.equal(connectMethodFor('kling', ['api_key'], index), 'api_key');
 		// Fitbit's Google sign-in isn't stored in production: the person's own OAuth app.
@@ -74,7 +111,7 @@ describe('connectMethodFor', () => {
 	it('claims nothing when Hub could not be asked', () => {
 		assert.equal(connectMethodFor('garmin', ['oauth_2'], null), null);
 		assert.equal(connectBadge(null, 'Garmin'), null);
-		assert.equal(permissionsAnswer(null, 'Garmin'), null);
+		assert.equal(permissionsAnswer(null, 'Garmin', ['api_key']), null);
 		assert.doesNotMatch(connectStep(null, 'Garmin'), /one click|one-click/i);
 	});
 });
@@ -89,7 +126,7 @@ describe('copy', () => {
 		] as const) {
 			assert.doesNotMatch(connectBadge(m, 'X') ?? '', /one-click sign-in/i, m);
 			assert.doesNotMatch(
-				permissionsAnswer(m, 'X') ?? '',
+				permissionsAnswer(m, 'X', ['api_key']) ?? '',
 				/connecting is one click/i,
 				m,
 			);
@@ -100,13 +137,23 @@ describe('copy', () => {
 		);
 	});
 
+	it('offers the way in a one-click app really has beside its sign-in', () => {
+		const said = (authTypes: Parameters<typeof permissionsAnswer>[2]) =>
+			permissionsAnswer('one_click', 'X', authTypes) ?? '';
+		assert.match(said(['api_key', 'oauth_2']), /your own OAuth app instead/);
+		// PostHog and Perplexity: no own OAuth app to bring.
+		assert.match(said(['api_key']), /your own API key instead/);
+		assert.doesNotMatch(said(['api_key']), /OAuth app/);
+		assert.doesNotMatch(said([]), /instead/);
+	});
+
 	it('tells Corsair-account apps that no vendor account is needed', () => {
 		assert.match(
 			connectBadge('corsair_account', 'ScrapeCreators') ?? '',
 			/No ScrapeCreators account needed/,
 		);
 		assert.match(
-			permissionsAnswer('corsair_account', 'ScrapeCreators') ?? '',
+			permissionsAnswer('corsair_account', 'ScrapeCreators', ['api_key']) ?? '',
 			/^No\./,
 		);
 	});
@@ -115,7 +162,7 @@ describe('copy', () => {
 		assert.match(connectBadge('corsair_account_free', 'Pexels') ?? '', /free/);
 		for (const text of [
 			connectStep('corsair_account_free', 'Pexels'),
-			permissionsAnswer('corsair_account_free', 'Pexels') ?? '',
+			permissionsAnswer('corsair_account_free', 'Pexels', ['api_key']) ?? '',
 		]) {
 			assert.match(text, /no credits/);
 			assert.doesNotMatch(text, /uses Corsair credits/);

@@ -1,0 +1,618 @@
+---
+title: "Convex API: Integrations"
+sidebarTitle: "Integrations"
+description: "Convex API reference for Integrations: 6 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`integrations.create`
+
+Send a deployment's logs or data to Datadog, Axiom, Sentry, PostHog, S3 or a webhook. Needs a paid Convex plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.integrations.create({ subdomain: 'happy-otter-123', integration: { logStreamType: 'webhook', url: 'https://example.com/logs', format: 'json' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `integration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  siteLocation: US1 | US3 | US5 | EU | US1_FED | US2_FED | AP1 | AP2 | UK1,
+  ddApiKey: string,
+  ddTags: string[],
+  service?: string | null,
+  topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null,
+  logStreamType: datadog
+} | {
+  url: string,
+  format: json | jsonl,
+  topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null,
+  logStreamType: webhook
+} | {
+  apiKey: string,
+  datasetName: string,
+  attributes: {
+    key: string,
+    value: string
+  }[],
+  ingestUrl?: string | null,
+  topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null,
+  logStreamType: axiom
+} | {
+  dsn: string,
+  tags?: Record<string, string> | null,
+  logStreamType: sentry
+} | {
+  apiKey: string,
+  host?: string | null,
+  serviceName?: string | null,
+  topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null,
+  logStreamType: postHogLogs
+} | {
+  apiKey: string,
+  host?: string | null,
+  logStreamType: postHogErrorTracking
+} | {
+  bucket: string,
+  region: string,
+  prefix?: string | null,
+  roleArn?: string,
+  selection?: {
+    _other: excluded | included
+  } | null,
+  logStreamType: s3Export
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  hmacSecret: string,
+  logStreamType: webhook
+} | {
+  id: string,
+  logStreamType: datadog
+} | {
+  id: string,
+  logStreamType: axiom
+} | {
+  id: string,
+  logStreamType: sentry
+} | {
+  id: string,
+  logStreamType: postHogLogs
+} | {
+  id: string,
+  logStreamType: postHogErrorTracking
+} | {
+  id: string,
+  roleExternalId: string,
+  logStreamType: s3Export
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`integrations.delete`
+
+Delete an integration
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.integrations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the integration to delete |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`integrations.get`
+
+Get one integration of a deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.integrations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the integration to retrieve |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  status: {
+    type: pending
+  } | {
+    type: restarting
+  } | {
+    reason: string,
+    type: failed
+  } | {
+    type: active
+  } | {
+    type: deleting
+  },
+  siteLocation: string,
+  ddTags: string[],
+  service?: string | null,
+  topics?: string[] | null,
+  logStreamType: datadog
+} | {
+  id: string,
+  status: {
+    type: pending
+  } | {
+    type: restarting
+  } | {
+    reason: string,
+    type: failed
+  } | {
+    type: active
+  } | {
+    type: deleting
+  },
+  url: string,
+  format: string,
+  hmacSecret: string,
+  topics?: string[] | null,
+  logStreamType: webhook
+} | {
+  id: string,
+  status: {
+    type: pending
+  } | {
+    type: restarting
+  } | {
+    reason: string,
+    type: failed
+  } | {
+    type: active
+  } | {
+    type: deleting
+  },
+  datasetName: string,
+  attributes: {
+    key: string,
+    value: string
+  }[],
+  ingestUrl?: string | null,
+  topics?: string[] | null,
+  logStreamType: axiom
+} | {
+  id: string,
+  status: {
+    type: pending
+  } | {
+    type: restarting
+  } | {
+    reason: string,
+    type: failed
+  } | {
+    type: active
+  } | {
+    type: deleting
+  },
+  tags?: Record<string, string> | null,
+  logStreamType: sentry
+} | {
+  id: string,
+  status: {
+    type: pending
+  } | {
+    type: restarting
+  } | {
+    reason: string,
+    type: failed
+  } | {
+    type: active
+  } | {
+    type: deleting
+  },
+  host?: string | null,
+  serviceName?: string | null,
+  topics?: string[] | null,
+  logStreamType: postHogLogs
+} | {
+  id: string,
+  status: {
+    type: pending
+  } | {
+    type: restarting
+  } | {
+    reason: string,
+    type: failed
+  } | {
+    type: active
+  } | {
+    type: deleting
+  },
+  host?: string | null,
+  logStreamType: postHogErrorTracking
+} | {
+  id: string,
+  status: {
+    type: pending
+  } | {
+    type: restarting
+  } | {
+    reason: string,
+    type: failed
+  } | {
+    type: active
+  } | {
+    type: deleting
+  },
+  bucket: string,
+  region: string,
+  prefix?: string | null,
+  roleArn: string,
+  roleExternalId: string,
+  selection: {
+    _other: string
+  },
+  logStreamType: s3Export
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`integrations.list`
+
+List a deployment's log streams, error tracking and S3 export
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.integrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id: string,
+    status: {
+      type: pending
+    } | {
+      type: restarting
+    } | {
+      reason: string,
+      type: failed
+    } | {
+      type: active
+    } | {
+      type: deleting
+    },
+    siteLocation: string,
+    ddTags: string[],
+    service?: string | null,
+    topics?: string[] | null,
+    logStreamType: datadog
+  } | {
+    id: string,
+    status: {
+      type: pending
+    } | {
+      type: restarting
+    } | {
+      reason: string,
+      type: failed
+    } | {
+      type: active
+    } | {
+      type: deleting
+    },
+    url: string,
+    format: string,
+    hmacSecret: string,
+    topics?: string[] | null,
+    logStreamType: webhook
+  } | {
+    id: string,
+    status: {
+      type: pending
+    } | {
+      type: restarting
+    } | {
+      reason: string,
+      type: failed
+    } | {
+      type: active
+    } | {
+      type: deleting
+    },
+    datasetName: string,
+    attributes: {
+      key: string,
+      value: string
+    }[],
+    ingestUrl?: string | null,
+    topics?: string[] | null,
+    logStreamType: axiom
+  } | {
+    id: string,
+    status: {
+      type: pending
+    } | {
+      type: restarting
+    } | {
+      reason: string,
+      type: failed
+    } | {
+      type: active
+    } | {
+      type: deleting
+    },
+    tags?: Record<string, string> | null,
+    logStreamType: sentry
+  } | {
+    id: string,
+    status: {
+      type: pending
+    } | {
+      type: restarting
+    } | {
+      reason: string,
+      type: failed
+    } | {
+      type: active
+    } | {
+      type: deleting
+    },
+    host?: string | null,
+    serviceName?: string | null,
+    topics?: string[] | null,
+    logStreamType: postHogLogs
+  } | {
+    id: string,
+    status: {
+      type: pending
+    } | {
+      type: restarting
+    } | {
+      reason: string,
+      type: failed
+    } | {
+      type: active
+    } | {
+      type: deleting
+    },
+    host?: string | null,
+    logStreamType: postHogErrorTracking
+  } | {
+    id: string,
+    status: {
+      type: pending
+    } | {
+      type: restarting
+    } | {
+      reason: string,
+      type: failed
+    } | {
+      type: active
+    } | {
+      type: deleting
+    },
+    bucket: string,
+    region: string,
+    prefix?: string | null,
+    roleArn: string,
+    roleExternalId: string,
+    selection: {
+      _other: string
+    },
+    logStreamType: s3Export
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rotateWebhookSecret
+
+`integrations.rotateWebhookSecret`
+
+Replace a webhook integration's signing secret. The old secret stops working
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.integrations.rotateWebhookSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the webhook integration for which to rotate the secret |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hmacSecret` | `string` | Yes | — |
+| `logStreamType` | `webhook` | Yes | — |
+
+
+
+---
+
+## update
+
+`integrations.update`
+
+Change an integration. A field you leave out stays as it is
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.integrations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the integration to update |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `integration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  siteLocation?: US1 | US3 | US5 | EU | US1_FED | US2_FED | AP1 | AP2 | UK1 | null,
+  ddApiKey?: string | null,
+  ddTags?: string[] | null,
+  service?: string | null,
+  topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null,
+  logStreamType: datadog
+} | {
+  url?: string | null,
+  format?: json | jsonl | null,
+  topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null,
+  logStreamType: webhook
+} | {
+  apiKey?: string | null,
+  datasetName?: string | null,
+  attributes?: {
+    key: string,
+    value: string
+  }[] | null,
+  ingestUrl?: string | null,
+  topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null,
+  logStreamType: axiom
+} | {
+  dsn?: string | null,
+  tags?: Record<string, string> | null,
+  logStreamType: sentry
+} | {
+  apiKey?: string | null,
+  host?: string | null,
+  serviceName?: string | null,
+  topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null,
+  logStreamType: postHogLogs
+} | {
+  apiKey?: string | null,
+  host?: string | null,
+  logStreamType: postHogErrorTracking
+} | {
+  roleArn?: string | null,
+  selection?: {
+    _other: excluded | included
+  } | null,
+  logStreamType: s3Export
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

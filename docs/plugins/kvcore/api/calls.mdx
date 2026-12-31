@@ -1,0 +1,269 @@
+---
+title: "BoldTrail (kvCORE) API: Calls"
+sidebarTitle: "Calls"
+description: "BoldTrail (kvCORE) API reference for Calls: 5 `kvcore.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BoldTrail (kvCORE) API reference](/plugins/kvcore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calls.get`
+
+Read one call with a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.calls.get({ contact_id: '123', action_id: '456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `action_id` | `number \| string` | Yes | ID of the action to get. |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `action_owner_user_id` | `number \| string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `result` | `number \| string \| null` | No | — |
+| `recording_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`calls.list`
+
+List the calls with a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.calls.list({ contact_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_id?: number | string | null,
+  date?: string | null,
+  action_owner_user_id?: number | string | null,
+  direction?: string | null,
+  result?: number | string | null,
+  recording_url?: string | null,
+  notes?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## log
+
+`calls.log`
+
+Record a call that took place with a contact. It does not call anybody. An inbound call, or an outbound one with result 3, can move a new contact to the status Active, and a new status can start a campaign that texts or emails them. calls.logUnanswered records a call that nobody took.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.calls.log({
+	contact_id: '123',
+	body: { direction: 'outbound', result: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `body` | `object` | Yes | — |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string,
+  direction: outbound | inbound,
+  result: number,
+  recording_url?: string,
+  action_owner_user_id?: number | string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `action_owner_user_id` | `number \| string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `result` | `number \| string \| null` | No | — |
+| `recording_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+
+
+---
+
+## logUnanswered
+
+`calls.logUnanswered`
+
+Record an outbound call that did not reach the contact. It does not call anybody. calls.log records all other calls.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.calls.logUnanswered({
+	contact_id: '123',
+	body: { result: 2, notes: 'No answer, try again on Friday' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `body` | `object` | Yes | — |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string,
+  result: 1 | 2,
+  recording_url?: string,
+  action_owner_user_id?: number | string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `action_owner_user_id` | `number \| string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `result` | `number \| string \| null` | No | — |
+| `recording_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`calls.update`
+
+Change a recorded call. Send its date, direction and result too: BoldTrail puts the current time, outbound and contacted in when they are left out. An inbound call, or an outbound one with result 3, can move a new contact to the status Active, and a new status can start a campaign that texts or emails them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.calls.update({
+	contact_id: '123',
+	action_id: '456',
+	body: { date: '2022-08-22 08:50:22', direction: 'outbound', result: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `action_id` | `number \| string` | Yes | ID of the action to update. |
+| `body` | `object` | Yes | — |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date: string,
+  direction: outbound | inbound,
+  result: number,
+  recording_url?: string,
+  action_owner_user_id?: number | string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `action_owner_user_id` | `number \| string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `result` | `number \| string \| null` | No | — |
+| `recording_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+
+
+---
+

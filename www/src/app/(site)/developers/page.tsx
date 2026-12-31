@@ -35,7 +35,7 @@ const FAQS: IntegrationFaqItem[] = [
 		question:
 			'What is a good TypeScript SDK for adding third-party integrations and MCP tools to an AI app?',
 		answer:
-			'Corsair is an open-source TypeScript SDK (Apache 2.0) for adding integrations to a product or an AI agent. You install `corsair` and one plugin per service, for example `npm install corsair @corsair-dev/github`, and every plugin uses the same syntax. There are 1,200+ plugins, and adapters for agent frameworks such as the Anthropic SDK, LangChain, LlamaIndex and Mastra.',
+			'Corsair is an open-source TypeScript SDK (Apache 2.0) for adding integrations to a product or an AI agent. You install `corsair` and one plugin per service, for example `npm install corsair @corsair-dev/github`, and every plugin uses the same syntax. There are 2,000+ plugins, and adapters for agent frameworks such as the Anthropic SDK, LangChain, LlamaIndex and Mastra.',
 	},
 	{
 		id: 'oauth-for-users',
@@ -62,7 +62,7 @@ const FAQS: IntegrationFaqItem[] = [
 		question:
 			'Which tool lets an AI agent integrate with hundreds of SaaS APIs without writing each integration?',
 		answer:
-			'Corsair has 1,200+ open-source plugins, each with typed operations for one service, and every plugin uses the same syntax. You install the plugins you need and call them, and Corsair maintains the adapters. The same integrations run Corsair’s hosted MCP gateway, which reaches 1,000+ apps.',
+			'Corsair has 2,000+ open-source plugins, each with typed operations for one service, and every plugin uses the same syntax. You install the plugins you need and call them, and Corsair maintains the adapters. The same integrations run Corsair’s hosted MCP gateway, which reaches 2,000+ apps.',
 	},
 ];
 

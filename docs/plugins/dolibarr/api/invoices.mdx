@@ -1,0 +1,791 @@
+---
+title: "Dolibarr API: Invoices"
+sidebarTitle: "Invoices"
+description: "Dolibarr API reference for Invoices: 15 `dolibarr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLine
+
+`invoices.addLine`
+
+Adds a line to an invoice. Only a draft can get one.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.invoices.addLine({
+	id: 999000007,
+	qty: 2,
+	subprice: 120,
+	tva_tx: 19,
+	desc: 'Office chair, black',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+| `fk_product` | `number` | No | Id of the product, from products.list. Its price and VAT are not taken over, so give them too |
+| `desc` | `string` | No | Text of the line. HTML, or plain text |
+| `qty` | `number` | Yes | Quantity |
+| `subprice` | `number` | Yes | Price of one without tax, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr |
+| `tva_tx` | `number` | Yes | VAT rate in percent |
+| `remise_percent` | `number` | No | Discount in percent |
+| `product_type` | `0 \| 1` | No | For a line without a product: 0 goods, 1 service. Left out, 0 |
+| `date_start` | `string` | No | First day or time of a service |
+| `date_end` | `string` | No | Last day or time of a service |
+| `fk_unit` | `number` | No | Id of the unit, from setup.listDictionary with units |
+| `pa_ht` | `number` | No | What one costs you, for the margin, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## addPayment
+
+`invoices.addPayment`
+
+Books a payment that came in for a validated invoice, also on the bank account. For a credit note it books money that goes back. No money moves. If an answer got lost, look at invoices.listPayments first, because a second part is booked again. Your Dolibarr can email people about it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.invoices.addPayment({
+	id: 999000012,
+	date: '2027-01-20',
+	paymentid: 2,
+	accountid: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Id of the invoice, from invoices.list |
+| `date` | `string` | Yes | Day of the payment |
+| `paymentid` | `number` | Yes | Id of the payment method, from setup.listDictionary with payment_types |
+| `amount` | `number` | No | Amount with tax, in the main currency of your Dolibarr. Left out, all that is left to pay |
+| `close` | `boolean` | No | true marks the invoice as paid when nothing is left to pay. Left out, true |
+| `accountid` | `number` | Yes | Id of the bank account the money came in on, from bankAccounts.list |
+| `num_payment` | `string` | No | Number of the transfer or cheque |
+| `comment` | `string` | No | Remark |
+| `chqemetteur` | `string` | No | Who wrote the cheque. Needed when paying by cheque |
+| `chqbank` | `string` | No | Bank of the cheque |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Adds a customer invoice. It starts as a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.invoices.create({ socid: 999000012, date: '2027-01-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `socid` | `number` | Yes | Id of the third party, which is a customer or supplier, from thirdparties.list |
+| `date` | `string` | Yes | Day of the invoice |
+| `type` | `0 \| 3` | No | 0 standard, 3 deposit. Left out, 0 |
+| `date_lim_reglement` | `string` | No | Day it is due. Left out, Dolibarr works it out from the payment terms |
+| `date_pointoftax` | `string` | No | Day of the supply, for the tax. invoices.get does not show it |
+| `ref_client` | `string` | No | The customer's reference |
+| `fk_project` | `number` | No | Id of the project, from projects.list |
+| `cond_reglement_id` | `number` | No | Id of the payment terms, from setup.listDictionary with payment_terms |
+| `mode_reglement_id` | `number` | No | Id of the payment method, from setup.listDictionary with payment_types |
+| `fk_account` | `number` | No | Id of the bank account the customer pays to, from bankAccounts.list |
+| `note_public` | `string` | No | Note that can stand on the document |
+| `note_private` | `string` | No | Note for colleagues only |
+| `ref_ext` | `string` | No | Reference in another system |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `lines` | `object[]` | No | Lines. More can be added later |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  fk_product?: number,
+  desc?: string,
+  qty: number,
+  subprice: number,
+  tva_tx: number,
+  remise_percent?: number,
+  product_type?: 0 | 1,
+  date_start?: string,
+  date_end?: string,
+  fk_unit?: number,
+  pa_ht?: number,
+  array_options?: Record<string, string | number | boolean | null>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createFromOrder
+
+`invoices.createFromOrder`
+
+Makes a draft invoice from a validated order, with its lines. Dolibarr makes another one each time, so look for one first, also when an answer got lost.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.invoices.createFromOrder({ orderid: 999000005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderid` | `number \| string` | Yes | Id of the order, from orders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Deletes a customer invoice for good. Dolibarr only deletes drafts and, if set up so, the last invoice. Stock that moved when it was validated does not come back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.invoices.delete({ id: 999000007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## deleteLine
+
+`invoices.deleteLine`
+
+Deletes a line of an invoice for good. Only a draft can be changed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.invoices.deleteLine({ id: 999000007, lineid: 999000005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from invoices.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Gives one customer invoice with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.invoices.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ref` | `string \| number \| null` | No | — |
+| `ref_ext` | `string \| number \| null` | No | — |
+| `socid` | `string \| number \| null` | No | — |
+| `ref_client` | `string \| number \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `fk_project` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `paye` | `boolean \| number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_lim_reglement` | `string \| number \| null` | No | — |
+| `total_ht` | `number \| string \| null` | No | — |
+| `total_tva` | `number \| string \| null` | No | — |
+| `total_ttc` | `number \| string \| null` | No | — |
+| `multicurrency_code` | `string \| number \| null` | No | — |
+| `multicurrency_total_ht` | `number \| string \| null` | No | — |
+| `multicurrency_total_tva` | `number \| string \| null` | No | — |
+| `multicurrency_total_ttc` | `number \| string \| null` | No | — |
+| `totalpaid` | `number \| string \| null` | No | — |
+| `remaintopay` | `number \| string \| null` | No | — |
+| `cond_reglement_id` | `string \| number \| null` | No | — |
+| `mode_reglement_id` | `string \| number \| null` | No | — |
+| `fk_account` | `string \| number \| null` | No | — |
+| `close_code` | `string \| number \| null` | No | — |
+| `close_note` | `string \| number \| null` | No | — |
+| `note_public` | `string \| number \| null` | No | — |
+| `note_private` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_modification` | `string \| number \| null` | No | — |
+| `fk_user_author` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: string | number | null,
+  fk_product?: string | number | null,
+  product_ref?: string | number | null,
+  product_label?: string | number | null,
+  label?: string | number | null,
+  desc?: string | number | null,
+  qty?: number | string | null,
+  subprice?: number | string | null,
+  tva_tx?: number | string | null,
+  remise_percent?: number | string | null,
+  total_ht?: number | string | null,
+  total_tva?: number | string | null,
+  total_ttc?: number | string | null,
+  product_type?: number | string | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  fk_unit?: string | number | null,
+  pa_ht?: number | string | null,
+  rang?: number | string | null,
+  array_options?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Lists the customer invoices. invoices.get also gives the lines. Gives 100 at a time unless limit says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 closed, 3 abandoned. paye: paid. type: 0 standard, 1 replacement, 2 credit note, 3 deposit, 5 progress invoice |
+| `sort` | `id \| ref \| ref_ext \| socid \| ref_client \| type \| fk_project \| status \| paye \| date \| date_lim_reglement \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| multicurrency_total_ht \| multicurrency_total_tva \| multicurrency_total_ttc \| cond_reglement_id \| mode_reglement_id \| fk_account \| close_code \| note_public \| note_private \| date_creation \| date_modification \| fk_user_author` | No | Field to sort by |
+| `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+| `page` | `number` | No | Page. The first one is 0 |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: id | ref | ref_ext | socid | ref_client | type | fk_project | status | paye | date | date_lim_reglement | total_ht | total_tva | total_ttc | multicurrency_code | multicurrency_total_ht | multicurrency_total_tva | multicurrency_total_ttc | cond_reglement_id | mode_reglement_id | fk_account | close_code | note_public | note_private | date_creation | date_modification | fk_user_author,
+  op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
+  value?: string | number | boolean | (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  ref?: string | number | null,
+  ref_ext?: string | number | null,
+  socid?: string | number | null,
+  ref_client?: string | number | null,
+  type?: number | string | null,
+  fk_project?: string | number | null,
+  status?: number | string | null,
+  paye?: boolean | number | string | null,
+  date?: string | number | null,
+  date_lim_reglement?: string | number | null,
+  total_ht?: number | string | null,
+  total_tva?: number | string | null,
+  total_ttc?: number | string | null,
+  multicurrency_code?: string | number | null,
+  multicurrency_total_ht?: number | string | null,
+  multicurrency_total_tva?: number | string | null,
+  multicurrency_total_ttc?: number | string | null,
+  totalpaid?: number | string | null,
+  remaintopay?: number | string | null,
+  cond_reglement_id?: string | number | null,
+  mode_reglement_id?: string | number | null,
+  fk_account?: string | number | null,
+  close_code?: string | number | null,
+  close_note?: string | number | null,
+  note_public?: string | number | null,
+  note_private?: string | number | null,
+  date_creation?: string | number | null,
+  date_modification?: string | number | null,
+  fk_user_author?: string | number | null,
+  array_options?: Record<string, JsonValue> | null,
+  lines?: {
+    id?: string | number | null,
+    fk_product?: string | number | null,
+    product_ref?: string | number | null,
+    product_label?: string | number | null,
+    label?: string | number | null,
+    desc?: string | number | null,
+    qty?: number | string | null,
+    subprice?: number | string | null,
+    tva_tx?: number | string | null,
+    remise_percent?: number | string | null,
+    total_ht?: number | string | null,
+    total_tva?: number | string | null,
+    total_ttc?: number | string | null,
+    product_type?: number | string | null,
+    date_start?: string | number | null,
+    date_end?: string | number | null,
+    fk_unit?: string | number | null,
+    pa_ht?: number | string | null,
+    rang?: number | string | null,
+    array_options?: Record<string, JsonValue> | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`invoices.listPayments`
+
+Lists the payments of a customer invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.invoices.listPayments({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ref?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  date?: string | number | null,
+  num?: string | number | null,
+  fk_bank_line?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPaid
+
+`invoices.markPaid`
+
+Marks a validated invoice as paid. No payment is recorded. With money still open it is refused, unless close_code says why it is closed all the same. If your Dolibarr is set up so, its order is marked as invoiced. Your Dolibarr can email people about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.invoices.markPaid({ id: 999000007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+| `close_code` | `discount_vat \| badcustomer \| abandon` | No | Why it is closed without the full amount: discount_vat an early payment discount, badcustomer the customer does not pay, abandon for another reason |
+| `close_note` | `string` | No | Remark on that |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## markUnpaid
+
+`invoices.markUnpaid`
+
+Marks a paid or abandoned invoice as unpaid again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.invoices.markUnpaid({ id: 999000007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setToDraft
+
+`invoices.setToDraft`
+
+Makes a validated invoice a draft again, if your Dolibarr allows it. If your Dolibarr is set up so, stock moves at this step.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.invoices.setToDraft({ id: 999000007, idwarehouse: 999000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+| `idwarehouse` | `number \| null` | Yes | Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Changes a customer invoice. Fields left out stay. After it is validated only the notes, ref_ext and custom fields can change. New payment terms set a new due date.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.invoices.update({ id: 999000007, date: '2027-01-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+| `date` | `string` | No | Day of the invoice |
+| `date_lim_reglement` | `string` | No | Day it is due. Left out, it stays, unless the payment terms change |
+| `date_pointoftax` | `string \| null` | No | Day of the supply, for the tax. invoices.get does not show it. null empties it |
+| `ref_client` | `string` | No | The customer's reference |
+| `fk_project` | `number` | No | Id of the project, from projects.list |
+| `cond_reglement_id` | `number` | No | Id of the payment terms, from setup.listDictionary with payment_terms |
+| `mode_reglement_id` | `number \| null` | No | Id of the payment method, from setup.listDictionary with payment_types. null empties it |
+| `fk_account` | `number` | No | Id of the bank account the customer pays to, from bankAccounts.list |
+| `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
+| `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
+| `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ref` | `string \| number \| null` | No | — |
+| `ref_ext` | `string \| number \| null` | No | — |
+| `socid` | `string \| number \| null` | No | — |
+| `ref_client` | `string \| number \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `fk_project` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `paye` | `boolean \| number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_lim_reglement` | `string \| number \| null` | No | — |
+| `total_ht` | `number \| string \| null` | No | — |
+| `total_tva` | `number \| string \| null` | No | — |
+| `total_ttc` | `number \| string \| null` | No | — |
+| `multicurrency_code` | `string \| number \| null` | No | — |
+| `multicurrency_total_ht` | `number \| string \| null` | No | — |
+| `multicurrency_total_tva` | `number \| string \| null` | No | — |
+| `multicurrency_total_ttc` | `number \| string \| null` | No | — |
+| `totalpaid` | `number \| string \| null` | No | — |
+| `remaintopay` | `number \| string \| null` | No | — |
+| `cond_reglement_id` | `string \| number \| null` | No | — |
+| `mode_reglement_id` | `string \| number \| null` | No | — |
+| `fk_account` | `string \| number \| null` | No | — |
+| `close_code` | `string \| number \| null` | No | — |
+| `close_note` | `string \| number \| null` | No | — |
+| `note_public` | `string \| number \| null` | No | — |
+| `note_private` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_modification` | `string \| number \| null` | No | — |
+| `fk_user_author` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: string | number | null,
+  fk_product?: string | number | null,
+  product_ref?: string | number | null,
+  product_label?: string | number | null,
+  label?: string | number | null,
+  desc?: string | number | null,
+  qty?: number | string | null,
+  subprice?: number | string | null,
+  tva_tx?: number | string | null,
+  remise_percent?: number | string | null,
+  total_ht?: number | string | null,
+  total_tva?: number | string | null,
+  total_ttc?: number | string | null,
+  product_type?: number | string | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  fk_unit?: string | number | null,
+  pa_ht?: number | string | null,
+  rang?: number | string | null,
+  array_options?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLine
+
+`invoices.updateLine`
+
+Changes a line of an invoice. Fields left out stay. Only a draft can be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.invoices.updateLine({ id: 999000007, lineid: 999000005, desc: 'Office chair, black' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from invoices.get |
+| `desc` | `string` | No | Text of the line. HTML, or plain text |
+| `qty` | `number` | No | Quantity |
+| `subprice` | `number` | No | Price of one without tax, in the main currency of your Dolibarr |
+| `tva_tx` | `number` | No | VAT rate in percent |
+| `remise_percent` | `number` | No | Discount in percent |
+| `date_start` | `string \| null` | No | First day or time of a service. null empties it |
+| `date_end` | `string \| null` | No | Last day or time of a service. null empties it |
+| `fk_unit` | `number \| null` | No | Id of the unit, from setup.listDictionary with units. null empties it |
+| `pa_ht` | `number` | No | What one costs you, for the margin, in the main currency of your Dolibarr |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## validate
+
+`invoices.validate`
+
+Makes a draft invoice final and gives it its number. In many countries it may not be changed after that. If your Dolibarr is set up so, its proposal, order or shipment is marked as invoiced. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.invoices.validate({ id: 999000007, idwarehouse: 999000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from invoices.list |
+| `idwarehouse` | `number \| null` | Yes | Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+

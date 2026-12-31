@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePushbulletRequest } from '../client';
 import type { PushbulletEndpoints } from '../index';
+import { callPushbullet } from './call';
 import type { PushbulletEndpointOutputs } from './types';
 import {
 	PushbulletEndpointInputSchemas,
@@ -33,9 +33,9 @@ export const register: PushbulletEndpoints['devicesRegister'] = async (
 	input,
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.devicesRegister.parse(input);
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['devicesRegister']
-	>('devices', ctx.key, {
+	>(ctx, 'devices', {
 		method: 'POST',
 		body: { ...parsed },
 		schema: PushbulletEndpointOutputSchemas.devicesRegister,
@@ -53,13 +53,15 @@ export const register: PushbulletEndpoints['devicesRegister'] = async (
 
 export const list: PushbulletEndpoints['devicesList'] = async (ctx, input) => {
 	const parsed = PushbulletEndpointInputSchemas.devicesList.parse(input);
-	const result = await makePushbulletRequest<
-		PushbulletEndpointOutputs['devicesList']
-	>('devices', ctx.key, {
-		method: 'GET',
-		query: parsed,
-		schema: PushbulletEndpointOutputSchemas.devicesList,
-	});
+	const result = await callPushbullet<PushbulletEndpointOutputs['devicesList']>(
+		ctx,
+		'devices',
+		{
+			method: 'GET',
+			query: parsed,
+			schema: PushbulletEndpointOutputSchemas.devicesList,
+		},
+	);
 
 	await logEventFromContext(
 		ctx,
@@ -76,9 +78,9 @@ export const update: PushbulletEndpoints['devicesUpdate'] = async (
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.devicesUpdate.parse(input);
 	const { iden, ...body } = parsed;
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['devicesUpdate']
-	>(`devices/${encodeURIComponent(iden)}`, ctx.key, {
+	>(ctx, `devices/${encodeURIComponent(iden)}`, {
 		method: 'POST',
 		body,
 		schema: PushbulletEndpointOutputSchemas.devicesUpdate,
@@ -99,9 +101,9 @@ export const remove: PushbulletEndpoints['devicesDelete'] = async (
 	input,
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.devicesDelete.parse(input);
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['devicesDelete']
-	>(`devices/${encodeURIComponent(parsed.iden)}`, ctx.key, {
+	>(ctx, `devices/${encodeURIComponent(parsed.iden)}`, {
 		method: 'DELETE',
 		schema: PushbulletEndpointOutputSchemas.devicesDelete,
 	});

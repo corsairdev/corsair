@@ -1,0 +1,315 @@
+---
+title: "EngageBay API: Events"
+sidebarTitle: "Events"
+description: "EngageBay API reference for Events: 4 `engagebay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [EngageBay API reference](/plugins/engagebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Add an event to the calendar of a user. Times go in seconds here, although the lists show milliseconds. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders. Automations of the account can start on this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.events.create({
+	body: {
+		name: 'Kick-off with Jane',
+		start_time: 1800453600,
+		end_time: 1800457200,
+		owner_id: 5676618345349120,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  start_time: number | string,
+  end_time: number | string,
+  owner_id: number | string,
+  contact_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `start_time` | `number \| string \| null` | No | — |
+| `end_time` | `number \| string \| null` | No | — |
+| `user_data` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_time_zone` | `string \| null` | No | — |
+| `subscriber_id` | `number \| string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `contact_ids` | `(number \| string)[] \| null` | No | — |
+| `company_ids` | `JsonValue[] \| null` | No | — |
+| `deal_ids` | `JsonValue[] \| null` | No | — |
+| `event_ids` | `JsonValue[] \| null` | No | — |
+| `subscribers` | `JsonValue[] \| null` | No | — |
+| `companies` | `JsonValue[] \| null` | No | — |
+| `deals` | `JsonValue[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List the calendar events between two times. All times here are in milliseconds. created_time is in seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.events.list({ start_time: 1542220200000, end_time: 1542824999999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number \| string` | Yes | — |
+| `end_time` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  owner_id?: number | string | null,
+  created_time?: number | string | null,
+  start_time?: number | string | null,
+  end_time?: number | string | null,
+  user_data?: string | null,
+  color?: string | null,
+  name?: string | null,
+  user_time_zone?: string | null,
+  subscriber_id?: number | string | null,
+  source_type?: string | null,
+  contact_ids?: (number | string)[] | null,
+  company_ids?: JsonValue[] | null,
+  deal_ids?: JsonValue[] | null,
+  event_ids?: JsonValue[] | null,
+  subscribers?: JsonValue[] | null,
+  companies?: JsonValue[] | null,
+  deals?: JsonValue[] | null,
+  owner?: {
+    id?: number | string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  entiy_group_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForContact
+
+`events.listForContact`
+
+List the calendar events of a contact, by date. Times are in milliseconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.events.listForContact({ contactId: 5134228568145920 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  owner_id?: number | string | null,
+  created_time?: number | string | null,
+  start_time?: number | string | null,
+  end_time?: number | string | null,
+  user_data?: string | null,
+  color?: string | null,
+  name?: string | null,
+  user_time_zone?: string | null,
+  subscriber_id?: number | string | null,
+  source_type?: string | null,
+  contact_ids?: (number | string)[] | null,
+  company_ids?: JsonValue[] | null,
+  deal_ids?: JsonValue[] | null,
+  event_ids?: JsonValue[] | null,
+  subscribers?: JsonValue[] | null,
+  companies?: JsonValue[] | null,
+  deals?: JsonValue[] | null,
+  owner?: {
+    id?: number | string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  entiy_group_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`events.update`
+
+Change a calendar event. EngageBay does not say if fields you leave out are kept, and there is no call to read one event. So take the event from events.list and send back every field of it that this call takes: name, owner_id, source_type, created_time, contact_ids, company_ids, deal_ids, event_ids, subscriber_id, color, user_data and user_time_zone. Divide start_time and end_time by 1000 and round down. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.events.update({
+	body: {
+		id: 5270109991993344,
+		name: 'Kick-off with Jane',
+		start_time: 1800457200,
+		end_time: 1800460800,
+		owner_id: 5676618345349120,
+		source_type: 'API',
+		created_time: 1798761600,
+		contact_ids: [5134228568145920],
+		company_ids: [],
+		deal_ids: [],
+		subscriber_id: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  start_time: number | string,
+  end_time: number | string,
+  owner_id: number | string,
+  source_type: string,
+  created_time: number | string,
+  contact_ids: (number | string)[],
+  company_ids: (number | string)[],
+  deal_ids: (number | string)[],
+  event_ids?: (number | string)[],
+  subscriber_id: number | string | null,
+  color?: string,
+  user_data?: string,
+  user_time_zone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `start_time` | `number \| string \| null` | No | — |
+| `end_time` | `number \| string \| null` | No | — |
+| `user_data` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_time_zone` | `string \| null` | No | — |
+| `subscriber_id` | `number \| string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `contact_ids` | `(number \| string)[] \| null` | No | — |
+| `company_ids` | `JsonValue[] \| null` | No | — |
+| `deal_ids` | `JsonValue[] \| null` | No | — |
+| `event_ids` | `JsonValue[] \| null` | No | — |
+| `subscribers` | `JsonValue[] \| null` | No | — |
+| `companies` | `JsonValue[] \| null` | No | — |
+| `deals` | `JsonValue[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

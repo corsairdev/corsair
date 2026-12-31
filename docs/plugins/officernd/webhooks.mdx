@@ -1,0 +1,118 @@
+---
+title: "OfficeRnD Flex webhooks"
+sidebarTitle: "Webhooks"
+description: "OfficeRnD Flex incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The OfficeRnD Flex plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/officernd/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `allocation`
+  - [`created`](/plugins/officernd/webhooks/allocation#created) (`allocation.created`)
+  - [`deleted`](/plugins/officernd/webhooks/allocation#deleted) (`allocation.deleted`)
+- `booking`
+  - [`changed`](/plugins/officernd/webhooks/booking#changed) (`booking.changed`)
+  - [`created`](/plugins/officernd/webhooks/booking#created) (`booking.created`)
+  - [`deleted`](/plugins/officernd/webhooks/booking#deleted) (`booking.deleted`)
+- `charge`
+  - [`changed`](/plugins/officernd/webhooks/charge#changed) (`charge.changed`)
+  - [`created`](/plugins/officernd/webhooks/charge#created) (`charge.created`)
+  - [`deleted`](/plugins/officernd/webhooks/charge#deleted) (`charge.deleted`)
+- `company`
+  - [`changed`](/plugins/officernd/webhooks/company#changed) (`company.changed`)
+  - [`created`](/plugins/officernd/webhooks/company#created) (`company.created`)
+  - [`deleted`](/plugins/officernd/webhooks/company#deleted) (`company.deleted`)
+- `contract`
+  - [`changed`](/plugins/officernd/webhooks/contract#changed) (`contract.changed`)
+  - [`created`](/plugins/officernd/webhooks/contract#created) (`contract.created`)
+  - [`deleted`](/plugins/officernd/webhooks/contract#deleted) (`contract.deleted`)
+- `dayPass`
+  - [`changed`](/plugins/officernd/webhooks/day-pass#changed) (`dayPass.changed`)
+  - [`created`](/plugins/officernd/webhooks/day-pass#created) (`dayPass.created`)
+- `fee`
+  - [`changed`](/plugins/officernd/webhooks/fee#changed) (`fee.changed`)
+  - [`created`](/plugins/officernd/webhooks/fee#created) (`fee.created`)
+  - [`deleted`](/plugins/officernd/webhooks/fee#deleted) (`fee.deleted`)
+- `integration`
+  - [`removed`](/plugins/officernd/webhooks/integration#removed) (`integration.removed`)
+- `invoice`
+  - [`changed`](/plugins/officernd/webhooks/invoice#changed) (`invoice.changed`)
+  - [`created`](/plugins/officernd/webhooks/invoice#created) (`invoice.created`)
+  - [`deleted`](/plugins/officernd/webhooks/invoice#deleted) (`invoice.deleted`)
+- `member`
+  - [`changed`](/plugins/officernd/webhooks/member#changed) (`member.changed`)
+  - [`created`](/plugins/officernd/webhooks/member#created) (`member.created`)
+  - [`deleted`](/plugins/officernd/webhooks/member#deleted) (`member.deleted`)
+- `membership`
+  - [`changed`](/plugins/officernd/webhooks/membership#changed) (`membership.changed`)
+  - [`created`](/plugins/officernd/webhooks/membership#created) (`membership.created`)
+  - [`deleted`](/plugins/officernd/webhooks/membership#deleted) (`membership.deleted`)
+- `occupancySlot`
+  - [`created`](/plugins/officernd/webhooks/occupancy-slot#created) (`occupancySlot.created`)
+  - [`deleted`](/plugins/officernd/webhooks/occupancy-slot#deleted) (`occupancySlot.deleted`)
+- `paymentDetails`
+  - [`companyAdded`](/plugins/officernd/webhooks/payment-details#company-added) (`paymentDetails.companyAdded`)
+  - [`companyRemoved`](/plugins/officernd/webhooks/payment-details#company-removed) (`paymentDetails.companyRemoved`)
+  - [`memberAdded`](/plugins/officernd/webhooks/payment-details#member-added) (`paymentDetails.memberAdded`)
+  - [`memberRemoved`](/plugins/officernd/webhooks/payment-details#member-removed) (`paymentDetails.memberRemoved`)
+- `proposal`
+  - [`created`](/plugins/officernd/webhooks/proposal#created) (`proposal.created`)
+- `ticket`
+  - [`changed`](/plugins/officernd/webhooks/ticket#changed) (`ticket.changed`)
+  - [`created`](/plugins/officernd/webhooks/ticket#created) (`ticket.created`)
+  - [`deleted`](/plugins/officernd/webhooks/ticket#deleted) (`ticket.deleted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+OfficeRnD Flex has 39 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Allocation | 2 | [Allocation](/plugins/officernd/webhooks/allocation) |
+| Booking | 3 | [Booking](/plugins/officernd/webhooks/booking) |
+| Charge | 3 | [Charge](/plugins/officernd/webhooks/charge) |
+| Company | 3 | [Company](/plugins/officernd/webhooks/company) |
+| Contract | 3 | [Contract](/plugins/officernd/webhooks/contract) |
+| Day Pass | 2 | [Day Pass](/plugins/officernd/webhooks/day-pass) |
+| Fee | 3 | [Fee](/plugins/officernd/webhooks/fee) |
+| Integration | 1 | [Integration](/plugins/officernd/webhooks/integration) |
+| Invoice | 3 | [Invoice](/plugins/officernd/webhooks/invoice) |
+| Member | 3 | [Member](/plugins/officernd/webhooks/member) |
+| Membership | 3 | [Membership](/plugins/officernd/webhooks/membership) |
+| Occupancy Slot | 2 | [Occupancy Slot](/plugins/officernd/webhooks/occupancy-slot) |
+| Payment Details | 4 | [Payment Details](/plugins/officernd/webhooks/payment-details) |
+| Proposal | 1 | [Proposal](/plugins/officernd/webhooks/proposal) |
+| Ticket | 3 | [Ticket](/plugins/officernd/webhooks/ticket) |

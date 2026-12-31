@@ -1,0 +1,123 @@
+---
+title: "Perplexity API: Decisions"
+sidebarTitle: "Decisions"
+description: "Perplexity API reference for Decisions: 1 `perplexityai.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Perplexity API reference](/plugins/perplexityai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`decisions.create`
+
+Ask named questions about a text, page or image (state) and get a typed answer with a probability for each: yes or no, one of several choices, a score, or where something is. Each question needs instructions or criteria. Use model pplx-decider-latest. mode web_grounding also searches the web, $0.001 per question. Otherwise billed per input token.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.decisions.create({
+	model: 'pplx-decider-latest',
+	state: 'The invoice was paid on Monday.',
+	questions: {
+		paid: { type: 'noul', instructions: 'Is the invoice paid?' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The decision model: `pplx-decider-v1.3` (27B, $0.02 per million input tokens), `pplx-decider-flash-v1.3` (4B, $0.01 per million input tokens), `pplx-decider-v1.2` (27B, $0.02 per million input tokens) or `pplx-decider-flash-v1.2` (4B, $0.01 per million input tokens). |
+| `state` | `string \| object \| any[]` | Yes | The content every question in the request refers to: a string, an object, or an array. Images can appear anywhere in `state` as OpenAI-style `image_url` parts with base64 PNG, JPEG, or WebP data URLs and are read in place. `pplx-decider-v1.3`, `pplx-decider-v1.2`, and `guardian-1-decider` accept up to 8 images per request, and a request with more images returns HTTP 400. The Flash models accept more than 8 images. |
+| `questions` | `object` | Yes | Questions keyed by a non-empty name you choose. The response uses the same names. At least one question. With `mode` `web_grounding`, at most 100; more returns `400` with `param` `questions`. |
+| `mode` | `web_grounding` | No | Set to `web_grounding` to search the web before the model answers. For a URL-only state, the API first fetches the page and replaces the URL with its text. It then runs one Fast Search per question, up to 100 questions, and adds the top results to `state`. The response lists search evidence in `search_results` and fetched page text in `fetched_results`. If no search returns a result, the model answers from `state`, including any fetched text. |
+| `max_staleness` | `number` | No | Accepted but currently ignored: it does not check the age of a fetched page or trigger a crawl. A non-negative integer is accepted, so existing requests that send it keep working. |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+string | {
+} | any[]
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| null` | No | The model name you sent, echoed back. |
+| `answers` | `object \| null` | No | One answer per question, under the question's name. |
+| `usage` | `object \| null` | No | Token counts for this request. |
+| `search_results` | `object[] \| null` | No | Only with `mode` `web_grounding`: the web results added to `state` as evidence, one per URL, ordered by rank: the top result of each query, then the second of each, and so on. `[]` when no search evidence was added. Absent without `mode`. `usage.input_tokens` includes them. |
+| `fetched_results` | `object[] \| null` | No | The page text that replaced a URL-only state before web search, returned with `mode: "web_grounding"`. Absent when no usable page text was fetched. `usage.input_tokens` includes the fetched text. |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  tool_calls_details?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="search_results full type">
+
+```text
+(
+  {
+    title?: string | null,
+    url?: string | null,
+    snippet?: string | null,
+    date?: string | null,
+    last_updated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="fetched_results full type">
+
+```text
+(
+  {
+    title?: string | null,
+    url?: string | null,
+    snippet?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

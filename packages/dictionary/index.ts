@@ -83,6 +83,11 @@ export type InternalDictionaryPlugin =
 export type ExternalDictionaryPlugin<T extends DictionaryPluginOptions> =
 	BaseDictionaryPlugin<T>;
 
+/**
+ * @deprecated Use `merriamwebsterdict()` from `@corsair-dev/merriamwebsterdict`:
+ * it calls the same API with the same key and returns more about each word. This
+ * plugin stays published so existing connections keep working.
+ */
 export function dictionary<const T extends DictionaryPluginOptions>(
 	incomingOptions: DictionaryPluginOptions & T = {} as DictionaryPluginOptions &
 		T,

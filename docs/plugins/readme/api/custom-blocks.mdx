@@ -1,0 +1,683 @@
+---
+title: "ReadMe API: Custom Blocks"
+sidebarTitle: "Custom Blocks"
+description: "ReadMe API reference for Custom Blocks: 8 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customBlocks.create`
+
+Create a custom block. No page uses it before you put its tag into one. content is not in every plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.readme.api.customBlocks.create({
+	branch: '2.0_new-guide',
+	body: { name: 'SupportNote', source: 'Ask us in the forum.', type: 'content' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  source: string,
+  type: component | content
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    project?: string | null,
+    links?: {
+      project?: string | null
+    } | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    usage?: {
+      page_count?: number | string | null,
+      project_count?: number | string | null
+    } | null,
+    uri?: string | null,
+    version?: {
+      uri?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  storage?: string | null
+} | {
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    type?: string | null,
+    project?: string | null,
+    links?: {
+      project?: string | null
+    } | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    usage?: {
+      page_count?: number | string | null,
+      project_count?: number | string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    uri?: string | null,
+    branch?: {
+      uri?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  storage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customBlocks.delete`
+
+Delete a custom block. Pages that use it lose that part. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.customBlocks.delete({ branch: '2.0_new-guide', identifier: '65b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `identifier` | `number \| string` | Yes | The ID or the tag of the block. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`customBlocks.get`
+
+Read one custom block with its source.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.customBlocks.get({ branch: '2.0_new-guide', identifier: '65b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `identifier` | `number \| string` | Yes | The ID or the tag of the block. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    project?: string | null,
+    links?: {
+      project?: string | null
+    } | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    usage?: {
+      page_count?: number | string | null,
+      project_count?: number | string | null
+    } | null,
+    uri?: string | null,
+    version?: {
+      uri?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  storage?: string | null
+} | {
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    type?: string | null,
+    project?: string | null,
+    links?: {
+      project?: string | null
+    } | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    usage?: {
+      page_count?: number | string | null,
+      project_count?: number | string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    uri?: string | null,
+    branch?: {
+      uri?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  storage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getScan
+
+`customBlocks.getScan`
+
+Read the state and the pages found by customBlocks.startScan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.customBlocks.getScan({
+	branch: '2.0_new-guide',
+	identifier: '65b0c1d2e3f4a5b6c7d8e9f0',
+	page: 1,
+	per_page: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `identifier` | `number \| string` | Yes | The ID or the tag of the block. |
+| `page` | `number` | No | Used to specify further pages (starts at 1). The default is 1. |
+| `per_page` | `number` | No | Number of items to include in pagination (up to 100, defaults to 10). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `generated_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  block_type?: string | null,
+  branch?: string | null,
+  href?: {
+    dash?: string | null,
+    hub?: string | null
+  } | null,
+  project?: {
+    subdomain?: string | null,
+    name?: string | null,
+    uri?: string | null
+  } | null,
+  section?: string | null,
+  slug?: string | null,
+  title?: string | null,
+  uri?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customBlocks.list`
+
+List the custom blocks: content and components that many pages share.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.customBlocks.list({ branch: '2.0_new-guide', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `page` | `number` | No | Used to specify further pages (starts at 1). The default is 1. |
+| `per_page` | `number` | No | Number of items to include in pagination (up to 100, defaults to 10). |
+| `type` | `component \| content \| all` | No | Custom block types to retrieve. The default value is 'all' which does not filter returned blocks my type. |
+| `inherit` | `parent \| none` | No | If 'parent', include the parent projects blocks. If 'none', only include the current project's blocks. The default is parent. |
+| `name` | `string` | No | Filter for finding specific content block name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  paging?: {
+    next?: string | null,
+    previous?: string | null,
+    first?: string | null,
+    last?: string | null
+  } | null,
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    project?: string | null,
+    links?: {
+      project?: string | null
+    } | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    usage?: {
+      page_count?: number | string | null,
+      project_count?: number | string | null
+    } | null,
+    uri?: string | null,
+    version?: {
+      uri?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  storage?: string | null
+} | {
+  total?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  paging?: {
+    next?: string | null,
+    previous?: string | null,
+    first?: string | null,
+    last?: string | null
+  } | null,
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    type?: string | null,
+    project?: string | null,
+    links?: {
+      project?: string | null
+    } | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    usage?: {
+      page_count?: number | string | null,
+      project_count?: number | string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    uri?: string | null,
+    branch?: {
+      uri?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  storage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPages
+
+`customBlocks.listPages`
+
+List the pages that use a custom block.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.customBlocks.listPages({
+	branch: '2.0_new-guide',
+	identifier: '65b0c1d2e3f4a5b6c7d8e9f0',
+	page: 1,
+	per_page: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `identifier` | `number \| string` | Yes | The ID or the tag of the block. |
+| `page` | `number` | No | Used to specify further pages (starts at 1). The default is 1. |
+| `per_page` | `number` | No | Number of items to include in pagination (up to 100, defaults to 10). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  paging?: {
+    next?: string | null,
+    previous?: string | null,
+    first?: string | null,
+    last?: string | null
+  } | null,
+  data?: {
+    block_type?: string | null,
+    branch?: string | null,
+    href?: {
+      dash?: string | null,
+      hub?: string | null
+    } | null,
+    project?: {
+      subdomain?: string | null,
+      name?: string | null,
+      uri?: string | null
+    } | null,
+    section?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    uri?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null,
+  storage?: string | null
+} | {
+  total?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  paging?: {
+    next?: string | null,
+    previous?: string | null,
+    first?: string | null,
+    last?: string | null
+  } | null,
+  data?: {
+    block_type?: string | null,
+    branch?: string | null,
+    href?: {
+      dash?: string | null,
+      hub?: string | null
+    } | null,
+    project?: {
+      subdomain?: string | null,
+      name?: string | null,
+      uri?: string | null
+    } | null,
+    section?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    uri?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  storage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startScan
+
+`customBlocks.startScan`
+
+Start looking for all pages that use a custom block. customBlocks.getScan shows the result.
+
+**Risk:** `write`
+
+```ts
+await corsair.readme.api.customBlocks.startScan({ branch: '2.0_new-guide', identifier: '65b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `identifier` | `number \| string` | Yes | The ID or the tag of the block. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  generated_at?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customBlocks.update`
+
+Change a custom block on every page that uses it. customBlocks.listPages shows them. On stable or another public version, readers see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.customBlocks.update({
+	branch: '2.0_new-guide',
+	identifier: '65b0c1d2e3f4a5b6c7d8e9f0',
+	body: { source: 'Ask us by email.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `identifier` | `number \| string` | Yes | The ID or the tag of the block. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  source?: string,
+  type?: component | content
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    project?: string | null,
+    links?: {
+      project?: string | null
+    } | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    usage?: {
+      page_count?: number | string | null,
+      project_count?: number | string | null
+    } | null,
+    uri?: string | null,
+    version?: {
+      uri?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  storage?: string | null
+} | {
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    type?: string | null,
+    project?: string | null,
+    links?: {
+      project?: string | null
+    } | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    usage?: {
+      page_count?: number | string | null,
+      project_count?: number | string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    uri?: string | null,
+    branch?: {
+      uri?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  storage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

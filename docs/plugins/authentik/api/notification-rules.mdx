@@ -1,0 +1,288 @@
+---
+title: "authentik API: Notification Rules"
+sidebarTitle: "Notification Rules"
+description: "authentik API reference for Notification Rules: 5 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notificationRules.create`
+
+Has authentik tell a group about certain events from now on, by the ways given, such as email. Makes the rule and an event matcher policy with the same name for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.notificationRules.create({
+	name: 'Failed sign-ins',
+	action: 'login_failed',
+	groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c',
+	transportIds: ['8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a'],
+	severity: 'warning',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `action` | `login \| login_failed \| logout \| user_write \| user_offboarded \| user_expiration_warning \| suspicious_request \| password_set \| authenticator_locked \| authenticator_unlocked \| required_action_completed \| secret_view \| secret_rotate \| invitation_used \| authorize_application \| source_linked \| impersonation_started \| impersonation_ended \| flow_execution \| policy_execution \| policy_exception \| property_mapping_exception \| system_task_execution \| system_task_exception \| system_exception \| configuration_error \| configuration_warning \| model_created \| model_updated \| model_deleted \| email_sent \| update_available \| export_ready \| review_initiated \| review_overdue \| review_attested \| review_completed \| access_request_created \| access_request_approved \| access_request_denied \| access_request_revoked` | No | Kind of event to tell about |
+| `clientIp` | `string \| string` | No | Only from this IP address |
+| `groupId` | `string` | No | Group whose members are told |
+| `notifyActor` | `boolean` | No | Also tell the user who caused the event. Left out, false |
+| `transportIds` | `string[]` | No | Ways to tell, from notificationTransports.list. Left out, only inside authentik |
+| `severity` | `notice \| warning \| alert` | No | How serious it is. Left out, notice |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  severity?: string | number | null,
+  transportIds?: string[] | null,
+  group?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  notifyActor?: boolean | number | string | null,
+  matches?: {
+    policy: string,
+    action?: string | number | null,
+    clientIp?: string | number | null,
+    app?: string | number | null,
+    model?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notificationRules.delete`
+
+Deletes a notification rule for good, so nobody is told by it any more. The event matcher made with it goes too, unless something else uses it. note tells when it could not be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.notificationRules.delete({ ruleId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Id of the rule, from notificationRules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `note` | `string` | No | — |
+
+
+
+---
+
+## get
+
+`notificationRules.get`
+
+Shows a notification rule with the events it looks for.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.notificationRules.get({ ruleId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Id of the rule, from notificationRules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  severity?: string | number | null,
+  transportIds?: string[] | null,
+  group?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  notifyActor?: boolean | number | string | null,
+  matches?: {
+    policy: string,
+    action?: string | number | null,
+    clientIp?: string | number | null,
+    app?: string | number | null,
+    model?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notificationRules.list`
+
+Lists the rules for who is told about which events.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.notificationRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  severity?: string | number | null,
+  transportIds?: string[] | null,
+  group?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  notifyActor?: boolean | number | string | null,
+  matches?: {
+    policy: string,
+    action?: string | number | null,
+    clientIp?: string | number | null,
+    app?: string | number | null,
+    model?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notificationRules.update`
+
+Changes who is told and how. What is left out stays, also the events it looks for. Without a group, and with notifyActor false, nobody is told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.notificationRules.update({ ruleId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c', severity: 'alert' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Id of the rule, from notificationRules.list |
+| `name` | `string` | No | Name |
+| `groupId` | `string \| null` | No | Group whose members are told. null for none |
+| `notifyActor` | `boolean` | No | Also tell the user who caused the event |
+| `transportIds` | `string[]` | No | All ways to tell it should use |
+| `severity` | `notice \| warning \| alert` | No | How serious it is |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  severity?: string | number | null,
+  transportIds?: string[] | null,
+  group?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  notifyActor?: boolean | number | string | null,
+  matches?: {
+    policy: string,
+    action?: string | number | null,
+    clientIp?: string | number | null,
+    app?: string | number | null,
+    model?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

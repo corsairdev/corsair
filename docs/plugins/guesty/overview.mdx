@@ -1,0 +1,157 @@
+---
+title: "Guesty plugin"
+sidebarTitle: "Overview"
+description: "Run short-term rentals in Guesty: listings, calendars, prices, reservations, guests, messages, payments, tasks and owners."
+---
+
+Use **Guesty** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Guesty, go to Integrations, Developer tools, OAuth applications, create an application, and copy its client ID and client secret. The secret is shown once. You need admin rights, and an account with API access. Guesty asks its Marketplace and channel partners not to use this API.
+
+Guesty gives an application five access tokens in 24 hours. The plugin makes one, keeps it with your connection and uses it until it ends. Give Corsair its own application, so other tools don't use up its tokens.
+
+Start with listings.list and reservations.search: they return the IDs that other calls need. A listing is also called property or unit type in Guesty, and the same ID works in all three places. Your account ID is in account.get.
+
+To book a stay, get a price with quotes.create, then use reservations.createFromQuote. Guesty can send guests automatic messages when a reservation changes, depending on how your account is set up.
+
+Accounting, expenses, vendors and business models need paid Guesty add-ons.
+
+**What you get:**
+
+- 360 typed API operations
+- 30 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/guesty better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/guesty better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/guesty better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/guesty better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { guesty } from '@corsair-dev/guesty';
+
+export const corsair = createCorsair({
+	plugins: [
+		guesty(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Guesty credentials for the selected tenant and account. Supply `api_key`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+guesty()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'guesty',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read your Guesty account: its ID, settings and custom field values**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.guesty.api.account.get({});
+```
+
+
+**Add one or more custom fields to the account in a single request**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.guesty.api.accountCustomFields.create({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {
+		customFields: [{
+			key: 'Special requests',
+			object: 'reservation',
+			type: 'text',
+			isPublic: true,
+		}],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/guesty/api) page.
+
+## Webhooks
+
+This plugin registers **30** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/guesty/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/guesty/api">
+    Every `guesty.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/guesty/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

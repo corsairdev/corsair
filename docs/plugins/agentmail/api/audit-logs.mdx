@@ -1,0 +1,96 @@
+---
+title: "AgentMail API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "AgentMail API reference for Audit Logs: 1 `agentmail.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+List the audit log: who changed what in the account or a pod.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.auditLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Read oldest first. Use `true` to poll: the page ends 60 seconds before now, and `next_page_token` is always returned. |
+| `after` | `string` | No | Return events stored at or after this time, in UTC. Without `after` or a `page_token`, an ascending read starts at the oldest event kept. |
+| `before` | `string` | No | Return events stored before this time, in UTC. Must be later than `after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `has_more` | `boolean \| null` | No | Whether more events can be read now. When it is `false` in ascending order, you have caught up: store `next_page_token` and send it on your next poll. |
+| `next_page_token` | `string \| null` | No | Token for the next page. In ascending order it is always present, including on an empty page, and resumes after the last event you have read. In descending order it is present only when more events exist. |
+| `audit_logs` | `object[] \| null` | No | Ordered by `event_id`, oldest first when `ascending` is `true` and newest first otherwise. |
+
+<AccordionGroup>
+<Accordion title="audit_logs full type">
+
+```text
+(
+  {
+    event_id?: string | null,
+    occurred_at?: string | null,
+    action?: string | null,
+    actor?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    organization_id?: string | null,
+    pod_id?: string | null,
+    targets?: (
+      {
+        type?: string | null,
+        id?: string | null
+      } | null
+    )[] | null,
+    changes?: {
+      fields?: (string | null)[] | null,
+      values?: any | null
+    } | null,
+    request?: {
+      request_id?: string | null,
+      ip?: string | null,
+      user_agent?: string | null,
+      route?: string | null
+    } | null,
+    error?: {
+      name?: string | null,
+      message?: string | null
+    } | null,
+    use?: {
+      action?: string | null,
+      origin?: string | null,
+      autofill?: boolean | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

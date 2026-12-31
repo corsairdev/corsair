@@ -1,0 +1,3248 @@
+{
+  "id": "pihole",
+  "displayName": "Pi-hole",
+  "description": "Look after the DNS filter of your own network: see what was blocked and for whom, allow or deny domains, pause blocking for a while, subscribe to lists, and manage groups, clients, local DNS records and fixed addresses.",
+  "npmPackageName": "@corsair-dev/pihole",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 66,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://pihole.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "App password",
+        "placeholder": "From Settings > Web interface / API"
+      }
+    },
+    "check": {
+      "op": "blocking.get"
+    }
+  },
+  "api": [
+    {
+      "path": "pihole.api.blocking.disable",
+      "shortPath": "blocking.disable",
+      "description": "Switches blocking off for the whole network, for a number of seconds or until it is switched on again. A restart of Pi-hole ends such a pause: before FTL 6.9.1 blocking then stays OFF, from 6.9.1 on it is back at once. So the operations here that restart Pi-hole are refused until the time is over.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seconds",
+            "optional": false,
+            "type": "number | null",
+            "description": "How long. Blocking then comes back by itself, unless Pi-hole restarts before that. null switches it off until blocking.enable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocking",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.blocking.enable",
+      "shortPath": "blocking.enable",
+      "description": "Switches blocking on for the whole network and stops a running timer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocking",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.blocking.get",
+      "shortPath": "blocking.get",
+      "description": "Reads whether Pi-hole is blocking now, and the seconds until that changes by itself.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocking",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.clients.add",
+      "shortPath": "clients.add",
+      "description": "Gives clients groups of their own, by IP address, subnet, MAC address, host name or interface.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clients",
+            "optional": false,
+            "type": "string[]",
+            "description": "IP addresses, subnets such as 192.168.1.0/24, MAC addresses, host names, or interfaces such as :eth0"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Your own note"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the groups it is in. If left out, only Default. With an empty list it is in no group, and NOTHING is blocked for it, for a subnet not for anybody in it. groups.list shows them, 0 is Default"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.clients.delete",
+      "shortPath": "clients.delete",
+      "description": "Forgets a client with its comment and groups. It falls back to the group Default.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "string",
+            "description": "The client as clients.list shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "Lists the clients that have groups of their own. All others are in the group Default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clients",
+            "optional": false,
+            "type": "{ client?: string | number | null, comment?: string | number | null, groups?: (number | string)[] | null, id?: number | string | null, date_added?: string | number | null, date_modified?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.clients.listUnconfigured",
+      "shortPath": "clients.listUnconfigured",
+      "description": "Lists devices that Pi-hole has seen and that have no groups of their own yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "How many. 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clients",
+            "optional": false,
+            "type": "{ hwaddr?: string | number | null, lastQuery?: string | number | null, addresses?: string | number | null, macVendor?: string | number | null, names?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.clients.update",
+      "shortPath": "clients.update",
+      "description": "Changes the groups or the comment of a client. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "string",
+            "description": "The client as clients.list shows it"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the groups it is in from now on, in the place of the present ones. In no group, or only in groups that are off, nothing is blocked for it. groups.list shows them, 0 is Default"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your own note. null takes it away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "date_added",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.dhcp.addStaticLease",
+      "shortPath": "dhcp.addStaticLease",
+      "description": "Ties a MAC address to a fixed IP address, a host name or both.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mac",
+            "optional": false,
+            "type": "string",
+            "description": "MAC address of the device"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | string",
+            "description": "Address it always gets"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string",
+            "description": "Name it gets"
+          },
+          {
+            "key": "leaseTime",
+            "optional": true,
+            "type": "string",
+            "description": "How long the address stays given out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "router",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "leaseTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ipv6",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rapidCommit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "multiDNS",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "logging",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignoreUnknownClients",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.dhcp.deleteLease",
+      "shortPath": "dhcp.deleteLease",
+      "description": "Takes back the lease of an address. The device keeps using it until it asks again.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string | string",
+            "description": "IP address, from dhcp.listLeases"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.dhcp.listLeases",
+      "shortPath": "dhcp.listLeases",
+      "description": "Lists the addresses that the DHCP server of Pi-hole has given out now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leases",
+            "optional": false,
+            "type": "{ hwaddr?: string | number | null, ip?: string | number | null, name?: string | number | null, clientid?: string | number | null, expires?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.dhcp.removeStaticLease",
+      "shortPath": "dhcp.removeStaticLease",
+      "description": "Removes a fixed address. The device gets one from the range at its next lease.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry",
+            "optional": false,
+            "type": "string",
+            "description": "The whole entry as hosts of settings.get shows it, section dhcp"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.dhcp.updateSettings",
+      "shortPath": "dhcp.updateSettings",
+      "description": "Switches the DHCP server on or off, or changes its range, router or lease time. Fields left out stay. Switched off, devices lose their network when no other DHCP server runs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean",
+            "description": "true makes Pi-hole hand out addresses. Two DHCP servers in one network disturb each other, so switch the one in the router off first. false stops it: if no other DHCP server runs, devices lose their network as their addresses run out, and new ones cannot join"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | string",
+            "description": "First address of the range"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | string",
+            "description": "Last address of the range"
+          },
+          {
+            "key": "router",
+            "optional": true,
+            "type": "string | string",
+            "description": "Address of the router"
+          },
+          {
+            "key": "netmask",
+            "optional": true,
+            "type": "string | string | \"\"",
+            "description": "Netmask. An empty text takes it from the interface"
+          },
+          {
+            "key": "leaseTime",
+            "optional": true,
+            "type": "string | \"\"",
+            "description": "How long an address stays given out, such as 24h. An empty text is the default: one hour for IPv4, one day for IPv6"
+          },
+          {
+            "key": "ipv6",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives out IPv6 addresses"
+          },
+          {
+            "key": "rapidCommit",
+            "optional": true,
+            "type": "boolean",
+            "description": "true answers in one step. Only for a network with no other DHCP server"
+          },
+          {
+            "key": "multiDNS",
+            "optional": true,
+            "type": "boolean",
+            "description": "true names Pi-hole several times as DNS server, for devices that add one of their own"
+          },
+          {
+            "key": "logging",
+            "optional": true,
+            "type": "boolean",
+            "description": "true logs all DHCP traffic"
+          },
+          {
+            "key": "ignoreUnknownClients",
+            "optional": true,
+            "type": "boolean",
+            "description": "true gives addresses only to devices with a fixed one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "router",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "leaseTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ipv6",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rapidCommit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "multiDNS",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "logging",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignoreUnknownClients",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.dns.addCname",
+      "shortPath": "dns.addCname",
+      "description": "Adds a local CNAME record, so that a name follows another name that Pi-hole knows itself.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Name it follows. Pi-hole has to know it itself, from a local record or from DHCP"
+          },
+          {
+            "key": "ttl",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds that clients keep the answer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "CNAMEdeepInspect",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "blockESNI",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "EDNS0ECS",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignoreLocalhost",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "showDNSSEC",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "analyzeOnlyAandAAAA",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "piholePTR",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "replyWhenBusy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blockTTL",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "domainNeeded",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "expandHosts",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "bogusPriv",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dnssec",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "listeningMode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "queryLogging",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cnameRecords",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "localise",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "revServers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "{ name?: string | number | null, local?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "{ size?: number | string | null, optimizer?: number | string | null, upstreamBlockedTTL?: number | string | null, rrtype?: string | number | null } | null"
+          },
+          {
+            "key": "blocking",
+            "optional": true,
+            "type": "{ active?: boolean | number | string | null, mode?: string | number | null, edns?: string | number | null } | null"
+          },
+          {
+            "key": "specialDomains",
+            "optional": true,
+            "type": "{ mozillaCanary?: boolean | number | string | null, iCloudPrivateRelay?: boolean | number | string | null, designatedResolver?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "reply",
+            "optional": true,
+            "type": "{ host?: { force4?: boolean | number | string | null, force6?: boolean | number | string | null } | null, blocking?: { force4?: boolean | number | string | null, force6?: boolean | number | string | null } | null } | null"
+          },
+          {
+            "key": "rateLimit",
+            "optional": true,
+            "type": "{ count?: number | string | null, interval?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.dns.addRecord",
+      "shortPath": "dns.addRecord",
+      "description": "Adds a local DNS record, so that a name leads to an address in your network.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string | string",
+            "description": "IP address the name leads to"
+          },
+          {
+            "key": "hostname",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "CNAMEdeepInspect",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "blockESNI",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "EDNS0ECS",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignoreLocalhost",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "showDNSSEC",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "analyzeOnlyAandAAAA",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "piholePTR",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "replyWhenBusy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blockTTL",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "domainNeeded",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "expandHosts",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "bogusPriv",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dnssec",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "listeningMode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "queryLogging",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cnameRecords",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "localise",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "revServers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "{ name?: string | number | null, local?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "{ size?: number | string | null, optimizer?: number | string | null, upstreamBlockedTTL?: number | string | null, rrtype?: string | number | null } | null"
+          },
+          {
+            "key": "blocking",
+            "optional": true,
+            "type": "{ active?: boolean | number | string | null, mode?: string | number | null, edns?: string | number | null } | null"
+          },
+          {
+            "key": "specialDomains",
+            "optional": true,
+            "type": "{ mozillaCanary?: boolean | number | string | null, iCloudPrivateRelay?: boolean | number | string | null, designatedResolver?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "reply",
+            "optional": true,
+            "type": "{ host?: { force4?: boolean | number | string | null, force6?: boolean | number | string | null } | null, blocking?: { force4?: boolean | number | string | null, force6?: boolean | number | string | null } | null } | null"
+          },
+          {
+            "key": "rateLimit",
+            "optional": true,
+            "type": "{ count?: number | string | null, interval?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.dns.addUpstream",
+      "shortPath": "dns.addUpstream",
+      "description": "Adds an upstream DNS server that Pi-hole asks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstream",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the server, with # and a port if it is not 53"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstreams",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "CNAMEdeepInspect",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "blockESNI",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "EDNS0ECS",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignoreLocalhost",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "showDNSSEC",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "analyzeOnlyAandAAAA",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "piholePTR",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "replyWhenBusy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blockTTL",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "domainNeeded",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "expandHosts",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "bogusPriv",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dnssec",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "listeningMode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "queryLogging",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cnameRecords",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "localise",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "revServers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "{ name?: string | number | null, local?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "{ size?: number | string | null, optimizer?: number | string | null, upstreamBlockedTTL?: number | string | null, rrtype?: string | number | null } | null"
+          },
+          {
+            "key": "blocking",
+            "optional": true,
+            "type": "{ active?: boolean | number | string | null, mode?: string | number | null, edns?: string | number | null } | null"
+          },
+          {
+            "key": "specialDomains",
+            "optional": true,
+            "type": "{ mozillaCanary?: boolean | number | string | null, iCloudPrivateRelay?: boolean | number | string | null, designatedResolver?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "reply",
+            "optional": true,
+            "type": "{ host?: { force4?: boolean | number | string | null, force6?: boolean | number | string | null } | null, blocking?: { force4?: boolean | number | string | null, force6?: boolean | number | string | null } | null } | null"
+          },
+          {
+            "key": "rateLimit",
+            "optional": true,
+            "type": "{ count?: number | string | null, interval?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.dns.removeCname",
+      "shortPath": "dns.removeCname",
+      "description": "Removes a local CNAME record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry",
+            "optional": false,
+            "type": "string",
+            "description": "The whole entry as cnameRecords of settings.get shows it, section dns"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.dns.removeRecord",
+      "shortPath": "dns.removeRecord",
+      "description": "Removes a local DNS record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry",
+            "optional": false,
+            "type": "string",
+            "description": "The whole entry as hosts of settings.get shows it, section dns"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.dns.removeUpstream",
+      "shortPath": "dns.removeUpstream",
+      "description": "Removes an upstream DNS server. The last one stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry",
+            "optional": false,
+            "type": "string",
+            "description": "The whole entry as upstreams of settings.get shows it, section dns"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.dns.restart",
+      "shortPath": "dns.restart",
+      "description": "Restarts the DNS server. Names are not resolved for a second or two.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.dns.updateSettings",
+      "shortPath": "dns.updateSettings",
+      "description": "Changes how Pi-hole answers DNS queries: query log, DNSSEC, blocking mode, rate limit, cache and more. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryLogging",
+            "optional": true,
+            "type": "boolean",
+            "description": "false stops writing queries to the file pihole.log. Statistics and the stored queries go on: settings.setPrivacyLevel limits those"
+          },
+          {
+            "key": "dnssec",
+            "optional": true,
+            "type": "boolean",
+            "description": "true checks the signatures of answers"
+          },
+          {
+            "key": "blockingMode",
+            "optional": true,
+            "type": "NULL | IP_NODATA_AAAA | IP | NX | NODATA",
+            "description": "What a blocked query gets: NULL is 0.0.0.0 and ::, IP the address of Pi-hole, NX says that there is no such name, NODATA that it has no address"
+          },
+          {
+            "key": "blockTTL",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds that clients keep the answer to a blocked query"
+          },
+          {
+            "key": "domainNeeded",
+            "optional": true,
+            "type": "boolean",
+            "description": "true never sends names without a dot upstream"
+          },
+          {
+            "key": "bogusPriv",
+            "optional": true,
+            "type": "boolean",
+            "description": "true never sends reverse lookups of private addresses upstream"
+          },
+          {
+            "key": "expandHosts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true adds the local domain to names without a dot"
+          },
+          {
+            "key": "CNAMEdeepInspect",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also blocks a name that leads to a blocked one through CNAME records"
+          },
+          {
+            "key": "ignoreLocalhost",
+            "optional": true,
+            "type": "boolean",
+            "description": "true leaves the queries of the server itself out of the statistics"
+          },
+          {
+            "key": "rateLimitCount",
+            "optional": true,
+            "type": "number",
+            "description": "Queries one client may send in rateLimitInterval before Pi-hole refuses more. 0 is no limit"
+          },
+          {
+            "key": "rateLimitInterval",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds that rateLimitCount is counted over. 0 is no limit"
+          },
+          {
+            "key": "cacheSize",
+            "optional": true,
+            "type": "number",
+            "description": "Names the cache holds. 0 switches the cache off"
+          },
+          {
+            "key": "mozillaCanary",
+            "optional": true,
+            "type": "boolean",
+            "description": "true asks Firefox not to go around Pi-hole with DNS over HTTPS"
+          },
+          {
+            "key": "iCloudPrivateRelay",
+            "optional": true,
+            "type": "boolean",
+            "description": "true blocks iCloud Private Relay, which goes around Pi-hole"
+          },
+          {
+            "key": "designatedResolver",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps devices from switching to an encrypted DNS server by themselves"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "CNAMEdeepInspect",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "blockESNI",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "EDNS0ECS",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignoreLocalhost",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "showDNSSEC",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "analyzeOnlyAandAAAA",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "piholePTR",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "replyWhenBusy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blockTTL",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "domainNeeded",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "expandHosts",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "bogusPriv",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dnssec",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "listeningMode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "queryLogging",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cnameRecords",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "localise",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "revServers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "{ name?: string | number | null, local?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "{ size?: number | string | null, optimizer?: number | string | null, upstreamBlockedTTL?: number | string | null, rrtype?: string | number | null } | null"
+          },
+          {
+            "key": "blocking",
+            "optional": false,
+            "type": "{ active?: boolean | number | string | null, mode?: string | number | null, edns?: string | number | null }"
+          },
+          {
+            "key": "specialDomains",
+            "optional": true,
+            "type": "{ mozillaCanary?: boolean | number | string | null, iCloudPrivateRelay?: boolean | number | string | null, designatedResolver?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "reply",
+            "optional": true,
+            "type": "{ host?: { force4?: boolean | number | string | null, force6?: boolean | number | string | null } | null, blocking?: { force4?: boolean | number | string | null, force6?: boolean | number | string | null } | null } | null"
+          },
+          {
+            "key": "rateLimit",
+            "optional": true,
+            "type": "{ count?: number | string | null, interval?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.domains.add",
+      "shortPath": "domains.add",
+      "description": "Adds domains or regular expressions to the allowed or the denied ones. It works within a second for every client in the groups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "deny | allow",
+            "description": "Whether it is a denied or an allowed one"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "exact | regex",
+            "description": "exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example"
+          },
+          {
+            "key": "domains",
+            "optional": false,
+            "type": "string[]",
+            "description": "Domains, or regular expressions for kind regex. An expression can block or open everything, so show it to the person before you add it. One that is sure to fit every name is refused, but the check does not find each of them. If Pi-hole finds one invalid, none is added"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Your own note"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the groups it is for. If left out, only Default. An empty list means nobody. groups.list shows them, 0 is Default"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false saves it switched off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ item?: string | number | null, reason?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.domains.delete",
+      "shortPath": "domains.delete",
+      "description": "Deletes a domain rule with its comment and groups. domains.update with enabled false only switches it off.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "deny | allow",
+            "description": "Whether it is a denied or an allowed one"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "exact | regex",
+            "description": "exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The domain or regular expression as domains.list shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "Lists your own allowed and denied domains and regular expressions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "deny | allow",
+            "description": "Only allowed or only denied ones"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "exact | regex",
+            "description": "Only domains or only regular expressions"
+          },
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the domain or the comment"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many. 200 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domains",
+            "optional": false,
+            "type": "{ domain?: string | number | null, unicode?: string | number | null, type?: string | number | null, kind?: string | number | null, groups?: (number | string)[] | null, enabled?: boolean | number | string | null, id?: number | string | null, date_added?: string | number | null, date_modified?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.domains.move",
+      "shortPath": "domains.move",
+      "description": "Moves a domain rule from allowed to denied, or back. Its comment and groups stay. It stays on or off as it was. One that is on and moves to allowed is open within a second for everybody in its groups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "deny | allow",
+            "description": "Whether it is a denied or an allowed one"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "exact | regex",
+            "description": "exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The domain or regular expression as domains.list shows it"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "allow | deny",
+            "description": "Where it goes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unicode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "date_added",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.domains.update",
+      "shortPath": "domains.update",
+      "description": "Switches a domain rule on or off, or changes its comment or groups. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "deny | allow",
+            "description": "Whether it is a denied or an allowed one"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "exact | regex",
+            "description": "exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The domain or regular expression as domains.list shows it"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false switches it off and keeps it"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your own note. null takes it away"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the groups it is for from now on, in the place of the present ones. An empty list means nobody. groups.list shows them, 0 is Default"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unicode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "date_added",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.gravity.update",
+      "shortPath": "gravity.update",
+      "description": "Reads all subscribed lists again and rebuilds the blocking database. Big lists can take minutes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lines",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "log",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.groups.add",
+      "shortPath": "groups.add",
+      "description": "Makes a group. It does nothing until clients and rules are in it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "names",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Your own note"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false saves it switched off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ item?: string | number | null, reason?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Deletes a group. Rules and lists that were in no other group then apply to nobody. Refused while a client has no other group that is on, because nothing would be blocked for it any more.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the group, from groups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "Lists the groups that tie clients to domain rules and lists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ name?: string | number | null, comment?: string | number | null, enabled?: boolean | number | string | null, id?: number | string | null, date_added?: string | number | null, date_modified?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Renames a group, switches it on or off, or changes its comment. Fields left out stay. With the group off, nothing is blocked for a client that has no other group that is on. Default cannot be switched off here.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the group, from groups.list"
+          },
+          {
+            "key": "newName",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false makes the rules and lists of the group stop working for its clients. Refused for Default, which is the group of all others: see blocking.disable"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your own note. null takes it away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "date_added",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.history.byClient",
+      "shortPath": "history.byClient",
+      "description": "Follows the number of queries of each client over time, in slots of ten minutes. It shows when each device on the network is in use, so treat it as personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period. Give until too. Reads the long-term database, which can be slow"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period"
+          },
+          {
+            "key": "N",
+            "optional": true,
+            "type": "number",
+            "description": "How many clients, the busiest first. The rest is counted together as others. 0 gives all. If left out, the number in the settings, 10 at first. Without effect for a period"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ timestamp?: string | number | null, data?: Record<string, string | number> | null }[] | null"
+          },
+          {
+            "key": "clients",
+            "optional": true,
+            "type": "Record<string, { total?: number | string | null, name?: string | number | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.history.get",
+      "shortPath": "history.get",
+      "description": "Follows the number of queries over time, in slots of ten minutes: all, cached, blocked and forwarded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period. Give until too. Reads the long-term database, which can be slow"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "history",
+            "optional": false,
+            "type": "{ timestamp?: string | number | null, total?: number | string | null, cached?: number | string | null, blocked?: number | string | null, forwarded?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.lists.add",
+      "shortPath": "lists.add",
+      "description": "Subscribes to blocklists or allowlists. They work after gravity.update has read them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "block | allow",
+            "description": "block for a blocklist. The domains of an allow list are never blocked by a list"
+          },
+          {
+            "key": "addresses",
+            "optional": false,
+            "type": "string[]",
+            "description": "Addresses of the lists. The server of Pi-hole reads them itself"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Your own note"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the groups it is for. If left out, only Default. An empty list means nobody. groups.list shows them, 0 is Default"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false saves it switched off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Unsubscribes from a list. Within a second its domains are no longer blocked or allowed. An address that is gone has to be added again with lists.add and read by gravity.update. lists.update with enabled false only switches it off.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the list, from lists.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Lists the subscribed blocklists and allowlists, with how many domains each has and when it was last read. Passwords and tokens in an address are hidden, but not a secret in its path.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "block | allow",
+            "description": "Only blocklists or only allowlists"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ address?: string | number | null, comment?: string | number | null, groups?: (number | string)[] | null, enabled?: boolean | number | string | null, id?: number | string | null, date_added?: string | number | null, date_modified?: string | number | null, type?: string | number | null, date_updated?: string | number | null, number?: number | string | null, invalid_domains?: number | string | null, abp_entries?: number | string | null, status?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Switches a list on or off, or changes its comment or groups. Fields left out stay. The address cannot be changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false switches it off and keeps it"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your own note. null takes it away"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the groups it is for from now on, in the place of the present ones. An empty list means nobody. groups.list shows them, 0 is Default"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "date_added",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "invalid_domains",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "abp_entries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.logs.flush",
+      "shortPath": "logs.flush",
+      "description": "Empties the DNS log and deletes the queries of the last 24 hours, also from the long-term database. Before FTL 6.8 it deletes every stored query.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.logs.read",
+      "shortPath": "logs.read",
+      "description": "Reads the newest lines of a log: the DNS server, FTL or the web server. The log of the DNS server holds every query with the device that asked, so treat it as personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "log",
+            "optional": false,
+            "type": "dnsmasq | ftl | webserver",
+            "description": "Which log"
+          },
+          {
+            "key": "nextID",
+            "optional": true,
+            "type": "number",
+            "description": "Only lines since then, the nextID of the reply before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "log",
+            "optional": true,
+            "type": "{ timestamp?: string | number | null, message?: string | number | null, prio?: string | number | null }[] | null"
+          },
+          {
+            "key": "nextID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.messages.count",
+      "shortPath": "messages.count",
+      "description": "Counts the warnings of Pi-hole.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.messages.delete",
+      "shortPath": "messages.delete",
+      "description": "Deletes a warning. Its cause stays, so it can come back.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the warning, from messages.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "Lists the warnings of Pi-hole, such as a list that cannot be read or a full disk.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id?: number | string | null, timestamp?: string | number | null, type?: string | number | null, plain?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.network.deleteDevice",
+      "shortPath": "network.deleteDevice",
+      "description": "Forgets a device with its known addresses. It comes back when it is seen again.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the device, from network.listDevices"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.network.forgetAll",
+      "shortPath": "network.forgetAll",
+      "description": "Forgets every device in the network table, with first and last sight.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pihole.api.network.getGateway",
+      "shortPath": "network.getGateway",
+      "description": "Reads the gateway that the server of Pi-hole uses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gateway",
+            "optional": false,
+            "type": "{ family?: string | number | null, interface?: string | number | null, address?: string | number | null, local?: (string | number)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.network.listDevices",
+      "shortPath": "network.listDevices",
+      "description": "Lists devices seen on the network, with their addresses, names, vendor and last query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_devices",
+            "optional": true,
+            "type": "number",
+            "description": "How many devices. 10 if left out"
+          },
+          {
+            "key": "max_addresses",
+            "optional": true,
+            "type": "number",
+            "description": "How many addresses for each. 3 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "devices",
+            "optional": false,
+            "type": "{ id?: number | string | null, hwaddr?: string | number | null, interface?: string | number | null, firstSeen?: string | number | null, lastQuery?: string | number | null, numQueries?: number | string | null, macVendor?: string | number | null, ips?: { ip?: string | number | null, name?: string | number | null, lastSeen?: string | number | null, nameUpdated?: string | number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.network.listInterfaces",
+      "shortPath": "network.listInterfaces",
+      "description": "Lists the network interfaces of the server with their addresses and traffic.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interfaces",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, state?: string | number | null, carrier?: boolean | number | string | null, address?: string | number | null, stats?: { rx_bytes?: { value?: number | string | null, unit?: string | number | null } | null, tx_bytes?: { value?: number | string | null, unit?: string | number | null } | null, bits?: number | string | null } | null, addresses?: { family?: string | number | null, address?: string | number | null, prefixlen?: number | string | null, scope?: string | number | null }[] | null, speed?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.network.listRoutes",
+      "shortPath": "network.listRoutes",
+      "description": "Lists the routing table of the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "routes",
+            "optional": false,
+            "type": "{ table?: number | string | null, family?: string | number | null, protocol?: string | number | null, scope?: string | number | null, type?: string | number | null, flags?: JsonValue[] | null, gateway?: string | number | null, oif?: string | number | null, dst?: string | number | null, prefsrc?: string | number | null, priority?: number | string | null, pref?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.queries.list",
+      "shortPath": "queries.list",
+      "description": "Lists DNS queries, newest first: who asked for which domain, when, and what Pi-hole did. It shows which sites each person on the network visits, so treat it as personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only queries from then on"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Only queries before that"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Only this domain. An asterisk stands for any text"
+          },
+          {
+            "key": "client_ip",
+            "optional": true,
+            "type": "string",
+            "description": "Only this address of a client. An asterisk stands for any text"
+          },
+          {
+            "key": "client_name",
+            "optional": true,
+            "type": "string",
+            "description": "Only this name of a client. An asterisk stands for any text"
+          },
+          {
+            "key": "upstream",
+            "optional": true,
+            "type": "string",
+            "description": "Only this upstream, cache, blocklist or permitted. An asterisk stands for any text"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Only this type of record"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Only this status, such as GRAVITY, DENYLIST, REGEX, FORWARDED or CACHE, from queries.listSuggestions"
+          },
+          {
+            "key": "reply",
+            "optional": true,
+            "type": "string",
+            "description": "Only this kind of answer, such as IP, NXDOMAIN or NODATA"
+          },
+          {
+            "key": "dnssec",
+            "optional": true,
+            "type": "string",
+            "description": "Only this result of the DNSSEC check, such as SECURE or BOGUS"
+          },
+          {
+            "key": "disk",
+            "optional": true,
+            "type": "boolean",
+            "description": "true reads the long-term database, for queries older than 24 hours. That can be slow"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number",
+            "description": "Queries per page. 100 if left out"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip. Send the cursor of the first page with it, or new queries shift the pages"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number",
+            "description": "Newest query to begin at, the cursor of the first page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queries",
+            "optional": false,
+            "type": "{ id?: number | string | null, time?: string | number | null, type?: string | number | null, status?: string | number | null, dnssec?: string | number | null, domain?: string | number | null, reply?: { type?: string | number | null, time?: number | string | null } | null, client?: { ip?: string | number | null, name?: string | number | null } | null, ede?: { code?: number | string | null } | null, upstream?: string | number | null, list_id?: number | string | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "recordsTotal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "recordsFiltered",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "earliest_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "earliest_timestamp_disk",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.queries.listSuggestions",
+      "shortPath": "queries.listSuggestions",
+      "description": "Lists the domains, clients, upstreams, types and statuses to filter queries by.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "suggestions",
+            "optional": false,
+            "type": "{ domain?: (string | number)[] | null, client_ip?: (string | number)[] | null, client_name?: (string | number)[] | null, upstream?: (string | number)[] | null, type?: (string | number)[] | null, status?: (string | number)[] | null, reply?: (string | number)[] | null, dnssec?: (string | number)[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.search.domain",
+      "shortPath": "search.domain",
+      "description": "Finds which domain rules and lists hold a domain, to see why it is blocked or allowed. Passwords and tokens in the address of a list are hidden, but not a secret in its path.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The domain or regular expression as domains.list shows it"
+          },
+          {
+            "key": "partial",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also finds rules and lists that hold it as a part"
+          },
+          {
+            "key": "N",
+            "optional": true,
+            "type": "number",
+            "description": "How many of each kind. 20 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "{ domain?: string | number | null, type?: string | number | null, kind?: string | number | null, comment?: string | number | null, enabled?: boolean | number | string | null, id?: number | string | null, date_added?: string | number | null, date_modified?: string | number | null, groups?: (number | string)[] | null }[] | null"
+          },
+          {
+            "key": "gravity",
+            "optional": true,
+            "type": "{ domain?: string | number | null, type?: string | number | null, address?: string | number | null, comment?: string | number | null, enabled?: boolean | number | string | null, id?: number | string | null, date_added?: string | number | null, date_modified?: string | number | null, date_updated?: string | number | null, number?: number | string | null, invalid_domains?: number | string | null, abp_entries?: number | string | null, status?: string | number | null, groups?: (number | string)[] | null }[] | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ domains?: { exact?: number | string | null, regex?: number | string | null } | null, gravity?: { allow?: number | string | null, block?: number | string | null } | null, total?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.settings.get",
+      "shortPath": "settings.get",
+      "description": "Reads the settings of one section, such as dns with the upstreams and local records, or dhcp with the fixed addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "section",
+            "optional": false,
+            "type": "dns | dhcp | database | resolver | ntp | webserver | files | misc",
+            "description": "Which settings. dns also holds the upstreams, local records and CNAME records, dhcp the fixed addresses"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "pihole.api.settings.setPrivacyLevel",
+      "shortPath": "settings.setPrivacyLevel",
+      "description": "Sets how much the query log and the statistics keep: everything, no domains, no clients either, or nothing. A lower level than now starts recording what people visit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "level",
+            "optional": false,
+            "type": "number",
+            "description": "0 keeps everything, 1 hides domains, 2 hides domains and clients, 3 keeps nothing but totals. A lower level than now starts recording more of what people visit. What was recorded before stays"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacylevel",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.stats.queryTypes",
+      "shortPath": "stats.queryTypes",
+      "description": "Counts the queries by type, such as A, AAAA and HTTPS.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period. Give until too. Reads the long-term database, which can be slow"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "types",
+            "optional": false,
+            "type": "Record<string, string | number>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.stats.recentlyBlocked",
+      "shortPath": "stats.recentlyBlocked",
+      "description": "Lists the domains blocked last, the newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "How many. 1 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocked",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.stats.summary",
+      "shortPath": "stats.summary",
+      "description": "Counts the queries, blocked queries, domains and clients of the last 24 hours or of a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period. Give until too. Reads the long-term database, which can be slow"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queries",
+            "optional": true,
+            "type": "{ total?: number | string | null, blocked?: number | string | null, percent_blocked?: number | string | null, unique_domains?: number | string | null, forwarded?: number | string | null, cached?: number | string | null, frequency?: number | string | null, types?: Record<string, string | number> | null, status?: Record<string, string | number> | null, replies?: Record<string, string | number> | null } | null"
+          },
+          {
+            "key": "clients",
+            "optional": true,
+            "type": "{ active?: number | string | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "gravity",
+            "optional": true,
+            "type": "{ domains_being_blocked?: number | string | null, last_update?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.stats.topClients",
+      "shortPath": "stats.topClients",
+      "description": "Ranks the clients that asked most, or were blocked most. It shows how much each device on the network does, so treat it as personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocked",
+            "optional": true,
+            "type": "boolean",
+            "description": "true ranks by blocked queries, false or left out by all queries"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "How many. 10 if left out"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period. Give until too. Reads the long-term database, which can be slow"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clients",
+            "optional": true,
+            "type": "{ ip?: string | number | null, count?: number | string | null, name?: string | number | null }[] | null"
+          },
+          {
+            "key": "total_queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "blocked_queries",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.stats.topDomains",
+      "shortPath": "stats.topDomains",
+      "description": "Ranks the domains asked for most, allowed or blocked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocked",
+            "optional": true,
+            "type": "boolean",
+            "description": "true ranks blocked queries, false or left out the allowed ones"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "How many. 10 if left out"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period. Give until too. Reads the long-term database, which can be slow"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "{ domain?: string | number | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "total_queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "blocked_queries",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.stats.upstreams",
+      "shortPath": "stats.upstreams",
+      "description": "Counts the queries answered by each upstream server, by the cache and by the blocklist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period. Give until too. Reads the long-term database, which can be slow"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "{ ip?: string | number | null, name?: string | number | null, port?: number | string | null, count?: number | string | null, statistics?: { response?: number | string | null, variance?: number | string | null } | null }[] | null"
+          },
+          {
+            "key": "total_queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "forwarded_queries",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.system.getDatabase",
+      "shortPath": "system.getDatabase",
+      "description": "Reads the size of the long-term query database and how far back it goes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "atime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mtime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ctime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "earliest_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "queries_disk",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "earliest_timestamp_disk",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sqlite_version",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.system.getHost",
+      "shortPath": "system.getHost",
+      "description": "Reads the name, model and operating system of the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodename",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sysname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machine",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.system.getLoad",
+      "shortPath": "system.getLoad",
+      "description": "Reads uptime, memory, processor load and processes of the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uptime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "memory",
+            "optional": true,
+            "type": "{ ram?: { total?: number | string | null, free?: number | string | null, used?: number | string | null, available?: number | string | null, %used?: number | string | null } | null, swap?: { total?: number | string | null, free?: number | string | null, used?: number | string | null, %used?: number | string | null } | null } | null"
+          },
+          {
+            "key": "procs",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cpu",
+            "optional": true,
+            "type": "{ nprocs?: number | string | null, %cpu?: number | string | null, load?: { raw?: (number | string)[] | null, percent?: (number | string)[] | null } | null } | null"
+          },
+          {
+            "key": "ftl",
+            "optional": true,
+            "type": "{ %mem?: number | string | null, %cpu?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.system.getMetrics",
+      "shortPath": "system.getMetrics",
+      "description": "Reads counters of the DNS cache, of the replies and of the DHCP server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dns",
+            "optional": true,
+            "type": "{ cache?: { size?: number | string | null, inserted?: number | string | null, evicted?: number | string | null, expired?: number | string | null, immortal?: number | string | null, content?: { type?: number | string | null, name?: string | number | null, count?: { valid?: number | string | null, stale?: number | string | null } | null }[] | null } | null, replies?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "dhcp",
+            "optional": true,
+            "type": "{ ack?: number | string | null, decline?: number | string | null, discover?: number | string | null, inform?: number | string | null, nak?: number | string | null, offer?: number | string | null, release?: number | string | null, request?: number | string | null, noanswer?: number | string | null, bootp?: number | string | null, pxe?: number | string | null, leases?: { allocated_4?: number | string | null, pruned_4?: number | string | null, allocated_6?: number | string | null, pruned_6?: number | string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.system.getStatus",
+      "shortPath": "system.getStatus",
+      "description": "Reads the state of the Pi-hole engine: lists, groups, privacy level, uptime and load.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "database",
+            "optional": true,
+            "type": "{ gravity?: number | string | null, antigravity?: number | string | null, groups?: number | string | null, lists?: number | string | null, clients?: number | string | null, domains?: { allowed?: { total?: number | string | null, enabled?: number | string | null } | null, denied?: { total?: number | string | null, enabled?: number | string | null } | null } | null, regex?: { allowed?: { total?: number | string | null, enabled?: number | string | null } | null, denied?: { total?: number | string | null, enabled?: number | string | null } | null } | null } | null"
+          },
+          {
+            "key": "privacy_level",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "query_frequency",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "clients",
+            "optional": true,
+            "type": "{ total?: number | string | null, active?: number | string | null } | null"
+          },
+          {
+            "key": "pid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uptime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "%mem",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "%cpu",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "allow_destructive",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.system.getTemperature",
+      "shortPath": "system.getTemperature",
+      "description": "Reads the temperature sensors of the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": true,
+            "type": "{ name?: string | number | null, path?: string | number | null, source?: string | number | null, temps?: { name?: string | number | null, value?: number | string | null, sensor?: string | number | null, max?: number | string | null, crit?: number | string | null }[] | null }[] | null"
+          },
+          {
+            "key": "cpu_temp",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hot_limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pihole.api.system.getVersion",
+      "shortPath": "system.getVersion",
+      "description": "Reads the installed versions of Pi-hole and the newest ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "core",
+            "optional": true,
+            "type": "{ local?: { version?: string | number | null, branch?: string | number | null, hash?: string | number | null } | null, remote?: { version?: string | number | null, hash?: string | number | null } | null } | null"
+          },
+          {
+            "key": "web",
+            "optional": true,
+            "type": "{ local?: { version?: string | number | null, branch?: string | number | null, hash?: string | number | null } | null, remote?: { version?: string | number | null, hash?: string | number | null } | null } | null"
+          },
+          {
+            "key": "ftl",
+            "optional": true,
+            "type": "{ local?: { hash?: string | number | null, branch?: string | number | null, version?: string | number | null, date?: string | number | null } | null, remote?: { version?: string | number | null, hash?: string | number | null } | null } | null"
+          },
+          {
+            "key": "docker",
+            "optional": true,
+            "type": "{ local?: string | number | null, remote?: string | number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

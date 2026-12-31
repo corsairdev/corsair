@@ -1,0 +1,373 @@
+---
+title: "Skilljar API: Registrations"
+sidebarTitle: "Registrations"
+description: "Skilljar API reference for Registrations: 5 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`registrations.create`
+
+Register a student for live training. They have to be enrolled in the course. Skilljar can email them the invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.registrations.create({
+	vilt_session: { id: 'm2n8b5v1cx7' },
+	enrollment_id: 'e8r3t6y1ui9',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vilt_session` | `object` | Yes | The session, as vilt_session.id in sessions.listEvents |
+| `enrollment_id` | `string` | Yes | Enrollment of the student in the course, from enrollments.list |
+
+<AccordionGroup>
+<Accordion title="vilt_session full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `attended` | `boolean \| number \| string \| null` | No | — |
+| `vilt_session` | `object \| null` | No | — |
+| `student_lesson_progress` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vilt_session full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="student_lesson_progress full type">
+
+```text
+{
+  id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    full_name?: string | number | null
+  } | null,
+  lesson?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    course?: {
+      id?: string | number | null,
+      title?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  full_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`registrations.delete`
+
+Take back a registration for live training. The student also counts as not attended, and Skilljar cannot undo this. The instructor can get an email about it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.registrations.delete({ vilt_session_registration_id: 'r8t2y6u4io1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vilt_session_registration_id` | `string` | Yes | Registration ID, from registrations.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`registrations.get`
+
+Get one registration for live training with student and lesson.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.registrations.get({ vilt_session_registration_id: 'r8t2y6u4io1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vilt_session_registration_id` | `string` | Yes | Registration ID, from registrations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `attended` | `boolean \| number \| string \| null` | No | — |
+| `vilt_session` | `object \| null` | No | — |
+| `student_lesson_progress` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vilt_session full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="student_lesson_progress full type">
+
+```text
+{
+  id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    full_name?: string | number | null
+  } | null,
+  lesson?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    course?: {
+      id?: string | number | null,
+      title?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  full_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`registrations.list`
+
+List who registered for live training, and whether they came.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.registrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session__id` | `string` | No | Only for this session: vilt_session.id in sessions.listEvents |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  attended?: boolean | number | string | null,
+  vilt_session?: {
+    id?: string | number | null
+  } | null,
+  student_lesson_progress?: {
+    id?: string | number | null,
+    user?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      full_name?: string | number | null
+    } | null,
+    lesson?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      course?: {
+        id?: string | number | null,
+        title?: string | number | null
+      } | null
+    } | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    full_name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`registrations.update`
+
+Save whether a student came to live training. That can complete the lesson.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.registrations.update({ vilt_session_registration_id: 'r8t2y6u4io1', attended: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vilt_session_registration_id` | `string` | Yes | Registration ID, from registrations.list |
+| `attended` | `boolean` | Yes | true if they came |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `attended` | `boolean \| number \| string \| null` | No | — |
+| `vilt_session` | `object \| null` | No | — |
+| `student_lesson_progress` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vilt_session full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="student_lesson_progress full type">
+
+```text
+{
+  id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    full_name?: string | number | null
+  } | null,
+  lesson?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    course?: {
+      id?: string | number | null,
+      title?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  full_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

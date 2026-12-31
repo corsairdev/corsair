@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from 'express';
 import type { Catalog } from './catalog';
+import { allOperations } from './catalog';
 
 export type CreateServerOptions = {
 	catalog: Catalog;
@@ -88,7 +89,11 @@ export function createServer(options: CreateServerOptions): express.Express {
 			sendPluginNotFound(res, req.params.id);
 			return;
 		}
-		res.json({ pluginId: plugin.id, api: plugin.api });
+		res.json({
+			pluginId: plugin.id,
+			api: plugin.api,
+			...(plugin.signIn ? { signIn: plugin.signIn } : {}),
+		});
 	});
 
 	// `shortPath` uses `*` so values like `messages.post` come through intact.
@@ -104,7 +109,7 @@ export function createServer(options: CreateServerOptions): express.Express {
 			res.status(404).json({
 				error: 'endpoint_not_found',
 				message: `No api endpoint "${shortPath}" on plugin "${plugin.id}".`,
-				available: plugin.api.map((e) => e.shortPath),
+				available: allOperations(plugin).map((e) => e.shortPath),
 			});
 			return;
 		}

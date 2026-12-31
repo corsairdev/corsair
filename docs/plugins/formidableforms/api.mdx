@@ -1,0 +1,2076 @@
+---
+title: "Formidable Forms API reference"
+sidebarTitle: "API"
+description: "API reference for Formidable Forms: every `formidableforms.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Applications
+
+### create
+
+`applications.create`
+
+Creates an empty application. Forms, views and pages are put into it in WordPress. Needs Formidable Forms Pro.
+
+**Risk:** `write`
+
+```ts
+await corsair.formidableforms.api.applications.create({ name: 'High Scores' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the application |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`applications.get`
+
+Gives one application with how many forms, views and pages it has. Needs Formidable Forms Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.applications.get({ application_id: 48 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | Yes | Id of the application, from applications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `form_count` | `number \| string \| null` | No | — |
+| `view_count` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`applications.list`
+
+Lists the applications. In Formidable an application groups forms, views and pages that belong together. Needs Formidable Forms Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.applications.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  form_count?: number | string | null,
+  view_count?: number | string | null,
+  page_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listItems
+
+`applications.listItems`
+
+Lists the forms, views and pages in an application. Needs Formidable Forms Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.applications.listItems({ application_id: 48 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | Yes | Id of the application, from applications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string \| number \| null` | No | — |
+| `application_name` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Entries
+
+### delete
+
+`entries.delete`
+
+Deletes an entry for good. Actions of add-ons that are set to run when an entry is deleted run as well.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formidableforms.api.entries.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the entry, from entries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `ip` | `string \| number \| null` | No | — |
+| `meta` | `JsonValue \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `post_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `parent_item_id` | `string \| number \| null` | No | — |
+| `is_draft` | `number \| string \| null` | No | — |
+| `updated_by` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`entries.get`
+
+Gives one entry with its answers, the user who sent it and the IP address. is_draft is 0 for a submitted entry, 1 for a draft and 4 for spam.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.entries.get({ id: '481' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the entry, from entries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `ip` | `string \| number \| null` | No | — |
+| `meta` | `JsonValue \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `post_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `parent_item_id` | `string \| number \| null` | No | — |
+| `is_draft` | `number \| string \| null` | No | — |
+| `updated_by` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`entries.list`
+
+Lists what people sent in, the newest first, with their answers and IP addresses. Without a status it gives submitted entries and drafts, but no spam. The answers are in meta under the key of each field.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.entries.list({ form_id: 'bread-order', page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | Only entries of this form. Left out, those of all forms |
+| `status` | `submitted \| draft \| spam` | No | Only entries with this status. Spam needs Formidable Forms 7.1 |
+| `start_date` | `string` | No | First day, in UTC |
+| `end_date` | `string` | No | Last day, in UTC |
+| `search` | `string` | No | Words to look for in the answers. Needs Formidable Forms Pro, and form_id |
+| `page` | `number` | No | Number of the page |
+| `page_size` | `number` | No | Records on one page, up to 200. Left out, 50. A full page can have a next one |
+| `order_by` | `created_at \| updated_at \| id` | No | Left out, created_at |
+| `order` | `asc \| desc` | No | Left out, desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id?: string | number | null,
+  item_key?: string | number | null,
+  name?: string | number | null,
+  ip?: string | number | null,
+  meta?: JsonValue | null,
+  form_id?: string | number | null,
+  post_id?: string | number | null,
+  user_id?: string | number | null,
+  parent_item_id?: string | number | null,
+  is_draft?: number | string | null,
+  updated_by?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markSpam
+
+`entries.markSpam`
+
+Moves a submitted entry to spam. It leaves the lists and numbers of the form. An administrator can bring it back in WordPress, and Formidable Forms Pro deletes old spam after a while. Needs Formidable Forms 7.1.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.entries.markSpam({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the entry, from entries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `ip` | `string \| number \| null` | No | — |
+| `meta` | `JsonValue \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `post_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `parent_item_id` | `string \| number \| null` | No | — |
+| `is_draft` | `number \| string \| null` | No | — |
+| `updated_by` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Fields
+
+### create
+
+`fields.create`
+
+Adds a field to a form. Visitors of a page with this form see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.fields.create({
+	form_id: 'bread-order',
+	type: 'textarea',
+	name: 'Notes',
+	placeholder: 'Sliced, please',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+| `type` | `string` | Yes | Type of the field, such as text, textarea, name, email, phone, number, url, radio, checkbox, select, hidden or html. Dates, files and others need Formidable Forms Pro |
+| `name` | `string` | No | Name above the field |
+| `description` | `string` | No | Text below the field. For an html field this is its content |
+| `required` | `boolean` | No | Whether it has to be filled in |
+| `field_order` | `number` | No | Place in the form. Lower numbers come first, and the other fields keep their numbers |
+| `default_value` | `string` | No | What the field starts with. For a field with choices, the value of one of them |
+| `placeholder` | `string` | No | Text shown while the field is empty |
+| `field_key` | `string` | No | Key of the field. Entries and emails name the field by it. A key that is taken on the site gets a number behind it |
+| `options` | `object[]` | No | The choices of a radio, checkbox or select field, in order |
+| `field_options` | `object` | No | Limits, texts and layout |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  label: string,
+  value: string,
+  price?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="field_options full type">
+
+```text
+{
+  classes?: string,
+  max?: number,
+  minnum?: number,
+  maxnum?: number,
+  step?: number,
+  format?: string,
+  blank?: string,
+  invalid?: string,
+  autocomplete?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `field_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `default_value` | `JsonValue \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `field_order` | `number \| string \| null` | No | — |
+| `required` | `number \| string \| null` | No | — |
+| `field_options` | `JsonValue \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`fields.delete`
+
+Deletes a field for good, with every answer people gave to it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formidableforms.api.fields.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the field, from fields.list |
+| `form_id` | `number \| string` | No | Id or key of the form. When given, a field of another form is refused |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `field_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `default_value` | `JsonValue \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `field_order` | `number \| string \| null` | No | — |
+| `required` | `number \| string \| null` | No | — |
+| `field_options` | `JsonValue \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`fields.list`
+
+Lists the fields of a form in their order, with their keys, choices and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.fields.list({ form_id: 'bread-order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  field_key?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  default_value?: JsonValue | null,
+  options?: JsonValue | null,
+  field_order?: number | string | null,
+  required?: number | string | null,
+  field_options?: JsonValue | null,
+  form_id?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`fields.update`
+
+Changes a field. What you leave out stays, but a list of choices replaces the old one. Entries keep what people answered. Choices with pictures, limits or an "Other" answer can only be changed in WordPress. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.fields.update({ form_id: 'bread-order', id: 'abc123', description: 'We bake it on Fridays.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+| `id` | `number \| string` | Yes | Id or key of the field, from fields.list |
+| `type` | `string` | No | A new type for the field. Settings the new type does not have go away |
+| `name` | `string` | No | Name above the field |
+| `description` | `string` | No | Text below the field. For an html field this is its content |
+| `required` | `boolean` | No | Whether it has to be filled in |
+| `field_order` | `number` | No | Place in the form. Lower numbers come first, and the other fields keep their numbers |
+| `default_value` | `string` | No | What the field starts with. For a field with choices, the value of one of them |
+| `placeholder` | `string` | No | Text shown while the field is empty |
+| `options` | `object[]` | No | The whole new list of choices, in order. Choices that are not in it are gone |
+| `field_options` | `object` | No | Limits, texts and layout. What you leave out stays |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  label: string,
+  value: string,
+  price?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="field_options full type">
+
+```text
+{
+  classes?: string,
+  max?: number,
+  minnum?: number,
+  maxnum?: number,
+  step?: number,
+  format?: string,
+  blank?: string,
+  invalid?: string,
+  autocomplete?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `field_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `default_value` | `JsonValue \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `field_order` | `number \| string \| null` | No | — |
+| `required` | `number \| string \| null` | No | — |
+| `field_options` | `JsonValue \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Form Actions
+
+### create
+
+`formActions.create`
+
+Adds an email, a confirmation or an action of an add-on to a form. It runs each time someone sends the form, starting at once unless post_status is draft. The first confirmation of a form, even a draft, switches off the text or address in the settings of the form. Visitors then read a standard text until a confirmation is on. A draft or a form in the trash that still has such a text of its own is refused, because Formidable would publish it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.formActions.create({
+	form_id: 'bread-order',
+	type: 'email',
+	post_title: 'Email to the bakery',
+	post_status: 'draft',
+	email_to: '[default-email]',
+	email_subject: 'New bread order',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+| `type` | `string` | Yes | email for an email, on_submit for a confirmation, or a type of an add-on such as api. Formidable also saves types whose add-on is missing, and those never run |
+| `post_title` | `string` | No | Name of the action |
+| `post_status` | `publish \| draft` | No | publish switches it on, draft keeps it off. Left out, publish |
+| `event` | `(create \| update \| draft \| delete \| import \| payment-success \| payment-failed \| payment-refunded \| payment-processing \| payment-future-cancel \| payment-canceled)[]` | No | When it runs. Left out in a new action, create: when someone sends the form. The others need Formidable Forms Pro or a payment action |
+| `email_to` | `string` | No | Email: who gets it, separated by commas. [default-email] is the administrator, and the key of an email field in square brackets is the address someone typed |
+| `cc` | `string` | No | Email: who gets a copy |
+| `bcc` | `string` | No | Email: who gets a hidden copy |
+| `from` | `string` | No | Email: the sender |
+| `reply_to` | `string` | No | Email: where answers go |
+| `email_subject` | `string` | No | Email: the subject. Can hold the key of a field in square brackets |
+| `email_message` | `string` | No | Email: the text, as HTML. [default-message] puts in all answers, and the key of a field in square brackets one of them |
+| `plain_text` | `boolean` | No | Email: sends it as plain text |
+| `inc_user_info` | `boolean` | No | Email: adds the IP address, the browser and the page |
+| `success_action` | `message \| redirect \| page` | No | Confirmation: show a text, open another address or show a page of the site |
+| `success_msg` | `string` | No | Confirmation: the text, as HTML |
+| `success_url` | `string` | No | Confirmation: the address to open |
+| `success_page_id` | `number \| string` | No | Confirmation: id of the page to show |
+| `show_form` | `boolean` | No | Confirmation: keeps the form on the page |
+| `open_in_new_tab` | `boolean` | No | Confirmation: opens the address in a new tab |
+| `other_settings` | `Record<string, JsonValue>` | No | Settings of an action from an add-on. Take their names from formActions.get of such an action. Conditions only work with Formidable Forms Pro: without it, an action that has them never runs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `post_title` | `string \| number \| null` | No | — |
+| `post_status` | `string \| number` | Yes | — |
+| `post_content` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `modified_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`formActions.delete`
+
+Deletes an action for good. formActions.update with post_status draft only switches it off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formidableforms.api.formActions.delete({ id: 900062 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the action, from formActions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `post_title` | `string \| number \| null` | No | — |
+| `post_status` | `string \| number` | Yes | — |
+| `post_content` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `modified_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`formActions.get`
+
+Gives one action with its settings. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address only the host is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.formActions.get({ id: 62 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the action, from formActions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `post_title` | `string \| number \| null` | No | — |
+| `post_status` | `string \| number` | Yes | — |
+| `post_content` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `modified_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`formActions.list`
+
+Lists what a form does when someone sends it: emails, confirmations and actions of add-ons. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address only the host is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.formActions.list({ form_id: 'bread-order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+| `type` | `string` | No | Only actions of this type, such as email or on_submit |
+| `post_status` | `publish \| draft` | No | publish is on, draft is off |
+| `page` | `number` | No | Number of the page |
+| `page_size` | `number` | No | Records on one page, up to 200. Left out, 200. A full page can have a next one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="form_actions full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  form_id?: string | number | null,
+  post_title?: string | number | null,
+  post_status?: string | number | null,
+  post_content?: JsonValue | null,
+  created_at?: string | number | null,
+  modified_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`formActions.update`
+
+Changes an action, or switches it on or off. What you leave out stays. The next person who sends the form gets the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.formActions.update({ id: 900062, post_title: 'Email to the bakery' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the action, from formActions.list |
+| `post_title` | `string` | No | Name of the action |
+| `post_status` | `publish \| draft` | No | publish switches it on, draft off |
+| `event` | `(create \| update \| draft \| delete \| import \| payment-success \| payment-failed \| payment-refunded \| payment-processing \| payment-future-cancel \| payment-canceled)[]` | No | When it runs. Left out in a new action, create: when someone sends the form. The others need Formidable Forms Pro or a payment action |
+| `email_to` | `string` | No | Email: who gets it, separated by commas. [default-email] is the administrator, and the key of an email field in square brackets is the address someone typed |
+| `cc` | `string` | No | Email: who gets a copy |
+| `bcc` | `string` | No | Email: who gets a hidden copy |
+| `from` | `string` | No | Email: the sender |
+| `reply_to` | `string` | No | Email: where answers go |
+| `email_subject` | `string` | No | Email: the subject. Can hold the key of a field in square brackets |
+| `email_message` | `string` | No | Email: the text, as HTML. [default-message] puts in all answers, and the key of a field in square brackets one of them |
+| `plain_text` | `boolean` | No | Email: sends it as plain text |
+| `inc_user_info` | `boolean` | No | Email: adds the IP address, the browser and the page |
+| `success_action` | `message \| redirect \| page` | No | Confirmation: show a text, open another address or show a page of the site |
+| `success_msg` | `string` | No | Confirmation: the text, as HTML |
+| `success_url` | `string` | No | Confirmation: the address to open |
+| `success_page_id` | `number \| string` | No | Confirmation: id of the page to show |
+| `show_form` | `boolean` | No | Confirmation: keeps the form on the page |
+| `open_in_new_tab` | `boolean` | No | Confirmation: opens the address in a new tab |
+| `other_settings` | `Record<string, JsonValue>` | No | Settings of an action from an add-on. Take their names from formActions.get of such an action. Conditions only work with Formidable Forms Pro: without it, an action that has them never runs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `post_title` | `string \| number \| null` | No | — |
+| `post_status` | `string \| number` | Yes | — |
+| `post_content` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `modified_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Forms
+
+### create
+
+`forms.create`
+
+Creates a form with its fields. It shows on no page until someone puts it there, but anyone who has its preview link can open it. Formidable adds an email to the administrator of the site for each entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.formidableforms.api.forms.create({
+	name: 'Bread order',
+	status: 'draft',
+	options: { submit_value: 'Send order' },
+	fields: [{ type: 'name', name: 'Your name', required: true }, {
+		type: 'radio',
+		name: 'Which bread?',
+		field_key: 'loaf',
+		options: [{ label: 'Rye', value: 'rye' }, { label: 'Wheat', value: 'wheat' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the form |
+| `description` | `string` | No | Text above the form |
+| `form_key` | `string` | No | Key of the form. A key that is taken gets a number behind it |
+| `status` | `published \| draft` | No | A draft does not show on pages. Left out, published |
+| `logged_in` | `boolean` | No | Only people who are logged in to the site can use the form |
+| `editable` | `boolean` | No | Lets people change their entry after sending. Needs Formidable Forms Pro |
+| `options` | `object` | No | Settings of the form |
+| `fields` | `object[]` | No | The fields, in order. The button is added by itself |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  submit_value?: string,
+  success_action?: message | redirect | page,
+  success_msg?: string,
+  success_url?: string,
+  success_page_id?: number | string,
+  show_form?: boolean,
+  ajax_submit?: boolean,
+  js_validate?: boolean,
+  show_title?: boolean,
+  show_description?: boolean,
+  form_class?: string,
+  custom_style?: number | string,
+  antispam?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  type: string,
+  name?: string,
+  description?: string,
+  required?: boolean,
+  field_order?: number,
+  default_value?: string,
+  placeholder?: string,
+  field_key?: string,
+  options?: {
+    label: string,
+    value: string,
+    price?: string
+  }[],
+  field_options?: {
+    classes?: string,
+    max?: number,
+    minnum?: number,
+    maxnum?: number,
+    step?: number,
+    format?: string,
+    blank?: string,
+    invalid?: string,
+    autocomplete?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `parent_form_id` | `string \| number \| null` | No | — |
+| `logged_in` | `number \| string \| null` | No | — |
+| `is_template` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `editable` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`forms.delete`
+
+Deletes a form for good, with its fields, its emails and all its entries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formidableforms.api.forms.delete({ id: 'bread-order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `parent_form_id` | `string \| number \| null` | No | — |
+| `logged_in` | `number \| string \| null` | No | — |
+| `is_template` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `editable` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`forms.get`
+
+Gives one form with its settings. Its fields come from fields.list and its emails from formActions.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.forms.get({ id: 'bread-order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `parent_form_id` | `string \| number \| null` | No | — |
+| `logged_in` | `number \| string \| null` | No | — |
+| `is_template` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `editable` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getHtml
+
+`forms.getHtml`
+
+Gives the HTML of a form as the site shows it.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.forms.getHtml({ id: 'bread-order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `renderedHtml` | `string \| number` | Yes | — |
+
+
+
+---
+
+### list
+
+`forms.list`
+
+Lists the forms, the newest first. Forms in the trash and templates are not in it. The hidden forms behind repeaters are, and those belong to another form, so leave them in place.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.forms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Only forms with this text in the name, the key or the description |
+| `page` | `number` | No | Number of the page |
+| `page_size` | `number` | No | Records on one page, up to 200. Left out, 50. A full page can have a next one |
+| `order_by` | `created_at \| name \| id` | No | Left out, created_at |
+| `order` | `asc \| desc` | No | Left out, desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forms` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  id?: string | number | null,
+  form_key?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### trash
+
+`forms.trash`
+
+Puts a form in the trash, so it no longer shows on pages. forms.update with a status brings it back, with its entries. After 30 days, or as many as the site has set, Formidable deletes it for good with all its entries. When the site has its trash switched off, the next daily clean-up does.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.forms.trash({ id: 'bread-order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `parent_form_id` | `string \| number \| null` | No | — |
+| `logged_in` | `number \| string \| null` | No | — |
+| `is_template` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `editable` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`forms.update`
+
+Changes the name, the texts or the settings of a form. What you leave out stays. A form in the trash comes back with the status published or draft. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the form when options are given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.forms.update({
+	id: 'bread-order',
+	description: 'Order by Thursday.',
+	options: { submit_value: 'Send order' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+| `name` | `string` | No | Name of the form |
+| `description` | `string` | No | Text above the form |
+| `status` | `published \| draft` | No | A draft no longer shows on pages |
+| `editable` | `boolean` | No | Lets people change their entry after sending. Needs Formidable Forms Pro |
+| `options` | `object` | No | Settings of the form |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  submit_value?: string,
+  success_action?: message | redirect | page,
+  success_msg?: string,
+  success_url?: string,
+  success_page_id?: number | string,
+  show_form?: boolean,
+  ajax_submit?: boolean,
+  js_validate?: boolean,
+  show_title?: boolean,
+  show_description?: boolean,
+  form_class?: string,
+  custom_style?: number | string,
+  antispam?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_key` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `parent_form_id` | `string \| number \| null` | No | — |
+| `logged_in` | `number \| string \| null` | No | — |
+| `is_template` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `editable` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Payments
+
+### delete
+
+`payments.delete`
+
+Deletes the record of a payment in Formidable. The money stays where it is: payments.refund pays it back. Needs an administrator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formidableforms.api.payments.delete({ id: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the payment, from payments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number \| null` | No | — |
+| `receipt_id` | `string \| number \| null` | No | — |
+| `invoice_id` | `string \| number \| null` | No | — |
+| `sub_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `paysys` | `string \| number` | Yes | — |
+| `begin_date` | `string \| number \| null` | No | — |
+| `expire_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `test` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`payments.get`
+
+Gives one payment with its amount, its status and its number at the payment service.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.payments.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the payment, from payments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number \| null` | No | — |
+| `receipt_id` | `string \| number \| null` | No | — |
+| `invoice_id` | `string \| number \| null` | No | — |
+| `sub_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `paysys` | `string \| number` | Yes | — |
+| `begin_date` | `string \| number \| null` | No | — |
+| `expire_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `test` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`payments.list`
+
+Lists the payments people made through forms, the newest first. Amounts are in the currency set in the payment action of the form. A site without a payment service has none.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.payments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | Only payments of this form |
+| `status` | `authorized \| pending \| complete \| failed \| refunded \| canceled \| processing` | No | Only payments with this status |
+| `page` | `number` | No | Number of the page |
+| `page_size` | `number` | No | Records on one page, up to 200. Left out, 50. A full page can have a next one |
+| `order_by` | `created_at \| amount \| status \| id` | No | Left out, created_at |
+| `order` | `asc \| desc` | No | Left out, desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | number | null,
+  item_id?: string | number | null,
+  action_id?: string | number | null,
+  receipt_id?: string | number | null,
+  invoice_id?: string | number | null,
+  sub_id?: string | number | null,
+  amount?: number | string | null,
+  status?: string | number | null,
+  paysys?: string | number | null,
+  begin_date?: string | number | null,
+  expire_date?: string | number | null,
+  created_at?: string | number | null,
+  test?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### refund
+
+`payments.refund`
+
+Pays a payment back in full through Stripe, Square or PayPal. A subscription it belongs to goes on: subscriptions.cancel ends that. Emails and other actions that are set for a refunded payment run as well.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formidableforms.api.payments.refund({ id: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the payment, from payments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number \| null` | No | — |
+| `receipt_id` | `string \| number \| null` | No | — |
+| `invoice_id` | `string \| number \| null` | No | — |
+| `sub_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `paysys` | `string \| number` | Yes | — |
+| `begin_date` | `string \| number \| null` | No | — |
+| `expire_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `test` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Site
+
+### getAiAccess
+
+`site.getAiAccess`
+
+Says whether AI assistants may use Formidable Forms on this site, and where an administrator switches it on. Needs Formidable Forms 7.1.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.site.getAiAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string` | Yes | — |
+| `ready` | `boolean \| number \| string \| null` | No | — |
+| `blocked_reason` | `string \| number \| null` | No | — |
+| `can_enable` | `boolean \| number \| string \| null` | No | — |
+| `settings_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Stats
+
+### get
+
+`stats.get`
+
+Counts or adds up the answers to one or more fields, for example the total of a number field. Needs Formidable Forms Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.stats.get({
+	type: 'total',
+	field_ids: [12753, 12754],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `total \| count \| average \| median \| star \| maximum \| minimum \| unique \| deviation` | Yes | What to work out. star is the average of a star rating, unique the number of different answers |
+| `field_ids` | `(number \| string)[]` | Yes | Ids or keys of the fields, from fields.list |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+## Styles
+
+### get
+
+`styles.get`
+
+Gives one style with all its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.styles.get({ id: 'default' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the style, from styles.list, or default for the default style |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `post_name` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `post_content` | `JsonValue \| null` | No | — |
+| `menu_order` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`styles.list`
+
+Lists the styles, which set the colors, sizes and fonts of forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.styles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | How many styles to list, up to 200. Left out, 20. There is no second page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="styles full type">
+
+```text
+{
+  id?: string | number | null,
+  post_name?: string | number | null,
+  name?: string | number | null,
+  post_content?: JsonValue | null,
+  menu_order?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`styles.update`
+
+Changes the name or the looks of a style. What you leave out stays. Every form with this style changes at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.styles.update({
+	id: 'abc123',
+	post_content: { submit_bg_color: 'B5651D' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the style, from styles.list, or default for the default style |
+| `name` | `string` | No | Name of the style |
+| `post_content` | `Record<string, string \| number>` | No | The settings to change, with the names that styles.get shows. Colors are hex values |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `post_name` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `post_content` | `JsonValue \| null` | No | — |
+| `menu_order` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Subscriptions
+
+### cancel
+
+`subscriptions.cancel`
+
+Cancels a subscription at Stripe, Square or PayPal, so the customer is not charged again. It cannot be started again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formidableforms.api.subscriptions.cancel({ id: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the subscription, from subscriptions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number \| null` | No | — |
+| `sub_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `first_amount` | `number \| string \| null` | No | — |
+| `interval_count` | `number \| string \| null` | No | — |
+| `time_interval` | `string \| number \| null` | No | — |
+| `fail_count` | `number \| string \| null` | No | — |
+| `end_count` | `number \| string \| null` | No | — |
+| `next_bill_date` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `paysys` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `test` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`subscriptions.delete`
+
+Deletes the record of a subscription in Formidable. The customer is still charged: use subscriptions.cancel to stop that. Needs an administrator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formidableforms.api.subscriptions.delete({ id: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the subscription, from subscriptions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number \| null` | No | — |
+| `sub_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `first_amount` | `number \| string \| null` | No | — |
+| `interval_count` | `number \| string \| null` | No | — |
+| `time_interval` | `string \| number \| null` | No | — |
+| `fail_count` | `number \| string \| null` | No | — |
+| `end_count` | `number \| string \| null` | No | — |
+| `next_bill_date` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `paysys` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `test` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`subscriptions.get`
+
+Gives one subscription with its amount, its rhythm and the next day it is charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.subscriptions.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the subscription, from subscriptions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number \| null` | No | — |
+| `sub_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `first_amount` | `number \| string \| null` | No | — |
+| `interval_count` | `number \| string \| null` | No | — |
+| `time_interval` | `string \| number \| null` | No | — |
+| `fail_count` | `number \| string \| null` | No | — |
+| `end_count` | `number \| string \| null` | No | — |
+| `next_bill_date` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `paysys` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `test` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+Lists the subscriptions people started through forms, the newest first. future_cancel means canceled, but running until the end of the paid time.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | Only subscriptions of this form |
+| `status` | `pending \| active \| future_cancel \| canceled \| void` | No | Only subscriptions with this status |
+| `page` | `number` | No | Number of the page |
+| `page_size` | `number` | No | Records on one page, up to 200. Left out, 50. A full page can have a next one |
+| `order_by` | `created_at \| amount \| status \| next_bill_date \| id` | No | Left out, created_at |
+| `order` | `asc \| desc` | No | Left out, desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | number | null,
+  item_id?: string | number | null,
+  action_id?: string | number | null,
+  sub_id?: string | number | null,
+  amount?: number | string | null,
+  first_amount?: number | string | null,
+  interval_count?: number | string | null,
+  time_interval?: string | number | null,
+  fail_count?: number | string | null,
+  end_count?: number | string | null,
+  next_bill_date?: string | number | null,
+  status?: string | number | null,
+  paysys?: string | number | null,
+  created_at?: string | number | null,
+  test?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Views
+
+### create
+
+`views.create`
+
+Creates a view of the entries of a form. It is private until views.update publishes it. Needs the Formidable Views add-on, 5.13 or later.
+
+**Risk:** `write`
+
+```ts
+await corsair.formidableforms.api.views.create({
+	form_id: 'bread-order',
+	name: 'Orders of the week',
+	type: 'table',
+	table_options: [12, 13],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id or key of the form, from forms.list |
+| `name` | `string` | No | Title of the view |
+| `type` | `all \| grid \| table` | No | all repeats a piece of HTML for each entry, grid makes cards and table makes a table. Left out, all |
+| `table_options` | `(number \| string)[]` | No | Fields to use as columns of a table, as ids. Then content is not needed |
+| `content` | `string` | No | What is shown for each entry. For the type all this is HTML with the keys of fields in square brackets. For grid and table it is a JSON list of boxes, such as [&#123;"box":1,"name":"City","content":"[city]"&#125;] |
+| `before_content` | `string` | No | HTML once before the entries, for the type all |
+| `after_content` | `string` | No | HTML once after the entries, for the type all |
+| `detail_content` | `string` | No | What the page of a single entry shows, written like content |
+| `limit` | `number` | No | Most entries shown in all |
+| `options` | `object` | No | Filters, order and pages. What you leave out stays |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  where?: string[],
+  where_is?: (= | != |> | < |>= | <= | LIKE | not LIKE | LIKE% | %LIKE)[],
+  where_val?: string[],
+  empty_msg?: string,
+  page_size?: number,
+  order_by?: string[],
+  order?: (ASC | DESC | ASC_numeric | DESC_numeric)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `view_type` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `content` | `JsonValue \| null` | No | — |
+| `before_content` | `JsonValue \| null` | No | — |
+| `after_content` | `JsonValue \| null` | No | — |
+| `detail_content` | `JsonValue \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `date_field_id` | `string \| number \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`views.get`
+
+Gives one view with its content, its filters and its address. Needs the Formidable Views add-on, 5.13 or later.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.views.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the view, from views.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `view_type` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `content` | `JsonValue \| null` | No | — |
+| `before_content` | `JsonValue \| null` | No | — |
+| `after_content` | `JsonValue \| null` | No | — |
+| `detail_content` | `JsonValue \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `date_field_id` | `string \| number \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`views.list`
+
+Lists the views. A view shows the entries of a form on the site. Needs the Formidable Views add-on, 5.13 or later.
+
+**Risk:** `read`
+
+```ts
+await corsair.formidableforms.api.views.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | Only views of this form |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  id?: string | number | null,
+  form_id?: string | number | null,
+  title?: string | number | null,
+  slug?: string | number | null,
+  status?: string | number | null,
+  view_type?: string | number | null,
+  url?: string | number | null,
+  content?: JsonValue | null,
+  before_content?: JsonValue | null,
+  after_content?: JsonValue | null,
+  detail_content?: JsonValue | null,
+  limit?: number | string | null,
+  date_field_id?: string | number | null,
+  options?: JsonValue | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`views.update`
+
+Changes a view or publishes it. What you leave out stays. A published view shows the entries it holds, with all they contain, to anyone who opens it. Needs the Formidable Views add-on, 5.13 or later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formidableforms.api.views.update({ id: 900042, post_status: 'private', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the view, from views.list |
+| `title` | `string` | No | Title of the view |
+| `post_status` | `publish \| private` | No | publish opens it to everyone. private closes its own address, but a page that has the view on it still shows it |
+| `content` | `string` | No | What is shown for each entry. For the type all this is HTML with the keys of fields in square brackets. For grid and table it is a JSON list of boxes, such as [&#123;"box":1,"name":"City","content":"[city]"&#125;] |
+| `before_content` | `string` | No | HTML once before the entries, for the type all |
+| `after_content` | `string` | No | HTML once after the entries, for the type all |
+| `detail_content` | `string` | No | What the page of a single entry shows, written like content |
+| `limit` | `number` | No | Most entries shown in all |
+| `options` | `object` | No | Filters, order and pages. What you leave out stays |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  where?: string[],
+  where_is?: (= | != |> | < |>= | <= | LIKE | not LIKE | LIKE% | %LIKE)[],
+  where_val?: string[],
+  empty_msg?: string,
+  page_size?: number,
+  order_by?: string[],
+  order?: (ASC | DESC | ASC_numeric | DESC_numeric)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `view_type` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `content` | `JsonValue \| null` | No | — |
+| `before_content` | `JsonValue \| null` | No | — |
+| `after_content` | `JsonValue \| null` | No | — |
+| `detail_content` | `JsonValue \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `date_field_id` | `string \| number \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -77,6 +77,7 @@ const minimaxEndpointsNested = {
 	},
 	speech: {
 		t2a: Speech.t2a,
+		transcribe: Speech.transcribe,
 		createAsyncTask: Speech.createAsyncTask,
 		queryAsyncTask: Speech.queryAsyncTask,
 	},
@@ -93,6 +94,9 @@ const minimaxEndpointsNested = {
 	},
 	image: {
 		generate: Image.generate,
+		generateH3: Image.generateH3,
+		edit: Image.edit,
+		contextIr: Image.contextIr,
 	},
 	video: {
 		generate: Video.generate,
@@ -108,6 +112,8 @@ const minimaxEndpointsNested = {
 	},
 	files: {
 		list: Files.list,
+		upload: Files.upload,
+		download: Files.download,
 		retrieve: Files.retrieve,
 		delete: Files.delete,
 	},
@@ -135,6 +141,10 @@ export const minimaxEndpointSchemas = {
 	'speech.t2a': {
 		input: MinimaxEndpointInputSchemas.speechT2a,
 		output: MinimaxEndpointOutputSchemas.speechT2a,
+	},
+	'speech.transcribe': {
+		input: MinimaxEndpointInputSchemas.speechTranscribe,
+		output: MinimaxEndpointOutputSchemas.speechTranscribe,
 	},
 	'speech.createAsyncTask': {
 		input: MinimaxEndpointInputSchemas.speechCreateAsyncTask,
@@ -175,6 +185,18 @@ export const minimaxEndpointSchemas = {
 	'image.generate': {
 		input: MinimaxEndpointInputSchemas.imageGenerate,
 		output: MinimaxEndpointOutputSchemas.imageGenerate,
+	},
+	'image.generateH3': {
+		input: MinimaxEndpointInputSchemas.imageGenerateH3,
+		output: MinimaxEndpointOutputSchemas.imageGenerateH3,
+	},
+	'image.edit': {
+		input: MinimaxEndpointInputSchemas.imageEdit,
+		output: MinimaxEndpointOutputSchemas.imageEdit,
+	},
+	'image.contextIr': {
+		input: MinimaxEndpointInputSchemas.imageContextIr,
+		output: MinimaxEndpointOutputSchemas.imageContextIr,
 	},
 	'video.generate': {
 		input: MinimaxEndpointInputSchemas.videoGenerate,
@@ -219,6 +241,14 @@ export const minimaxEndpointSchemas = {
 	'files.list': {
 		input: MinimaxEndpointInputSchemas.filesList,
 		output: MinimaxEndpointOutputSchemas.filesList,
+	},
+	'files.upload': {
+		input: MinimaxEndpointInputSchemas.filesUpload,
+		output: MinimaxEndpointOutputSchemas.filesUpload,
+	},
+	'files.download': {
+		input: MinimaxEndpointInputSchemas.filesDownload,
+		output: MinimaxEndpointOutputSchemas.filesDownload,
 	},
 	'files.retrieve': {
 		input: MinimaxEndpointInputSchemas.filesRetrieve,
@@ -321,6 +351,11 @@ const minimaxEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Synthesize speech from text (synchronous T2A)',
 	},
+	'speech.transcribe': {
+		riskLevel: 'read',
+		description:
+			'Turn a recording into text, with speakers and times or as subtitles',
+	},
 	'speech.createAsyncTask': {
 		riskLevel: 'write',
 		description: 'Create an asynchronous long-text speech synthesis task',
@@ -364,7 +399,22 @@ const minimaxEndpointMeta = {
 	'image.generate': {
 		riskLevel: 'write',
 		description:
-			'Generate images from a prompt, optionally with a subject reference',
+			'Generate images with the older image-01 models, optionally with a subject reference. Use image.generateH3 for the current model',
+	},
+	'image.generateH3': {
+		riskLevel: 'destructive',
+		description:
+			'Generate up to 10 images from a prompt with MiniMax-H3-Image, up to 4K. Billed per image, and sending it again bills again',
+	},
+	'image.edit': {
+		riskLevel: 'destructive',
+		description:
+			'Edit or combine 1 to 16 images with a prompt and MiniMax-H3-Image. Billed per image, and sending it again bills again',
+	},
+	'image.contextIr': {
+		riskLevel: 'write',
+		description:
+			'Rewrite a prompt the way MiniMax-H3-Image does before it draws, without making an image',
 	},
 	'video.generate': {
 		riskLevel: 'write',
@@ -417,6 +467,16 @@ const minimaxEndpointMeta = {
 	'files.list': {
 		riskLevel: 'read',
 		description: 'List uploaded files for a purpose',
+	},
+	'files.upload': {
+		riskLevel: 'write',
+		description:
+			'Upload a file for a voice, speech, image or video action and get its file_id',
+	},
+	'files.download': {
+		riskLevel: 'read',
+		description:
+			'Download a file that MiniMax generated, such as speech or video, by its file_id. MiniMax does not return files you uploaded',
 	},
 	'files.retrieve': {
 		riskLevel: 'read',

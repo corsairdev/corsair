@@ -1,0 +1,107 @@
+---
+title: "AgentMail API: Agent"
+sidebarTitle: "Agent"
+description: "AgentMail API reference for Agent: 3 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachHuman
+
+`agent.attachHuman`
+
+Attach a person to an agent account that signed up without one. AgentMail emails them a 6-digit code; submit it with agent.verify.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.agent.attachHuman({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `human_email` | `string` | Yes | Email address of the human who owns the agent. A 6-digit OTP will be sent to this address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `human_email` | `string \| null` | No | Email address of the attached human. |
+| `instructions` | `string \| null` | No | Next steps for the agent, in plain text. |
+
+
+
+---
+
+## signUp
+
+`agent.signUp`
+
+Create a separate, new AgentMail account with its own inbox and API key. Not needed on a connected account: use inboxes.create for another inbox. Calling it again with the human_email of an existing agent account replaces that account's API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.agent.signUp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `human_email` | `string` | No | Email address of the human who owns the agent. A 6-digit OTP will be sent to this address. Omit it to get a receive-only inbox: it can receive email but cannot send until a human is attached with the attach human endpoint. |
+| `username` | `string` | Yes | Username for the auto-created inbox (e.g. "my-agent" creates my-agent@agentmail.to). |
+| `source` | `string` | No | The SDK, framework, or platform issuing this sign-up (e.g. `agentmail-python`, `agentmail-cli`, `agentmail-mcp`). Identifies the caller — answers "who is signing up". Max 2048 characters. |
+| `referrer` | `string` | No | The channel that drove this sign-up — where the agent or its developer discovered AgentMail (e.g. `agent.email`, a partner URL, a campaign tag). Answers "where did this sign-up come from". Max 2048 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| null` | No | ID of the created organization. |
+| `inbox_id` | `string \| null` | No | ID of the auto-created inbox. |
+| `api_key` | `string \| null` | No | API key for authenticating subsequent requests. Store this securely, it cannot be retrieved again. |
+
+
+
+---
+
+## verify
+
+`agent.verify`
+
+Verify an agent account with the 6-digit code AgentMail emailed to its person. This lifts the limits on who it can email.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.agent.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_code` | `string` | Yes | 6-digit verification code sent to the human's email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verified` | `boolean \| null` | No | Whether the organization was verified. |
+
+
+
+---
+

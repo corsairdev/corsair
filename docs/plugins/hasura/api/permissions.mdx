@@ -1,0 +1,121 @@
+---
+title: "Hasura API: Permissions"
+sidebarTitle: "Permissions"
+description: "Hasura API reference for Permissions: 2 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`permissions.delete`
+
+Takes away what a role may do with a table. It holds at once for everybody with this role.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.permissions.delete({
+	table: { schema: 'shop', name: 'article' },
+	role: 'editor',
+	action: 'delete',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `role` | `string` | Yes | Name of the role. People who are not signed in have the role the server names for them, often anonymous |
+| `action` | `select \| insert \| update \| delete` | Yes | What the role may do |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## set
+
+`permissions.set`
+
+Decides what a role may do with which rows and columns of a table. It holds at once for everybody with this role. One that is there is only replaced with replace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.permissions.set({
+	table: { schema: 'shop', name: 'article' },
+	role: 'editor',
+	action: 'select',
+	rows: {
+		status: { _eq: 'published' },
+	},
+	columns: ['id', 'title'],
+	maxRows: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `role` | `string` | Yes | Name of the role. People who are not signed in have the role the server names for them, often anonymous |
+| `action` | `select \| insert \| update \| delete` | Yes | What the role may do |
+| `rows` | `all \| Record<string, JsonValue>` | Yes | Rows the role may use: all, or conditions such as &#123;"author_id":&#123;"_eq":"X-Hasura-User-Id"&#125;&#125;. For insert, what a new row has to be like |
+| `columns` | `all \| string[]` | No | Columns the role may read or fill in. Needed for select, insert and update. all covers columns added later as well |
+| `after` | `Record<string, JsonValue> \| null` | No | For update: what a changed row has to be like. Left out or null, nothing is checked, so a role could move a row out of its own reach |
+| `preset` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>> \| null` | No | For insert and update: values the role cannot choose, such as &#123;"author_id":"X-Hasura-User-Id"&#125;. null for none |
+| `maxRows` | `number \| null` | No | For select: the most rows of one query. null for no limit |
+| `aggregates` | `boolean` | No | For select: true also allows counts and sums |
+| `replace` | `boolean` | No | true puts this in place of the permission the role has. When that one has a preset, a check after changes or a limit, name it here as well, or null for none. When it has counts, give aggregates, or false for none |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

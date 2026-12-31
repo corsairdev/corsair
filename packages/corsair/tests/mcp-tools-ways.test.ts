@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createCorsair } from '../core';
+import { createCorsair, OperationLockedError } from '../core';
 import { getSchema, listOperations } from '../core/inspect';
 import { resolveCall } from '../core/management/call';
 import { runReadonly } from '../core/permissions';
@@ -128,6 +128,25 @@ describe('what each way offers', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
+	it('locks by the endpoints, also where the plugin gives no metadata', async () => {
+		const bare = pickWay('managed', {
+			...ways,
+			key: { ...key, endpointMeta: {} },
+		});
+		expect(bare.lockedEndpoints.paths).toEqual(['notes.search']);
+	});
+
+	it('still says why when a connection can run nothing itself', async () => {
+		const empty = { endpoints: {}, endpointMeta: {}, endpointSchemas: {} };
+		const plugin = {
+			...demo('managed'),
+			...pickWay('managed', { ...ways, signIn: empty }),
+		} as unknown as CorsairPlugin;
+		await expect(api(plugin).notes!.search!({})).rejects.toBeInstanceOf(
+			OperationLockedError,
+		);
+	});
+
 	it('answers /call for a locked operation with its reason', async () => {
 		const corsair = createCorsair({ plugins: [demo('managed')] });
 		await expect(
@@ -195,6 +214,24 @@ describe('running a tool', () => {
 		await expect(
 			runReadonly(() => mcp!.searchNotes!({ query: 'a' })),
 		).resolves.toBeDefined();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('never sends a change again that may have been made, whatever the handler asks', async () => {
+		fetchMock.mockImplementation(async () => new Response('', { status: 502 }));
+		const again = {
+			ANY: { match: () => true, handler: async () => ({ maxRetries: 2 }) },
+		};
+		const plugin = (id: string) =>
+			({
+				...demo('managed'),
+				options: { authType: 'managed', permissions: { mode: 'open' } },
+				errorHandlers: again,
+				id,
+			}) as unknown as CorsairPlugin;
+		await expect(
+			api(plugin('demo')).mcp!.deleteComment!({ commentId: 'c' }),
+		).rejects.toMatchObject({ kind: 'may_have_run' });
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 

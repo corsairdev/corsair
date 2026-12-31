@@ -4,7 +4,12 @@ import { operations } from './endpoints/routes';
 
 // Oura mirrors every user collection except personal_info in its test environment.
 // The sandbox requires a nonempty authorization header and ignores its value.
-const mirrored = Object.values(operations).filter(
+// Three lists have two names, so each path counts once.
+const mirrored = [
+	...new Map(
+		Object.values(operations).map((route) => [route.path, route]),
+	).values(),
+].filter(
 	(route) =>
 		route.path.startsWith('usercollection/') &&
 		route.path !== 'usercollection/personal_info',

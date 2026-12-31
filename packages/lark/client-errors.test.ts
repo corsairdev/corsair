@@ -598,6 +598,7 @@ describe('Lark error shapes', () => {
 		expect(larkStatusFor(200, 20005)).toBe(401);
 		expect(larkStatusFor(400, 99991672)).toBe(403);
 		expect(larkStatusFor(400, 99991401)).toBe(403);
+		expect(larkStatusFor(400, 99991679)).toBe(403);
 		expect(larkStatusFor(400, 230020)).toBe(429);
 		expect(larkStatusFor(200, 1254040)).toBe(400);
 		expect(larkStatusFor(404, 1069907)).toBe(404);

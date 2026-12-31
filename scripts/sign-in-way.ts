@@ -11,7 +11,13 @@ export async function signInOperations(
 	factory: (options: Record<string, unknown>) => CorsairPlugin,
 	options: Record<string, unknown> = {},
 ): Promise<DocsApiEndpoint[] | undefined> {
-	if (plugin.lockedEndpoints?.needs !== 'sign_in') return undefined;
+	if (!plugin.lockedEndpoints) return undefined;
+	// Made as a sign-in leaves it, its operations would be listed as the key's.
+	if (plugin.lockedEndpoints.needs === 'api_key') {
+		throw new Error(
+			`${plugin.id} has to be built with an API key here: make api_key its default, or set it in plugin-docs.yaml`,
+		);
+	}
 	// Loaded here: core's sources need tsx, which tests of these scripts run without.
 	const { introspectPluginForDocs } = await import(
 		'../packages/corsair/core/inspect/index.ts'

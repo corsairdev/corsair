@@ -1,0 +1,3049 @@
+{
+  "id": "powerpoint",
+  "displayName": "PowerPoint",
+  "description": "Create, read and edit PowerPoint presentations in OneDrive, or a .pptx file you hand over, with their design kept.",
+  "npmPackageName": "@corsair-dev/powerpoint",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 28,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "powerpoint.api.comments.add",
+      "shortPath": "comments.add",
+      "description": "Add a comment to a slide",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List the comments on every slide, with replies and resolved state",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }"
+          },
+          {
+            "key": "comments",
+            "optional": false,
+            "type": "{ id: string, slide: number, author: string, date?: string, text: string, parentId?: string, resolved?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.files.create",
+      "shortPath": "files.create",
+      "description": "Make a new .pptx file from a list of slides and return it, with no Microsoft sign-in",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slides",
+            "optional": false,
+            "type": "{ layout?: string, title?: string, subtitle?: string, body?: string, rightBody?: string, table?: string[][], image?: { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, altText?: string }, notes?: string }[]",
+            "description": "The slides in order. A first slide with only a title, or a slide with only a title and a subtitle, becomes an opening slide."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's title in its properties."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "{ accent?: string, font?: string, dark?: boolean }",
+            "description": "How the deck looks (default: a plain light design, 16:9)."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the new file. \".pptx\" is added when missing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          },
+          {
+            "key": "crowdedSlides",
+            "optional": true,
+            "type": "number[]",
+            "description": "Slides whose text or table is too long even at the smallest size. Shorten it or split the slide."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.files.edit",
+      "shortPath": "files.edit",
+      "description": "Edit a .pptx file given as a fileId or link and return a new file, with no Microsoft sign-in: slides, text, tables, pictures, notes, comments, templates",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The .pptx file: a fileId, or a link to it. Up to 25 MB."
+          },
+          {
+            "key": "edits",
+            "optional": false,
+            "type": "({ action: replaceText, find: string, replace: string, matchCase?: boolean, wholeWord?: boolean, slides?: number[], notes?: boolean } | { action: fillTemplate, values: Record<string, string> } | { action: addSlide, layout?: string, title?: string, subtitle?: string, body?: string, rightBody?: string, table?: string[][], image?: { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, altText?: string }, notes?: string, after?: number } | { action: duplicateSlide, slide: number, after?: number } | { action: moveSlide, slide: number, after: number } | { action: deleteSlide, slide: number } | { action: setNotes, slide: number, notes: string } | { action: setText, slide: number, shape: number, text: string } | { action: addText, slide: number, text: string, x: number, y: number, width: number, height?: number, fontSize?: number, color?: string, align?: left | center | right } | { action: addImage, slide: number, file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, altText?: string, x?: number, y?: number, width?: number, height?: number } | { action: updateShape, slide: number, shape: number, x?: number, y?: number, width?: number, height?: number, altText?: string } | { action: deleteShape, slide: number, shape: number } | { action: addTable, slide: number, rows: string[][], x?: number, y?: number, width?: number } | { action: updateCell, slide: number, table: number, row: number, column: number, text: string } | { action: addRows, slide: number, table: number, rows: string[][], afterRow?: number } | { action: deleteRows, slide: number, table: number, fromRow: number, toRow?: number } | { action: addComment, slide: number, comment: string, author?: string })[]",
+            "description": "The edits, applied in order, all or none. Slide numbers are the ones a read gave, even after an edit in the list adds, moves or deletes slides. A slide the list itself adds has no number yet, so give its text, table and picture in addSlide."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the new file. \".pptx\" is added when missing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }",
+            "description": "The edited presentation as a new file. The one you gave is not changed."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when no edit found anything to change."
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ action: string, changed: boolean, replaced?: number, filled?: Record<string, number>, notFound?: string[], slide?: number, shape?: number, added?: number, deleted?: number, commentId?: string, crowded?: boolean }[]",
+            "description": "One per edit, in order."
+          },
+          {
+            "key": "unfilled",
+            "optional": false,
+            "type": "string[]",
+            "description": "Placeholders still in the presentation."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.files.read",
+      "shortPath": "files.read",
+      "description": "Read a .pptx file given as a fileId or link, with no Microsoft sign-in: slides, text, tables, chart numbers, notes, comments and {{placeholders}}",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The .pptx file: a fileId, or a link to it. Up to 25 MB."
+          },
+          {
+            "key": "fromSlide",
+            "optional": true,
+            "type": "number",
+            "description": "First slide to return (default 1)."
+          },
+          {
+            "key": "maxSlides",
+            "optional": true,
+            "type": "number",
+            "description": "Most slides to return (default 40). A long deck comes in pages: pass nextSlide as fromSlide."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "totalSlides",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "{ width: number, height: number }",
+            "description": "Slide size in inches."
+          },
+          {
+            "key": "layouts",
+            "optional": false,
+            "type": "string[]",
+            "description": "Layout names, for adding a slide."
+          },
+          {
+            "key": "slides",
+            "optional": false,
+            "type": "{ slide: number, layout: string, title?: string, hidden?: boolean, shapes: { id: number, name: string, type: title | subtitle | body | text | shape | image | table | chart | diagram | media | group | line | other, paragraphs?: { text: string, level?: number }[], rows?: string[][], chart?: { types: string[], title?: string, categories: string[], series: { name: string, x?: (number | null)[], values: (number | null)[] }[], truncated?: boolean }, altText?: string, box?: { x: number, y: number, width: number, height: number }, group?: number }[], notes?: string, comments?: number }[]"
+          },
+          {
+            "key": "nextSlide",
+            "optional": true,
+            "type": "number",
+            "description": "Where the next page starts, when there is more."
+          },
+          {
+            "key": "placeholders",
+            "optional": false,
+            "type": "string[]",
+            "description": "{{placeholder}} names found, for filling a template."
+          },
+          {
+            "key": "comments",
+            "optional": false,
+            "type": "{ id: string, slide: number, author: string, date?: string, text: string, parentId?: string, resolved?: boolean }[]",
+            "description": "The comments on the slides returned."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.create",
+      "shortPath": "presentations.create",
+      "description": "Create a PowerPoint presentation from a list of slides: titles, Markdown text, tables, pictures and speaker notes, in your colour and font",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Where to save it, from the root of the drive, e.g. \"Decks/Q3 review.pptx\". \".pptx\" is added when missing."
+          },
+          {
+            "key": "slides",
+            "optional": false,
+            "type": "{ layout?: string, title?: string, subtitle?: string, body?: string, rightBody?: string, table?: string[][], image?: { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, altText?: string }, notes?: string }[]",
+            "description": "The slides in order. A first slide with only a title, or a slide with only a title and a subtitle, becomes an opening slide."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's title in its properties."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "{ accent?: string, font?: string, dark?: boolean }",
+            "description": "How the deck looks (default: a plain light design, 16:9)."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "conflictBehavior",
+            "optional": true,
+            "type": "fail | rename | replace",
+            "description": "When a file with that name exists: fail (default), rename the new one, or replace the old one (OneDrive keeps its earlier versions)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "Pass it to an edit to make sure nobody changed the presentation in between."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowdedSlides",
+            "optional": true,
+            "type": "number[]",
+            "description": "Slides whose text or table is too long even at the smallest size. Shorten it or split the slide."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.download",
+      "shortPath": "presentations.download",
+      "description": "Get the .pptx file itself, to hand to another app",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.edit",
+      "shortPath": "presentations.edit",
+      "description": "Make many edits to a presentation in one save, all or none: slides, text, tables, pictures, notes and comments",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "edits",
+            "optional": false,
+            "type": "({ action: replaceText, find: string, replace: string, matchCase?: boolean, wholeWord?: boolean, slides?: number[], notes?: boolean } | { action: fillTemplate, values: Record<string, string> } | { action: addSlide, layout?: string, title?: string, subtitle?: string, body?: string, rightBody?: string, table?: string[][], image?: { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, altText?: string }, notes?: string, after?: number } | { action: duplicateSlide, slide: number, after?: number } | { action: moveSlide, slide: number, after: number } | { action: deleteSlide, slide: number } | { action: setNotes, slide: number, notes: string } | { action: setText, slide: number, shape: number, text: string } | { action: addText, slide: number, text: string, x: number, y: number, width: number, height?: number, fontSize?: number, color?: string, align?: left | center | right } | { action: addImage, slide: number, file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, altText?: string, x?: number, y?: number, width?: number, height?: number } | { action: updateShape, slide: number, shape: number, x?: number, y?: number, width?: number, height?: number, altText?: string } | { action: deleteShape, slide: number, shape: number } | { action: addTable, slide: number, rows: string[][], x?: number, y?: number, width?: number } | { action: updateCell, slide: number, table: number, row: number, column: number, text: string } | { action: addRows, slide: number, table: number, rows: string[][], afterRow?: number } | { action: deleteRows, slide: number, table: number, fromRow: number, toRow?: number } | { action: addComment, slide: number, comment: string, author?: string })[]",
+            "description": "The edits, applied in order, all or none. Slide numbers are the ones a read gave, even after an edit in the list adds, moves or deletes slides. A slide the list itself adds has no number yet, so give its text, table and picture in addSlide."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edits, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when no edit found anything to change, so it was not saved."
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ action: string, changed: boolean, replaced?: number, filled?: Record<string, number>, notFound?: string[], slide?: number, shape?: number, added?: number, deleted?: number, commentId?: string, crowded?: boolean }[]",
+            "description": "One per edit, in order."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.exportPdf",
+      "shortPath": "presentations.exportPdf",
+      "description": "Convert a presentation to PDF",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.fillTemplate",
+      "shortPath": "presentations.fillTemplate",
+      "description": "Fill {{placeholders}} in a template deck, in place or as a new copy",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "Record<string, string>",
+            "description": "Placeholder name to text: { \"name\": \"Ana\" } fills {{name}} everywhere, speaker notes and layouts included."
+          },
+          {
+            "key": "saveAs",
+            "optional": true,
+            "type": "{ path: string, conflictBehavior?: fail | rename | replace }",
+            "description": "Save the filled copy as a new presentation and leave the template as it is. Without it, the presentation itself is filled."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          },
+          {
+            "key": "unfilled",
+            "optional": false,
+            "type": "string[]",
+            "description": "Placeholders still in the presentation."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.list",
+      "shortPath": "presentations.list",
+      "description": "List the .pptx presentations and subfolders of a folder, or search the drive by words",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name or text of the presentations, through OneDrive search. Search covers the files OneDrive has indexed, so a new file can take a while to appear; list its folder to see it at once."
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Without query: the folder to list, from the root of the drive, e.g. \"Decks/2026\" (default: the root). Its subfolders come back too."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Most items to look at in one page (default 25). Only .pptx files and folders are returned."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentations",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }[]"
+          },
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "{ name: string, path: string }[]",
+            "description": "Subfolders of the folder listed: pass a path as folder to look inside."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.read",
+      "shortPath": "presentations.read",
+      "description": "Read a presentation slide by slide: titles, text, tables, chart numbers, speaker notes, and where each shape is, with its eTag, layouts and {{placeholders}}",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "fromSlide",
+            "optional": true,
+            "type": "number",
+            "description": "First slide to return (default 1)."
+          },
+          {
+            "key": "maxSlides",
+            "optional": true,
+            "type": "number",
+            "description": "Most slides to return (default 40). A long deck comes in pages: pass nextSlide as fromSlide."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }"
+          },
+          {
+            "key": "totalSlides",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "{ width: number, height: number }",
+            "description": "Slide size in inches."
+          },
+          {
+            "key": "layouts",
+            "optional": false,
+            "type": "string[]",
+            "description": "Layout names, for adding a slide."
+          },
+          {
+            "key": "slides",
+            "optional": false,
+            "type": "{ slide: number, layout: string, title?: string, hidden?: boolean, shapes: { id: number, name: string, type: title | subtitle | body | text | shape | image | table | chart | diagram | media | group | line | other, paragraphs?: { text: string, level?: number }[], rows?: string[][], chart?: { types: string[], title?: string, categories: string[], series: { name: string, x?: (number | null)[], values: (number | null)[] }[], truncated?: boolean }, altText?: string, box?: { x: number, y: number, width: number, height: number }, group?: number }[], notes?: string, comments?: number }[]"
+          },
+          {
+            "key": "nextSlide",
+            "optional": true,
+            "type": "number",
+            "description": "Where the next page starts, when there is more."
+          },
+          {
+            "key": "placeholders",
+            "optional": false,
+            "type": "string[]",
+            "description": "{{placeholder}} names found, for filling a template."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.replaceText",
+      "shortPath": "presentations.replaceText",
+      "description": "Find and replace text on all slides or some, keeping its formatting",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "find",
+            "optional": false,
+            "type": "string",
+            "description": "The exact text to find. It may span formatting changes."
+          },
+          {
+            "key": "replace",
+            "optional": false,
+            "type": "string",
+            "description": "The new text. It takes the formatting of the text it replaces. \\n starts a new line."
+          },
+          {
+            "key": "matchCase",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default true."
+          },
+          {
+            "key": "wholeWord",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only whole words (default false)."
+          },
+          {
+            "key": "slides",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only on these slides (default: all, and fixed text such as a footer in the layouts)."
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also replace in speaker notes (default true)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.presentations.upload",
+      "shortPath": "presentations.upload",
+      "description": "Save a .pptx file (a fileId or link) to the drive",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The .pptx file: a fileId or a link."
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Where to save it, from the root of the drive, e.g. \"Decks/Q3 review.pptx\". \".pptx\" is added when missing."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "conflictBehavior",
+            "optional": true,
+            "type": "fail | rename | replace",
+            "description": "When a file with that name exists: fail (default), rename the new one, or replace the old one (OneDrive keeps its earlier versions)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "Pass it to an edit to make sure nobody changed the presentation in between."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.shapes.addImage",
+      "shortPath": "shapes.addImage",
+      "description": "Add a picture to a slide from a fileId or link",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The picture: a fileId, or a link to it. PNG, JPEG or GIF, up to 10 MB."
+          },
+          {
+            "key": "altText",
+            "optional": true,
+            "type": "string",
+            "description": "What the picture shows, for people who cannot see it."
+          },
+          {
+            "key": "x",
+            "optional": true,
+            "type": "number",
+            "description": "Left edge in inches (default: centred)."
+          },
+          {
+            "key": "y",
+            "optional": true,
+            "type": "number",
+            "description": "Top edge in inches (default: centred)."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "In inches. With width or height alone the other follows; with both, the picture fits inside them. It is never stretched."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "In inches."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.shapes.addText",
+      "shortPath": "shapes.addText",
+      "description": "Add a text box to a slide",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The text as Markdown."
+          },
+          {
+            "key": "x",
+            "optional": false,
+            "type": "number",
+            "description": "Left edge, in inches from the left of the slide."
+          },
+          {
+            "key": "y",
+            "optional": false,
+            "type": "number",
+            "description": "Top edge, in inches from the top of the slide."
+          },
+          {
+            "key": "width",
+            "optional": false,
+            "type": "number",
+            "description": "In inches."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "In inches (default: as tall as the text)."
+          },
+          {
+            "key": "fontSize",
+            "optional": true,
+            "type": "number",
+            "description": "In points (default 18)."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "Text colour as hex."
+          },
+          {
+            "key": "align",
+            "optional": true,
+            "type": "left | center | right"
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.shapes.delete",
+      "shortPath": "shapes.delete",
+      "description": "Delete a shape from a slide (OneDrive keeps the earlier version)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "shape",
+            "optional": false,
+            "type": "number",
+            "description": "The shape's id on its slide, from reading the presentation."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.shapes.setText",
+      "shortPath": "shapes.setText",
+      "description": "Rewrite the text of a title, text box or other shape, keeping its look",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "shape",
+            "optional": false,
+            "type": "number",
+            "description": "The shape's id on its slide, from reading the presentation."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The new text as Markdown, in place of all the old. Each line is a paragraph. It keeps the look of the old text."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.shapes.update",
+      "shortPath": "shapes.update",
+      "description": "Move or resize a shape, or set its alternative text",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "shape",
+            "optional": false,
+            "type": "number",
+            "description": "The shape's id on its slide, from reading the presentation."
+          },
+          {
+            "key": "x",
+            "optional": true,
+            "type": "number",
+            "description": "New left edge in inches."
+          },
+          {
+            "key": "y",
+            "optional": true,
+            "type": "number",
+            "description": "New top edge in inches."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "New width in inches."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "New height in inches."
+          },
+          {
+            "key": "altText",
+            "optional": true,
+            "type": "string",
+            "description": "What the picture shows, for people who cannot see it."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.slides.add",
+      "shortPath": "slides.add",
+      "description": "Add a slide with a title, Markdown text, a table, a picture and speaker notes",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the slide layout to use, from the layouts in a read. Left out, the layout that suits the content is picked."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string",
+            "description": "For an opening slide: the line under the title. On a slide with other content it becomes the first line of its text, unless you name a layout that has a place for a subtitle."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string",
+            "description": "The main text as Markdown: - bullets and 1. numbers (nested too), **bold**, *italic*, [links](https://...), ## for a bold line. Each line is a paragraph. It may hold one table."
+          },
+          {
+            "key": "rightBody",
+            "optional": true,
+            "type": "string",
+            "description": "A second column of Markdown text, on the right. Not with a table or an image, which need that space."
+          },
+          {
+            "key": "table",
+            "optional": true,
+            "type": "string[][]",
+            "description": "A table, row by row, under the body text if there is any. The first row is its header. Up to 75 rows and columns; about 12 rows read well. Not with an image."
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, altText?: string }",
+            "description": "A picture. It fills the space under the title, or the right half when there is body text. Not with a table or rightBody."
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Speaker notes."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Put it after this slide number; 0 puts it first (default: at the end)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.slides.delete",
+      "shortPath": "slides.delete",
+      "description": "Delete a slide (OneDrive keeps the earlier version)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.slides.duplicate",
+      "shortPath": "slides.duplicate",
+      "description": "Copy a slide with everything on it",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Put the copy after this slide number (default: after the original)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.slides.move",
+      "shortPath": "slides.move",
+      "description": "Move a slide to another place in the deck",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "after",
+            "optional": false,
+            "type": "number",
+            "description": "Move it after this slide number; 0 moves it first."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.slides.setNotes",
+      "shortPath": "slides.setNotes",
+      "description": "Write a slide's speaker notes",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "notes",
+            "optional": false,
+            "type": "string",
+            "description": "The new speaker notes as plain text. Empty text clears them."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.tables.add",
+      "shortPath": "tables.add",
+      "description": "Add a table to a slide",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "string[][]",
+            "description": "Cell text, row by row. The first row is the header."
+          },
+          {
+            "key": "x",
+            "optional": true,
+            "type": "number",
+            "description": "Left edge in inches (default 0.75)."
+          },
+          {
+            "key": "y",
+            "optional": true,
+            "type": "number",
+            "description": "Top edge in inches (default 1.75)."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "In inches (default: to the same margin on the right)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.tables.addRows",
+      "shortPath": "tables.addRows",
+      "description": "Add rows to a table, copying a row's look",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "number",
+            "description": "The table's shape id on its slide."
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "string[][]",
+            "description": "Cell text for each new row."
+          },
+          {
+            "key": "afterRow",
+            "optional": true,
+            "type": "number",
+            "description": "Add below this row, 0 being the first (default: after the last). New rows copy its look."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.tables.deleteRows",
+      "shortPath": "tables.deleteRows",
+      "description": "Delete rows from a table",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "number",
+            "description": "The table's shape id on its slide."
+          },
+          {
+            "key": "fromRow",
+            "optional": false,
+            "type": "number",
+            "description": "First row to delete, 0 being the first."
+          },
+          {
+            "key": "toRow",
+            "optional": true,
+            "type": "number",
+            "description": "Last row to delete (default fromRow)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "powerpoint.api.tables.updateCell",
+      "shortPath": "tables.updateCell",
+      "description": "Set one table cell's text",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The presentation's drive item id, as presentations.list or presentations.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Decks/Q3 review.pptx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "slide",
+            "optional": false,
+            "type": "number",
+            "description": "Slide number as PowerPoint shows it: the first slide is 1."
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "number",
+            "description": "The table's shape id on its slide."
+          },
+          {
+            "key": "row",
+            "optional": false,
+            "type": "number",
+            "description": "0 is the first row, usually the header."
+          },
+          {
+            "key": "column",
+            "optional": false,
+            "type": "number",
+            "description": "0 is the first column."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The cell's new text. \\n starts a new line."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presentation",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The presentation after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when it found nothing to change."
+          },
+          {
+            "key": "replaced",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filled",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the presentation."
+          },
+          {
+            "key": "slide",
+            "optional": true,
+            "type": "number",
+            "description": "The number of the slide this added or changed, after all edits."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "number",
+            "description": "The id of the shape this added."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crowded",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

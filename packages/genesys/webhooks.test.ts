@@ -104,6 +104,8 @@ it('distinguishes 404 from missing permissions and malformed lists', async () =>
 	).resolves.toBeUndefined();
 	await expect(contract.subscribe(ctx, input)).rejects.toMatchObject({
 		code: 'missing_scope',
+		scope: undefined,
+		message: 'Messaging integration view permission required',
 	});
 	await expect(contract.subscribe(ctx, input)).rejects.toThrow();
 });

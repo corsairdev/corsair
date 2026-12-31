@@ -109,9 +109,23 @@ export type PluginConnectField = {
 
 /** What a plugin's connect form asks for, and how a pasted key is tried before it is saved. */
 export type PluginConnect = {
+	/** Where a person gets the key: the page, the words that link to it, and what to do there. A form shows it above the boxes. */
+	key_help?: {
+		url: string;
+		label: string;
+		steps: string;
+		/** The vendor's own instructions, when `url` is the page that makes the key. */
+		guide?: { url: string; label: string };
+	};
+	/** What a person must know before the app's own sign-in, such as a plan it asks for. */
+	sign_in_note?: string;
 	fields?: Record<string, PluginConnectField>;
 	/** Fields that sign in by themselves, such as an app's ID and secret: the form takes the key or all of these. */
 	instead_of_key?: string[];
+	/** Reads run with nothing stored. `ready`: add the app as it is. `choice`: show the form, with a way past it. */
+	without_key?: 'ready' | 'choice';
+	/** Beside `without_key`: the operations that need the key, by name or by group (`editing.*`). All others run without. */
+	needs_key?: string[];
 	/** A read that needs the key, or `none`: why a key can't be tried. */
 	check?:
 		| {
@@ -163,11 +177,33 @@ export type PluginEntry = PluginSummary & {
 	api: DocsApiEndpoint[];
 	/**
 	 * Set when a sign-in reaches a different API than a key does. Connected that
-	 * way, the app has these operations and none of `api`. No path is in both.
+	 * way, the app has these operations in place of `api`. A path is in both when
+	 * a key can run that operation too.
 	 */
 	signIn?: { api: DocsApiEndpoint[] };
 	webhooks: DocsWebhook[];
 	db: DocsDbEntity[];
+	/** What the plugin runs through one generic action (anyapi's SKUs, fal's models), when it keeps a catalog. */
+	catalog?: PluginOwnCatalog;
+};
+
+/**
+ * A plugin's own catalog: the things one of its actions runs by id. Copied
+ * from `packages/<id>/catalog.json` (scripts/plugin-catalogs.mjs).
+ */
+export type PluginOwnCatalog = {
+	/** The action that runs an entry, e.g. `apis.run`; an entry may name another. */
+	via: string;
+	/** How an agent calls one, in a sentence. */
+	hint: string;
+	/** When the entries were last listed from the provider. */
+	refreshedAt?: string;
+	entries: {
+		/** The arguments that pick the entry, e.g. `{ sku: 'instagram.reel_transcript' }`. */
+		args: Record<string, string>;
+		description: string;
+		via?: string;
+	}[];
 };
 
 /** Lightweight row used by {@link PluginCatalogIndex.search}. */
