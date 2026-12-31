@@ -13,8 +13,30 @@ The AgentMail plugin handles incoming webhooks. Point your provider’s subscrip
 
 ## Webhook map
 
+- `calendarEvent`
+  - `created` (`calendarEvent.created`)
+  - `deleted` (`calendarEvent.deleted`)
+  - `ending` (`calendarEvent.ending`)
+  - `responded` (`calendarEvent.responded`)
+  - `starting` (`calendarEvent.starting`)
+  - `updated` (`calendarEvent.updated`)
+- `domain`
+  - `verified` (`domain.verified`)
 - `message`
+  - `bounced` (`message.bounced`)
+  - `complained` (`message.complained`)
+  - `delivered` (`message.delivered`)
+  - `opened` (`message.opened`)
   - `received` (`message.received`)
+  - `receivedBlocked` (`message.receivedBlocked`)
+  - `receivedSpam` (`message.receivedSpam`)
+  - `receivedUnauthenticated` (`message.receivedUnauthenticated`)
+  - `rejected` (`message.rejected`)
+  - `sent` (`message.sent`)
+- `messageSecurity`
+  - `completed` (`messageSecurity.completed`)
+  - `override` (`messageSecurity.override`)
+  - `review` (`messageSecurity.review`)
 
 ## HTTP handler setup
 
@@ -33,8 +55,7 @@ export async function POST(request: Request) {
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // A refusal (bad signature) carries no status and answers 400; a handler
-    // that threw comes back with 500, so the sender retries it.
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
     const status =
         result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
     return Response.json(result.response ?? { success: true }, {
@@ -46,91 +67,76 @@ export async function POST(request: Request) {
 
 ## Events
 
-## Message
+## Calendar Event
 
-### Received
+### Created
 
-`message.received`
+`calendarEvent.created`
 
-A new email was received in an AgentMail inbox
+An event was added to an inbox's calendar. AgentMail event `calendar.event.created`.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `type` | `event` | Yes | — |
-| `event_type` | `message.received` | Yes | — |
-| `event_id` | `string` | Yes | — |
-| `message` | `object` | Yes | — |
-| `thread` | `object` | Yes | — |
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `calendar.event.created \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | Equals the `operation_id` returned by the request that made the change. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `calendar_event` | `object \| null` | No | A calendar event. The same shape is used by every response, list item and webhook. `kind` says whether it is a one-off event, the definition of a recurring series, or one date of a series. |
 
 <AccordionGroup>
-<Accordion title="message full type">
+<Accordion title="calendar_event full type">
 
 ```text
 {
-  inbox_id: string,
-  thread_id: string,
-  message_id: string,
-  labels: string[],
-  timestamp: string,
-  from: string,
-  to: string[],
-  size: number,
-  updated_at: string,
-  created_at: string,
-  reply_to?: string[],
-  cc?: string[],
-  bcc?: string[],
-  subject?: string,
-  preview?: string,
-  text?: string,
-  html?: string,
-  extracted_text?: string,
-  extracted_html?: string,
-  attachments?: {
-    attachment_id: string,
-    size: number,
-    filename?: string,
-    content_type?: string,
-    content_disposition?: string,
-    content_id?: string
-  }[],
-  in_reply_to?: string,
-  references?: string[],
-  headers?: Record<string, string>
-}
-```
-</Accordion>
-
-<Accordion title="thread full type">
-
-```text
-{
-  inbox_id: string,
-  thread_id: string,
-  labels: string[],
-  timestamp: string,
-  senders: string[],
-  recipients: string[],
-  last_message_id: string,
-  message_count: number,
-  size: number,
-  updated_at: string,
-  created_at: string,
-  received_timestamp?: string,
-  sent_timestamp?: string,
-  subject?: string,
-  preview?: string,
-  attachments?: {
-    attachment_id: string,
-    size: number,
-    filename?: string,
-    content_type?: string,
-    content_disposition?: string,
-    content_id?: string
-  }[]
-}
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -142,66 +148,1538 @@ A new email was received in an AgentMail inbox
 
 ```text
 {
-  type: event,
-  event_type: message.received,
-  event_id: string,
-  message: {
-    inbox_id: string,
-    thread_id: string,
-    message_id: string,
-    labels: string[],
-    timestamp: string,
-    from: string,
-    to: string[],
-    size: number,
-    updated_at: string,
-    created_at: string,
-    reply_to?: string[],
-    cc?: string[],
-    bcc?: string[],
-    subject?: string,
-    preview?: string,
-    text?: string,
-    html?: string,
-    extracted_text?: string,
-    extracted_html?: string,
-    attachments?: {
-      attachment_id: string,
-      size: number,
-      filename?: string,
-      content_type?: string,
-      content_disposition?: string,
-      content_id?: string
-    }[],
-    in_reply_to?: string,
-    references?: string[],
-    headers?: Record<string, string>
-  },
-  thread: {
-    inbox_id: string,
-    thread_id: string,
-    labels: string[],
-    timestamp: string,
-    senders: string[],
-    recipients: string[],
-    last_message_id: string,
-    message_count: number,
-    size: number,
-    updated_at: string,
-    created_at: string,
-    received_timestamp?: string,
-    sent_timestamp?: string,
-    subject?: string,
-    preview?: string,
-    attachments?: {
-      attachment_id: string,
-      size: number,
-      filename?: string,
-      content_type?: string,
-      content_disposition?: string,
-      content_id?: string
-    }[]
-  }
+  type?: event | string | null,
+  event_type?: calendar.event.created | string | null,
+  event_id?: string | null,
+  inbox_id?: string | null,
+  calendar_event?: {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        calendarEvent: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`calendarEvent.deleted`
+
+An event was removed from an inbox's calendar. AgentMail event `calendar.event.deleted`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `calendar.event.deleted \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | Equals the `deletion_id` returned by the request that made the change. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `calendar_event` | `object \| null` | No | A calendar event. The same shape is used by every response, list item and webhook. `kind` says whether it is a one-off event, the definition of a recurring series, or one date of a series. |
+
+<AccordionGroup>
+<Accordion title="calendar_event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: calendar.event.deleted | string | null,
+  event_id?: string | null,
+  inbox_id?: string | null,
+  calendar_event?: {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        calendarEvent: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ending
+
+`calendarEvent.ending`
+
+An event is ending. AgentMail event `calendar.event.ending`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `calendar.event.ending \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | Stable for this date and boundary. Use it to deduplicate deliveries. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `calendar_event` | `object \| null` | No | The event or date as it stood when the boundary was first processed. |
+| `scheduled_at` | `string \| null` | No | The end this webhook is for (the event's `end_at`). |
+
+<AccordionGroup>
+<Accordion title="calendar_event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: calendar.event.ending | string | null,
+  event_id?: string | null,
+  inbox_id?: string | null,
+  calendar_event?: {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null,
+  scheduled_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        calendarEvent: {
+            ending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Responded
+
+`calendarEvent.responded`
+
+An attendee answered an invitation. AgentMail event `calendar.event.responded`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `calendar.event.responded \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `calendar_event` | `object \| null` | No | A calendar event. The same shape is used by every response, list item and webhook. `kind` says whether it is a one-off event, the definition of a recurring series, or one date of a series. |
+
+<AccordionGroup>
+<Accordion title="calendar_event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: calendar.event.responded | string | null,
+  event_id?: string | null,
+  inbox_id?: string | null,
+  calendar_event?: {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        calendarEvent: {
+            responded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Starting
+
+`calendarEvent.starting`
+
+An event is starting. AgentMail event `calendar.event.starting`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `calendar.event.starting \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | Stable for this date and boundary. Use it to deduplicate deliveries. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `calendar_event` | `object \| null` | No | The event or date as it stood when the boundary was first processed. |
+| `scheduled_at` | `string \| null` | No | The start this webhook is for (the event's `start_at`). |
+
+<AccordionGroup>
+<Accordion title="calendar_event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: calendar.event.starting | string | null,
+  event_id?: string | null,
+  inbox_id?: string | null,
+  calendar_event?: {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null,
+  scheduled_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        calendarEvent: {
+            starting: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`calendarEvent.updated`
+
+An event on an inbox's calendar changed. AgentMail event `calendar.event.updated`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `calendar.event.updated \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | Equals the `operation_id` returned by the request that made the change. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `calendar_event` | `object \| null` | No | A calendar event. The same shape is used by every response, list item and webhook. `kind` says whether it is a one-off event, the definition of a recurring series, or one date of a series. |
+| `previous` | `object \| null` | No | For changes to a one-off or series event, the prior values of the fields that changed. |
+
+<AccordionGroup>
+<Accordion title="calendar_event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previous full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: calendar.event.updated | string | null,
+  event_id?: string | null,
+  inbox_id?: string | null,
+  calendar_event?: {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null,
+  previous?: {
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        calendarEvent: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Domain
+
+### Verified
+
+`domain.verified`
+
+A custom domain's DNS records were verified. AgentMail event `domain.verified`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `domain.verified \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `domain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  pod_id?: string | null,
+  domain_id?: string | null,
+  domain?: string | null,
+  status?: NOT_STARTED | PENDING | INVALID | FAILED | VERIFYING | VERIFIED | string | null,
+  reason?: string | null,
+  feedback_enabled?: boolean | null,
+  inbound_enabled?: boolean | null,
+  subdomains_enabled?: boolean | null,
+  tracking_enabled?: boolean | null,
+  tracking_status?: NOT_STARTED | PENDING | INVALID | FAILED | VERIFYING | VERIFIED | string | null,
+  tracking_reason?: string | null,
+  records?: (
+    {
+      type?: TXT | CNAME | MX | CAA | string | null,
+      name?: string | null,
+      value?: string | null,
+      status?: MISSING | INVALID | VALID | string | null,
+      priority?: number | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  client_id?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: domain.verified | string | null,
+  event_id?: string | null,
+  domain?: {
+    pod_id?: string | null,
+    domain_id?: string | null,
+    domain?: string | null,
+    status?: NOT_STARTED | PENDING | INVALID | FAILED | VERIFYING | VERIFIED | string | null,
+    reason?: string | null,
+    feedback_enabled?: boolean | null,
+    inbound_enabled?: boolean | null,
+    subdomains_enabled?: boolean | null,
+    tracking_enabled?: boolean | null,
+    tracking_status?: NOT_STARTED | PENDING | INVALID | FAILED | VERIFYING | VERIFIED | string | null,
+    tracking_reason?: string | null,
+    records?: (
+      {
+        type?: TXT | CNAME | MX | CAA | string | null,
+        name?: string | null,
+        value?: string | null,
+        status?: MISSING | INVALID | VALID | string | null,
+        priority?: number | null,
+        reason?: string | null
+      } | null
+    )[] | null,
+    client_id?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        domain: {
+            verified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Bounced
+
+`message.bounced`
+
+An email bounced. AgentMail event `message.bounced`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.bounced \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `bounce` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bounce full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  timestamp?: string | null,
+  type?: string | null,
+  sub_type?: string | null,
+  recipients?: (
+    {
+      address?: string | null,
+      status?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.bounced | string | null,
+  event_id?: string | null,
+  bounce?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    timestamp?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    recipients?: (
+      {
+        address?: string | null,
+        status?: string | null
+      } | null
+    )[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            bounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Complained
+
+`message.complained`
+
+A recipient marked an email as spam. AgentMail event `message.complained`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.complained \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `complaint` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="complaint full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  timestamp?: string | null,
+  type?: string | null,
+  sub_type?: string | null,
+  recipients?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.complained | string | null,
+  event_id?: string | null,
+  complaint?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    timestamp?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    recipients?: (string | null)[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            complained: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delivered
+
+`message.delivered`
+
+An email reached the recipient's mail server. AgentMail event `message.delivered`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.delivered \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `delivery` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  timestamp?: string | null,
+  recipients?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.delivered | string | null,
+  event_id?: string | null,
+  delivery?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    timestamp?: string | null,
+    recipients?: (string | null)[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opened
+
+`message.opened`
+
+A recipient opened an email sent with open tracking. AgentMail event `message.opened`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.opened \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `open` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="open full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.opened | string | null,
+  event_id?: string | null,
+  open?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    timestamp?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            opened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`message.received`
+
+An inbox received an email. AgentMail event `message.received`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `message` | `object \| null` | No | The received message. The body (`text`, `html`, `extracted_text`, and `extracted_html`) is included inline only when it is small enough. Webhooks omit it when the stored body is larger than 64 KiB; WebSocket events also omit it when the serialized event would be larger than 30 KiB. When the body is omitted, `body_url` and `body_expires_at` are set instead. |
+| `thread` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  labels?: (string | null)[] | null,
+  timestamp?: string | null,
+  from?: string | null,
+  reply_to?: (string | null)[] | null,
+  to?: (string | null)[] | null,
+  cc?: (string | null)[] | null,
+  bcc?: (string | null)[] | null,
+  subject?: string | null,
+  preview?: string | null,
+  text?: string | null,
+  html?: string | null,
+  extracted_text?: string | null,
+  extracted_html?: string | null,
+  attachments?: (any | null)[] | null,
+  in_reply_to?: string | null,
+  calendar_event_id?: string | null,
+  track_opens?: boolean | null,
+  opened_at?: string | null,
+  references?: (string | null)[] | null,
+  headers?: {
+  } | null,
+  authentication_results?: {
+    spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    spf_domain?: string | null,
+    dkim_domain?: string | null,
+    dmarc_domain?: string | null,
+    arc_sealer?: string | null
+  } | null,
+  smart_label_scores?: (any | null)[] | null,
+  agent_armor?: {
+    status?: pending | string | null,
+    started_at?: string | null,
+    deadline_at?: string | null
+  } | {
+    status?: complete | string | null,
+    verdict?: clear | review | string | null,
+    reason?: string | null,
+    model?: string | null,
+    completed_at?: string | null,
+    manual_override?: any | null
+  } | {
+    status?: unavailable | string | null,
+    unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+  } | null,
+  size?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  body_url?: string | null,
+  body_expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  labels?: (string | null)[] | null,
+  smart_labels?: (string | null)[] | null,
+  timestamp?: string | null,
+  received_timestamp?: string | null,
+  sent_timestamp?: string | null,
+  senders?: (string | null)[] | null,
+  recipients?: (string | null)[] | null,
+  subject?: string | null,
+  preview?: string | null,
+  attachments?: (any | null)[] | null,
+  last_message_id?: string | null,
+  message_count?: number | null,
+  size?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.received | message.received.spam | message.received.blocked | message.received.unauthenticated | string | null,
+  event_id?: string | null,
+  message?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    from?: string | null,
+    reply_to?: (string | null)[] | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    text?: string | null,
+    html?: string | null,
+    extracted_text?: string | null,
+    extracted_html?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    calendar_event_id?: string | null,
+    track_opens?: boolean | null,
+    opened_at?: string | null,
+    references?: (string | null)[] | null,
+    headers?: {
+    } | null,
+    authentication_results?: {
+      spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      spf_domain?: string | null,
+      dkim_domain?: string | null,
+      dmarc_domain?: string | null,
+      arc_sealer?: string | null
+    } | null,
+    smart_label_scores?: (any | null)[] | null,
+    agent_armor?: {
+      status?: pending | string | null,
+      started_at?: string | null,
+      deadline_at?: string | null
+    } | {
+      status?: complete | string | null,
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null
+    } | {
+      status?: unavailable | string | null,
+      unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+    } | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    body_url?: string | null,
+    body_expires_at?: string | null
+  } | null,
+  thread?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    labels?: (string | null)[] | null,
+    smart_labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    received_timestamp?: string | null,
+    sent_timestamp?: string | null,
+    senders?: (string | null)[] | null,
+    recipients?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    last_message_id?: string | null,
+    message_count?: number | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
 }
 ```
 </Accordion>
@@ -214,6 +1692,1047 @@ agentmail({
     webhookHooks: {
         message: {
             received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received Blocked
+
+`message.receivedBlocked`
+
+An inbox received an email from a blocked sender. AgentMail event `message.received.blocked`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `message` | `object \| null` | No | The received message. The body (`text`, `html`, `extracted_text`, and `extracted_html`) is included inline only when it is small enough. Webhooks omit it when the stored body is larger than 64 KiB; WebSocket events also omit it when the serialized event would be larger than 30 KiB. When the body is omitted, `body_url` and `body_expires_at` are set instead. |
+| `thread` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  labels?: (string | null)[] | null,
+  timestamp?: string | null,
+  from?: string | null,
+  reply_to?: (string | null)[] | null,
+  to?: (string | null)[] | null,
+  cc?: (string | null)[] | null,
+  bcc?: (string | null)[] | null,
+  subject?: string | null,
+  preview?: string | null,
+  text?: string | null,
+  html?: string | null,
+  extracted_text?: string | null,
+  extracted_html?: string | null,
+  attachments?: (any | null)[] | null,
+  in_reply_to?: string | null,
+  calendar_event_id?: string | null,
+  track_opens?: boolean | null,
+  opened_at?: string | null,
+  references?: (string | null)[] | null,
+  headers?: {
+  } | null,
+  authentication_results?: {
+    spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    spf_domain?: string | null,
+    dkim_domain?: string | null,
+    dmarc_domain?: string | null,
+    arc_sealer?: string | null
+  } | null,
+  smart_label_scores?: (any | null)[] | null,
+  agent_armor?: {
+    status?: pending | string | null,
+    started_at?: string | null,
+    deadline_at?: string | null
+  } | {
+    status?: complete | string | null,
+    verdict?: clear | review | string | null,
+    reason?: string | null,
+    model?: string | null,
+    completed_at?: string | null,
+    manual_override?: any | null
+  } | {
+    status?: unavailable | string | null,
+    unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+  } | null,
+  size?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  body_url?: string | null,
+  body_expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  labels?: (string | null)[] | null,
+  smart_labels?: (string | null)[] | null,
+  timestamp?: string | null,
+  received_timestamp?: string | null,
+  sent_timestamp?: string | null,
+  senders?: (string | null)[] | null,
+  recipients?: (string | null)[] | null,
+  subject?: string | null,
+  preview?: string | null,
+  attachments?: (any | null)[] | null,
+  last_message_id?: string | null,
+  message_count?: number | null,
+  size?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.received | message.received.spam | message.received.blocked | message.received.unauthenticated | string | null,
+  event_id?: string | null,
+  message?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    from?: string | null,
+    reply_to?: (string | null)[] | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    text?: string | null,
+    html?: string | null,
+    extracted_text?: string | null,
+    extracted_html?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    calendar_event_id?: string | null,
+    track_opens?: boolean | null,
+    opened_at?: string | null,
+    references?: (string | null)[] | null,
+    headers?: {
+    } | null,
+    authentication_results?: {
+      spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      spf_domain?: string | null,
+      dkim_domain?: string | null,
+      dmarc_domain?: string | null,
+      arc_sealer?: string | null
+    } | null,
+    smart_label_scores?: (any | null)[] | null,
+    agent_armor?: {
+      status?: pending | string | null,
+      started_at?: string | null,
+      deadline_at?: string | null
+    } | {
+      status?: complete | string | null,
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null
+    } | {
+      status?: unavailable | string | null,
+      unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+    } | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    body_url?: string | null,
+    body_expires_at?: string | null
+  } | null,
+  thread?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    labels?: (string | null)[] | null,
+    smart_labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    received_timestamp?: string | null,
+    sent_timestamp?: string | null,
+    senders?: (string | null)[] | null,
+    recipients?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    last_message_id?: string | null,
+    message_count?: number | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            receivedBlocked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received Spam
+
+`message.receivedSpam`
+
+An inbox received an email that was marked as spam. AgentMail event `message.received.spam`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `message` | `object \| null` | No | The received message. The body (`text`, `html`, `extracted_text`, and `extracted_html`) is included inline only when it is small enough. Webhooks omit it when the stored body is larger than 64 KiB; WebSocket events also omit it when the serialized event would be larger than 30 KiB. When the body is omitted, `body_url` and `body_expires_at` are set instead. |
+| `thread` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  labels?: (string | null)[] | null,
+  timestamp?: string | null,
+  from?: string | null,
+  reply_to?: (string | null)[] | null,
+  to?: (string | null)[] | null,
+  cc?: (string | null)[] | null,
+  bcc?: (string | null)[] | null,
+  subject?: string | null,
+  preview?: string | null,
+  text?: string | null,
+  html?: string | null,
+  extracted_text?: string | null,
+  extracted_html?: string | null,
+  attachments?: (any | null)[] | null,
+  in_reply_to?: string | null,
+  calendar_event_id?: string | null,
+  track_opens?: boolean | null,
+  opened_at?: string | null,
+  references?: (string | null)[] | null,
+  headers?: {
+  } | null,
+  authentication_results?: {
+    spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    spf_domain?: string | null,
+    dkim_domain?: string | null,
+    dmarc_domain?: string | null,
+    arc_sealer?: string | null
+  } | null,
+  smart_label_scores?: (any | null)[] | null,
+  agent_armor?: {
+    status?: pending | string | null,
+    started_at?: string | null,
+    deadline_at?: string | null
+  } | {
+    status?: complete | string | null,
+    verdict?: clear | review | string | null,
+    reason?: string | null,
+    model?: string | null,
+    completed_at?: string | null,
+    manual_override?: any | null
+  } | {
+    status?: unavailable | string | null,
+    unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+  } | null,
+  size?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  body_url?: string | null,
+  body_expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  labels?: (string | null)[] | null,
+  smart_labels?: (string | null)[] | null,
+  timestamp?: string | null,
+  received_timestamp?: string | null,
+  sent_timestamp?: string | null,
+  senders?: (string | null)[] | null,
+  recipients?: (string | null)[] | null,
+  subject?: string | null,
+  preview?: string | null,
+  attachments?: (any | null)[] | null,
+  last_message_id?: string | null,
+  message_count?: number | null,
+  size?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.received | message.received.spam | message.received.blocked | message.received.unauthenticated | string | null,
+  event_id?: string | null,
+  message?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    from?: string | null,
+    reply_to?: (string | null)[] | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    text?: string | null,
+    html?: string | null,
+    extracted_text?: string | null,
+    extracted_html?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    calendar_event_id?: string | null,
+    track_opens?: boolean | null,
+    opened_at?: string | null,
+    references?: (string | null)[] | null,
+    headers?: {
+    } | null,
+    authentication_results?: {
+      spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      spf_domain?: string | null,
+      dkim_domain?: string | null,
+      dmarc_domain?: string | null,
+      arc_sealer?: string | null
+    } | null,
+    smart_label_scores?: (any | null)[] | null,
+    agent_armor?: {
+      status?: pending | string | null,
+      started_at?: string | null,
+      deadline_at?: string | null
+    } | {
+      status?: complete | string | null,
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null
+    } | {
+      status?: unavailable | string | null,
+      unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+    } | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    body_url?: string | null,
+    body_expires_at?: string | null
+  } | null,
+  thread?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    labels?: (string | null)[] | null,
+    smart_labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    received_timestamp?: string | null,
+    sent_timestamp?: string | null,
+    senders?: (string | null)[] | null,
+    recipients?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    last_message_id?: string | null,
+    message_count?: number | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            receivedSpam: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received Unauthenticated
+
+`message.receivedUnauthenticated`
+
+An inbox received an email that failed sender checks (SPF, DKIM, DMARC). AgentMail event `message.received.unauthenticated`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `message` | `object \| null` | No | The received message. The body (`text`, `html`, `extracted_text`, and `extracted_html`) is included inline only when it is small enough. Webhooks omit it when the stored body is larger than 64 KiB; WebSocket events also omit it when the serialized event would be larger than 30 KiB. When the body is omitted, `body_url` and `body_expires_at` are set instead. |
+| `thread` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  labels?: (string | null)[] | null,
+  timestamp?: string | null,
+  from?: string | null,
+  reply_to?: (string | null)[] | null,
+  to?: (string | null)[] | null,
+  cc?: (string | null)[] | null,
+  bcc?: (string | null)[] | null,
+  subject?: string | null,
+  preview?: string | null,
+  text?: string | null,
+  html?: string | null,
+  extracted_text?: string | null,
+  extracted_html?: string | null,
+  attachments?: (any | null)[] | null,
+  in_reply_to?: string | null,
+  calendar_event_id?: string | null,
+  track_opens?: boolean | null,
+  opened_at?: string | null,
+  references?: (string | null)[] | null,
+  headers?: {
+  } | null,
+  authentication_results?: {
+    spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+    spf_domain?: string | null,
+    dkim_domain?: string | null,
+    dmarc_domain?: string | null,
+    arc_sealer?: string | null
+  } | null,
+  smart_label_scores?: (any | null)[] | null,
+  agent_armor?: {
+    status?: pending | string | null,
+    started_at?: string | null,
+    deadline_at?: string | null
+  } | {
+    status?: complete | string | null,
+    verdict?: clear | review | string | null,
+    reason?: string | null,
+    model?: string | null,
+    completed_at?: string | null,
+    manual_override?: any | null
+  } | {
+    status?: unavailable | string | null,
+    unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+  } | null,
+  size?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  body_url?: string | null,
+  body_expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  labels?: (string | null)[] | null,
+  smart_labels?: (string | null)[] | null,
+  timestamp?: string | null,
+  received_timestamp?: string | null,
+  sent_timestamp?: string | null,
+  senders?: (string | null)[] | null,
+  recipients?: (string | null)[] | null,
+  subject?: string | null,
+  preview?: string | null,
+  attachments?: (any | null)[] | null,
+  last_message_id?: string | null,
+  message_count?: number | null,
+  size?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.received | message.received.spam | message.received.blocked | message.received.unauthenticated | string | null,
+  event_id?: string | null,
+  message?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    from?: string | null,
+    reply_to?: (string | null)[] | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    text?: string | null,
+    html?: string | null,
+    extracted_text?: string | null,
+    extracted_html?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    calendar_event_id?: string | null,
+    track_opens?: boolean | null,
+    opened_at?: string | null,
+    references?: (string | null)[] | null,
+    headers?: {
+    } | null,
+    authentication_results?: {
+      spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      spf_domain?: string | null,
+      dkim_domain?: string | null,
+      dmarc_domain?: string | null,
+      arc_sealer?: string | null
+    } | null,
+    smart_label_scores?: (any | null)[] | null,
+    agent_armor?: {
+      status?: pending | string | null,
+      started_at?: string | null,
+      deadline_at?: string | null
+    } | {
+      status?: complete | string | null,
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null
+    } | {
+      status?: unavailable | string | null,
+      unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+    } | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    body_url?: string | null,
+    body_expires_at?: string | null
+  } | null,
+  thread?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    labels?: (string | null)[] | null,
+    smart_labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    received_timestamp?: string | null,
+    sent_timestamp?: string | null,
+    senders?: (string | null)[] | null,
+    recipients?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    last_message_id?: string | null,
+    message_count?: number | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            receivedUnauthenticated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`message.rejected`
+
+AgentMail refused to send an email. AgentMail event `message.rejected`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.rejected \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `reject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reject full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  timestamp?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.rejected | string | null,
+  event_id?: string | null,
+  reject?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    timestamp?: string | null,
+    reason?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`message.sent`
+
+An inbox sent an email. AgentMail event `message.sent`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.sent \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `send` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="send full type">
+
+```text
+{
+  inbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  timestamp?: string | null,
+  recipients?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.sent | string | null,
+  event_id?: string | null,
+  send?: {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    timestamp?: string | null,
+    recipients?: (string | null)[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Security
+
+### Completed
+
+`messageSecurity.completed`
+
+Agent Armor finished its security check of a received email. AgentMail event `message.security.completed`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.security.completed \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `message` | `object \| null` | No | The message an Agent Armor result is for. Fetch the message for its content. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  organization_id?: string | null,
+  inbox_id?: string | null,
+  message_id?: string | null,
+  agent_armor?: {
+    verdict?: clear | review | string | null,
+    reason?: string | null,
+    model?: string | null,
+    completed_at?: string | null,
+    manual_override?: any | null,
+    status?: complete | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.security.completed | string | null,
+  event_id?: string | null,
+  message?: {
+    organization_id?: string | null,
+    inbox_id?: string | null,
+    message_id?: string | null,
+    agent_armor?: {
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null,
+      status?: complete | string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        messageSecurity: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Override
+
+`messageSecurity.override`
+
+Someone released an email that Agent Armor had held. AgentMail event `message.security.override`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.security.override \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `message` | `object \| null` | No | The message someone released, and the record of the release. Fetch the message for its content. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  organization_id?: string | null,
+  inbox_id?: string | null,
+  message_id?: string | null,
+  manual_override?: {
+    override_id?: string | null,
+    actor?: any | null,
+    reason?: string | null,
+    original_verdict?: review | string | null,
+    released_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.security.override | string | null,
+  event_id?: string | null,
+  message?: {
+    organization_id?: string | null,
+    inbox_id?: string | null,
+    message_id?: string | null,
+    manual_override?: {
+      override_id?: string | null,
+      actor?: any | null,
+      reason?: string | null,
+      original_verdict?: review | string | null,
+      released_at?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        messageSecurity: {
+            override: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Review
+
+`messageSecurity.review`
+
+Agent Armor held a received email for review. AgentMail event `message.security.review`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event \| string \| null` | No | — |
+| `event_type` | `message.security.review \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | ID of the event. It is the same on every retry and redelivery of the event and on every webhook or WebSocket subscription that receives it, so use it to deduplicate. The format varies by event type; treat it as an opaque string. |
+| `message` | `object \| null` | No | The message an Agent Armor result is for. Fetch the message for its content. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  organization_id?: string | null,
+  inbox_id?: string | null,
+  message_id?: string | null,
+  agent_armor?: {
+    verdict?: clear | review | string | null,
+    reason?: string | null,
+    model?: string | null,
+    completed_at?: string | null,
+    manual_override?: any | null,
+    status?: complete | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: event | string | null,
+  event_type?: message.security.review | string | null,
+  event_id?: string | null,
+  message?: {
+    organization_id?: string | null,
+    inbox_id?: string | null,
+    message_id?: string | null,
+    agent_armor?: {
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null,
+      status?: complete | string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+agentmail({
+    webhookHooks: {
+        messageSecurity: {
+            review: {
                 before(ctx, args) {
                     return { ctx, args };
                 },

@@ -5,103 +5,123 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export class AgentMailAPIError extends Error {
-	public readonly status?: number;
-	public readonly statusText?: string;
-	// Using unknown because AgentMail error response bodies vary by endpoint
-	// and status code; no single schema covers all failure payloads.
-	public readonly body?: unknown;
-	public readonly retryAfter?: number;
-
-	constructor(
-		message: string,
-		public readonly code?: string,
-		options?: { cause?: Error },
-	) {
-		super(message, options);
-		this.name = 'AgentMailAPIError';
-
-		if (options?.cause instanceof ApiError) {
-			this.status = options.cause.status;
-			this.statusText = options.cause.statusText;
-			this.body = options.cause.body;
-			this.retryAfter = options.cause.retryAfter;
-		}
-	}
+/** An account lives in one region, and only that region's API knows its keys. */
+export function agentMailBase(key: string): string {
+	return key.startsWith('am_eu_')
+		? 'https://api.agentmail.eu/v0'
+		: 'https://api.agentmail.to/v0';
 }
 
-const AGENTMAIL_API_BASE = 'https://api.agentmail.to/v0';
-
-const AGENTMAIL_RATE_LIMIT_CONFIG: RateLimitConfig = {
+const READ_RETRIES: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
-	headerNames: {
-		retryAfter: 'Retry-After',
-	},
+	headerNames: { retryAfter: 'Retry-After' },
 };
+// AgentMail answers a spent daily send limit with the same 429 as a burst, so
+// repeating a write by itself only makes the caller wait.
+const SEND_ONCE: RateLimitConfig = { ...READ_RETRIES, maxRetries: 0 };
 
-type QueryValue =
-	| string
-	| number
-	| boolean
-	| readonly string[]
-	| readonly number[]
-	| readonly boolean[]
-	| undefined;
+/** Hub shows an agent the first 200 characters of a refusal. */
+const MAX_REASON = 200;
 
-export async function makeAgentMailRequest<T>(
-	endpoint: string,
-	apiKey: string,
-	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		// Using unknown values because request bodies vary by endpoint and are
-		// assembled at the call site from Zod-validated input fields.
-		body?: Record<string, unknown>;
-		query?: Record<string, QueryValue>;
-	} = {},
+/** `unknown`: an error body is untrusted JSON, read field by field. */
+function text(value: unknown): string {
+	return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+}
+
+const firstSentence = (value: string) =>
+	/^.*?[.!?](?=\s|$)/.exec(value)?.[0] ?? value;
+
+/**
+ * What AgentMail says is wrong. Its `message` is often only "Forbidden" or
+ * "Request validation failed": the cause is in `errors` and `fix`. Email
+ * addresses and the key are left out.
+ */
+export function agentMailReason(
+	status: number,
+	// `unknown`: an error body is untrusted JSON.
+	body: unknown,
+	key: string,
+): string {
+	const { message, code, fix, errors } = (
+		typeof body === 'object' && body !== null ? body : {}
+	) as Record<string, unknown>;
+	if ((status === 403 || status === 401) && !code) {
+		return 'AgentMail does not accept this API key. It may be mistyped, revoked or expired.';
+	}
+	const fields = (Array.isArray(errors) ? errors : [])
+		.slice(0, 3)
+		.map((issue: { path?: unknown; message?: unknown } | null) => {
+			const where = Array.isArray(issue?.path) ? issue.path.join('.') : '';
+			const said = text(issue?.message);
+			return where && said ? `${where}: ${said}` : said;
+		})
+		.filter(Boolean);
+	const said = text(message).replace(/\.$/, '');
+	const parts = fields.length
+		? [fields.join('; ')]
+		: [
+				said && said !== 'Forbidden' ? `${said}.` : '',
+				firstSentence(text(fix)),
+			];
+	const reason = parts.filter(Boolean).join(' ') || `AgentMail ${status}`;
+	const clean = reason
+		.replaceAll(key, '[key]')
+		.replace(/\bam_(?:us|eu)_\w+/g, '[key]')
+		.replace(/[^\s@"'<>(),;:/]+@[^\s@"'<>(),;:/]+\w/g, '[address]');
+	return clean.length > MAX_REASON
+		? `${clean.slice(0, MAX_REASON - 1)}…`
+		: clean;
+}
+
+/** A refusal before anything is sent. A 4xx tells core that nothing ran. */
+export function notSent(operation: string, message: string): ApiError {
+	return new ApiError(
+		{ method: 'GET', url: operation },
+		{
+			url: operation,
+			ok: false,
+			status: 400,
+			statusText: 'Bad Request',
+			body: { error: { message } },
+		},
+		message,
+	);
+}
+
+export async function sendAgentMailRequest<T>(
+	key: string,
+	options: ApiRequestOptions,
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
-	const isWriteMethod =
-		method === 'POST' || method === 'PUT' || method === 'PATCH';
-
 	const config: OpenAPIConfig = {
-		BASE: AGENTMAIL_API_BASE,
+		BASE: agentMailBase(key),
 		VERSION: 'v0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		HEADERS: {
-			Authorization: `Bearer ${apiKey}`,
-			'Content-Type': 'application/json',
-		},
+		TOKEN: key,
 	};
-
-	const requestOptions: ApiRequestOptions = {
-		method,
-		url: endpoint,
-		body: isWriteMethod ? body : undefined,
-		mediaType: 'application/json; charset=utf-8',
-		// Pass query for all methods so write endpoints can use URL params if needed.
-		query,
-	};
-
 	try {
-		// No rate-limit retries on writes — send is not idempotent without a key.
-		return await request<T>(config, requestOptions, {
-			rateLimitConfig: isWriteMethod
-				? { ...AGENTMAIL_RATE_LIMIT_CONFIG, enabled: false, maxRetries: 0 }
-				: AGENTMAIL_RATE_LIMIT_CONFIG,
+		return await request<T>(config, options, {
+			rateLimitConfig: options.method === 'GET' ? READ_RETRIES : SEND_ONCE,
 		});
 	} catch (error) {
-		if (error instanceof ApiError) {
-			throw new AgentMailAPIError(error.message, String(error.status), {
-				cause: error,
-			});
-		}
-		if (error instanceof Error) {
-			throw new AgentMailAPIError(error.message, undefined, { cause: error });
-		}
-		throw new AgentMailAPIError('Unknown error');
+		if (!(error instanceof ApiError)) throw error;
+		// Rebuilt, since the answer can quote addresses and the request holds the
+		// email. Status and Retry-After stay for core's handlers.
+		const message = agentMailReason(error.status, error.body, key);
+		throw new ApiError(
+			{ method: options.method, url: '/' },
+			{
+				url: '/',
+				ok: false,
+				status: error.status,
+				statusText: error.statusText,
+				body: { error: { message } },
+			},
+			message,
+			{ retryAfter: error.retryAfter },
+		);
 	}
 }

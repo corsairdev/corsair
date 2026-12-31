@@ -1,0 +1,513 @@
+---
+title: "AgentMail API: Drafts"
+sidebarTitle: "Drafts"
+description: "AgentMail API reference for Drafts: 8 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`drafts.create`
+
+Create a draft email for review; nothing is sent. in_reply_to makes it a reply (reply_all for everyone), forward_of a forward. Send it with drafts.send or drafts.schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.drafts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `labels` | `string[]` | No | Labels of draft. |
+| `reply_to` | `string[]` | No | Reply-to addresses. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `to` | `string[]` | No | Addresses of recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `cc` | `string[]` | No | Addresses of CC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `bcc` | `string[]` | No | Addresses of BCC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `subject` | `string` | No | Subject of draft. |
+| `text` | `string` | No | Plain text body of draft. |
+| `html` | `string` | No | HTML body of draft. |
+| `attachments` | `object[]` | No | Attachments to include in draft. |
+| `in_reply_to` | `string` | No | ID of message being replied to. |
+| `forward_of` | `string` | No | ID of message being forwarded. |
+| `reply_all` | `boolean` | No | Reply to all recipients of the original message. |
+| `client_id` | `string` | No | Client ID of draft. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string,
+  content_type?: string,
+  content_disposition?: inline | attachment,
+  content_id?: string,
+  content?: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `draft_id` | `string \| null` | No | ID of draft. |
+| `client_id` | `string \| null` | No | Client ID of draft. |
+| `labels` | `(string \| null)[] \| null` | No | Labels of draft. |
+| `reply_to` | `(string \| null)[] \| null` | No | Reply-to addresses. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `to` | `(string \| null)[] \| null` | No | Addresses of recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `cc` | `(string \| null)[] \| null` | No | Addresses of CC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `bcc` | `(string \| null)[] \| null` | No | Addresses of BCC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `subject` | `string \| null` | No | Subject of draft. |
+| `preview` | `string \| null` | No | Text preview of draft. |
+| `text` | `string \| null` | No | Plain text body of draft. |
+| `html` | `string \| null` | No | HTML body of draft. |
+| `attachments` | `object[] \| null` | No | Attachments in draft. |
+| `in_reply_to` | `string \| null` | No | ID of message being replied to. |
+| `forward_of` | `string \| null` | No | ID of message being forwarded. |
+| `references` | `(string \| null)[] \| null` | No | IDs of previous messages in thread. |
+| `send_status` | `scheduled \| sending \| failed \| string \| null` | No | Schedule send status of draft. |
+| `send_at` | `string \| null` | No | Time at which to schedule send draft. |
+| `updated_at` | `string \| null` | No | Time at which draft was last updated. |
+| `created_at` | `string \| null` | No | Time at which draft was created. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attachment_id?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    content_disposition?: inline | attachment | string | null,
+    content_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`drafts.delete`
+
+Delete a draft for good. A scheduled draft is not sent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.drafts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `draft_id` | `string` | Yes | ID of draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`drafts.get`
+
+Get a draft email with its full text.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.drafts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `draft_id` | `string` | Yes | ID of draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `draft_id` | `string \| null` | No | ID of draft. |
+| `client_id` | `string \| null` | No | Client ID of draft. |
+| `labels` | `(string \| null)[] \| null` | No | Labels of draft. |
+| `reply_to` | `(string \| null)[] \| null` | No | Reply-to addresses. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `to` | `(string \| null)[] \| null` | No | Addresses of recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `cc` | `(string \| null)[] \| null` | No | Addresses of CC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `bcc` | `(string \| null)[] \| null` | No | Addresses of BCC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `subject` | `string \| null` | No | Subject of draft. |
+| `preview` | `string \| null` | No | Text preview of draft. |
+| `text` | `string \| null` | No | Plain text body of draft. |
+| `html` | `string \| null` | No | HTML body of draft. |
+| `attachments` | `object[] \| null` | No | Attachments in draft. |
+| `in_reply_to` | `string \| null` | No | ID of message being replied to. |
+| `forward_of` | `string \| null` | No | ID of message being forwarded. |
+| `references` | `(string \| null)[] \| null` | No | IDs of previous messages in thread. |
+| `send_status` | `scheduled \| sending \| failed \| string \| null` | No | Schedule send status of draft. |
+| `send_at` | `string \| null` | No | Time at which to schedule send draft. |
+| `updated_at` | `string \| null` | No | Time at which draft was last updated. |
+| `created_at` | `string \| null` | No | Time at which draft was created. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attachment_id?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    content_disposition?: inline | attachment | string | null,
+    content_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`drafts.getAttachment`
+
+Get a link to download an attachment of a draft.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.drafts.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `draft_id` | `string` | Yes | ID of draft. |
+| `attachment_id` | `string` | Yes | ID of attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string \| null` | No | ID of attachment. |
+| `filename` | `string \| null` | No | Filename of attachment. |
+| `size` | `number \| null` | No | Size of attachment in bytes. |
+| `content_type` | `string \| null` | No | Content type of attachment. |
+| `content_disposition` | `inline \| attachment \| string \| null` | No | Content disposition of attachment. |
+| `content_id` | `string \| null` | No | Content ID of attachment. |
+| `download_url` | `string \| null` | No | Signed HTTPS CDN URL to download the attachment bytes. Retrieve a fresh URL when needed rather than storing it permanently. |
+| `text_url` | `string \| null` | No | Signed HTTPS CDN URL to download extracted plain text, when available. Omitted when no extracted text is available. Expires at the same time as download_url. |
+| `expires_at` | `string \| null` | No | Time at which download_url and text_url (when present) expire. Retrieve the attachment again to obtain fresh URLs. |
+
+
+
+---
+
+## list
+
+`drafts.list`
+
+List draft emails, scheduled ones included.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.drafts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `labels` | `string[]` | No | Labels to filter by. |
+| `before` | `string` | No | Timestamp before which to filter by. |
+| `after` | `string` | No | Timestamp after which to filter by. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `drafts` | `object[] \| null` | No | Ordered by `updated_at` descending. |
+
+<AccordionGroup>
+<Accordion title="drafts full type">
+
+```text
+(
+  {
+    inbox_id?: string | null,
+    draft_id?: string | null,
+    labels?: (string | null)[] | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    forward_of?: string | null,
+    send_status?: scheduled | sending | failed | string | null,
+    send_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`drafts.schedule`
+
+Schedule a draft to be sent by itself at send_at. send_at: null cancels the schedule and keeps the draft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.drafts.schedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `draft_id` | `string` | Yes | ID of draft. |
+| `send_at` | `string \| null` | Yes | When to send the draft (ISO 8601). null cancels the schedule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `draft_id` | `string \| null` | No | ID of draft. |
+| `client_id` | `string \| null` | No | Client ID of draft. |
+| `labels` | `(string \| null)[] \| null` | No | Labels of draft. |
+| `reply_to` | `(string \| null)[] \| null` | No | Reply-to addresses. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `to` | `(string \| null)[] \| null` | No | Addresses of recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `cc` | `(string \| null)[] \| null` | No | Addresses of CC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `bcc` | `(string \| null)[] \| null` | No | Addresses of BCC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `subject` | `string \| null` | No | Subject of draft. |
+| `preview` | `string \| null` | No | Text preview of draft. |
+| `text` | `string \| null` | No | Plain text body of draft. |
+| `html` | `string \| null` | No | HTML body of draft. |
+| `attachments` | `object[] \| null` | No | Attachments in draft. |
+| `in_reply_to` | `string \| null` | No | ID of message being replied to. |
+| `forward_of` | `string \| null` | No | ID of message being forwarded. |
+| `references` | `(string \| null)[] \| null` | No | IDs of previous messages in thread. |
+| `send_status` | `scheduled \| sending \| failed \| string \| null` | No | Schedule send status of draft. |
+| `send_at` | `string \| null` | No | Time at which to schedule send draft. |
+| `updated_at` | `string \| null` | No | Time at which draft was last updated. |
+| `created_at` | `string \| null` | No | Time at which draft was created. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attachment_id?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    content_disposition?: inline | attachment | string | null,
+    content_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`drafts.send`
+
+Send a draft now. Labels can be added or removed as it goes out.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.drafts.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `draft_id` | `string` | Yes | ID of draft. |
+| `idempotency_key` | `string` | No | Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one. |
+| `add_labels` | `string \| string[]` | No | Label or labels to add to message. |
+| `remove_labels` | `string \| string[]` | No | Label or labels to remove from message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | ID of message. |
+| `thread_id` | `string \| null` | No | ID of thread. |
+
+
+
+---
+
+## update
+
+`drafts.update`
+
+Edit a draft: recipients, subject, text, attachments or labels. null clears a field. Change when it goes out with drafts.schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.drafts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `draft_id` | `string` | Yes | ID of draft. |
+| `reply_to` | `string[] \| null` | No | — |
+| `to` | `string[] \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `bcc` | `string[] \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `add_attachments` | `object[]` | No | Attachments to add to the draft. |
+| `remove_attachments` | `string[]` | No | IDs of attachments to remove from the draft. |
+| `add_labels` | `string[]` | No | Label or labels to add to the draft. |
+| `remove_labels` | `string[]` | No | Label or labels to remove from the draft. |
+
+<AccordionGroup>
+<Accordion title="add_attachments full type">
+
+```text
+{
+  filename?: string,
+  content_type?: string,
+  content_disposition?: inline | attachment,
+  content_id?: string,
+  content?: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `draft_id` | `string \| null` | No | ID of draft. |
+| `client_id` | `string \| null` | No | Client ID of draft. |
+| `labels` | `(string \| null)[] \| null` | No | Labels of draft. |
+| `reply_to` | `(string \| null)[] \| null` | No | Reply-to addresses. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `to` | `(string \| null)[] \| null` | No | Addresses of recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `cc` | `(string \| null)[] \| null` | No | Addresses of CC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `bcc` | `(string \| null)[] \| null` | No | Addresses of BCC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `subject` | `string \| null` | No | Subject of draft. |
+| `preview` | `string \| null` | No | Text preview of draft. |
+| `text` | `string \| null` | No | Plain text body of draft. |
+| `html` | `string \| null` | No | HTML body of draft. |
+| `attachments` | `object[] \| null` | No | Attachments in draft. |
+| `in_reply_to` | `string \| null` | No | ID of message being replied to. |
+| `forward_of` | `string \| null` | No | ID of message being forwarded. |
+| `references` | `(string \| null)[] \| null` | No | IDs of previous messages in thread. |
+| `send_status` | `scheduled \| sending \| failed \| string \| null` | No | Schedule send status of draft. |
+| `send_at` | `string \| null` | No | Time at which to schedule send draft. |
+| `updated_at` | `string \| null` | No | Time at which draft was last updated. |
+| `created_at` | `string \| null` | No | Time at which draft was created. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attachment_id?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    content_disposition?: inline | attachment | string | null,
+    content_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

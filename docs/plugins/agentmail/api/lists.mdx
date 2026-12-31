@@ -1,0 +1,235 @@
+---
+title: "AgentMail API: Lists"
+sidebarTitle: "Lists"
+description: "AgentMail API reference for Lists: 4 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+Add an address or domain to an allow or block list, for mail received (receive), sent (send) or replied to (reply).
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.lists.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `direction` | `send \| receive \| reply` | Yes | Direction of list entry. |
+| `type` | `allow \| block` | Yes | Type of list entry. |
+| `entry` | `string` | Yes | Email address or domain to add. |
+| `reason` | `string` | No | Reason for adding the entry. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entry?: string | null,
+  organization_id?: string | null,
+  reason?: string | null,
+  direction?: send | receive | reply | string | null,
+  list_type?: allow | block | string | null,
+  entry_type?: email | domain | string | null,
+  created_at?: string | null,
+  read_only?: boolean | null
+} | {
+  entry?: string | null,
+  organization_id?: string | null,
+  reason?: string | null,
+  direction?: send | receive | reply | string | null,
+  list_type?: allow | block | string | null,
+  entry_type?: email | domain | string | null,
+  created_at?: string | null,
+  read_only?: boolean | null,
+  pod_id?: string | null,
+  inbox_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Take an address or domain off an allow or block list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.lists.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `direction` | `send \| receive \| reply` | Yes | Direction of list entry. |
+| `type` | `allow \| block` | Yes | Type of list entry. |
+| `entry` | `string` | Yes | Email address or domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Look up one address or domain on an allow or block list.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.lists.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `direction` | `send \| receive \| reply` | Yes | Direction of list entry. |
+| `type` | `allow \| block` | Yes | Type of list entry. |
+| `entry` | `string` | Yes | Email address or domain. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entry?: string | null,
+  organization_id?: string | null,
+  reason?: string | null,
+  direction?: send | receive | reply | string | null,
+  list_type?: allow | block | string | null,
+  entry_type?: email | domain | string | null,
+  created_at?: string | null,
+  read_only?: boolean | null
+} | {
+  entry?: string | null,
+  organization_id?: string | null,
+  reason?: string | null,
+  direction?: send | receive | reply | string | null,
+  list_type?: allow | block | string | null,
+  entry_type?: email | domain | string | null,
+  created_at?: string | null,
+  read_only?: boolean | null,
+  pod_id?: string | null,
+  inbox_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`lists.list`
+
+List the addresses and domains on an allow or block list (block or allow senders and recipients).
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `direction` | `send \| receive \| reply` | Yes | Direction of list entry. |
+| `type` | `allow \| block` | Yes | Type of list entry. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null,
+  limit?: number | null,
+  next_page_token?: string | null,
+  entries?: (
+    {
+      entry?: string | null,
+      organization_id?: string | null,
+      reason?: string | null,
+      direction?: send | receive | reply | string | null,
+      list_type?: allow | block | string | null,
+      entry_type?: email | domain | string | null,
+      created_at?: string | null,
+      read_only?: boolean | null
+    } | null
+  )[] | null
+} | {
+  count?: number | null,
+  limit?: number | null,
+  next_page_token?: string | null,
+  entries?: (
+    {
+      entry?: string | null,
+      organization_id?: string | null,
+      reason?: string | null,
+      direction?: send | receive | reply | string | null,
+      list_type?: allow | block | string | null,
+      entry_type?: email | domain | string | null,
+      created_at?: string | null,
+      read_only?: boolean | null,
+      pod_id?: string | null,
+      inbox_id?: string | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

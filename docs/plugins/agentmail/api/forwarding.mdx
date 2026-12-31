@@ -1,0 +1,168 @@
+---
+title: "AgentMail API: Forwarding"
+sidebarTitle: "Forwarding"
+description: "AgentMail API reference for Forwarding: 5 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirmVerification
+
+`forwarding.confirmVerification`
+
+Confirm an auto-forwarding address with the code AgentMail emailed to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.forwarding.confirmVerification({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `string` | Yes | Address the code was sent to. |
+| `code` | `string` | Yes | The 10-character code from the email, shown as `XXXXX-XXXXX`. Case, spaces and the dash are ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verified_at` | `string \| null` | No | Time at which the address was verified. |
+
+
+
+---
+
+## delete
+
+`forwarding.delete`
+
+Remove the auto-forwarding set at this level. An inbox then uses its pod's or the account's.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.forwarding.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinations` | `(string \| null)[] \| null \| null` | No | Addresses this level forwards to. `null` when the level sets nothing and uses the forwarding of the level above. An empty list means forwarding is turned off at this level, even when a level above forwards. |
+| `unverified` | `(string \| null)[] \| null` | No | Addresses in `destinations` that receive nothing yet because they are not verified, or because the address now reaches a different AgentMail inbox than the one it was verified for. Verify them with Start Verification and Confirm Verification. Empty when `destinations` is `null`. |
+
+
+
+---
+
+## get
+
+`forwarding.get`
+
+Get the addresses received email is forwarded to automatically.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.forwarding.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinations` | `(string \| null)[] \| null \| null` | No | Addresses this level forwards to. `null` when the level sets nothing and uses the forwarding of the level above. An empty list means forwarding is turned off at this level, even when a level above forwards. |
+| `unverified` | `(string \| null)[] \| null` | No | Addresses in `destinations` that receive nothing yet because they are not verified, or because the address now reaches a different AgentMail inbox than the one it was verified for. Verify them with Start Verification and Confirm Verification. Empty when `destinations` is `null`. |
+
+
+
+---
+
+## startVerification
+
+`forwarding.startVerification`
+
+Email a code to an address so it can receive auto-forwarded mail. Confirm it with forwarding.confirmVerification.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.forwarding.startVerification({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `string` | Yes | Address to verify. AgentMail emails it a confirmation code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expires_at` | `string \| null` | No | Time at which the emailed code stops working, 24 hours after it was sent. |
+
+
+
+---
+
+## update
+
+`forwarding.update`
+
+Set the addresses all received email is forwarded to automatically. This replaces the current list; an empty list stops forwarding. An address gets nothing until it is verified (forwarding.startVerification).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.forwarding.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `destinations` | `string[]` | Yes | The full list of addresses this level forwards to. It replaces the level's current list. At most 5, with no repeats. Send an empty list to turn forwarding off at this level, even when a level above forwards. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinations` | `(string \| null)[] \| null` | No | The list now set on this level. It does not say which addresses are verified; Get Forwarding does. |
+
+
+
+---
+

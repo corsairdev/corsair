@@ -1,0 +1,103 @@
+---
+title: "AgentMail API: Organizations"
+sidebarTitle: "Organizations"
+description: "AgentMail API reference for Organizations: 3 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizations.get`
+
+Get the account: its plan, limits (inboxes, domains, daily sends) and how much is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.organizations.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| null` | No | ID of organization. |
+| `inbox_count` | `number \| null` | No | Current number of inboxes. |
+| `domain_count` | `number \| null` | No | Current number of domains. |
+| `inbox_limit` | `number \| null` | No | Maximum number of inboxes allowed. |
+| `domain_limit` | `number \| null` | No | Maximum number of domains allowed. |
+| `billing_id` | `string \| null` | No | Provider-agnostic billing customer ID. |
+| `billing_type` | `string \| null` | No | Billing provider type (e.g. "stripe"). |
+| `billing_subscription_id` | `string \| null` | No | Active billing subscription ID. |
+| `authentication_id` | `string \| null` | No | Provider-agnostic authentication ID. |
+| `authentication_type` | `string \| null` | No | Authentication provider type. |
+| `suspended_at` | `string \| null` | No | Time at which the organization was suspended. Absent when it is not suspended. A suspended organization cannot send, but it still receives mail, its webhooks and WebSocket events still fire, and API reads keep working. See [account_suspended](https://docs.agentmail.to/errors#account_suspended). |
+| `suspended_reason` | `string \| null` | No | Why the organization is suspended, in a short machine-readable form such as `message.bounced` or `message.complained`. Absent when it is not suspended. Email support@agentmail.cc to resolve a suspension. |
+| `updated_at` | `string \| null` | No | Time at which organization was last updated. |
+| `created_at` | `string \| null` | No | Time at which organization was created. |
+
+
+
+---
+
+## getLabs
+
+`organizations.getLabs`
+
+Show whether the account has joined AgentMail Labs (early features).
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.organizations.getLabs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the organization is in AgentMail Labs. |
+| `enabled_at` | `string \| null \| null` | No | Time at which the organization joined Labs. `null` when it is not in Labs. |
+| `available` | `boolean \| null` | No | Whether Labs is offered in this deployment. Labs is available in US production (`api.agentmail.to`), not yet in EU production (`api.agentmail.eu`). |
+
+
+
+---
+
+## joinLabs
+
+`organizations.joinLabs`
+
+Join AgentMail Labs, which switches on early features for every inbox of the account. The API cannot leave again; an admin can in the console.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.organizations.joinLabs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the organization is in AgentMail Labs. |
+| `enabled_at` | `string \| null \| null` | No | Time at which the organization joined Labs. `null` when it is not in Labs. |
+| `available` | `boolean \| null` | No | Whether Labs is offered in this deployment. Labs is available in US production (`api.agentmail.to`), not yet in EU production (`api.agentmail.eu`). |
+
+
+
+---
+

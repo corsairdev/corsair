@@ -1,16 +1,34 @@
 ---
 title: "AgentMail plugin"
 sidebarTitle: "Overview"
-description: "Email infrastructure for AI agents with programmatic inboxes and message handling."
+description: "Give agents their own email inboxes. List and create inboxes, send, reply, search, label, trash and delete messages and threads, prepare and schedule drafts, and manage domains, webhooks, calendars and API keys."
 ---
 
 Use **AgentMail** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
+An AgentMail key can cover the whole account, one pod or one inbox, and can be limited to some permissions. When an action needs a permission the key doesn't have, the error names it.
+
+Many actions take an optional `inbox_id` or `pod_id`. Leave both out to work on everything the key can reach: `threads.list` without them lists conversations across all inboxes.
+
+AgentMail has no read or archive switch. It uses labels:
+
+| To | Call `messages.update` or `threads.update` with |
+| --- | --- |
+| Mark as read | `add_labels: ['read'], remove_labels: ['unread']` |
+| Mark as unread | `add_labels: ['unread'], remove_labels: ['read']` |
+| Move to trash | `add_labels: ['trash']` |
+| Restore from trash | `remove_labels: ['trash']` |
+| Archive | a label of your own, such as `add_labels: ['archived']` |
+
+`messages.delete` and `threads.delete` delete for good.
+
+Keys of EU accounts (`am_eu_…`) are sent to AgentMail's EU API.
+
 **What you get:**
 
-- 3 typed API operations
+- 139 typed API operations
 - 1 synced entity (`messages`) for fast `.search()` / `.list()`
-- 1 incoming webhook event types
+- 20 incoming webhook event types
 
 ## Setup
 
@@ -66,7 +84,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the AgentMail API key before the first call: `pnpm corsair setup --plugin=agentmail --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the AgentMail credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 agentmail()
@@ -96,19 +114,27 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`messages.get`**
+**List unread conversations in every inbox**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.agentmail.api.messages.get({});
+await tenant.agentmail.api.threads.list({
+	labels: ['unread'],
+	limit: 10,
+});
 ```
 
 
-**`messages.send`**
+**Mark a message as read**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.agentmail.api.messages.send({});
+await tenant.agentmail.api.messages.update({
+	inbox_id: 'support@agentmail.to',
+	message_id: '<0100019abc@email.amazonses.com>',
+	add_labels: ['read'],
+	remove_labels: ['unread'],
+});
 ```
 
 
@@ -116,15 +142,37 @@ See the full list on the [API](/plugins/agentmail/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.agentmail.db.<entity>.search()` and `.list()`: `messages`.
+Search saved messages without calling AgentMail.
 
-See [Database](/plugins/agentmail/database) for filters and operators.
+```ts
+const tenant = corsair.withTenant('acme');
+const rows = await tenant.agentmail.db.messages.search({
+	data: {},
+	limit: 50,
+});
+```
+
+Synced entities: `messages`. See [Database](/plugins/agentmail/database) for filters and operators.
 
 ## Webhooks
 
-This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+Fires when an inbox receives an email.
 
-See [Webhooks](/plugins/agentmail/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+```ts
+agentmail({
+    webhookHooks: {
+        message: {
+            received: {
+                after: async (ctx, result) => {
+                    console.log('Email from:', result.data.message.from);
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/agentmail/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
 
 ## What's next
 

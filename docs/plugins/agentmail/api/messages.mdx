@@ -1,0 +1,1017 @@
+---
+title: "AgentMail API: Messages"
+sidebarTitle: "Messages"
+description: "AgentMail API reference for Messages: 15 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchGet
+
+`messages.batchGet`
+
+Get up to 500 messages by ID, without their full text.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.messages.batchGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_ids` | `string[]` | Yes | IDs of messages to fetch. Maximum 500 ids per request. Duplicates are rejected with a validation error. IDs not found in the inbox (including cross-inbox or permission-restricted) are silently omitted from the response; callers detect misses by comparing `count` against `limit`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `count` | `number \| null` | No | Number of items returned. |
+| `messages` | `object[] \| null` | No | Found messages. Order matches `message_ids` in the request. Body fields (`text`, `html`, `extracted_text`, `extracted_html`) are never populated; use the single-message endpoint to retrieve bodies. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    from?: string | null,
+    reply_to?: (string | null)[] | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    text?: string | null,
+    html?: string | null,
+    extracted_text?: string | null,
+    extracted_html?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    calendar_event_id?: string | null,
+    track_opens?: boolean | null,
+    opened_at?: string | null,
+    references?: (string | null)[] | null,
+    headers?: {
+    } | null,
+    authentication_results?: {
+      spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      spf_domain?: string | null,
+      dkim_domain?: string | null,
+      dmarc_domain?: string | null,
+      arc_sealer?: string | null
+    } | null,
+    smart_label_scores?: (any | null)[] | null,
+    agent_armor?: {
+      status?: pending | string | null,
+      started_at?: string | null,
+      deadline_at?: string | null
+    } | {
+      status?: complete | string | null,
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null
+    } | {
+      status?: unavailable | string | null,
+      unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+    } | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchUpdate
+
+`messages.batchUpdate`
+
+Add or remove labels on up to 50 messages at once: mark as read or unread, archive, or move to trash. See messages.update for the labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.messages.batchUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_ids` | `string[]` | Yes | IDs of messages to update. Maximum 50 ids per request. Duplicates are rejected with a validation error. IDs not found in the inbox (including cross-inbox or permission-restricted) are silently excluded from the update; callers detect exclusions by comparing `count` against `limit`. |
+| `add_labels` | `string \| string[]` | No | Label or labels to add to every message. |
+| `remove_labels` | `string \| string[]` | No | Label or labels to remove from every message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `count` | `number \| null` | No | Number of items returned. |
+| `updates` | `object[] \| null` | No | Updated messages with their new labels. Order matches `message_ids` in the request. Excluded ids are omitted, so `count` may be less than `limit`. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+(
+  {
+    message_id?: string | null,
+    labels?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`messages.delete`
+
+Delete a message for good. To move it to trash instead, add the label "trash" with messages.update.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.messages.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## forward
+
+`messages.forward`
+
+Forward a message to other people, right away.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.messages.forward({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+| `idempotency_key` | `string` | No | Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one. |
+| `labels` | `string[]` | No | Labels of message. |
+| `reply_to` | `string \| string[]` | No | Reply-to address or addresses. |
+| `to` | `string \| string[]` | No | Recipient address or addresses. |
+| `cc` | `string \| string[]` | No | CC recipient address or addresses. |
+| `bcc` | `string \| string[]` | No | BCC recipient address or addresses. |
+| `subject` | `string` | No | Subject of message. |
+| `text` | `string` | No | Plain text body of message. |
+| `html` | `string` | No | HTML body of message. |
+| `attachments` | `object[]` | No | Attachments to include in message. |
+| `headers` | `object` | No | Headers to include in message. |
+| `track_opens` | `boolean` | No | Track when this message is first opened. Requires a custom domain with tracking enabled and an HTML body. Opens surface as the `opened` label and `opened_at` on the message and as a `message.opened` event. One pixel is injected per message, not per recipient, so a message with several recipients fires once when any of them opens it, and the event does not identify which one. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string,
+  content_type?: string,
+  content_disposition?: inline | attachment,
+  content_id?: string,
+  content?: string,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | ID of message. |
+| `thread_id` | `string \| null` | No | ID of thread. |
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Get a message with its full text, people and attachments. extracted_text is the new text without the quoted history. It stays unread.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.messages.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `thread_id` | `string \| null` | No | ID of thread. |
+| `message_id` | `string \| null` | No | ID of message. |
+| `labels` | `(string \| null)[] \| null` | No | Labels of message. |
+| `timestamp` | `string \| null` | No | Time at which message was sent or drafted. |
+| `from` | `string \| null` | No | Address of sender. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `reply_to` | `(string \| null)[] \| null` | No | Reply-to addresses. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `to` | `(string \| null)[] \| null` | No | Addresses of recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `cc` | `(string \| null)[] \| null` | No | Addresses of CC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `bcc` | `(string \| null)[] \| null` | No | Addresses of BCC recipients. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `subject` | `string \| null` | No | Subject of message. |
+| `preview` | `string \| null` | No | Text preview of message. |
+| `text` | `string \| null` | No | Plain text body of message. |
+| `html` | `string \| null` | No | HTML body of message. |
+| `extracted_text` | `string \| null` | No | Extracted new text content. |
+| `extracted_html` | `string \| null` | No | Extracted new HTML content. |
+| `attachments` | `object[] \| null` | No | Attachments in message. |
+| `in_reply_to` | `string \| null` | No | ID of message being replied to. |
+| `calendar_event_id` | `string \| null` | No | The calendar event this email's invitation was applied to: set when the email's calendar invitation, update, cancellation or attendee reply changed the inbox's calendar, a few seconds after the email arrives. For an email about one date of a recurring event, it is that date's event ID. Absent on other emails, and on invitations that were not imported. The `message.received` event for an email with a calendar attachment waits until this is set, at most 20 seconds, so it usually arrives with it. |
+| `track_opens` | `boolean \| null` | No | `true` on a sent message that carried the open tracking pixel: it was sent with `track_opens` and an HTML body. Absent on every other message; it is never `false`. |
+| `opened_at` | `string \| null` | No | Time at which this message was first opened, the same time the `message.opened` event reports as `open.timestamp`. Set together with the `opened` label, and absent until the first open. Present only on messages with `track_opens`. |
+| `references` | `(string \| null)[] \| null` | No | IDs of previous messages in thread. |
+| `headers` | `object \| null` | No | Headers in message. `Authentication-Results` is never included, on received or sent messages: the header is unsigned, so a sender can plant a forged copy. Read `authentication_results` for the verdicts instead. Get Raw Message still returns every copy of the header. |
+| `authentication_results` | `object \| null` | No | Per-mechanism SPF, DKIM, and DMARC verdicts for a received message, each with the domain it is about, kept only where they speak for the sender's From identity. A verdict that could not be computed is absent, so the field can be `{}`. The field is absent on sent messages and on messages received before 2026-09-09; the `*_domain` and `arc_sealer` keys appear on messages received after they were introduced. |
+| `smart_label_scores` | `object[] \| null` | No | On a received message whose inbox has smart labels: each smart label's score, matched or not, with the threshold it was held to. A smart label whose score is at or over its threshold added its label to `labels`. A smart label whose question went unanswered, even after the retry, is left out, and the field is absent if the email couldn't be scored at all. Absent on sent mail and where no smart labels apply. See [Smart labels](https://docs.agentmail.to/smart-labels). |
+| `agent_armor` | `object \| null` | No | Agent Armor's result for this message. Present only on messages received while Agent Armor was on for your organization. A scan starts `pending` and usually completes within seconds. `message.security.completed` is sent only for `complete` results, so a message still `pending` at `deadline_at` reads `unavailable` with no event. |
+| `size` | `number \| null` | No | Size of message in bytes. |
+| `updated_at` | `string \| null` | No | Time at which message was last updated. |
+| `created_at` | `string \| null` | No | Time at which message was created. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attachment_id?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    content_disposition?: inline | attachment | string | null,
+    content_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication_results full type">
+
+```text
+{
+  spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+  dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+  dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+  spf_domain?: string | null,
+  dkim_domain?: string | null,
+  dmarc_domain?: string | null,
+  arc_sealer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="smart_label_scores full type">
+
+```text
+(
+  {
+    smart_label?: string | null,
+    scope?: organization | pod | inbox | string | null,
+    score?: number | null,
+    threshold?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="agent_armor full type">
+
+```text
+{
+  status?: pending | string | null,
+  started_at?: string | null,
+  deadline_at?: string | null
+} | {
+  status?: complete | string | null,
+  verdict?: clear | review | string | null,
+  reason?: string | null,
+  model?: string | null,
+  completed_at?: string | null,
+  manual_override?: {
+    override_id?: string | null,
+    actor?: any | null,
+    reason?: string | null,
+    original_verdict?: review | string | null,
+    released_at?: string | null
+  } | null
+} | {
+  status?: unavailable | string | null,
+  unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`messages.getAttachment`
+
+Get a link to download an attachment of a message, and its text when AgentMail could read it.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.messages.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+| `attachment_id` | `string` | Yes | ID of attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string \| null` | No | ID of attachment. |
+| `filename` | `string \| null` | No | Filename of attachment. |
+| `size` | `number \| null` | No | Size of attachment in bytes. |
+| `content_type` | `string \| null` | No | Content type of attachment. |
+| `content_disposition` | `inline \| attachment \| string \| null` | No | Content disposition of attachment. |
+| `content_id` | `string \| null` | No | Content ID of attachment. |
+| `download_url` | `string \| null` | No | Signed HTTPS CDN URL to download the attachment bytes. Retrieve a fresh URL when needed rather than storing it permanently. |
+| `text_url` | `string \| null` | No | Signed HTTPS CDN URL to download extracted plain text, when available. Omitted when no extracted text is available. Expires at the same time as download_url. |
+| `expires_at` | `string \| null` | No | Time at which download_url and text_url (when present) expire. Retrieve the attachment again to obtain fresh URLs. |
+
+
+
+---
+
+## getRaw
+
+`messages.getRaw`
+
+Get a link to download the original email (.eml).
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.messages.getRaw({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | ID of the message. |
+| `size` | `number \| null` | No | Size of the raw message in bytes. |
+| `download_url` | `string \| null` | No | CloudFront signed URL to download the raw message. Expires at expires_at. |
+| `expires_at` | `string \| null` | No | Time at which the download URL expires. |
+
+
+
+---
+
+## list
+
+`messages.list`
+
+List messages in an inbox, newest first. Filter by labels (such as ["unread"]), from, to, subject or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `labels` | `string[]` | No | Labels to filter by. |
+| `before` | `string` | No | Timestamp before which to filter by. |
+| `after` | `string` | No | Timestamp after which to filter by. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+| `include_spam` | `boolean` | No | Include spam in results. |
+| `include_blocked` | `boolean` | No | Include blocked in results. |
+| `include_unauthenticated` | `boolean` | No | Include unauthenticated in results. |
+| `include_trash` | `boolean` | No | Include trash in results. |
+| `from` | `string[]` | No | Filter to messages whose sender contains this value (substring match). Repeatable; all values must match. |
+| `to` | `string[]` | No | Filter to messages whose recipients (to, cc, or bcc) contain this value (substring match). Repeatable; all values must match. |
+| `subject` | `string[]` | No | Filter to messages whose subject contains this value (substring match). Repeatable; all values must match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `messages` | `object[] \| null` | No | Ordered by `timestamp` descending. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    from?: string | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    calendar_event_id?: string | null,
+    track_opens?: boolean | null,
+    opened_at?: string | null,
+    references?: (string | null)[] | null,
+    headers?: {
+    } | null,
+    authentication_results?: {
+      spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      spf_domain?: string | null,
+      dkim_domain?: string | null,
+      dmarc_domain?: string | null,
+      arc_sealer?: string | null
+    } | null,
+    smart_label_scores?: (any | null)[] | null,
+    agent_armor?: {
+      status?: pending | string | null,
+      started_at?: string | null,
+      deadline_at?: string | null
+    } | {
+      status?: complete | string | null,
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null
+    } | {
+      status?: unavailable | string | null,
+      unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+    } | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releaseHeldMessage
+
+`messages.releaseHeldMessage`
+
+Release a message that Agent Armor held for review, so agents receive it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.messages.releaseHeldMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+| `reason` | `string` | Yes | Why the message is safe to release, up to 2,048 characters and not blank. Recorded on the message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manual_override` | `object \| null` | No | The record of a release of a message Agent Armor held for review. |
+
+<AccordionGroup>
+<Accordion title="manual_override full type">
+
+```text
+{
+  override_id?: string | null,
+  actor?: {
+    kind?: api_key | string | null,
+    api_key_id?: string | null
+  } | {
+    kind?: console | string | null
+  } | null,
+  reason?: string | null,
+  original_verdict?: review | string | null,
+  released_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`messages.reply`
+
+Reply to a message, right away. It goes to the sender; reply_all or messages.replyAll answers everyone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.messages.reply({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+| `idempotency_key` | `string` | No | Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one. |
+| `labels` | `string[]` | No | Labels of message. |
+| `reply_to` | `string \| string[]` | No | Reply-to address or addresses. |
+| `to` | `string \| string[]` | No | Recipient address or addresses. |
+| `cc` | `string \| string[]` | No | CC recipient address or addresses. |
+| `bcc` | `string \| string[]` | No | BCC recipient address or addresses. |
+| `reply_all` | `boolean` | No | Reply to all recipients of the original message. |
+| `text` | `string` | No | Plain text body of message. |
+| `html` | `string` | No | HTML body of message. |
+| `attachments` | `object[]` | No | Attachments to include in message. |
+| `headers` | `object` | No | Headers to include in message. |
+| `track_opens` | `boolean` | No | Track when this message is first opened. Requires a custom domain with tracking enabled and an HTML body. Opens surface as the `opened` label and `opened_at` on the message and as a `message.opened` event. One pixel is injected per message, not per recipient, so a message with several recipients fires once when any of them opens it, and the event does not identify which one. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string,
+  content_type?: string,
+  content_disposition?: inline | attachment,
+  content_id?: string,
+  content?: string,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | ID of message. |
+| `thread_id` | `string \| null` | No | ID of thread. |
+
+
+
+---
+
+## replyAll
+
+`messages.replyAll`
+
+Reply to everyone on a message, right away.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.messages.replyAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+| `idempotency_key` | `string` | No | Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one. |
+| `labels` | `string[]` | No | Labels of message. |
+| `reply_to` | `string \| string[]` | No | Reply-to address or addresses. |
+| `text` | `string` | No | Plain text body of message. |
+| `html` | `string` | No | HTML body of message. |
+| `attachments` | `object[]` | No | Attachments to include in message. |
+| `headers` | `object` | No | Headers to include in message. |
+| `track_opens` | `boolean` | No | Track when this message is first opened. Requires a custom domain with tracking enabled and an HTML body. Opens surface as the `opened` label and `opened_at` on the message and as a `message.opened` event. One pixel is injected per message, not per recipient, so a message with several recipients fires once when any of them opens it, and the event does not identify which one. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string,
+  content_type?: string,
+  content_disposition?: inline | attachment,
+  content_id?: string,
+  content?: string,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | ID of message. |
+| `thread_id` | `string \| null` | No | ID of thread. |
+
+
+
+---
+
+## search
+
+`messages.search`
+
+Search an inbox's messages by sender, recipients, subject and full text, best match first. Spam and trash are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.messages.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `q` | `string` | Yes | Full-text search query. Matched against the sender, recipients, and subject (substring) and the message body (tokenized full text). |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `before` | `string` | No | Timestamp before which to filter by. |
+| `after` | `string` | No | Timestamp after which to filter by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `messages` | `object[] \| null` | No | Ordered by relevance, best match first. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    from?: string | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    calendar_event_id?: string | null,
+    track_opens?: boolean | null,
+    opened_at?: string | null,
+    references?: (string | null)[] | null,
+    headers?: {
+    } | null,
+    authentication_results?: {
+      spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      spf_domain?: string | null,
+      dkim_domain?: string | null,
+      dmarc_domain?: string | null,
+      arc_sealer?: string | null
+    } | null,
+    smart_label_scores?: (any | null)[] | null,
+    agent_armor?: {
+      status?: pending | string | null,
+      started_at?: string | null,
+      deadline_at?: string | null
+    } | {
+      status?: complete | string | null,
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null
+    } | {
+      status?: unavailable | string | null,
+      unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+    } | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    highlights?: {
+      from?: (string | null)[] | null,
+      recipients?: (string | null)[] | null,
+      subject?: (string | null)[] | null,
+      text?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send an email from an inbox, right away, with files in attachments (base64 content or a url). To prepare one for review use drafts.create.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.messages.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `idempotency_key` | `string` | No | Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one. |
+| `labels` | `string[]` | No | Labels of message. |
+| `reply_to` | `string \| string[]` | No | Reply-to address or addresses. |
+| `to` | `string \| string[]` | No | Recipient address or addresses. |
+| `cc` | `string \| string[]` | No | CC recipient address or addresses. |
+| `bcc` | `string \| string[]` | No | BCC recipient address or addresses. |
+| `subject` | `string` | No | Subject of message. |
+| `text` | `string` | No | Plain text body of message. |
+| `html` | `string` | No | HTML body of message. |
+| `attachments` | `object[]` | No | Attachments to include in message. |
+| `headers` | `object` | No | Headers to include in message. |
+| `track_opens` | `boolean` | No | Track when this message is first opened. Requires a custom domain with tracking enabled and an HTML body. Opens surface as the `opened` label and `opened_at` on the message and as a `message.opened` event. One pixel is injected per message, not per recipient, so a message with several recipients fires once when any of them opens it, and the event does not identify which one. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string,
+  content_type?: string,
+  content_disposition?: inline | attachment,
+  content_id?: string,
+  content?: string,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | ID of message. |
+| `thread_id` | `string \| null` | No | ID of thread. |
+
+
+
+---
+
+## sendAgentArmorFeedback
+
+`messages.sendAgentArmorFeedback`
+
+Tell AgentMail whether Agent Armor's security verdict on a message was right.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.messages.sendAgentArmorFeedback({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+| `feedback` | `correct_review \| incorrect_review \| missed_threat \| legitimate_agent_instruction \| spam_or_phishing` | Yes | Your assessment of a completed verdict. |
+| `notes` | `string` | No | Anything else about the verdict, up to 2,048 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string \| null` | No | ID of the feedback. |
+| `feedback` | `correct_review \| incorrect_review \| missed_threat \| legitimate_agent_instruction \| spam_or_phishing \| string \| null` | No | Your assessment of a completed verdict. |
+| `notes` | `string \| null` | No | — |
+| `actor` | `object \| null` | No | Who sent the feedback. |
+| `original_verdict` | `clear \| review \| string \| null` | No | The verdict the feedback is about. |
+| `model` | `string \| null` | No | The Agent Armor release that produced that verdict. |
+| `created_at` | `string \| null` | No | When the feedback was recorded. |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  kind?: api_key | string | null,
+  api_key_id?: string | null
+} | {
+  kind?: console | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Add or remove labels on a message. Mark as read: remove "unread", add "read". Mark as unread: the reverse. Move to trash: add "trash"; restore: remove it. Archive: AgentMail has no archive folder, so add a label of your own such as "archived" and filter on it. Lists show the change after a second or two.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.messages.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `message_id` | `string` | Yes | ID of message. |
+| `add_labels` | `string \| string[]` | No | Label or labels to add to message. |
+| `remove_labels` | `string \| string[]` | No | Label or labels to remove from message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | ID of message. |
+| `labels` | `(string \| null)[] \| null` | No | Labels of message. |
+
+
+
+---
+

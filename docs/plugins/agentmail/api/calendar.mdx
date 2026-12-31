@@ -1,0 +1,916 @@
+---
+title: "AgentMail API: Calendar"
+sidebarTitle: "Calendar"
+description: "AgentMail API reference for Calendar: 10 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEvent
+
+`calendar.createEvent`
+
+Create an event, once or repeating, on an inbox's calendar. With send_invites the inbox emails an invitation to every attendee.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.calendar.createEvent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `client_id` | `string` | No | Your idempotency key for this create. Retrying with the same `client_id` and the same body returns the original event with `200` instead of creating a second one, for as long as the event exists (`404` once it has been deleted). Reusing it with a different body is a `409` `idempotency_conflict`. |
+| `title` | `string` | Yes | Title of the event. 1 to 1,000 characters. |
+| `description` | `string` | No | Description of the event. At most 65,536 bytes. |
+| `location` | `string` | No | Location of the event. At most 1,024 characters. |
+| `metadata` | `any` | No | Your own JSON value (usually an object), returned on reads and in webhooks (except agenda and instance list items, and the webhook for a date cancelled with `DELETE`). Never sent to attendees. At most 16,384 bytes serialized. |
+| `status` | `confirmed \| tentative \| cancelled` | No | Defaults to `confirmed`. |
+| `all_day` | `boolean` | No | Set to `true` for an all-day event. Defaults to `false`. |
+| `start` | `string` | Yes | Local start time in `timezone`: `YYYY-MM-DDTHH:mm:ss` for timed events, `YYYY-MM-DD` for all-day events. For a recurring event, this is the first date. |
+| `end` | `string` | Yes | Local end time in `timezone`, in the same format as `start`. For timed events it must be after `start`; for all-day events it is the last day (inclusive) and can equal `start`. One-off events can last up to 366 days; each date of a recurring event up to 31 days. |
+| `timezone` | `string` | No | Time zone of `start` and `end`. Defaults to the calendar's `timezone`. |
+| `duration_mode` | `nominal \| exact` | No | Timed events only. Defaults to `exact` for one-off events and `nominal` for recurring events. |
+| `recurrence` | `object` | No | Makes this a recurring event. |
+| `attendees` | `object[]` | No | Attendees of the event. At most 100. |
+| `send_invites` | `boolean` | No | When `true`, the inbox emails an invitation (iCalendar `REQUEST`) to every attendee. Defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rule: string,
+  exdates?: string[],
+  rdates?: (string | {
+    start: string,
+    end?: string,
+    duration?: string
+  })[]
+}
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  status?: needs_action | accepted | declined | tentative,
+  role?: required | optional,
+  comment?: string,
+  responded_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | A calendar event. The same shape is used by every response, list item and webhook. `kind` says whether it is a one-off event, the definition of a recurring series, or one date of a series. |
+| `operation_id` | `string \| null` | No | ID of the change this request made. The `calendar.event.created`, `calendar.event.updated`, `calendar.event.deleted` or `calendar.event.responded` webhook for the change carries the same value as its `event_id`, so you can match webhooks to your own requests. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEvent
+
+`calendar.deleteEvent`
+
+Delete an event, or some dates of a repeating one. With send_invites the attendees get a cancellation by email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.calendar.deleteEvent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `event_id` | `string` | Yes | ID of a calendar event. A one-off or recurring event is addressed by its UUID. One date of a recurring event is addressed by a dated ID, `<uuid>_<slot>`: `<uuid>_t20261015T090000` for a timed date (the original wall-clock start in the event's time zone) or `<uuid>_d20261015` for an all-day date. Dated IDs are stable: moving a date keeps its original ID. |
+| `mode` | `single \| future` | No | For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`. |
+| `send_invites` | `boolean` | No | When `true`, emails a cancellation (iCalendar `CANCEL`) to every attendee. Only the organizer can send. Defaults to `false`. |
+| `if_match` | `string` | No | The event's or date's current `etag`. Optional; makes the delete conditional; `*` matches any current version. |
+| `idempotency_key` | `string` | No | 1 to 128 visible ASCII characters. Optional. Retrying a delete with the same key returns the original result; without a key, retries of the same delete share one derived from the event and `send_invites`, so a keyless retry that changes `send_invites` is a different delete and returns `404` while removal runs. Keys are unique across your organization: reusing one to delete a different event returns `409` `idempotency_conflict`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletion_id` | `string \| null` | No | ID of an accepted deletion. While the event is being removed, retrying the same delete (with the same `Idempotency-Key`, or none and the same `send_invites`) returns it again. Once removal has finished, a retry returns `404`. |
+| `event` | `object \| null` | No | A calendar event. The same shape is used by every response, list item and webhook. `kind` says whether it is a one-off event, the definition of a recurring series, or one date of a series. |
+| `operation_id` | `string \| null` | No | ID of the change this request made. The `calendar.event.created`, `calendar.event.updated`, `calendar.event.deleted` or `calendar.event.responded` webhook for the change carries the same value as its `event_id`, so you can match webhooks to your own requests. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`calendar.get`
+
+Get an inbox's calendar: its time zone and how many events it has.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.calendar.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `consistency` | `eventual \| primary` | No | Read consistency. `eventual` (default) reads from the region that serves your request and may lag a write made moments earlier by up to a few seconds. `primary` reads from the primary region and always reflects every completed write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `timezone` | `string \| null` | No | Default time zone for events created without a `timezone`. Defaults to `UTC`. Changing it does not move existing events. |
+| `event_count` | `number \| null` | No | Number of one-off and recurring events on the calendar. Each recurring event counts once. |
+| `created_at` | `string \| null` | No | Time at which the calendar was created. The calendar exists from the moment the inbox does, so this is the inbox's creation time. |
+| `updated_at` | `string \| null` | No | Time at which the calendar was last updated. |
+| `etag` | `string \| null` | No | The calendar's current version, also sent as the `ETag` response header. Send it in `If-Match` to make an update conditional. |
+
+
+
+---
+
+## getAgenda
+
+`calendar.getAgenda`
+
+List what is on an inbox's calendar between two times, with every date of repeating events.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.calendar.getAgenda({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `consistency` | `eventual \| primary` | No | Read consistency. `eventual` (default) reads from the region that serves your request and may lag a write made moments earlier by up to a few seconds. `primary` reads from the primary region and always reflects every completed write. |
+| `after` | `string` | No | Start of the window, as a UTC timestamp ending in `Z` (an offset such as `-04:00` is rejected). Defaults to now. The window between `after` and `before` can be at most 366 days. |
+| `before` | `string` | No | End of the window, as a UTC timestamp ending in `Z` (an offset such as `-04:00` is rejected). Defaults to 90 days after `after`. The window between `after` and `before` can be at most 366 days. |
+| `include_overlapping` | `boolean` | No | When `true` (default), include events that started before `after` but are still running at `after`. When `false`, include only events that start inside the window. |
+| `limit` | `number` | No | Maximum number of events to return, from 1 to 100. Defaults to 50. |
+| `page_token` | `string` | No | Page token for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `events` | `object[] \| null` | No | On List Events, ordered by `updated_at` descending. On Get Agenda and List Event Instances, ordered by `start_at` ascending. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvent
+
+`calendar.getEvent`
+
+Get one calendar event.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.calendar.getEvent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `event_id` | `string` | Yes | ID of a calendar event. A one-off or recurring event is addressed by its UUID. One date of a recurring event is addressed by a dated ID, `<uuid>_<slot>`: `<uuid>_t20261015T090000` for a timed date (the original wall-clock start in the event's time zone) or `<uuid>_d20261015` for an all-day date. Dated IDs are stable: moving a date keeps its original ID. |
+| `consistency` | `eventual \| primary` | No | Read consistency. `eventual` (default) reads from the region that serves your request and may lag a write made moments earlier by up to a few seconds. `primary` reads from the primary region and always reflects every completed write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| null` | No | ID of a calendar event. A one-off or recurring event is addressed by its UUID. One date of a recurring event is addressed by a dated ID, `<uuid>_<slot>`: `<uuid>_t20261015T090000` for a timed date (the original wall-clock start in the event's time zone) or `<uuid>_d20261015` for an all-day date. Dated IDs are stable: moving a date keeps its original ID. |
+| `kind` | `single \| series \| instance \| string \| null` | No | What the event object represents. - `single`: a one-off event, addressed by its UUID. - `series`: the definition of a recurring event, addressed by its UUID. It carries `recurrence`; `start` and `end` describe its first date. - `instance`: one date of a recurring event, addressed by its dated ID. It carries `series_id`, `original_start` and `is_exception`. |
+| `series_id` | `string \| null` | No | For `instance` events, the UUID of the series this date belongs to. |
+| `original_start` | `string \| null` | No | For `instance` events, the date's start as the series rule generated it, before any edit. |
+| `original_start_at` | `string \| null` | No | For `instance` events, `original_start` as a UTC instant. |
+| `is_exception` | `boolean \| null` | No | For `instance` events, `true` when this date was edited or moved, individually or by a `mode=future` change. |
+| `title` | `string \| null` | No | Title of the event. |
+| `description` | `string \| null` | No | Description of the event. Omitted from agenda and instance list items. |
+| `location` | `string \| null` | No | Location of the event. |
+| `metadata` | `any \| null` | No | Your own JSON value for the event, usually an object. Never sent to attendees. Omitted from agenda and instance list items. |
+| `status` | `confirmed \| tentative \| cancelled \| string \| null` | No | Status of the event. A `cancelled` event or date stays readable but sends no `calendar.event.starting` or `calendar.event.ending` webhooks (cancelling a date that is already running still sends its `calendar.event.ending`). A date cancelled by deleting its dated ID is removed from the series instead, so reading it can return `404` or `410`. |
+| `all_day` | `boolean \| null` | No | Whether this is an all-day event. |
+| `start` | `string \| null` | No | Local start time in `timezone`. For all-day events, the first day. |
+| `end` | `string \| null` | No | Local end time in `timezone`. For all-day events, the last day (inclusive). |
+| `timezone` | `string \| null` | No | IANA time zone name, for example `America/New_York`, `Europe/London` or `UTC`. Requests accept any capitalization and IANA aliases such as `US/Eastern`. The calendar stores and returns the canonical name, which for some zones is an older spelling: `Asia/Kolkata` is returned as `Asia/Calcutta`. Abbreviations such as `PST` and Windows names such as `Pacific Standard Time` are rejected. |
+| `duration_mode` | `nominal \| exact \| string \| null` | No | How the event's length is kept when a date crosses a daylight-saving change. - `exact`: the event lasts the same elapsed time. Default for one-off timed events. - `nominal`: the event keeps its wall-clock end time (a 09:00 to 10:00 meeting stays 09:00 to 10:00 local time). Default for recurring timed events. All-day events are always `nominal`. |
+| `duration_value` | `number \| null` | No | Length of the event, in milliseconds for timed events and in days for all-day events. |
+| `start_at` | `string \| null` | No | Start as a UTC instant. This is when `calendar.event.starting` is due. |
+| `end_at` | `string \| null` | No | End as a UTC instant. This is when `calendar.event.ending` is due. |
+| `recurrence` | `object \| null` | No | For `series` events, the recurrence. |
+| `attendees` | `object[] \| null` | No | Attendees of the event. Omitted from agenda and instance list items; `attendee_count` is always present. |
+| `attendee_count` | `number \| null` | No | Number of attendees. |
+| `response_status` | `needs_action \| accepted \| declined \| tentative \| string \| null` | No | The inbox's own response: the `status` of its entry in `attendees`. Present only on events the inbox can respond to: `email` events with an `organizer_email` and an `origin_message_id` that list the inbox as an attendee. Included on agenda and instance list items, which omit `attendees`. `needs_action` means the invitation is waiting for a reply. |
+| `uid` | `string \| null` | No | iCalendar UID of the event. Invitations about this event carry the same UID. |
+| `sequence` | `number \| null` | No | iCalendar SEQUENCE number. It increases when a change to a one-off or series event affects what attendees see (time, status, title, description, location, recurrence or attendees). A change to a dated event increases it only when the change is sent with `send_invites`. |
+| `source` | `api \| email \| string \| null` | No | Where the event came from. `api` events were created through this API and the inbox is their organizer. `email` events were created from a calendar invitation (iMIP) received by the inbox; their organizer is the sender of the invitation. |
+| `organizer_email` | `string \| null` | No | Email address of the organizer. For `api` events, the inbox. |
+| `origin_message_id` | `string \| null` | No | For `email` events, the ID of the message whose invitation last created or updated the event. |
+| `resource_revision` | `number \| null` | No | Present on `single` and `series` events, except agenda items and `calendar.event.starting` and `calendar.event.ending` payloads, which omit it. |
+| `created_at` | `string \| null` | No | Time at which the event (or, for a date, the definition governing it) was created. |
+| `updated_at` | `string \| null` | No | Time at which the event (or, for a date, the definition governing it) was last updated. |
+| `etag` | `string \| null` | No | The event's or date's current version, also sent as the `ETag` response header. Send it in `If-Match` to make an update, delete or response conditional. Present on Get, Create, Update, Delete and Respond responses; list items and webhooks omit it. Treat it as opaque: a dated event's `etag` (`"occ-..."`) is not derived from `resource_revision`. |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rule?: string | null,
+  exdates?: (string | null)[] | null,
+  rdates?: (string | any | null)[] | null,
+  truncate_before?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+(
+  {
+    email?: string | null,
+    name?: string | null,
+    status?: needs_action | accepted | declined | tentative | string | null,
+    role?: required | optional | string | null,
+    comment?: string | null,
+    responded_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventInstances
+
+`calendar.listEventInstances`
+
+List the dates of a repeating event.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.calendar.listEventInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `event_id` | `string` | Yes | UUID of the recurring event. |
+| `consistency` | `eventual \| primary` | No | Read consistency. `eventual` (default) reads from the region that serves your request and may lag a write made moments earlier by up to a few seconds. `primary` reads from the primary region and always reflects every completed write. |
+| `after` | `string` | No | Start of the window, as a UTC timestamp ending in `Z` (an offset such as `-04:00` is rejected). Defaults to now. The window between `after` and `before` can be at most 366 days. |
+| `before` | `string` | No | End of the window, as a UTC timestamp ending in `Z` (an offset such as `-04:00` is rejected). Defaults to 90 days after `after`. The window between `after` and `before` can be at most 366 days. |
+| `include_overlapping` | `boolean` | No | When `true` (default), include events that started before `after` but are still running at `after`. When `false`, include only events that start inside the window. |
+| `limit` | `number` | No | Maximum number of events to return, from 1 to 100. Defaults to 50. |
+| `page_token` | `string` | No | Page token for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `events` | `object[] \| null` | No | On List Events, ordered by `updated_at` descending. On Get Agenda and List Event Instances, ordered by `start_at` ascending. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`calendar.listEvents`
+
+List the events stored on an inbox's calendar, last changed first. A repeating event is one entry: use calendar.getAgenda for what is on in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.calendar.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `limit` | `number` | No | Maximum number of events to return, from 1 to 100. Defaults to 50. |
+| `page_token` | `string` | No | Page token for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `events` | `object[] \| null` | No | On List Events, ordered by `updated_at` descending. On Get Agenda and List Event Instances, ordered by `start_at` ascending. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    event_id?: string | null,
+    kind?: single | series | instance | string | null,
+    series_id?: string | null,
+    original_start?: string | null,
+    original_start_at?: string | null,
+    is_exception?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null,
+    metadata?: any | null,
+    status?: confirmed | tentative | cancelled | string | null,
+    all_day?: boolean | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    duration_mode?: nominal | exact | string | null,
+    duration_value?: number | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    recurrence?: {
+      rule?: string | null,
+      exdates?: (string | null)[] | null,
+      rdates?: (any | null)[] | null,
+      truncate_before?: string | null
+    } | null,
+    attendees?: (
+      {
+        email?: string | null,
+        name?: string | null,
+        status?: needs_action | accepted | declined | tentative | string | null,
+        role?: required | optional | string | null,
+        comment?: string | null,
+        responded_at?: string | null
+      } | null
+    )[] | null,
+    attendee_count?: number | null,
+    response_status?: needs_action | accepted | declined | tentative | string | null,
+    uid?: string | null,
+    sequence?: number | null,
+    source?: api | email | string | null,
+    organizer_email?: string | null,
+    origin_message_id?: string | null,
+    resource_revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    etag?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## respondToEvent
+
+`calendar.respondToEvent`
+
+Accept, decline or tentatively accept an invitation an inbox received. The organizer gets an email unless send_reply is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.calendar.respondToEvent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `event_id` | `string` | Yes | ID of a calendar event. A one-off or recurring event is addressed by its UUID. One date of a recurring event is addressed by a dated ID, `<uuid>_<slot>`: `<uuid>_t20261015T090000` for a timed date (the original wall-clock start in the event's time zone) or `<uuid>_d20261015` for an all-day date. Dated IDs are stable: moving a date keeps its original ID. |
+| `if_match` | `string` | No | The event's or date's current `etag`. Optional; makes the response conditional; `*` matches any current version. |
+| `status` | `accepted \| declined \| tentative` | Yes | Your response to the invitation. |
+| `comment` | `string` | No | Comment to include with the response. At most 4,096 UTF-8 bytes, with no control characters other than tab, line feed and carriage return; a longer comment returns `400`. It is stored as the inbox's attendee `comment`. |
+| `send_reply` | `boolean` | No | When `true` (default), emails the response (iCalendar `REPLY`) to the organizer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | A calendar event. The same shape is used by every response, list item and webhook. `kind` says whether it is a one-off event, the definition of a recurring series, or one date of a series. |
+| `operation_id` | `string \| null` | No | ID of the change this request made. The `calendar.event.created`, `calendar.event.updated`, `calendar.event.deleted` or `calendar.event.responded` webhook for the change carries the same value as its `event_id`, so you can match webhooks to your own requests. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calendar.update`
+
+Change the time zone new events on an inbox's calendar use.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.calendar.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `if_match` | `string` | No | The calendar's current `etag`, for example `"rv-0"`. Optional; makes the update conditional; `*` matches any current version. |
+| `timezone` | `string` | Yes | New default time zone for events created without a `timezone`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `timezone` | `string \| null` | No | Default time zone for events created without a `timezone`. Defaults to `UTC`. Changing it does not move existing events. |
+| `event_count` | `number \| null` | No | Number of one-off and recurring events on the calendar. Each recurring event counts once. |
+| `created_at` | `string \| null` | No | Time at which the calendar was created. The calendar exists from the moment the inbox does, so this is the inbox's creation time. |
+| `updated_at` | `string \| null` | No | Time at which the calendar was last updated. |
+| `etag` | `string \| null` | No | The calendar's current version, also sent as the `ETag` response header. Send it in `If-Match` to make an update conditional. |
+
+
+
+---
+
+## updateEvent
+
+`calendar.updateEvent`
+
+Change an event, or some dates of a repeating one: time, title, attendees and so on.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.calendar.updateEvent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `event_id` | `string` | Yes | ID of a calendar event. A one-off or recurring event is addressed by its UUID. One date of a recurring event is addressed by a dated ID, `<uuid>_<slot>`: `<uuid>_t20261015T090000` for a timed date (the original wall-clock start in the event's time zone) or `<uuid>_d20261015` for an all-day date. Dated IDs are stable: moving a date keeps its original ID. |
+| `mode` | `single \| future` | No | For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`. |
+| `if_match` | `string` | No | The event's or date's current `etag`, from the latest read or write response. Optional; makes the update conditional; `*` matches any current version. |
+| `title` | `string` | No | — |
+| `description` | `string \| null` | No | Set to `null` to clear. |
+| `location` | `string \| null` | No | Set to `null` to clear. |
+| `metadata` | `any \| null` | No | Replaces the metadata (any JSON value, usually an object). Set to `null` to clear. |
+| `status` | `confirmed \| tentative \| cancelled` | No | Status of the event. A `cancelled` event or date stays readable but sends no `calendar.event.starting` or `calendar.event.ending` webhooks (cancelling a date that is already running still sends its `calendar.event.ending`). A date cancelled by deleting its dated ID is removed from the series instead, so reading it can return `404` or `410`. |
+| `all_day` | `boolean` | No | Changing `all_day` requires `start`, `end` and `timezone` in the same request. Not accepted for dated event IDs. |
+| `start` | `string` | No | New start. For a one-off or series UUID, send it together with `end`. Not accepted with `mode=future`. |
+| `end` | `string` | No | New end. For a one-off or series UUID, send it together with `start`. A dated ID accepts `end` alone. |
+| `timezone` | `string` | No | New time zone. Not accepted for dated event IDs. |
+| `duration_mode` | `nominal \| exact` | No | How the event's length is kept when a date crosses a daylight-saving change. - `exact`: the event lasts the same elapsed time. Default for one-off timed events. - `nominal`: the event keeps its wall-clock end time (a 09:00 to 10:00 meeting stays 09:00 to 10:00 local time). Default for recurring timed events. All-day events are always `nominal`. |
+| `recurrence` | `object \| null` | No | Replaces the recurrence. Set to `null` to turn a series into a one-off event (only when no date of it has been edited). Not accepted for dated event IDs. A series ended with a `mode=future` delete stays ended: the new rule keeps its `truncate_before`. |
+| `attendees` | `object[]` | No | Replaces the attendee list. |
+| `send_invites` | `boolean` | No | When `true`, emails the updated invitation to every attendee. Only the organizer (an `api` event) can send. Defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rule: string,
+  exdates?: string[],
+  rdates?: (string | {
+    start: string,
+    end?: string,
+    duration?: string
+  })[]
+} | null
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  status?: needs_action | accepted | declined | tentative,
+  role?: required | optional,
+  comment?: string,
+  responded_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | A calendar event. The same shape is used by every response, list item and webhook. `kind` says whether it is a one-off event, the definition of a recurring series, or one date of a series. |
+| `operation_id` | `string \| null` | No | ID of the change this request made. The `calendar.event.created`, `calendar.event.updated`, `calendar.event.deleted` or `calendar.event.responded` webhook for the change carries the same value as its `event_id`, so you can match webhooks to your own requests. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  event_id?: string | null,
+  kind?: single | series | instance | string | null,
+  series_id?: string | null,
+  original_start?: string | null,
+  original_start_at?: string | null,
+  is_exception?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  metadata?: any | null,
+  status?: confirmed | tentative | cancelled | string | null,
+  all_day?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  duration_mode?: nominal | exact | string | null,
+  duration_value?: number | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  recurrence?: {
+    rule?: string | null,
+    exdates?: (string | null)[] | null,
+    rdates?: (any | null)[] | null,
+    truncate_before?: string | null
+  } | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      status?: needs_action | accepted | declined | tentative | string | null,
+      role?: required | optional | string | null,
+      comment?: string | null,
+      responded_at?: string | null
+    } | null
+  )[] | null,
+  attendee_count?: number | null,
+  response_status?: needs_action | accepted | declined | tentative | string | null,
+  uid?: string | null,
+  sequence?: number | null,
+  source?: api | email | string | null,
+  organizer_email?: string | null,
+  origin_message_id?: string | null,
+  resource_revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  etag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

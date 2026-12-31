@@ -2,35 +2,32 @@ import type {
 	AuthTypes,
 	BindEndpoints,
 	BindWebhooks,
-	CorsairEndpoint,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
-	RequiredPluginEndpointSchemas,
-	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { Messages } from './endpoints';
-import type {
-	AgentMailEndpointInputs,
-	AgentMailEndpointOutputs,
-} from './endpoints/types';
 import {
-	AgentMailEndpointInputSchemas,
-	AgentMailEndpointOutputSchemas,
+	agentMailGeneratedEndpointMeta,
+	agentMailGeneratedEndpointSchemas,
+	agentMailGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
+import type {
+	AgentMailEventPayloads,
+	AgentMailOperationInputs,
+	AgentMailOperationOutputs,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { AgentMailSchema } from './schema';
-import type { AgentMailWebhookOutputs, MessageReceivedEvent } from './webhooks';
 import {
-	MessageReceivedEventSchema,
-	MessageWebhooks,
+	agentMailWebhookContract,
+	agentMailWebhookSchemas,
+	agentMailWebhooks,
 	matchAgentMailPluginWebhook,
 } from './webhooks';
 
@@ -56,88 +53,19 @@ export type AgentMailBoundEndpoints = BindEndpoints<
 	typeof agentMailEndpointsNested
 >;
 
-type AgentMailEndpoint<K extends keyof AgentMailEndpointOutputs> =
-	CorsairEndpoint<
-		AgentMailContext,
-		AgentMailEndpointInputs[K],
-		AgentMailEndpointOutputs[K]
-	>;
-
-export type AgentMailEndpoints = {
-	messagesList: AgentMailEndpoint<'messagesList'>;
-	messagesGet: AgentMailEndpoint<'messagesGet'>;
-	messagesSend: AgentMailEndpoint<'messagesSend'>;
-};
-
-type AgentMailWebhook<
-	K extends keyof AgentMailWebhookOutputs,
-	TEvent,
-> = CorsairWebhook<AgentMailContext, TEvent, AgentMailWebhookOutputs[K]>;
-
-export type AgentMailWebhooks = {
-	messageReceived: AgentMailWebhook<'messageReceived', MessageReceivedEvent>;
-};
-
-const agentMailEndpointsNested = {
-	messages: {
-		get: Messages.get,
-		list: Messages.list,
-		send: Messages.send,
-	},
-} as const;
-
-const agentMailWebhooksNested = {
-	message: {
-		received: MessageWebhooks.received,
-	},
-} as const;
+const agentMailEndpointsNested = agentMailGeneratedEndpointsNested;
+const agentMailWebhooksNested = agentMailWebhooks;
 
 export type AgentMailBoundWebhooks = BindWebhooks<
 	typeof agentMailWebhooksNested
 >;
 
-export const agentMailEndpointSchemas = {
-	'messages.list': {
-		input: AgentMailEndpointInputSchemas.messagesList,
-		output: AgentMailEndpointOutputSchemas.messagesList,
-	},
-	'messages.get': {
-		input: AgentMailEndpointInputSchemas.messagesGet,
-		output: AgentMailEndpointOutputSchemas.messagesGet,
-	},
-	'messages.send': {
-		input: AgentMailEndpointInputSchemas.messagesSend,
-		output: AgentMailEndpointOutputSchemas.messagesSend,
-	},
-} as const satisfies RequiredPluginEndpointSchemas<
-	typeof agentMailEndpointsNested
->;
-
-const agentMailWebhookSchemas = {
-	'message.received': {
-		description: 'A new email was received in an AgentMail inbox',
-		payload: MessageReceivedEventSchema,
-		response: MessageReceivedEventSchema,
-	},
-} as const satisfies RequiredPluginWebhookSchemas<
-	typeof agentMailWebhooksNested
->;
+export const agentMailEndpointSchemas = agentMailGeneratedEndpointSchemas;
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
 const agentMailEndpointMeta = {
-	'messages.list': {
-		riskLevel: 'read',
-		description: 'List messages from an AgentMail inbox',
-	},
-	'messages.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the complete details of an AgentMail message',
-	},
-	'messages.send': {
-		riskLevel: 'write',
-		description: 'Send an email using AgentMail',
-	},
+	...agentMailGeneratedEndpointMeta,
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof agentMailEndpointsNested
 >;
@@ -183,6 +111,7 @@ export function agentmail<const T extends AgentMailPluginOptions>(
 		endpointMeta: agentMailEndpointMeta,
 		endpointSchemas: agentMailEndpointSchemas,
 		webhookSchemas: agentMailWebhookSchemas,
+		webhookContract: agentMailWebhookContract,
 		pluginWebhookMatcher: matchAgentMailPluginWebhook,
 		errorHandlers: {
 			...errorHandlers,
@@ -215,20 +144,18 @@ export function agentmail<const T extends AgentMailPluginOptions>(
 	} satisfies InternalAgentMailPlugin;
 }
 
-export type {
-	AgentMailEndpointInputs,
-	AgentMailEndpointOutputs,
-	AgentMailMessage,
-	AgentMailMessageSummary,
-	MessagesGetInput,
-	MessagesGetResponse,
-	MessagesListInput,
-	MessagesListResponse,
-	MessagesSendInput,
-	MessagesSendResponse,
-} from './endpoints/types';
-export type {
-	AgentMailWebhookOutputs,
-	AgentMailWebhookPayload,
-	MessageReceivedEvent,
-} from './webhooks/types';
+export type AgentMailEndpointInputs = AgentMailOperationInputs;
+export type AgentMailEndpointOutputs = AgentMailOperationOutputs;
+export type MessagesListInput = AgentMailOperationInputs['messages.list'];
+export type MessagesListResponse = AgentMailOperationOutputs['messages.list'];
+export type MessagesGetInput = AgentMailOperationInputs['messages.get'];
+export type MessagesGetResponse = AgentMailOperationOutputs['messages.get'];
+export type MessagesSendInput = AgentMailOperationInputs['messages.send'];
+export type MessagesSendResponse = AgentMailOperationOutputs['messages.send'];
+export type AgentMailMessage = MessagesGetResponse;
+export type AgentMailMessageSummary = NonNullable<
+	NonNullable<MessagesListResponse['messages']>[number]
+>;
+export type MessageReceivedEvent = AgentMailEventPayloads['message.received'];
+export type { AgentMailEventPayloads } from './endpoints/types';
+export type { AgentMailWebhooks } from './webhooks';
