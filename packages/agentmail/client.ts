@@ -76,6 +76,13 @@ export function agentMailReason(
 		: clean;
 }
 
+/** AgentMail's own name for a refusal. The bare 403 for a bad key has none. */
+// `unknown`: an error body is untrusted JSON.
+function refusalCode(body: unknown): string | undefined {
+	const code = (body as { code?: unknown } | null | undefined)?.code;
+	return typeof code === 'string' ? code : undefined;
+}
+
 /** A refusal before anything is sent. A 4xx tells core that nothing ran. */
 export function notSent(operation: string, message: string): ApiError {
 	return new ApiError(
@@ -118,7 +125,7 @@ export async function sendAgentMailRequest<T>(
 				ok: false,
 				status: error.status,
 				statusText: error.statusText,
-				body: { error: { message } },
+				body: { error: { message, code: refusalCode(error.body) } },
 			},
 			message,
 			{ retryAfter: error.retryAfter },

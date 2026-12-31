@@ -143,12 +143,15 @@ describe('message.received', () => {
 		});
 	});
 
-	it('keeps an event whose fields AgentMail changed', async () => {
+	it('keeps an event whose fields AgentMail changed, and logs which', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 		const changed = { ...received, message: { ...message, size: 'big' } };
 		expect(await run(delivery(changed))).toMatchObject({
 			success: true,
 			data: { message: { size: 'big' } },
 		});
+		expect(String(warn.mock.calls[0]?.[0])).toContain('message.size');
+		warn.mockRestore();
 	});
 });
 
@@ -221,11 +224,41 @@ describe('subscribing with the account key', () => {
 		expect(calls.at(-1)?.body?.event_types).toContain('message.received');
 	});
 
-	it('says which permission is missing when it may not make one', async () => {
-		api(() => [403, { code: 'missing_permission', message: 'Forbidden' }]);
-		await expect(contract.subscribe?.(ctx, request)).rejects.toMatchObject({
-			code: 'missing_scope',
-		});
+	it.each([
+		['GET', undefined, 'webhook_read'],
+		['POST', undefined, 'webhook_create'],
+		['PATCH', undefined, 'webhook_update'],
+		[
+			'POST',
+			"This API key does not have the 'message_read' permission.",
+			'message_read',
+		],
+	])(
+		'names the missing permission when %s is refused',
+		async (refused, fix, scope) => {
+			const paused = { ...hook, enabled: false };
+			const list =
+				refused === 'PATCH' ? [{ webhook_id: 'ep_1', url: hook.url }] : [];
+			api((method, path) => {
+				if (method === refused)
+					return [
+						403,
+						{ code: 'missing_permission', message: 'Forbidden', fix },
+					];
+				return [200, path.endsWith('/webhooks') ? { webhooks: list } : paused];
+			});
+			await expect(contract.subscribe?.(ctx, request)).rejects.toMatchObject({
+				code: 'missing_scope',
+				scope,
+			});
+		},
+	);
+
+	it('keeps the words of any other refusal', async () => {
+		api(() => [403, { message: 'Forbidden' }]);
+		await expect(contract.subscribe?.(ctx, request)).rejects.toThrow(
+			'does not accept this API key',
+		);
 	});
 
 	it('takes over the webhook it made before', async () => {

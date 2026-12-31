@@ -24,8 +24,11 @@ if (!key) console.warn('AGENTMAIL_API_KEY is not set: live tests skipped');
 	it('lists inboxes, and the messages and threads of one', async () => {
 		const { inboxes } = await api.inboxes.list(ctx, { limit: 1 });
 		const inbox_id = inboxes?.[0]?.inbox_id;
-		expect(inbox_id).toBeTruthy();
-		if (!inbox_id) return;
+		expect(Array.isArray(inboxes)).toBe(true);
+		if (!inbox_id) {
+			console.warn('This account has no inbox: messages and threads not read');
+			return;
+		}
 		const list = await api.messages.list(ctx, { inbox_id, limit: 2 });
 		expect(Array.isArray(list.messages)).toBe(true);
 		const threads = await api.threads.list(ctx, { inbox_id, limit: 2 });

@@ -287,7 +287,9 @@ describe('the local copy of messages', () => {
 	function table() {
 		const rows = new Map<
 			string,
-			{ data: { labels: string[]; thread_id?: string } }
+			{
+				data: { labels: string[]; thread_id?: string; inbox_id?: string };
+			}
 		>();
 		return {
 			rows,
@@ -302,12 +304,16 @@ describe('the local copy of messages', () => {
 					limit,
 					offset = 0,
 				}: {
-					data: { thread_id: string };
+					data: { thread_id?: string; inbox_id?: string };
 					limit: number;
 					offset?: number;
 				}) =>
 					[...rows.values()]
-						.filter((row) => row.data.thread_id === data.thread_id)
+						.filter((row) =>
+							data.inbox_id
+								? row.data.inbox_id === data.inbox_id
+								: row.data.thread_id === data.thread_id,
+						)
 						.slice(offset, offset + limit),
 				deleteByEntityId: async (id: string) => rows.delete(id),
 			},
@@ -360,6 +366,22 @@ describe('the local copy of messages', () => {
 
 		answer('', 204);
 		await call('threads.delete', { thread_id: 't' }, ctx);
+		expect([...rows.keys()]).toEqual(['<o@x>']);
+	});
+
+	it("forgets a deleted inbox's messages, and no other inbox's", async () => {
+		const { rows, messages } = table();
+		const ctx = context({ db: { messages } });
+		answer({
+			count: 2,
+			messages: [
+				message,
+				{ ...message, message_id: '<o@x>', inbox_id: 'other@agentmail.to' },
+			],
+		});
+		await call('messages.list', { inbox_id: 'a@agentmail.to' }, ctx);
+		answer({}, 202);
+		await call('inboxes.delete', { inbox_id: 'a@agentmail.to' }, ctx);
 		expect([...rows.keys()]).toEqual(['<o@x>']);
 	});
 

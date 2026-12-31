@@ -7,6 +7,7 @@ import { logEventFromContext } from 'corsair/core';
 import { agentMailEvents } from '../endpoints/generated/events';
 import type { AgentMailEventPayloads } from '../endpoints/generated/operation-types';
 import { payloadSchema } from '../endpoints/openapi-schema';
+import { describeIssues } from '../endpoints/operations';
 import type { AgentMailContext } from '../index';
 import { saveMessage } from '../local';
 import { parseBody, verifyAgentMailWebhookSignature } from './signature';
@@ -86,7 +87,13 @@ function webhookFor(
 					error: `Invalid AgentMail ${type} payload`,
 				};
 			const parsed = payloadSchema(schemaName).safeParse(body);
-			// A field AgentMail changed must not lose the event: keep it as sent.
+			// Core has no way to hand over an event and mark it unchecked, and
+			// refusing it would lose an email over one odd field. It goes on as
+			// AgentMail sent it, and the log says which fields differ.
+			if (!parsed.success)
+				console.warn(
+					`Unexpected AgentMail ${type} event: ${describeIssues(path, parsed.error.issues)}`,
+				);
 			const event = (
 				parsed.success ? parsed.data : body
 			) as AgentMailEventPayloads[AgentMailEventPath];

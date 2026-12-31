@@ -2512,7 +2512,7 @@ export const operationData0: Record<string, () => unknown> = {
 					pattern: '^[A-Za-z0-9._~-]+$',
 					type: 'string',
 					description:
-						'Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one.',
+						'A key of your own, new for each email: 1 to 256 letters, digits or . _ ~ - characters. Sending again with the same key within 24 hours returns the first email and sends no second one.',
 				},
 				add_labels: {
 					description: 'Label or labels to add to message.',
@@ -3460,7 +3460,7 @@ export const operationData0: Record<string, () => unknown> = {
 					pattern: '^[A-Za-z0-9._~-]+$',
 					type: 'string',
 					description:
-						'Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one.',
+						'A key of your own, new for each email: 1 to 256 letters, digits or . _ ~ - characters. Sending again with the same key within 24 hours returns the first email and sends no second one.',
 				},
 				labels: { $ref: 'messages_MessageLabels' },
 				reply_to: { $ref: 'messages_SendMessageReplyTo' },
@@ -3658,7 +3658,7 @@ export const operationData0: Record<string, () => unknown> = {
 					pattern: '^[A-Za-z0-9._~-]+$',
 					type: 'string',
 					description:
-						'Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one.',
+						'A key of your own, new for each email: 1 to 256 letters, digits or . _ ~ - characters. Sending again with the same key within 24 hours returns the first email and sends no second one.',
 				},
 				labels: { $ref: 'messages_MessageLabels' },
 				reply_to: { $ref: 'messages_SendMessageReplyTo' },
@@ -3705,7 +3705,7 @@ export const operationData0: Record<string, () => unknown> = {
 					pattern: '^[A-Za-z0-9._~-]+$',
 					type: 'string',
 					description:
-						'Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one.',
+						'A key of your own, new for each email: 1 to 256 letters, digits or . _ ~ - characters. Sending again with the same key within 24 hours returns the first email and sends no second one.',
 				},
 				labels: { $ref: 'messages_MessageLabels' },
 				reply_to: { $ref: 'messages_SendMessageReplyTo' },
@@ -3778,7 +3778,7 @@ export const operationData0: Record<string, () => unknown> = {
 					pattern: '^[A-Za-z0-9._~-]+$',
 					type: 'string',
 					description:
-						'Any text of your own, new for each email. Sending again with the same key within 24 hours returns the first email and sends no second one.',
+						'A key of your own, new for each email: 1 to 256 letters, digits or . _ ~ - characters. Sending again with the same key within 24 hours returns the first email and sends no second one.',
 				},
 				labels: { $ref: 'messages_MessageLabels' },
 				reply_to: { $ref: 'messages_SendMessageReplyTo' },

@@ -9,7 +9,7 @@ type MessageTable = {
 	) => Promise<{ id?: string } | null | undefined>;
 	findByEntityId: (id: string) => Promise<{ data: AgentMailMessage } | null>;
 	search: (options: {
-		data: { thread_id: string };
+		data: { thread_id: string } | { inbox_id: string };
 		limit: number;
 		offset?: number;
 	}) => Promise<{ data: AgentMailMessage }[]>;
@@ -31,12 +31,15 @@ export async function saveMessage(
 
 const PAGE = 100;
 
-/** The saved messages of a thread. */
-async function savedOf(table: MessageTable, thread_id: string) {
+/** The saved messages of a thread or an inbox. */
+async function savedOf(
+	table: MessageTable,
+	data: { thread_id: string } | { inbox_id: string },
+) {
 	const all: AgentMailMessage[] = [];
 	for (;;) {
 		const page = await table.search({
-			data: { thread_id },
+			data,
 			limit: PAGE,
 			offset: all.length,
 		});
@@ -102,7 +105,9 @@ export async function keepLocal(
 				// The answer has the thread's labels, not each message's: apply the
 				// same change to every saved message. Removing wins, as at AgentMail.
 				const remove = new Set(listed(input.remove_labels));
-				for (const row of await savedOf(table, String(input.thread_id))) {
+				for (const row of await savedOf(table, {
+					thread_id: String(input.thread_id),
+				})) {
 					const labels = [
 						...new Set([...row.labels, ...listed(input.add_labels)]),
 					].filter((label) => !remove.has(label));
@@ -111,7 +116,15 @@ export async function keepLocal(
 				return;
 			}
 			case 'threads.delete':
-				for (const row of await savedOf(table, String(input.thread_id)))
+				for (const row of await savedOf(table, {
+					thread_id: String(input.thread_id),
+				}))
+					await table.deleteByEntityId(row.message_id);
+				return;
+			case 'inboxes.delete':
+				for (const row of await savedOf(table, {
+					inbox_id: String(input.inbox_id),
+				}))
 					await table.deleteByEntityId(row.message_id);
 				return;
 		}

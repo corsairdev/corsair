@@ -144,6 +144,27 @@ async function arm(
 	return { vendorId: have.webhook_id, secret: have.secret };
 }
 
+const PERMISSION_FOR: Partial<Record<ApiRequestOptions['method'], string>> = {
+	GET: 'webhook_read',
+	POST: 'webhook_create',
+	PATCH: 'webhook_update',
+};
+
+/**
+ * The permission a key lacks: the one AgentMail names, else the one the call
+ * needs. Any other refusal (a revoked key, a suspended account) has none, and
+ * keeps its own words.
+ */
+// `unknown`: a catch can hold anything; only an ApiError is read.
+function missingPermission(error: unknown): string | undefined {
+	if (!(error instanceof ApiError) || error.status !== 403) return undefined;
+	if (error.body?.error?.code !== 'missing_permission') return undefined;
+	return (
+		/'(\w+)' permission/.exec(error.message)?.[1] ??
+		PERMISSION_FOR[error.request.method]
+	);
+}
+
 export async function subscribeAgentMail(
 	ctx: SubscribeContext,
 	request: WebhookSubscribeRequest,
@@ -151,8 +172,9 @@ export async function subscribeAgentMail(
 	try {
 		return await arm(ctx, request);
 	} catch (error) {
-		if (hasStatus(error, 403))
-			throw new WebhookSubscribeError('missing_scope', 'webhook_create');
+		const permission = missingPermission(error);
+		if (permission)
+			throw new WebhookSubscribeError('missing_scope', permission);
 		throw error;
 	}
 }
