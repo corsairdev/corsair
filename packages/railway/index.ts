@@ -26,6 +26,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { RailwaySchema } from './schema';
+import { signInToken } from './signin';
 
 export type RailwayPluginOptions = {
 	/**
@@ -160,14 +161,18 @@ export function railway<const T extends RailwayPluginOptions>(
 			if (source !== 'endpoint') return '';
 			// A sign-in never falls back to a key from the options.
 			if (ctx.authType === 'managed') {
-				return resolveManagedAccessToken(ctx, 'railway');
+				return signInToken('managed', () =>
+					resolveManagedAccessToken(ctx, 'railway'),
+				);
 			}
 			if (ctx.authType === 'oauth_2') {
-				return getOAuthAccessToken(ctx, {
-					plugin: 'railway',
-					tokenUrl: RAILWAY_OAUTH.tokenUrl,
-					tokenAuthMethod: RAILWAY_OAUTH.tokenAuthMethod,
-				});
+				return signInToken('oauth_2', () =>
+					getOAuthAccessToken(ctx, {
+						plugin: 'railway',
+						tokenUrl: RAILWAY_OAUTH.tokenUrl,
+						tokenAuthMethod: RAILWAY_OAUTH.tokenAuthMethod,
+					}),
+				);
 			}
 			if (options.key) return options.key;
 			const key = await tryGetStoredKey(() => ctx.keys?.get_api_key());

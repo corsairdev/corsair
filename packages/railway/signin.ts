@@ -1,3 +1,5 @@
+import { AuthMissingError } from 'corsair/core';
+
 /** What a request reads from the endpoint context to send a key or a sign-in token. */
 export type RailwayCaller = {
 	key: string;
@@ -9,6 +11,24 @@ export type RailwayCaller = {
 /** True for a connection that signed in with Railway, false for an API key. */
 export function isSignedIn(ctx: { authType?: string }): boolean {
 	return ctx.authType === 'managed' || ctx.authType === 'oauth_2';
+}
+
+/**
+ * Reads the sign-in token. An account nobody has connected yet has no
+ * encryption key, which core reports as a plain error: ask to connect instead.
+ */
+export async function signInToken(
+	authType: 'managed' | 'oauth_2',
+	read: () => Promise<string>,
+): Promise<string> {
+	try {
+		return await read();
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message)) {
+			throw new AuthMissingError('railway', authType);
+		}
+		throw error;
+	}
 }
 
 const renewed = new WeakSet<object>();
