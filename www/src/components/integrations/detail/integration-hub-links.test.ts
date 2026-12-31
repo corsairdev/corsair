@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import {
 	APP_URL,
+	hubAgentStartUrl,
 	hubMcpConnectUrl,
 	hubWwwPluginLoginUrl,
 } from '@/lib/site-links';
@@ -23,7 +24,7 @@ function hubLinks(html: string): string[] {
 }
 
 describe('integration page Hub links', () => {
-	it('sends the hero button to MCP setup and its developer line to SDK sign-in', () => {
+	it('sends the hero button to MCP setup, its agent shortcuts through Hub, and its developer line to SDK sign-in', () => {
 		const html = renderToStaticMarkup(
 			createElement(IntegrationHeroActions, {
 				id: 'linear',
@@ -32,8 +33,14 @@ describe('integration page Hub links', () => {
 		);
 		assert.deepEqual(hubLinks(html), [
 			hubMcpConnectUrl('linear'),
+			hubAgentStartUrl('claude', 'linear'),
+			hubAgentStartUrl('chatgpt', 'linear'),
 			hubWwwPluginLoginUrl('linear'),
 		]);
+		assert.equal(
+			hubAgentStartUrl('claude', 'Linear'),
+			`${APP_URL}/start/claude?app=linear`,
+		);
 	});
 
 	it('sends MCP setup step 1 to /me/onboarding with the app picked', () => {

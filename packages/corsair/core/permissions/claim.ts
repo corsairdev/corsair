@@ -1,5 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { CorsairDatabase } from '../../db/kysely/database';
+import { AuthMissingError } from '../auth/errors/auth-missing';
+import { ReconnectRequiredError } from '../auth/errors/reconnect-required';
 
 /**
  * How long a call may hold an approval before it counts as abandoned (its
@@ -11,16 +13,48 @@ export const CLAIM_ABANDONED_MS = 5 * 60 * 1_000;
 /** The error on an approval {@link retireApproval} closed. */
 const ABANDONED_ERROR = 'The call using this approval did not finish in time.';
 
+/** The error on an approval whose call may have run, though it threw. */
+const UNCLEAR_ERROR =
+	'The call using this approval ended without a clear answer, so it may have run.';
+
+/**
+ * Whether a call that threw this may have done its work all the same. Only a
+ * refusal by the provider (4xx) or by the sign-in says that it didn't. After a
+ * timeout, a 5xx or an answer nobody could read, it may have. A plugin that
+ * refuses before it sends anything can say so with a 4xx `status` on its error.
+ */
+// unknown: a catch value has no declared type, and each SDK shapes its own.
+export function mayHaveRun(error: unknown, depth = 0): boolean {
+	if (!error || typeof error !== 'object') return true;
+	if (
+		error instanceof AuthMissingError ||
+		error instanceof ReconnectRequiredError
+	)
+		return false;
+	const { status, statusCode, cause } = error as {
+		status?: unknown;
+		statusCode?: unknown;
+		cause?: unknown;
+	};
+	const code = typeof status === 'number' ? status : statusCode;
+	if (typeof code === 'number') return code < 400 || code === 408 || code > 499;
+	return cause && depth < 2 ? mayHaveRun(cause, depth + 1) : true;
+}
+
 /** A single-use approval, held by the one call that may run on it. */
 export type ApprovalClaim = {
 	/** The endpoint returned: the approval is used, whatever fails after this. */
 	spend(): void;
+	/** The endpoint threw this. Called for every try, since one may have run. */
+	// unknown: whatever the endpoint threw.
+	threw(error: unknown): void;
 	/** Records the approval as completed. */
 	complete(): Promise<void>;
 	/**
-	 * Closes a call that ended without completing: a call that never returned
-	 * gives the approval back so it can be tried again, one that did is recorded
-	 * as completed. Never throws, so it can't hide the call's own error.
+	 * Closes a call that ended without completing. One that returned is recorded
+	 * as completed, and one that may have run as failed, so doing it again takes
+	 * a new approval. Otherwise the approval is given back. Never throws, so it
+	 * can't hide the call's own error.
 	 */
 	settle(): Promise<void>;
 };
@@ -52,8 +86,9 @@ export async function claimApproval(
 	if (!(await takeApproval(db, id))) return undefined;
 
 	let spent = false;
+	let unclear = false;
 	let closed = false;
-	const close = async (status: 'completed' | 'approved') => {
+	const close = async (status: 'completed' | 'approved' | 'failed') => {
 		await db.db
 			.updateTable('corsair_permissions')
 			.set({
@@ -61,6 +96,7 @@ export async function claimApproval(
 				updated_at: new Date(),
 				// Drops the abandonment error if the call returned after all.
 				...(status === 'completed' ? { error: null } : {}),
+				...(status === 'failed' ? { error: UNCLEAR_ERROR } : {}),
 			})
 			.where('id', '=', id)
 			.where((eb) =>
@@ -84,6 +120,9 @@ export async function claimApproval(
 		spend() {
 			spent = true;
 		},
+		threw(error) {
+			unclear ||= mayHaveRun(error);
+		},
 		async complete() {
 			spent = true;
 			await close('completed');
@@ -91,7 +130,7 @@ export async function claimApproval(
 		async settle() {
 			if (closed) return;
 			try {
-				await close(spent ? 'completed' : 'approved');
+				await close(spent ? 'completed' : unclear ? 'failed' : 'approved');
 			} catch (error) {
 				console.error(
 					`[corsair] could not update approval '${id}' after its call ended:`,
@@ -183,6 +222,7 @@ export function takeHeldCall(call: {
 		spend() {
 			held.state = 'returned';
 		},
+		threw() {},
 		async complete() {},
 		async settle() {},
 	};

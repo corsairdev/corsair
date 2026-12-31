@@ -1,0 +1,348 @@
+---
+title: "OneLogin API: Sign Up Forms"
+sidebarTitle: "Sign Up Forms"
+description: "OneLogin API reference for Sign Up Forms: 7 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addField
+
+`signUpForms.addField`
+
+Ask for a custom attribute in a registration form.
+
+**Risk:** `write`
+
+```ts
+await corsair.onelogin.api.signUpForms.addField({
+	profile_id: 'example-profile-id',
+	body: { custom_attribute_id: 999999999 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  custom_attribute_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`signUpForms.create`
+
+Create a form where people can register themselves. With enabled true and moderated false, everybody who has the address and can confirm an email gets an account, with the role in default_role_id and its apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.signUpForms.create({
+	body: {
+		url: 'partners',
+		name: 'Partners',
+		enabled: false,
+		moderated: true,
+		domain_whitelist: 'example.org',
+		domain_list_strategy: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  name: string,
+  enabled: boolean,
+  moderated: boolean,
+  default_role_id?: number | null,
+  default_group_id?: number | null,
+  helptext?: string,
+  thankyou_message?: string,
+  domain_whitelist?: string,
+  domain_blacklist?: string,
+  domain_list_strategy?: 0 | 1,
+  email_verification_type?: Email MagicLink | Email OTP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `moderated` | `boolean \| null` | No | — |
+| `default_role_id` | `number \| string \| null` | No | — |
+| `default_group_id` | `number \| string \| null` | No | — |
+| `helptext` | `string \| null` | No | — |
+| `thankyou_message` | `string \| null` | No | — |
+| `domain_whitelist` | `string \| null` | No | — |
+| `domain_list_strategy` | `number \| string \| null` | No | — |
+| `email_verification_type` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`signUpForms.delete`
+
+Delete a registration form. People who registered stay. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.signUpForms.delete({ profile_id: 'example-profile-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`signUpForms.get`
+
+Read one registration form.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.signUpForms.get({ profile_id: '77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `moderated` | `boolean \| null` | No | — |
+| `default_role_id` | `number \| string \| null` | No | — |
+| `default_group_id` | `number \| string \| null` | No | — |
+| `helptext` | `string \| null` | No | — |
+| `thankyou_message` | `string \| null` | No | — |
+| `domain_whitelist` | `string \| null` | No | — |
+| `domain_list_strategy` | `number \| string \| null` | No | — |
+| `email_verification_type` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`signUpForms.list`
+
+List the forms where people can register themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.signUpForms.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | How many there are on all pages. |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
+| `previous_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  url?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  moderated?: boolean | null,
+  default_role_id?: number | string | null,
+  default_group_id?: number | string | null,
+  helptext?: string | null,
+  thankyou_message?: string | null,
+  domain_whitelist?: string | null,
+  domain_list_strategy?: number | string | null,
+  email_verification_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeField
+
+`signUpForms.removeField`
+
+Take a custom attribute out of a registration form.
+
+**Risk:** `write`
+
+```ts
+await corsair.onelogin.api.signUpForms.removeField({ profile_id: 'example-profile-id', field_id: 'example-field-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number \| string` | Yes | — |
+| `field_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`signUpForms.update`
+
+Change a registration form, such as who can register and what they get. With enabled true and moderated false, everybody who has the address and can confirm an email gets an account, with the role in default_role_id and its apps. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.signUpForms.update({
+	profile_id: 'example-profile-id',
+	body: { moderated: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url?: string,
+  name?: string,
+  enabled?: boolean,
+  moderated?: boolean,
+  default_role_id?: number | null,
+  default_group_id?: number | null,
+  helptext?: string,
+  thankyou_message?: string,
+  domain_whitelist?: string,
+  domain_blacklist?: string,
+  domain_list_strategy?: 0 | 1,
+  email_verification_type?: Email MagicLink | Email OTP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `moderated` | `boolean \| null` | No | — |
+| `default_role_id` | `number \| string \| null` | No | — |
+| `default_group_id` | `number \| string \| null` | No | — |
+| `helptext` | `string \| null` | No | — |
+| `thankyou_message` | `string \| null` | No | — |
+| `domain_blacklist` | `string \| null` | No | — |
+| `domain_list_strategy` | `number \| string \| null` | No | — |
+| `email_verification_type` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,5 +1,10 @@
 import { ApiError } from 'corsair/http';
-import { downloadCapped, makeWordRequest, WordAPIError } from './client';
+import {
+	downloadCapped,
+	makeWordRequest,
+	reworded,
+	WordAPIError,
+} from './client';
 import { DOCX_MIME, MAX_DOCX_BYTES, WordDocument } from './docx';
 import type { DocumentRef } from './endpoints/types';
 
@@ -218,13 +223,25 @@ export async function saveDocument(
 		return toRef(item);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 412) {
-			throw new WordAPIError(
+			throw reworded(
+				error,
 				'The document was changed by someone else while this edit ran, so nothing was saved. Read it again and redo the edit.',
-				'stale',
 			);
 		}
 		throw error;
 	}
+}
+
+/** The path of a new file, with its .docx. */
+export function filePath(path: string): string {
+	// "Reports/" would otherwise make a file with no name but ".docx".
+	if (/(^|\/)\s*$/.test(path)) {
+		throw new WordAPIError(
+			'That path names a folder. End it with a file name, such as "Reports/Q3.docx".',
+			'invalid',
+		);
+	}
+	return /\.docx$/i.test(path) ? path : `${path}.docx`;
 }
 
 /** Uploads a new document to a path. */
@@ -237,9 +254,7 @@ export async function createFile(
 	},
 	bytes: Uint8Array,
 ): Promise<DocumentRef> {
-	const path = /\.docx$/i.test(options.path)
-		? options.path
-		: `${options.path}.docx`;
+	const path = filePath(options.path);
 	try {
 		const item = await makeWordRequest<GraphDriveItem>(
 			`${driveBase(options.driveId)}/root:/${encodePath(path)}:/content`,
@@ -257,9 +272,9 @@ export async function createFile(
 		return toRef(item);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 409) {
-			throw new WordAPIError(
+			throw reworded(
+				error,
 				'A file with that name already exists. Pick another path, or set conflictBehavior to rename or replace.',
-				'exists',
 			);
 		}
 		throw error;
@@ -305,7 +320,12 @@ export async function listDocuments(
 		.filter((item) => !item.folder && /\.docx$/i.test(item.name))
 		.map(toRef);
 	const next = page['@odata.nextLink'];
-	const cursor = next ? new URL(next).searchParams.get('$skiptoken') : null;
+	// Graph writes $skiptoken for a folder, and its search docs show skipToken.
+	const cursor = next
+		? [...new URL(next).searchParams].find(([name]) =>
+				/^\$?skiptoken$/i.test(name),
+			)?.[1]
+		: undefined;
 	return {
 		documents,
 		...(options.query
@@ -375,9 +395,9 @@ export async function replaceItem(
 		return toRef(item);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 412) {
-			throw new WordAPIError(
+			throw reworded(
+				error,
 				'The file at that path changed while this ran, so nothing was saved.',
-				'stale',
 			);
 		}
 		throw error;

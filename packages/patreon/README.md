@@ -29,7 +29,7 @@ pnpm add @corsair-dev/patreon
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Auth: a creator's access token (`api_key`, the default), OAuth 2.0 with your own Patreon client (`oauth_2`), or sign-in through Corsair Hub (`managed`). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

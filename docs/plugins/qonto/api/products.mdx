@@ -1,0 +1,263 @@
+---
+title: "Qonto API: Products"
+sidebarTitle: "Products"
+description: "Qonto API reference for Products: 4 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a product or service to use on invoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.products.create({
+	body: {
+		title: 'Web Development Service',
+		type: 'service',
+		unit_price: { value: '150.00', currency: 'EUR' },
+		vat_rate: '0.2',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  internal_note?: string,
+  type: good | service,
+  unit_price: {
+    value: string,
+    currency: string
+  },
+  vat_rate: string,
+  unit?: string,
+  vat_exemption_code?: N1 | N2 | N2.1 | N2.2 | N3 | N3.1 | N3.2 | N3.3 | N3.4 | N3.5 | N3.6 | N4 | N5 | N6 | N6.1 | N6.2 | N6.3 | N6.4 | N6.5 | N6.6 | N6.7 | N6.8 | N6.9 | N7 | S293B | S262.1 | S259 | S283 | S261 | S262 | S263 | S19.1 | S4.1B | S4.1A | S4 | S13B | S122 | S25 | S21 | S69 | S20 | S84.1.2,
+  links?: {
+    title: string,
+    url: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  internal_note?: string | null,
+  type?: string | null,
+  unit_price?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  vat_rate?: string | null,
+  unit?: string | null,
+  vat_exemption_code?: string | null,
+  links?: {
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  organization_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.products.delete({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the product |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`products.get`
+
+Read one product.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.products.get({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the product |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  internal_note?: string | null,
+  type?: string | null,
+  unit_price?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  vat_rate?: string | null,
+  unit?: string | null,
+  vat_exemption_code?: string | null,
+  links?: {
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  organization_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List the products and services you invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.products.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Returned page (cf. Pagination). The default is 1. |
+| `per_page` | `number` | No | Number of products per page (cf. Pagination). The default is 100. |
+| `sort_by` | `created_at:asc \| created_at:desc \| title:asc \| title:desc` | No | Products can be sorted by their `created_at` / `title` property in 2 possible orders: `asc` (Ascending) / `desc` (Descending). The default is created_at:desc. |
+| `type` | `good \| service` | No | Filter products by type. Omit to return all products regardless of type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  internal_note?: string | null,
+  type?: string | null,
+  unit_price?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  vat_rate?: string | null,
+  unit?: string | null,
+  vat_exemption_code?: string | null,
+  links?: {
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  organization_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  previous_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,113 @@
+---
+title: "CallTrackingMetrics API: Reports"
+sidebarTitle: "Reports"
+description: "CallTrackingMetrics API reference for Reports: 2 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSeries
+
+`reports.getSeries`
+
+Count calls, texts and forms in a period, grouped by one thing such as source, agent or day.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.reports.getSeries({
+	start_date: '2026-12-01',
+	end_date: '2026-12-31',
+	by: 'source',
+	direction: 'inbound',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `by` | `string` | Yes | Such as source, medium, status, tracking_number, receiving_number, agent, tag, device, adcampaign, hour, day or accounts. |
+| `direction` | `inbound \| outbound \| msg_inbound \| msg_outbound \| form` | No | — |
+| `multi_receiving_numbers_operator` | `includes \| excludes` | No | — |
+| `multi_receiving_numbers` | `string` | No | filter_id of receiving numbers. |
+| `multi_tracking_numbers_operator` | `includes \| excludes` | No | — |
+| `multi_tracking_numbers` | `string` | No | filter_id of tracking numbers. |
+| `multi_tags_operator` | `includes \| excludes` | No | — |
+| `multi_tags` | `string` | No | Tag names. |
+| `ring_time_operator` | `less_than \| less_than_equal \| greater_than \| greater_than_equal \| equal` | No | — |
+| `ring_time` | `number` | No | Seconds. |
+| `talk_time_operator` | `less_than \| less_than_equal \| greater_than \| greater_than_equal \| equal` | No | — |
+| `talk_time` | `number` | No | Seconds. |
+| `duration_operator` | `less_than \| less_than_equal \| greater_than \| greater_than_equal \| equal` | No | — |
+| `duration` | `number` | No | Seconds. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUsage
+
+`reports.getUsage`
+
+Get what tracking numbers or accounts used in a period. Days are in UTC.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.reports.getUsage({ start_date: '2026-12-01', end_date: '2026-12-31', group: 'number' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `group` | `string` | No | What to group by, such as number. |
+| `filter` | `string` | No | Account, number or source. |
+| `account` | `1` | No | 1 with a key of one account. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

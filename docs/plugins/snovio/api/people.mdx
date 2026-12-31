@@ -1,0 +1,240 @@
+---
+title: "Snov.io API: People"
+sidebarTitle: "People"
+description: "Snov.io API reference for People: 3 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findByEmail
+
+`people.findByEmail`
+
+Get the profile of the person behind an email. 1 credit, and none without a result.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.people.findByEmail({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `source` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `logo` | `string \| number \| null` | No | — |
+| `industry` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `locality` | `string \| number \| null` | No | — |
+| `social` | `object[] \| null` | No | — |
+| `currentJobs` | `object[] \| null` | No | — |
+| `previousJobs` | `object[] \| null` | No | — |
+| `lastUpdateDate` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="social full type">
+
+```text
+{
+  link?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentJobs full type">
+
+```text
+{
+  companyName?: string | number | null,
+  position?: string | number | null,
+  socialLink?: string | number | null,
+  site?: string | number | null,
+  locality?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  street2?: string | number | null,
+  postal?: string | number | null,
+  founded?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  size?: string | number | null,
+  industry?: string | number | null,
+  companyType?: string | number | null,
+  country?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="previousJobs full type">
+
+```text
+{
+  companyName?: string | number | null,
+  position?: string | number | null,
+  socialLink?: JsonValue | null,
+  site?: JsonValue | null,
+  locality?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  street2?: string | number | null,
+  postal?: string | number | null,
+  founded?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  size?: string | number | null,
+  industry?: string | number | null,
+  companyType?: string | number | null,
+  country?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkedIn
+
+`people.getLinkedIn`
+
+Get the LinkedIn profiles. Ask again until status is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.people.getLinkedIn({ task_hash: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_hash` | `string` | Yes | The task_hash from the call that started the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number` | Yes | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | number | null,
+  result?: {
+    name?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    location?: string | number | null,
+    country?: string | number | null,
+    skills?: JsonValue | null,
+    positions?: {
+      name?: string | number | null,
+      title?: string | number | null,
+      linkedin_url?: string | number | null,
+      url?: string | number | null,
+      industry?: string | number | null,
+      country?: string | number | null,
+      location?: string | number | null,
+      specializations?: JsonValue[] | null
+    }[] | null
+  } | JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  urls?: (string | number)[] | null,
+  task_hash?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startLinkedIn
+
+`people.startLinkedIn`
+
+Start reading up to 10 LinkedIn profiles. 1 credit for each profile found.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.people.startLinkedIn({
+	urls: ['https://www.linkedin.com/in/john-doe/'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | Up to 10 addresses of LinkedIn profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_hash?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  urls?: (string | number)[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

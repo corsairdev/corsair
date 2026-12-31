@@ -481,7 +481,7 @@ describe('repeating events', () => {
 	it('refuses series edits that would leave its dates in the wrong place', () => {
 		const file = weekly();
 		expect(() => updateSeries(file, { start: '2026-10-27T09:30:00' })).toThrow(
-			/send recurrenceRule/,
+			/recurrenceRule with start/,
 		);
 		removeOccurrence(file, '2026-10-28T13:30:00Z');
 		expect(() => updateSeries(file, { recurrenceRule: 'FREQ=DAILY' })).toThrow(
@@ -1334,7 +1334,7 @@ describe('changing times and zones', () => {
 			'later-00001',
 		);
 		expect(() => updateSeries(file, { start: '2026-02-10T10:00:00' })).toThrow(
-			/first date of the whole series, now 2026-01-05T09:00:00\+01:00/,
+			/series' first date, now 2026-01-05T09:00:00\+01:00/,
 		);
 		updateSeries(file, { start: '2026-01-05T10:00:00' });
 		expect(

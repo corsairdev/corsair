@@ -1,0 +1,552 @@
+---
+title: "Bandwidth API: Number Orders"
+sidebarTitle: "Number Orders"
+description: "Bandwidth API reference for Number Orders: 6 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`numberOrders.create`
+
+Buy phone numbers, 100 at most in one call. orderType says which: numbers you found before, or any that fit a place. They cost a monthly fee until numbers are given back with disconnects.create. backOrderRequested true goes on buying later, whenever numbers turn up, without asking again. Service is switched on at once unless autoActivate is false. This only places the order. Read numberOrders.get before you say that it worked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.numberOrders.create({
+	body: {
+		subAccountId: 999999999,
+		backOrderRequested: false,
+		orderType: { type: 'combinedSearchAndOrderType', areaCode: '617', quantity: 1 },
+		customerOrderId: 'example-customer-order-id',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autoActivate?: boolean,
+  backOrderRequested: boolean,
+  customerOrderId?: number | string,
+  locationId?: number | string,
+  name?: string,
+  orderType: {
+    type: existingPhoneNumberOrderType,
+    phoneNumbers: string[],
+    reservationIds?: string[]
+  } | {
+    type: combinedSearchAndOrderType,
+    quantity: number,
+    areaCode?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    rateCenter?: string,
+    lata?: string,
+    npaNxx?: string,
+    npaNxxX?: string,
+    localVanity?: string,
+    endsIn?: boolean,
+    enableLCA?: boolean,
+    countryCodeA3?: string
+  } | {
+    type: countryAndPhoneNumberTypeSearchAndOrderType,
+    countryCodeA3: string,
+    phoneNumberType: GEOGRAPHIC | NATIONAL | MOBILE | TOLL_FREE | SHARED_COST,
+    areaCode: string,
+    city: string,
+    quantity: number
+  },
+  partialAllowed?: boolean | null,
+  phoneNumberAttributes?: (PROTECTED | EXTERNAL | IMPORTED)[],
+  requirementsPackageId?: number | string,
+  subAccountId: number | string,
+  voiceConfigurationPackageId?: number | string,
+  voiceIntegrationIds?: string[],
+  tags?: {
+    tagName: string,
+    tagValue: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  autoActivate?: boolean | null,
+  backOrderRequested?: boolean | null,
+  closeOrder?: boolean | null,
+  customerOrderId?: number | string | null,
+  id?: number | string | null,
+  lastModifiedBy?: string | null,
+  locationId?: number | string | null,
+  name?: string | null,
+  orderCreateDate?: string | null,
+  orderType?: {
+    phoneNumbers?: string[] | null,
+    reservationIds?: string[] | null,
+    type?: string | null
+  } | {
+    areaCode?: string | null,
+    city?: string | null,
+    countryCodeA3?: string | null,
+    enableLCA?: boolean | null,
+    endsIn?: boolean | null,
+    lata?: string | null,
+    localVanity?: string | null,
+    npaNxx?: string | null,
+    npaNxxX?: string | null,
+    quantity?: number | string | null,
+    rateCenter?: string | null,
+    state?: string | null,
+    type?: string | null,
+    zip?: string | null
+  } | {
+    type?: string | null,
+    countryCodeA3?: string | null,
+    phoneNumberType?: string | null,
+    areaCode?: string | null,
+    city?: string | null,
+    quantity?: number | string | null
+  } | null,
+  partialAllowed?: boolean | null,
+  phoneNumberAttributes?: string[] | null,
+  requirementsPackageId?: number | string | null,
+  subAccountId?: number | string | null,
+  voiceConfigurationPackageId?: number | string | null,
+  voiceIntegrationIds?: string[] | null,
+  bulkNumberSyncId?: number | string | null,
+  tags?: {
+    tagName?: string | null,
+    tagValue?: string | null
+  }[] | null,
+  orderStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`numberOrders.get`
+
+Read an order: how many numbers came, and which failed and why.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.numberOrders.get({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | ID of order to retrieve |
+| `tndetail` | `boolean` | No | if true, an extended payload describing details about the ordered phone numbers will be provided. The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `completedPhoneNumbers` | `string[] \| null` | No | — |
+| `completedQuantity` | `number \| string \| null` | No | — |
+| `createdByUser` | `string \| null` | No | — |
+| `failedPhoneNumbers` | `string[] \| null` | No | — |
+| `failedQuantity` | `number \| string \| null` | No | — |
+| `lastModifiedDate` | `string \| null` | No | — |
+| `orderCompleteDate` | `string \| null` | No | — |
+| `orderStatus` | `string \| null` | No | — |
+| `voiceIntegrationIds` | `string[] \| null` | No | — |
+| `bulkNumberSyncId` | `number \| string \| null` | No | — |
+| `serviceActivationOrderStatus` | `string \| null` | No | — |
+| `orderType` | `object \| null` | No | — |
+| `pendingQuantity` | `number \| string \| null` | No | — |
+| `serviceActivationOrderId` | `number \| string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  autoActivate?: boolean | null,
+  backOrderRequested?: boolean | null,
+  customerOrderId?: number | string | null,
+  locationId?: number | string | null,
+  name?: string | null,
+  orderCreateDate?: string | null,
+  orderType?: {
+    enableLCA?: boolean | null,
+    quantity?: number | string | null,
+    rateCenter?: string | null,
+    state?: string | null,
+    type?: string | null,
+    areaCode?: string | null,
+    localVanity?: string | null,
+    phoneNumbers?: string[] | null
+  } | null,
+  partialAllowed?: boolean | null,
+  subAccountId?: number | string | null,
+  voiceIntegrationIds?: string[] | null,
+  bulkNumberSyncId?: number | string | null,
+  tags?: {
+    tagName?: string | null,
+    tagValue?: string | null
+  }[] | null,
+  closeOrder?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orderType full type">
+
+```text
+{
+  phoneNumbers?: string[] | null,
+  reservationIds?: string[] | null,
+  type?: string | null
+} | {
+  enableLCA?: boolean | null,
+  quantity?: number | string | null,
+  rateCenter?: string | null,
+  state?: string | null,
+  type?: string | null
+} | {
+  areaCode?: string | null,
+  quantity?: number | string | null,
+  type?: string | null
+} | {
+  enableLCA?: boolean | null,
+  npaNxx?: string | null,
+  quantity?: number | string | null,
+  type?: string | null
+} | {
+  quantity?: number | string | null,
+  tollFreeWildCardPattern?: string | null,
+  type?: string | null
+} | {
+  quantity?: number | string | null,
+  tollFreeVanity?: string | null,
+  type?: string | null
+} | {
+  lata?: string | null,
+  quantity?: number | string | null,
+  type?: string | null
+} | {
+  quantity?: number | string | null,
+  type?: string | null,
+  zip?: string | null
+} | {
+  city?: string | null,
+  quantity?: number | string | null,
+  state?: string | null,
+  type?: string | null
+} | {
+  quantity?: number | string | null,
+  state?: string | null,
+  type?: string | null
+} | {
+  areaCode?: string | null,
+  city?: string | null,
+  countryCodeA3?: string | null,
+  enableLCA?: boolean | null,
+  endsIn?: boolean | null,
+  lata?: string | null,
+  localVanity?: string | null,
+  npaNxx?: string | null,
+  npaNxxX?: string | null,
+  quantity?: number | string | null,
+  rateCenter?: string | null,
+  state?: string | null,
+  type?: string | null,
+  zip?: string | null
+} | {
+  type?: string | null,
+  countryCodeA3?: string | null,
+  phoneNumberType?: string | null,
+  areaCode?: string | null,
+  city?: string | null,
+  quantity?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagName?: string | null,
+  tagValue?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`numberOrders.getHistory`
+
+List what happened to an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.numberOrders.getHistory({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | ID of order to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderHistory` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderHistory full type">
+
+```text
+{
+  author?: string | null,
+  difference?: string | null,
+  note?: string | null,
+  orderDate?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`numberOrders.list`
+
+List the orders for new numbers. page is the ID of the first order of a page, 1 for the start.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.numberOrders.list({ page: 1, size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | An ID of the first element in a page. This value will indicate the first value, not the page number, of the initial entry in the page being requested. The initial page is tagged with the ID `1` as a convention. The default is 1. |
+| `size` | `number` | Yes | The number of elements to retrieve |
+| `startDate` | `string` | No | The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair. |
+| `endDate` | `string` | No | The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair. |
+| `customerOrderId` | `number \| string` | No | Filter orders by a customer-assigned reference ID. Because `customerOrderId` is not unique — Bandwidth applies no uniqueness constraint — this query may return multiple orders if the same value was used across multiple orders. Each result will have a distinct Bandwidth-assigned `orderId`. |
+| `status` | `RECEIVED \| COMPLETE \| PARTIAL \| FAILED \| BACKORDERED \| PROCESSING` | No | The status of the orders that should be in the returned set |
+| `userId` | `number \| string` | No | The userId that submitted the order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  accountId?: number | string | null,
+  customerOrderId?: number | string | null,
+  lastModifiedDate?: string | null,
+  orderDate?: string | null,
+  orderId?: number | string | null,
+  orderStatus?: string | null,
+  orderType?: string | null,
+  phoneNumberCount?: number | string | null,
+  phoneNumberDetails?: {
+    cities?: {
+      city?: string | null,
+      count?: number | string | null
+    }[] | null,
+    rateCenters?: {
+      count?: number | string | null,
+      rateCenter?: string | null
+    }[] | null,
+    states?: {
+      count?: number | string | null,
+      state?: string | null
+    }[] | null,
+    tiers?: {
+      count?: number | string | null,
+      tier?: number | string | null
+    }[] | null,
+    vendors?: {
+      count?: number | string | null,
+      onNetVendor?: boolean | null,
+      vendorId?: number | string | null,
+      vendorName?: string | null
+    }[] | null
+  } | null,
+  summary?: string | null,
+  userId?: number | string | null,
+  voiceIntegrationIds?: string[] | null,
+  bulkNumberSyncId?: number | string | null,
+  tags?: {
+    tagName?: string | null,
+    tagValue?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNumbers
+
+`numberOrders.listNumbers`
+
+List the numbers an order brought.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.numberOrders.listNumbers({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | ID of order to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `phoneNumbers` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`numberOrders.update`
+
+Rename an order that waits for numbers, or end the wait with closeOrder true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.numberOrders.update({
+	orderId: 'example-order-id',
+	body: { name: 'Raleigh office', closeOrder: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | ID of order to retrieve |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  closeOrder?: boolean,
+  customerOrderId?: number | string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

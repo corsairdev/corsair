@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 23, 2026';
+const LAST_UPDATED = 'December 31, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -581,11 +581,13 @@ export default function PrivacyPolicyPage() {
 						viewing their runs and usage; managing Google Play app releases,
 						store listings, products, subscriptions, and orders, and reading and
 						replying to reviews; viewing Google AdSense accounts, sites, ad
-						units, and earnings reports; viewing, editing, and publishing Google
-						Tag Manager containers, and managing their accounts and users; and
-						viewing and managing Google Merchant Center accounts, products,
-						inventory, promotions, and reports. The Google Health and YouTube
-						parts at the end of this section describe access to that data.
+						units, and earnings reports; viewing, editing, publishing, and
+						deleting Google Tag Manager containers, managing who has access to
+						them, and, when a Customer uses its own Google app, changing Tag
+						Manager account settings; and viewing and managing Google Merchant
+						Center accounts, products, inventory, promotions, and reports. The
+						Google Health and YouTube parts at the end of this section describe
+						access to that data.
 					</p>
 				</LegalSubsection>
 
@@ -765,15 +767,29 @@ export default function PrivacyPolicyPage() {
 						sleep data (such as sleep times and stages), and health metrics and
 						measurements (such as heart rate, heart rate variability, blood
 						oxygen, breathing rate, body temperature, blood glucose, weight,
-						height, and body fat). The End User can leave out any of these three
-						groups on Google&apos;s consent screen. Corsair cannot add, change,
-						or delete this data through its Google app.
+						height, and body fat). When the sign-in asks for them, it can also
+						read nutrition data (such as meals and water), the Google Health
+						profile (such as age and stride length), and settings and paired
+						devices (such as time zone, units, and a tracker&apos;s battery).
+						Google&apos;s consent screen lists what the sign-in asks for, and
+						the End User can leave out any of it.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							What we add or change.
+						</strong>{' '}
+						When the sign-in asks for it and the End User allows it on
+						Google&apos;s consent screen, Corsair can log entries in Google
+						Health, such as a meal, a glass of water, a workout, sleep, or a
+						weight. It can change or delete only entries that Corsair logged. It
+						does this only when the End User&apos;s AI assistant, the Customer
+						Application, or the Customer&apos;s workflows ask for it.
 					</p>
 					<p>
 						<strong className="font-medium text-foreground">
 							How we use and share it.
 						</strong>{' '}
-						Corsair reads this data only to run the requests that the End
+						Corsair uses this data only to run the requests that the End
 						User&apos;s AI assistant, the Customer Application, or the
 						Customer&apos;s workflows make, such as &ldquo;how did I sleep this
 						week?&rdquo;. It goes only to the recipients listed earlier in this
@@ -803,11 +819,13 @@ export default function PrivacyPolicyPage() {
 						Corsair stores the connection&apos;s OAuth tokens, the Google Health
 						user identifier for the account, and a record of which operations
 						ran and the details each request named, such as the data type and
-						dates. The SDK does not save the health records themselves in the
-						project&apos;s database. A workout exported as a file is held as
-						described under &ldquo;Files returned by integrations&rdquo; in
-						Section 4, and a workflow&apos;s run record can contain the data
-						that the workflow read, as described earlier in this section.
+						dates. For an entry Corsair logs or changes, those details include
+						the values in the request, such as a weight. The SDK does not save
+						the health records themselves in the project&apos;s database. A
+						workout exported as a file is held as described under &ldquo;Files
+						returned by integrations&rdquo; in Section 4, and a workflow&apos;s
+						run record can contain the data that the workflow read, as described
+						earlier in this section.
 					</p>
 					<p>
 						<strong className="font-medium text-foreground">

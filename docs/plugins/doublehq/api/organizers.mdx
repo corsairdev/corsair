@@ -1,0 +1,642 @@
+---
+title: "Double API: Organizers"
+sidebarTitle: "Organizers"
+description: "Double API reference for Organizers: 13 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyTemplate
+
+`organizers.applyTemplate`
+
+Create a draft tax organizer from a template for up to 10 clients. failed in the reply names clients it did not work for.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.organizers.applyTemplate({
+	templateId: 9,
+	clientIds: [311],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | The organizer template to apply. |
+| `clientIds` | `(string \| number)[]` | Yes | The clients to apply the template to: one new organizer is created per client. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created` | `object[] \| null` | No | — |
+| `failed` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  clientId?: string | number | null,
+  organizerId?: string | number | null,
+  name?: string | number | null,
+  deepLink?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  clientId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyTemplateAndPublish
+
+`organizers.applyTemplateAndPublish`
+
+Create a tax organizer from a template for up to 10 clients and publish it. Each client is notified at once. failed in the reply names clients it did not work for; do not send the others again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.doublehq.api.organizers.applyTemplateAndPublish({
+	templateId: 9,
+	clientIds: [311],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | The organizer template to apply. |
+| `clientIds` | `(string \| number)[]` | Yes | The clients to apply the template to: one new organizer is created per client. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created` | `object[] \| null` | No | — |
+| `failed` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  clientId?: string | number | null,
+  organizerId?: string | number | null,
+  name?: string | number | null,
+  deepLink?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  clientId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`organizers.complete`
+
+Mark a published tax organizer as complete for the client.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.doublehq.api.organizers.complete({ organizerId: 88 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number \| null` | No | — |
+| `updated` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `responsesVisibility` | `string \| number \| null` | No | — |
+| `slides` | `Record<string, JsonValue> \| null` | No | — |
+| `logic` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## count
+
+`organizers.count`
+
+Count tax organizers.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.organizers.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | No | Only return organizers of this client. Omit to list organizers across all clients the caller can access. |
+| `status` | `draft \| published \| in_progress \| completed \| archived` | No | Status to filter by. "published" matches both in-progress and completed organizers; the other values match a single status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`organizers.create`
+
+Create an empty tax organizer for a client, as a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.organizers.create({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The client to create the organizer for. |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`organizers.get`
+
+Get one tax organizer with its slides and logic. pdf also gives an address to download it.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.organizers.get({ organizerId: 88 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number` | Yes | — |
+| `includeTree` | `boolean` | No | Include the slide tree and conditional logic. Left out, Double uses true. |
+| `pdf` | `pdf \| pdf_and_files` | No | Also return a download link for the organizer as a document: "pdf" is the PDF alone, "pdf_and_files" a ZIP with the PDF plus the files the client uploaded. Only available once the organizer is published; requesting it for a draft returns 400. Generating the document adds a few seconds to the request, so omit it unless the download is needed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `clientName` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `responsesVisibility` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `publishedAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+| `archivedAt` | `string \| number \| null` | No | — |
+| `deepLink` | `string \| number \| null` | No | — |
+| `completionPercentage` | `number \| string \| null` | No | — |
+| `slides` | `object[] \| null` | No | — |
+| `logic` | `object[] \| null` | No | — |
+| `pdf` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="slides full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  position?: number | string | null,
+  required?: boolean | number | string | null,
+  hidden?: boolean | number | string | null,
+  heading?: string | number | null,
+  subHeading?: string | number | null,
+  options?: (string | number)[] | null,
+  allowMultiple?: boolean | number | string | null,
+  groupLabel?: string | number | null,
+  inputLabels?: (string | number)[] | null,
+  slides?: Record<string, JsonValue>[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  conditionals?: {
+    conditions?: {
+      slideId?: string | number | null,
+      operator?: string | number | null,
+      value?: JsonValue | null
+    }[] | null,
+    showsSlideIds?: (string | number)[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pdf full type">
+
+```text
+{
+  downloadUrl?: string | number | null,
+  fileName?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResponses
+
+`organizers.getResponses`
+
+Get what the client answered in a tax organizer.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.organizers.getResponses({ organizerId: 88 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  slideId?: string | number | null,
+  type?: string | number | null,
+  heading?: string | number | null,
+  value?: JsonValue | null,
+  files?: {
+    attachmentId?: string | number | null,
+    fileName?: string | number | null,
+    downloadUrl?: string | number | null
+  }[] | null,
+  notApplicable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizers.list`
+
+List tax organizers, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.organizers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | No | Only return organizers of this client. Omit to list organizers across all clients the caller can access. |
+| `status` | `draft \| published \| in_progress \| completed \| archived` | No | Status to filter by. "published" matches both in-progress and completed organizers; the other values match a single status. |
+| `page` | `number` | No | Left out, Double uses 1. |
+| `pageSize` | `number` | No | Left out, Double uses 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizers` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pageSize` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizers full type">
+
+```text
+{
+  id?: string | number | null,
+  clientId?: string | number | null,
+  clientName?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  responsesVisibility?: string | number | null,
+  createdAt?: string | number | null,
+  publishedAt?: string | number | null,
+  completedAt?: string | number | null,
+  archivedAt?: string | number | null,
+  deepLink?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`organizers.listTemplates`
+
+List the templates of tax organizers.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.organizers.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+| `deepLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  createdAt?: string | number | null,
+  deepLink?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`organizers.rename`
+
+Rename a tax organizer.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.organizers.rename({ organizerId: 88, name: '2026 organizer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number \| null` | No | — |
+| `updated` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `responsesVisibility` | `string \| number \| null` | No | — |
+| `slides` | `Record<string, JsonValue> \| null` | No | — |
+| `logic` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## replaceContent
+
+`organizers.replaceContent`
+
+Replace the slides or the logic of a draft tax organizer. Read it with organizers.get, change that and send all of it: a slide you leave out is deleted, which needs confirmDeletions true. The order you send is the order shown, a slide without an id is new, and an empty list deletes every slide. Only drafts can be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.organizers.replaceContent({
+	organizerId: 88,
+	slides: [{ id: 41, type: 'yes_no', title: 'Did you move this year?' }],
+	confirmDeletions: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number` | Yes | — |
+| `slides` | `Record<string, JsonValue>[]` | No | The full desired slide state (declarative). |
+| `logic` | `Record<string, JsonValue>[]` | No | The full desired conditional-logic state. |
+| `confirmDeletions` | `boolean` | No | Must be true when the slides diff would delete any existing slide. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number \| null` | No | — |
+| `updated` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `responsesVisibility` | `string \| number \| null` | No | — |
+| `slides` | `Record<string, JsonValue> \| null` | No | — |
+| `logic` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setVisibility
+
+`organizers.setVisibility`
+
+Choose which roles of the practice can see a tax organizer and its answers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.organizers.setVisibility({ organizerId: 88, responsesVisibility: 'admins_only' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number` | Yes | — |
+| `responsesVisibility` | `unrestricted \| tax_users_only \| admins_only \| super_admins_only` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number \| null` | No | — |
+| `updated` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `responsesVisibility` | `string \| number \| null` | No | — |
+| `slides` | `Record<string, JsonValue> \| null` | No | — |
+| `logic` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateResponses
+
+`organizers.updateResponses`
+
+Write answers in a tax organizer for the client. null clears an answer. All are checked first, so a refused call writes nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.organizers.updateResponses({
+	organizerId: 88,
+	responses: [{ slideId: 41, value: 'yes' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number` | Yes | — |
+| `responses` | `object[]` | Yes | One entry per slide to write. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  slideId: string | number,
+  value?: JsonValue | null,
+  notApplicable?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerId` | `string \| number \| null` | No | — |
+| `updatedSlideIds` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+

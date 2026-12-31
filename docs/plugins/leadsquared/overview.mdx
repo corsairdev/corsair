@@ -1,0 +1,153 @@
+---
+title: "LeadSquared plugin"
+sidebarTitle: "Overview"
+description: "Work with leads, activities, opportunities, tasks, lists, accounts and campaigns in LeadSquared, the sales CRM."
+---
+
+Use **LeadSquared** through Corsair: one client, typed API calls.
+
+Three values connect an account, all from My Account, Settings, API and Webhooks in LeadSquared: the access key, the secret key and the API host. The host depends on the region of the account, such as `api-us11.leadsquared.com`. If it is the wrong one, the error names the right region and host.
+
+The keys belong to one user and can do what that user can do. LeadSquared recommends the keys of an administrator. They stop working when that user is deactivated.
+
+LeadSquared works with schema names. Read them first: `leads.listFields` for leads, `activities.listTypes` and `activities.getType` for activities, `opportunities.listTypes` and `opportunities.getType` for opportunities. A lead goes in as a list of attributes, such as `{"Attribute":"FirstName","Value":"Sam"}`.
+
+Times are UTC and look like `2027-01-04 12:00:00`. `tasks.listFreeSlots` is the exception: it answers in the time zone of each user and names it.
+
+**What can reach people.** Automations of the account can start on a new lead, activity, task or opportunity, and when a lead gets into a list, and they can message people. A changed lead is the exception: `leads.update` starts none, and `leads.updateSettings` only when you ask with `start_automations`. For `leads.updateMany` it depends on a setting that LeadSquared support makes for the account. `leads.capture` and `opportunities.capture` can start them also when they change a lead that exists. `emails.sendToLead` asks which address of the lead it goes to, because LeadSquared otherwise uses all of them. `tasks.create` sends the owner of a task no reminder. `tasks.createWithReminder` does, and so does `tasks.update` with `NotifyBy` 1100. `emails.sendCampaign` goes to a whole list and can't be stopped through the API.
+
+**Stage, consent and object type of a lead.** `leads.update` refuses them and `leads.updateSettings` changes them. `leads.updateMany`, `leads.capture` and `opportunities.capture` take them too. All four are destructive.
+
+**Many at once.** `leads.createMany`, `activities.createMany` and `opportunities.updateMany` can work for some rows and fail for others. The reply has a row for each, so check them all.
+
+**Deleting is final.** `leads.delete` also deletes the opportunities, activities, tasks and files of the lead, and LeadSquared can't bring them back.
+
+LeadSquared allows 10 or 20 calls in 5 seconds, depending on the plan, and half of that for the operations that take many leads or activities at once.
+
+The plugin manages webhooks, but doesn't receive their events, because LeadSquared doesn't sign them.
+
+**What you get:**
+
+- 118 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/leadsquared better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/leadsquared better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/leadsquared better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/leadsquared better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { leadsquared } from '@corsair-dev/leadsquared';
+
+export const corsair = createCorsair({
+	plugins: [
+		leadsquared(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the LeadSquared credentials for the selected tenant and account. Supply `api_key`, `secret_key`, `api_host`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+leadsquared()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'leadsquared',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Count the tasks that are due in the next 15 minutes**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.leadsquared.api.account.countDueTasks({});
+```
+
+
+**Create a lead**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.leadsquared.api.leads.create({
+	body: [{ Attribute: 'EmailAddress', Value: 'joe.pesci@example.com' }, { Attribute: 'FirstName', Value: 'Joe' }, { Attribute: 'LastName', Value: 'Pesci' }, { Attribute: 'Phone', Value: '8888888888' }, { Attribute: 'mx_City', Value: 'New York City' }, { Attribute: 'LeadType', Value: 'OT_1' }, {
+		Attribute: 'mx_KYC',
+		Value: '',
+		Fields: [{ Attribute: 'Status', Value: 'Pending' }, { Attribute: 'mx_CustomObject_1', Value: 'XYZ12345.png' }, { Attribute: 'mx_CustomObject_2', Value: '864563' }],
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/leadsquared/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/leadsquared/api">
+    Every `leadsquared.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,170 @@
+---
+title: "ReadMe API: Ask Ai"
+sidebarTitle: "Ask Ai"
+description: "ReadMe API reference for Ask Ai: 3 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ask
+
+`askAi.ask`
+
+Ask the AI of the docs a question and get an answer with its sources. It uses the AI credits of the project, and the question goes into the Ask AI log.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.askAi.ask({ body: { question: '<your question>' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  question: string,
+  chat_id?: number | string,
+  message_id?: number | string,
+  customization?: {
+    hide_sources?: boolean,
+    advanced_instruction?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  answer?: string | null,
+  sources?: {
+    title?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExport
+
+`askAi.getExport`
+
+Get the address of an export as a CSV file. null means that it is not ready yet. Everybody who has the address can open it, for 10 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.askAi.getExport({ id: 'owlbot-logs-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The export ID returned by askAi.startExport. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startExport
+
+`askAi.startExport`
+
+Start an export of the questions readers asked the AI, with the answers. askAi.getExport gives the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.readme.api.askAi.startExport({
+	body: { range_start: '2027-01-01', range_end: '2027-01-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  range_start?: string,
+  range_end?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

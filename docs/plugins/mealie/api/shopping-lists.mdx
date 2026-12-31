@@ -1,0 +1,699 @@
+---
+title: "Mealie API: Shopping Lists"
+sidebarTitle: "Shopping Lists"
+description: "Mealie API reference for Shopping Lists: 7 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRecipes
+
+`shoppingLists.addRecipes`
+
+Adds the ingredients of recipes to a shopping list. Amounts of the same food are added up, and foods the household always has are left out.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.shoppingLists.addRecipes({
+	shoppingListId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10',
+	recipes: [{ recipeId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', recipeIncrementQuantity: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shoppingListId` | `string` | Yes | Id of the list, from shoppingLists.list |
+| `recipes` | `object[]` | Yes | Recipes to shop for |
+
+<AccordionGroup>
+<Accordion title="recipes full type">
+
+```text
+{
+  recipeId: string,
+  recipeIncrementQuantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `listItems` | `object[] \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `recipeReferences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listItems full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  foodId?: string | number | null,
+  labelId?: string | number | null,
+  unitId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null,
+  recipeReferences?: {
+    recipeId?: string | number | null,
+    recipeQuantity?: number | string | null,
+    recipeScale?: number | string | null,
+    recipeNote?: string | number | null,
+    id?: string | number | null,
+    shoppingListItemId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeReferences full type">
+
+```text
+{
+  id?: string | number | null,
+  shoppingListId?: string | number | null,
+  recipeId?: string | number | null,
+  recipeQuantity?: number | string | null,
+  recipe?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    householdId?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null,
+    recipeServings?: number | string | null,
+    recipeYieldQuantity?: number | string | null,
+    prepTime?: string | number | null,
+    prepTimeSeconds?: number | string | null,
+    description?: string | number | null,
+    recipeCategory?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tools?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    rating?: number | string | null,
+    dateAdded?: string | number | null,
+    dateUpdated?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    recipeYield?: string | number | null,
+    totalTimeSeconds?: number | string | null,
+    performTimeSeconds?: number | string | null,
+    orgURL?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`shoppingLists.create`
+
+Creates an empty shopping list.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.shoppingLists.create({ name: 'Week 2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `listItems` | `JsonValue[] \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `recipeReferences` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`shoppingLists.delete`
+
+Deletes a shopping list with all its items.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.shoppingLists.delete({ shoppingListId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shoppingListId` | `string` | Yes | Id of the list, from shoppingLists.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`shoppingLists.get`
+
+Reads a shopping list with all its items and the recipes it was made from.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.shoppingLists.get({ shoppingListId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shoppingListId` | `string` | Yes | Id of the list, from shoppingLists.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `listItems` | `object[] \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `recipeReferences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listItems full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  foodId?: string | number | null,
+  labelId?: string | number | null,
+  unitId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null,
+  recipeReferences?: {
+    recipeId?: string | number | null,
+    recipeQuantity?: number | string | null,
+    recipeScale?: number | string | null,
+    recipeNote?: string | number | null,
+    id?: string | number | null,
+    shoppingListItemId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeReferences full type">
+
+```text
+{
+  id?: string | number | null,
+  shoppingListId?: string | number | null,
+  recipeId?: string | number | null,
+  recipeQuantity?: number | string | null,
+  recipe?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    householdId?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null,
+    recipeServings?: number | string | null,
+    recipeYieldQuantity?: number | string | null,
+    prepTime?: string | number | null,
+    prepTimeSeconds?: number | string | null,
+    description?: string | number | null,
+    recipeCategory?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tools?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    rating?: number | string | null,
+    dateAdded?: string | number | null,
+    dateUpdated?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    recipeYield?: string | number | null,
+    totalTimeSeconds?: number | string | null,
+    performTimeSeconds?: number | string | null,
+    orgURL?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shoppingLists.list`
+
+Lists the shopping lists without their items, 50 at a time if perPage is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.shoppingLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `name \| created_at \| updated_at` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  userId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  recipeReferences?: {
+    id?: string | number | null,
+    shoppingListId?: string | number | null,
+    recipeId?: string | number | null,
+    recipeQuantity?: number | string | null,
+    recipe?: {
+      id?: string | number | null,
+      userId?: string | number | null,
+      householdId?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null,
+      recipeServings?: number | string | null,
+      recipeYieldQuantity?: number | string | null,
+      prepTime?: string | number | null,
+      prepTimeSeconds?: number | string | null,
+      description?: string | number | null,
+      recipeCategory?: JsonValue[] | null,
+      tags?: JsonValue[] | null,
+      tools?: JsonValue[] | null,
+      rating?: number | string | null,
+      dateAdded?: string | number | null,
+      dateUpdated?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      recipeYield?: string | number | null,
+      totalTimeSeconds?: number | string | null,
+      performTimeSeconds?: number | string | null,
+      orgURL?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRecipe
+
+`shoppingLists.removeRecipe`
+
+Takes the ingredients of a recipe off a shopping list again. An item whose amount falls to 0 is deleted; items that are checked off stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.shoppingLists.removeRecipe({ shoppingListId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', recipeId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shoppingListId` | `string` | Yes | Id of the list, from shoppingLists.list |
+| `recipeId` | `string` | Yes | Id of the recipe, from recipes.list |
+| `recipeDecrementQuantity` | `number` | No | How many times to take it off, 1 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `listItems` | `object[] \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `recipeReferences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listItems full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  foodId?: string | number | null,
+  labelId?: string | number | null,
+  unitId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null,
+  recipeReferences?: {
+    recipeId?: string | number | null,
+    recipeQuantity?: number | string | null,
+    recipeScale?: number | string | null,
+    recipeNote?: string | number | null,
+    id?: string | number | null,
+    shoppingListItemId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeReferences full type">
+
+```text
+{
+  id?: string | number | null,
+  shoppingListId?: string | number | null,
+  recipeId?: string | number | null,
+  recipeQuantity?: number | string | null,
+  recipe?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    householdId?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null,
+    recipeServings?: number | string | null,
+    recipeYieldQuantity?: number | string | null,
+    prepTime?: string | number | null,
+    prepTimeSeconds?: number | string | null,
+    description?: string | number | null,
+    recipeCategory?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tools?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    rating?: number | string | null,
+    dateAdded?: string | number | null,
+    dateUpdated?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    recipeYield?: string | number | null,
+    totalTimeSeconds?: number | string | null,
+    performTimeSeconds?: number | string | null,
+    orgURL?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`shoppingLists.rename`
+
+Gives a shopping list a new name. The plugin sends its items along, because the server empties a list that comes without any. An item that someone else adds or changes at that very moment stays, but one that is added to an EMPTY list right then is deleted.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.shoppingLists.rename({ shoppingListId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', name: 'Example list' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shoppingListId` | `string` | Yes | Id of the list, from shoppingLists.list |
+| `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `listItems` | `object[] \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `recipeReferences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listItems full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  foodId?: string | number | null,
+  labelId?: string | number | null,
+  unitId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null,
+  recipeReferences?: {
+    recipeId?: string | number | null,
+    recipeQuantity?: number | string | null,
+    recipeScale?: number | string | null,
+    recipeNote?: string | number | null,
+    id?: string | number | null,
+    shoppingListItemId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeReferences full type">
+
+```text
+{
+  id?: string | number | null,
+  shoppingListId?: string | number | null,
+  recipeId?: string | number | null,
+  recipeQuantity?: number | string | null,
+  recipe?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    householdId?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null,
+    recipeServings?: number | string | null,
+    recipeYieldQuantity?: number | string | null,
+    prepTime?: string | number | null,
+    prepTimeSeconds?: number | string | null,
+    description?: string | number | null,
+    recipeCategory?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tools?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    rating?: number | string | null,
+    dateAdded?: string | number | null,
+    dateUpdated?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    recipeYield?: string | number | null,
+    totalTimeSeconds?: number | string | null,
+    performTimeSeconds?: number | string | null,
+    orgURL?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

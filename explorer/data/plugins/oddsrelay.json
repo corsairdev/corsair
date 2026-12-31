@@ -1,0 +1,1429 @@
+{
+  "id": "oddsrelay",
+  "displayName": "OddsRelay",
+  "description": "Sports betting odds from OddsRelay: 240+ bookmakers live in the UK & Ireland and 20 more regions. It has prices before the start, in play and in the past. The UK & Ireland also has betting exchange prices. Matched boards there put back and lay prices side by side.",
+  "npmPackageName": "@corsair-dev/oddsrelay",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 21,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "key_help": {
+      "url": "https://app.oddsrelay.io",
+      "label": "Create a key in OddsRelay",
+      "steps": "Sign in to OddsRelay, or sign up for the free trial of 14 days, and copy a server key from the dashboard. It starts with or_live_. A browser key does not work here.",
+      "guide": {
+        "url": "https://oddsrelay.io/docs",
+        "label": "OddsRelay's documentation"
+      }
+    },
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "or_live_…"
+      }
+    },
+    "check": {
+      "op": "usage.get"
+    }
+  },
+  "api": [
+    {
+      "path": "oddsrelay.api.bookmakers.list",
+      "shortPath": "bookmakers.list",
+      "description": "List the bookmakers and betting exchanges of a region with their keys. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ region?: string | null, processed_at?: string | number | null, count?: number | null, next_cursor?: string | null }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ key: string, name?: string | null, regions?: string[] | null, is_exchange?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.coverage.get",
+      "shortPath": "coverage.get",
+      "description": "See the market keys of one board and which bookmakers carry which sports on it. Market keys differ from board to board, so look here first. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "standard | 2up | dutching | each-way | extra-place | bog | raw",
+            "description": "Which board. raw has the market keys for odds.getRaw and for the past."
+          },
+          {
+            "key": "sport",
+            "optional": true,
+            "type": "string",
+            "description": "Only this sport, such as soccer. It keeps the answer short."
+          },
+          {
+            "key": "bookmaker",
+            "optional": true,
+            "type": "string",
+            "description": "Only this bookmaker or exchange, by its key."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "generated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "markets",
+            "optional": false,
+            "type": "string[]",
+            "description": "The market keys of this board."
+          },
+          {
+            "key": "bookmakers",
+            "optional": false,
+            "type": "{ bookmaker: string, sport: string, status?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.coverage.getForKey",
+      "shortPath": "coverage.getForKey",
+      "description": "See how many events each bookmaker has now per sport on one board, and when it was last read. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "standard | 2up | dutching | each-way | extra-place | bog | raw",
+            "description": "Which board."
+          },
+          {
+            "key": "sport",
+            "optional": true,
+            "type": "string",
+            "description": "Only this sport, such as soccer. It keeps the answer short."
+          },
+          {
+            "key": "bookmaker",
+            "optional": true,
+            "type": "string",
+            "description": "Only this bookmaker or exchange, by its key."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "generated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bookmakers",
+            "optional": false,
+            "type": "{ key: string, name?: string | null, sports: Record<string, { events?: number | null, last_seen?: string | null }> }[]"
+          },
+          {
+            "key": "exchanges",
+            "optional": false,
+            "type": "{ key: string, name?: string | null, sports: Record<string, { events?: number | null, last_seen?: string | null }> }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.events.list",
+      "shortPath": "events.list",
+      "description": "List the events of a sport or competition with their IDs, teams and start times, but no prices. Give these IDs to odds.getRaw to pay for a few events only. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "One key from sports.list: a whole sport such as tennis, or a competition."
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these events."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or later."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or earlier."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before, with everything else the same. It works for 5 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ region?: string | null, processed_at?: string | number | null, count?: number | null, next_cursor?: string | null }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null, status?: string | null, has_coverage?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.events.listChanges",
+      "shortPath": "events.listChanges",
+      "description": "Follow what happens to events since a position from events.listStates: starts, new kick-off times, merged IDs. Call again with meta.next_since. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": false,
+            "type": "string",
+            "description": "meta.since of the first page of events.listStates, or meta.next_since of the call before."
+          },
+          {
+            "key": "sports",
+            "optional": true,
+            "type": "string[]",
+            "description": "Keys from sports.list: a whole sport such as soccer, or a competition such as soccer_english_premier_league."
+          },
+          {
+            "key": "leagues",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of competitions, such as Premier League."
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these events."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or later."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or earlier."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Changes per call, 1000 when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ region?: string | null, processed_at?: string | number | null, count?: number | null, next_cursor?: string | null, next_since: string, more?: boolean | null }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ change: string, at?: string | number | null, event: { id: string, state: string, merged_into?: string | null, state_since?: string | number | null, regions?: string[] | null, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.events.listStates",
+      "shortPath": "events.listStates",
+      "description": "See what became of events: still to come, started, withdrawn, or merged into another ID. Keep meta.since of the first page to follow them with events.listChanges. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sports",
+            "optional": true,
+            "type": "string[]",
+            "description": "Keys from sports.list: a whole sport such as soccer, or a competition such as soccer_english_premier_league."
+          },
+          {
+            "key": "leagues",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of competitions, such as Premier League."
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Look these events up, whatever their state. An ID that was merged brings the event it is now."
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "(scheduled | started | gone | merged)[]",
+            "description": "Which states, scheduled when left out. The others need commenceTimeFrom and commenceTimeTo, at most 7 days apart."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or later."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or earlier."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Events per page, 1000 at most."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before, with everything else the same. It works for 5 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ region?: string | null, processed_at?: string | number | null, count?: number | null, next_cursor?: string | null, since?: string | null, unknown_ids?: string[] | null }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, state: string, merged_into?: string | null, state_since?: string | number | null, regions?: string[] | null, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.health.get",
+      "shortPath": "health.get",
+      "description": "See how old the prices of each board are and how many events it holds. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "boards",
+            "optional": false,
+            "type": "Record<string, { processed_at?: string | null, age_s?: number | null, count?: number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.historical.downloadFile",
+      "shortPath": "historical.downloadFile",
+      "description": "Download one file of past prices: a sport on one day, every bookmaker and market, as a gzip CSV of up to 25 MB. Spends tokens by its size, in full even when the download breaks off. historical.listFiles shows the price, and nothing is spent when it is above maxTokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier",
+            "optional": false,
+            "type": "closing | 60s | 5s | 1s | changes",
+            "description": "The kind of file, as in historical.listFiles."
+          },
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "The sport of the file, as historical.listFiles gives it."
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string",
+            "description": "The day of the file, in UTC."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "maxTokens",
+            "optional": true,
+            "type": "number",
+            "description": "The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "tokens",
+            "optional": false,
+            "type": "{ cost?: number | null, remaining?: number | string | null }",
+            "description": "Added by the plugin."
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.historical.getClosing",
+      "shortPath": "historical.getClosing",
+      "description": "Read the opening and closing prices of a day's events, with the highest and lowest price and the number of moves. Spends tokens, the same for each page whatever it holds: the price is checked first, and nothing is spent when it is above maxTokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The day the events started, in UTC."
+          },
+          {
+            "key": "sports",
+            "optional": false,
+            "type": "string[]",
+            "description": "Sport keys, or the start of one: soccer, soccer_premier_league. Here they are compared with an event's sport_key, not with its competition_key, so a key from sports.search can miss events without an error. To find the right ones, call events.listStates with that key, the state started, and commenceTimeFrom and commenceTimeTo around the time the events started, such as 2026-12-26T00:00:00Z and 2026-12-27T00:00:00Z. Read all its pages and pass each different sport_key."
+          },
+          {
+            "key": "markets",
+            "optional": false,
+            "type": "string[]",
+            "description": "Market keys of the raw board from coverage.get, such as h2h or over_under. The price stays the same, and the answer gets shorter."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Events per page, 50 when left out. Each page has the same price, so fewer events cost more in all."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these bookmakers, by their keys from bookmakers.list. The price stays the same, and the answer gets shorter."
+          },
+          {
+            "key": "exchanges",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these betting exchanges, by their keys from bookmakers.list."
+          },
+          {
+            "key": "exchangesOnly",
+            "optional": true,
+            "type": "true",
+            "description": "true: leave the bookmakers out."
+          },
+          {
+            "key": "bookmakersOnly",
+            "optional": true,
+            "type": "true",
+            "description": "true: leave the exchanges out."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before, with everything else the same. It works for 5 minutes."
+          },
+          {
+            "key": "maxTokens",
+            "optional": true,
+            "type": "number",
+            "description": "The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500."
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "true",
+            "description": "true: only say what this call would cost. It is free."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta: { date?: string | null, count?: number | null, next_cursor?: string | null }, data: { id: string, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null, bookmakers: { key?: string | null, markets?: { key?: string | null, outcomes?: { name?: string | null, open_at?: string | null, open_price?: number | null, close_at?: string | null, close_price?: number | null, close_back_price?: number | null, close_lay_price?: number | null, high?: number | null, low?: number | null, moves?: number | null }[] | null }[] | null }[] }[], tokens: { cost?: number | null, remaining?: number | string | null }, note?: string | null } | { cost: number, remaining?: number | string | null, rate_card: string }"
+      }
+    },
+    {
+      "path": "oddsrelay.api.historical.getEventOdds",
+      "shortPath": "historical.getEventOdds",
+      "description": "Read every price change of one event within 24 hours in the past. Spends tokens, the same for each page whatever it holds: the price is checked first, and nothing is spent when it is above maxTokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the event, or_evt_…."
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The start of the time to look at."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Its end, 24 hours after the start at most and when left out."
+          },
+          {
+            "key": "markets",
+            "optional": false,
+            "type": "string[]",
+            "description": "Market keys of the raw board from coverage.get, such as h2h or over_under. The price stays the same, and the answer gets shorter."
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american",
+            "description": "decimal (the default) or american."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, 5000 when left out. Each page has the same price, so fewer rows cost more in all."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these bookmakers, by their keys from bookmakers.list. The price stays the same, and the answer gets shorter."
+          },
+          {
+            "key": "exchanges",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these betting exchanges, by their keys from bookmakers.list."
+          },
+          {
+            "key": "exchangesOnly",
+            "optional": true,
+            "type": "true",
+            "description": "true: leave the bookmakers out."
+          },
+          {
+            "key": "bookmakersOnly",
+            "optional": true,
+            "type": "true",
+            "description": "true: leave the exchanges out."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before, with everything else the same. It works for 5 minutes."
+          },
+          {
+            "key": "maxTokens",
+            "optional": true,
+            "type": "number",
+            "description": "The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500."
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "true",
+            "description": "true: only say what this call would cost. It is free."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta: { event_id?: string | null, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null, next_cursor?: string | null, gaps?: { timestamp?: string | null, why?: string | null }[] | null }, data: { timestamp: string, bookmaker: string, market: string, outcome?: string | null, price?: number | null, back_price?: number | null, lay_price?: number | null, available?: number | null, removed?: boolean | null }[], tokens: { cost?: number | null, remaining?: number | string | null }, note?: string | null } | { cost: number, remaining?: number | string | null, rate_card: string }"
+      }
+    },
+    {
+      "path": "oddsrelay.api.historical.getOdds",
+      "shortPath": "historical.getOdds",
+      "description": "Read the prices of a sport as they stood at a time in the past. A day is added the night after it ends. Spends tokens, the same for each page whatever it holds and lately 1,000, so it needs a higher maxTokens: the price is checked first, and nothing is spent when it is above maxTokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The time to look back to. The prices are the ones that stood then. meta.previous_timestamp and meta.next_timestamp lead to the changes before and after it."
+          },
+          {
+            "key": "sports",
+            "optional": false,
+            "type": "string[]",
+            "description": "Sport keys, or the start of one: soccer, soccer_premier_league. Here they are compared with an event's sport_key, not with its competition_key, so a key from sports.search can miss events without an error. To find the right ones, call events.listStates with that key, the state started, and commenceTimeFrom and commenceTimeTo around the time the events started, such as 2026-12-26T00:00:00Z and 2026-12-27T00:00:00Z. Read all its pages and pass each different sport_key."
+          },
+          {
+            "key": "markets",
+            "optional": false,
+            "type": "string[]",
+            "description": "Market keys of the raw board from coverage.get, such as h2h or over_under. The price stays the same, and the answer gets shorter."
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these events."
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american",
+            "description": "decimal (the default) or american."
+          },
+          {
+            "key": "includeLiquidity",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: leave out how much could be staked on an exchange."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Events per page, 250 when left out. Each page has the same price, so fewer events cost more in all."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these bookmakers, by their keys from bookmakers.list. The price stays the same, and the answer gets shorter."
+          },
+          {
+            "key": "exchanges",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these betting exchanges, by their keys from bookmakers.list."
+          },
+          {
+            "key": "exchangesOnly",
+            "optional": true,
+            "type": "true",
+            "description": "true: leave the bookmakers out."
+          },
+          {
+            "key": "bookmakersOnly",
+            "optional": true,
+            "type": "true",
+            "description": "true: leave the exchanges out."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before, with everything else the same. It works for 5 minutes."
+          },
+          {
+            "key": "maxTokens",
+            "optional": true,
+            "type": "number",
+            "description": "The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500."
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "true",
+            "description": "true: only say what this call would cost. It is free."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta: { region?: string | null, processed_at?: string | number | null, count?: number | null, next_cursor?: string | null, timestamp?: string | null, previous_timestamp?: string | null, next_timestamp?: string | null }, data: { id: string, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null, in_play?: boolean | null, bookmakers: { key: string, title?: string | null, region?: string | null, last_update?: string | number | null, last_read?: string | number | null, link?: string | null, markets: { key: string, last_update?: string | number | null, outcomes: { name: string, price?: number | null, back_price?: number | null, lay_price?: number | null, available?: number | null, back_available?: number | null, side?: string | null, point?: number | null, description?: string | null, team?: string | null, unit?: string | null }[], places?: number | null, place_fraction?: number | null }[] }[] }[], tokens: { cost?: number | null, remaining?: number | string | null }, note?: string | null } | { cost: number, remaining?: number | string | null, rate_card: string }"
+      }
+    },
+    {
+      "path": "oddsrelay.api.historical.listFiles",
+      "shortPath": "historical.listFiles",
+      "description": "List the files of past prices, one for each sport and day, with their size and price. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "closing | 60s | 5s | 1s | changes",
+            "description": "closing: opening and closing prices. 60s: the prices at every minute. changes: every change. 5s and 1s exist by arrangement only."
+          },
+          {
+            "key": "sports",
+            "optional": true,
+            "type": "string[]",
+            "description": "Sport keys such as soccer or horse_racing."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The first day, in UTC."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The last day, in UTC."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ count?: number | null }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, tier: string, sport: string, day: string, size: number, cost: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.odds.getBoard",
+      "shortPath": "odds.getBoard",
+      "description": "Read a matched board of the UK and Ireland: each bookmaker's back price beside the lay prices of the exchanges, or the best prices that cover every outcome (dutching). Spends tokens: the price is checked first, and nothing is spent when it is above maxTokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "standard | 2up | dutching | each-way | extra-place | bog",
+            "description": "standard: back and lay prices. 2up: bookmakers that pay out early at two goals up. dutching: the best prices that cover every outcome. each-way and extra-place: racing places. bog: best odds guaranteed."
+          },
+          {
+            "key": "sports",
+            "optional": false,
+            "type": "string[]",
+            "description": "Keys from sports.list: a whole sport such as soccer, or a competition such as soccer_english_premier_league."
+          },
+          {
+            "key": "markets",
+            "optional": true,
+            "type": "string[]",
+            "description": "Market keys of this board from coverage.get, such as h2h or totals. Needed for standard and dutching, where every market adds to the price."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Bookmaker keys from bookmakers.list. Name them: all of them cost far more on standard and dutching."
+          },
+          {
+            "key": "exchanges",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these betting exchanges, by their keys from bookmakers.list."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or later."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or earlier."
+          },
+          {
+            "key": "inPlay",
+            "optional": true,
+            "type": "exclude | only",
+            "description": "only: the events in play. For standard and dutching. Without it they are left out."
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american",
+            "description": "decimal (the default) or american. standard and dutching have decimal only."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "The matched boards are for uk, the UK and Ireland, only."
+          },
+          {
+            "key": "maxTokens",
+            "optional": true,
+            "type": "number",
+            "description": "The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500."
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "true",
+            "description": "true: only say what this call would cost. It is free."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta: { region?: string | null, processed_at?: string | number | null, count?: number | null, next_cursor?: string | null }, data: { event_id: string, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null, in_play?: boolean | null, markets: { key: string, outcomes: { name: string, point?: number | null, back: { bookmaker?: string | null, price?: number | null, link?: string | null, places?: number | null, place_fraction?: number | null, dutch_id?: string | null }[], lay?: { exchange: string, price?: number | null, available?: number | null, places?: number | null, link?: string | null }[] | { win: { exchange: string, price?: number | null, available?: number | null, places?: number | null, link?: string | null }[], place: { exchange: string, price?: number | null, available?: number | null, places?: number | null, link?: string | null }[] } | null }[] }[] }[], tokens: { cost?: number | null, remaining?: number | string | null }, note?: string | null } | { cost: number, remaining?: number | string | null, rate_card: string }"
+      }
+    },
+    {
+      "path": "oddsrelay.api.odds.getEvent",
+      "shortPath": "odds.getEvent",
+      "description": "Read every price of one event, all markets and bookmakers, which can be several MB for a football match. When you need a few markets only, odds.getRaw with the ID of the event costs less. Spends tokens: the price is checked first, and nothing is spent when it is above maxTokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the event, or_evt_…, from events.list."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "inPlay",
+            "optional": true,
+            "type": "exclude | include | only",
+            "description": "include: before the start and in play, the default here. exclude: before the start only. only: in play only."
+          },
+          {
+            "key": "includeLinks",
+            "optional": true,
+            "type": "true",
+            "description": "true: add the link to each bookmaker's page of the event."
+          },
+          {
+            "key": "includeLiquidity",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: leave out how much can be staked on an exchange."
+          },
+          {
+            "key": "includeReadTimes",
+            "optional": true,
+            "type": "true",
+            "description": "true: say when each bookmaker was last read."
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american",
+            "description": "decimal (the default) or american."
+          },
+          {
+            "key": "maxTokens",
+            "optional": true,
+            "type": "number",
+            "description": "The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500."
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "true",
+            "description": "true: only say what this call would cost. It is free."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null, in_play?: boolean | null, bookmakers: { key: string, title?: string | null, region?: string | null, last_update?: string | number | null, last_read?: string | number | null, link?: string | null, markets: { key: string, last_update?: string | number | null, outcomes: { name: string, price?: number | null, back_price?: number | null, lay_price?: number | null, available?: number | null, back_available?: number | null, side?: string | null, point?: number | null, description?: string | null, team?: string | null, unit?: string | null }[], places?: number | null, place_fraction?: number | null }[] }[], tokens: { cost?: number | null, remaining?: number | string | null } } | { cost: number, remaining?: number | string | null, rate_card: string }"
+      }
+    },
+    {
+      "path": "oddsrelay.api.odds.getRaw",
+      "shortPath": "odds.getRaw",
+      "description": "Read each bookmaker's own prices for a sport or for the events you name, in any region, before the start or in play. Name the markets and bookmakers you need, because each one adds to the price. Spends tokens: the price is checked first, and nothing is spent when it is above maxTokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sports",
+            "optional": true,
+            "type": "string[]",
+            "description": "Keys from sports.list: a whole sport such as soccer, or a competition such as soccer_english_premier_league."
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these events, by their IDs from events.list. This is the way to pay for a few events: a competition or a time window alone costs as much as the whole sport."
+          },
+          {
+            "key": "markets",
+            "optional": false,
+            "type": "string[]",
+            "description": "Market keys of the raw board from coverage.get, such as h2h or over_under. Each one adds to the price."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these bookmakers or exchanges, by their keys from bookmakers.list. Without it every one is read and paid for."
+          },
+          {
+            "key": "requireBookmakers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only events that every one of these bookmakers has a price for."
+          },
+          {
+            "key": "leagues",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of competitions, such as Premier League."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One region code from regions.list, or a list of them that is read as one board and priced as their sum. uk is always asked alone. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "inPlay",
+            "optional": true,
+            "type": "exclude | include | only",
+            "description": "exclude: before the start only, the default for sports. include: also in play, the default for eventIds. only: in play only."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or later."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at this time or earlier."
+          },
+          {
+            "key": "updatedSince",
+            "optional": true,
+            "type": "string",
+            "description": "Only bookmakers whose prices moved at this time or later."
+          },
+          {
+            "key": "exchangesOnly",
+            "optional": true,
+            "type": "true",
+            "description": "true: leave the bookmakers out."
+          },
+          {
+            "key": "includeLinks",
+            "optional": true,
+            "type": "true",
+            "description": "true: add the link to each bookmaker's page of the event."
+          },
+          {
+            "key": "includeLiquidity",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: leave out how much can be staked on an exchange."
+          },
+          {
+            "key": "includeReadTimes",
+            "optional": true,
+            "type": "true",
+            "description": "true: say when each bookmaker was last read."
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american",
+            "description": "decimal (the default) or american."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Events per page, 25 when left out and 250 at most. Defaults to 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before, with everything else the same. It works for 5 minutes."
+          },
+          {
+            "key": "maxTokens",
+            "optional": true,
+            "type": "number",
+            "description": "The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500."
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "true",
+            "description": "true: only say what this call would cost. It is free."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta: { region?: string | null, processed_at?: string | number | null, count?: number | null, next_cursor?: string | null }, data: { id: string, sport_key?: string | null, sport_title?: string | null, competition_key?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, event_name?: string | null, venue?: string | null, previous_ids?: string[] | null, in_play?: boolean | null, bookmakers: { key: string, title?: string | null, region?: string | null, last_update?: string | number | null, last_read?: string | number | null, link?: string | null, markets: { key: string, last_update?: string | number | null, outcomes: { name: string, price?: number | null, back_price?: number | null, lay_price?: number | null, available?: number | null, back_available?: number | null, side?: string | null, point?: number | null, description?: string | null, team?: string | null, unit?: string | null }[], places?: number | null, place_fraction?: number | null }[] }[] }[], tokens: { cost?: number | null, remaining?: number | string | null }, note?: string | null } | { cost: number, remaining?: number | string | null, rate_card: string }"
+      }
+    },
+    {
+      "path": "oddsrelay.api.pricing.get",
+      "shortPath": "pricing.get",
+      "description": "Read the table of a region that every price is worked out from. For the price of one call, pass quote to that call instead. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "The region whose prices to read, uk when left out. Defaults to \"uk\"."
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "standard | 2up | dutching | each-way | extra-place | bog | raw",
+            "description": "Also give the points of this board: how much each sport, bookmaker and market counts. It is long."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rate_card",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "products",
+            "optional": false,
+            "type": "Record<string, { whole?: number | null, dims?: string[] | null }>"
+          },
+          {
+            "key": "points",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "For each filter of the board, how much of the whole each value counts."
+          },
+          {
+            "key": "historical",
+            "optional": true,
+            "type": "{ snapshot?: number | null, event?: number | null, closing?: number | null, file_per_mb?: number | null } | null",
+            "description": "Tokens for one page, and for each MB of a file."
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.regions.list",
+      "shortPath": "regions.list",
+      "description": "List the regions this API key can read, and whether each has matched boards and exchanges. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "default_region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "regions",
+            "optional": false,
+            "type": "{ code: string, name?: string | null, bookmakers?: number | null, exchanges?: string[] | null, coverage_model?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.sports.list",
+      "shortPath": "sports.list",
+      "description": "List every name of a sport or competition in a region with its key, 250 a page and over 1,000 in uk. To find one, sports.search is shorter. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before, with everything else the same. It works for 5 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ region?: string | null, processed_at?: string | number | null, count?: number | null, next_cursor?: string | null }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ key: string, group?: string | null, title?: string | null, description?: string | null, competition_key?: string | null, regions?: string[] | null, markets?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.sports.search",
+      "shortPath": "sports.search",
+      "description": "Find the key of a sport or competition by its name, such as premier league or nba. The other operations take it as sports, except historical.getOdds and historical.getClosing, which go by an event's sport_key: events.listStates shows it for events that have started. One competition has many names at the bookmakers, and this gives each competition once. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string",
+            "description": "Words from the name, such as english premier league, nba or tennis. Every word has to be in it."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ key: string, title?: string | null, group?: string | null, shared?: true }[]",
+            "description": "The best matches first."
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "number",
+            "description": "How many more matched. Add a word, such as the country."
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.status.get",
+      "shortPath": "status.get",
+      "description": "See whether the prices of each board in a region are up to date: ok, slow or stale. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "products",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oddsrelay.api.usage.get",
+      "shortPath": "usage.get",
+      "description": "See the plan of the account, the tokens left and when they reset, and what this API key can read. Costs no tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account",
+            "optional": false,
+            "type": "{ status?: string | null, suspension_reason?: string | null }"
+          },
+          {
+            "key": "tokens",
+            "optional": false,
+            "type": "{ used?: number | null, remaining?: number | string | null, limit?: number | string | null, resets_at?: string | null }"
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "{ products?: string[] | null, regions?: string[] | null }"
+          },
+          {
+            "key": "flood_cap",
+            "optional": false,
+            "type": "{ per_10s?: number | null, per_min?: number | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

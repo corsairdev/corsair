@@ -1,0 +1,154 @@
+---
+title: "Base44 API: Billing"
+sidebarTitle: "Billing"
+description: "Base44 API reference for Billing: 2 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`billing.get`
+
+Get invoices, payment methods and the billing contact. Only for the workspace owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.billing.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_all_provider_invoices` | `boolean` | No | `true` adds the invoices from every other billing provider the workspace has used, except drafts and voided invoices. Defaults to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+| `payment_methods` | `object[] \| null` | No | — |
+| `billing_information` | `object \| null` | No | — |
+| `default_card_payment_method_id` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id?: string | number | null | null,
+  provider?: string | null,
+  amount?: number | string | null | null,
+  currency?: string | null,
+  status?: string | null | null,
+  date?: number | string | null | null,
+  period_start?: number | string | null | null,
+  period_end?: number | string | null | null,
+  hosted_invoice_url?: string | null | null,
+  invoice_pdf?: string | null | null,
+  description?: string | null | null,
+  billing_reason?: string | null | null,
+  disputed?: boolean | null | null,
+  payment_failed?: boolean | null | null,
+  app_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_methods full type">
+
+```text
+{
+  id?: string | number | null | null,
+  brand?: string | null,
+  last4?: string | null,
+  exp_month?: number | string | null | null,
+  exp_year?: number | string | null | null,
+  is_default?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing_information full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  billing_address?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPlans
+
+`billing.listPlans`
+
+List the plans and their prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.billing.listPlans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Plans per page, 1 to 100. Defaults to 100, which fits every plan. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tiers` | `object[] \| null` | No | — |
+| `hierarchy` | `(string \| null)[] \| null` | No | — |
+| `free_tier` | `string \| null` | No | — |
+| `recommended_tier` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tiers full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  rank?: number | string | null,
+  hidden?: boolean | null,
+  limits?: {
+    monthly_message_credits?: number | string | null,
+    monthly_integration_credits?: number | string | null,
+    daily_message_limit?: number | string | null | null,
+    max_apps?: number | string | null | null
+  } | null,
+  features?: (string | null)[] | null,
+  pricing?: Record<string, number | string | null> | null,
+  price_ids?: Record<string, string | null> | null,
+  wix_product_id?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,131 @@
+---
+title: "Virtuous API: Emails"
+sidebarTitle: "Emails"
+description: "Virtuous API reference for Emails: 2 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`emails.search`
+
+Returns the emails whose name or subject matches, fully or partially, the search term in body. Use it to find the emailId you need for emails.send. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.emails.search({
+	skip: 0,
+	take: 25,
+	body: { search: 'wayne' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  subject?: string | number | null,
+  fromName?: string | number | null,
+  fromEmail?: string | number | null,
+  html?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Send an existing Virtuous email to the contacts you list. emails.search finds the email. The send can't be undone or checked here, so don't send again after an unclear reply before looking in Virtuous.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.emails.send({
+	body: {
+		emailId: 1,
+		contactIds: [1],
+		personalizations: [{
+			contactId: 1,
+			mergeFields: {},
+		}],
+		sections: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emailId: string | number,
+  contactIds: number[],
+  personalizations?: {
+    contactId?: string | number,
+    mergeFields?: Record<string, JsonValue>
+  }[],
+  sections?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

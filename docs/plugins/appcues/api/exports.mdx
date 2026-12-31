@@ -1,0 +1,129 @@
+---
+title: "Appcues API: Exports"
+sidebarTitle: "Exports"
+description: "Appcues API reference for Exports: 2 `appcues.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Appcues API reference](/plugins/appcues/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## emailEvents
+
+`exports.emailEvents`
+
+Export the events of a period and email a link to the file. The link works for a week.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.exports.emailEvents({
+	body: {
+		email: 'captaincues@appcues.net',
+		format: 'json',
+		conditions: [['flow_id', '==', 'df6b6ce8-9666-4e54-bbff-b0607af5b597']],
+		start_time: '2021-08-11',
+		end_time: '2021-08-18',
+		time_zone: '-04:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string | string[],
+  format: csv | json,
+  conditions: JsonValue[][],
+  start_time: string | string | number,
+  end_time?: string | string | number,
+  time_zone?: string | number,
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## events
+
+`exports.events`
+
+Export the events of a period to a file. No email is sent. Keep the period under a month and leave out appcues:page_view and appcues:profile_update unless you need them. Runs in the background: get the file from jobs.get with the returned job_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.appcues.api.exports.events({
+	body: {
+		format: 'json',
+		conditions: [['flow_id', '==', 'df6b6ce8-9666-4e54-bbff-b0607af5b597']],
+		start_time: '2021-08-11',
+		end_time: '2021-08-18',
+		time_zone: '-04:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  format: csv | json,
+  conditions: JsonValue[][],
+  start_time: string | string | number,
+  end_time?: string | string | number,
+  time_zone?: string | number,
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+

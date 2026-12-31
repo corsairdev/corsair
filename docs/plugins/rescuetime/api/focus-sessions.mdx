@@ -1,0 +1,398 @@
+---
+title: "RescueTime API: Focus Sessions"
+sidebarTitle: "Focus Sessions"
+description: "RescueTime API reference for Focus Sessions: 9 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`focusSessions.complete`
+
+Mark a session as completed or not.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.focusSessions.complete({
+	body: { id: 1700000000, completed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  completed?: boolean,
+  mobile_distractions?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## create
+
+`focusSessions.create`
+
+Add a focus session to your history. This starts nothing: use focus.startSession for that.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.focusSessions.create({
+	body: {
+		labeled_time_focus_session: { start_time: '2026-04-15T09:00:00-07:00', duration: 3600, name: 'Morning focus' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  labeled_time_focus_session: {
+    start_time: string | number,
+    duration: number,
+    name?: string,
+    extra?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`focusSessions.list`
+
+List focus sessions. Today if you name no period.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.focusSessions.list({ date: '2026-04-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | One whole day in your time zone, such as 2026-04-15. |
+| `start_time` | `string \| number` | No | Start of the period. Today if you name no period. |
+| `end_time` | `string \| number` | No | End of the period. The end of the start day if you leave it out. |
+| `timer_completed` | `boolean` | No | Send false to include timers that still run. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  start_time?: string | number | null,
+  duration?: number | null,
+  extra?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEnded
+
+`focusSessions.listEnded`
+
+List focus sessions that ended lately, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.focusSessions.listEnded({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStarted
+
+`focusSessions.listStarted`
+
+List focus sessions that started lately, newest first, with their planned minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.focusSessions.listStarted({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`focusSessions.remove`
+
+Delete a focus session from your history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.focusSessions.remove({ id: 1700000000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Start time of the session, as the list returned it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setDistractions
+
+`focusSessions.setDistractions`
+
+Record how often the phone distracted you in a session.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.focusSessions.setDistractions({
+	body: { id: 1700000000, mobile_distractions: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  mobile_distractions: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## setLocation
+
+`focusSessions.setLocation`
+
+Set where a session took place.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.focusSessions.setLocation({
+	body: { id: 1700000000, location_name: 'Library' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  location_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`focusSessions.update`
+
+Change the length or details of a past session. Details you send replace all the old ones, its project and task included, so read the session first and send what should stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.focusSessions.update({
+	id: 1700000000,
+	body: {
+		labeled_time_focus_session: { duration: 3000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Start time of the session, as the list returned it. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  labeled_time_focus_session: {
+    duration?: number,
+    extra?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

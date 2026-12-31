@@ -1,0 +1,448 @@
+---
+title: "Zilliz API: Volumes"
+sidebarTitle: "Volumes"
+description: "Zilliz API reference for Volumes: 8 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volumes.create`
+
+Create a volume. Its storage is billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.volumes.create({
+	body: {
+		projectId: 'proj-xxxxxxxxxxxxxxxxxxxxxxx',
+		regionId: 'aws-us-west-2',
+		volumeName: 'my_volume',
+		description: 'A volume for storing collection data.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId: string | number,
+  regionId: string | number,
+  volumeName: string,
+  description?: string,
+  type?: MANAGED | EXTERNAL,
+  storageIntegrationId?: string | number,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  volumeName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`volumes.get`
+
+Get one volume.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.volumes.get({ volumeName: 'incoming' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | The name of the volume to describe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  volumeName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  regionId?: string | number | null,
+  storageIntegrationId?: string | number | null,
+  path?: string | null,
+  status?: string | null,
+  createTime?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDownloadLink
+
+`volumes.getDownloadLink`
+
+Get a link that opens one file of a volume for a short time.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.volumes.getDownloadLink({
+	body: { volumeName: 'incoming', relativePath: 'samples/example.parquet', expireSeconds: 600 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  volumeName: string,
+  relativePath: string,
+  expireSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expiresAt?: number | string | null,
+  contentLength?: number | string | null,
+  etag?: string | null,
+  lastUpdateMilli?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`volumes.list`
+
+List volumes, storage for files to import.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.volumes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | The target project of this operation. |
+| `pageSize` | `number` | No | The number of records to include in each response. Default 10. |
+| `currentPage` | `number` | No | The current page number. |
+| `type` | `string` | No | The category of the volume. Valid values are `MANAGED` and `EXTERNAL`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  volumes?: {
+    volumeName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    regionId?: string | number | null
+  }[] | null,
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`volumes.listFiles`
+
+List the files in a volume. Pass continuationToken for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.volumes.listFiles({ volumeName: 'incoming' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | The name of the volume. |
+| `prefix` | `string` | No | Optional relative prefix to list under. |
+| `continuationToken` | `string` | No | Continuation token returned by a previous truncated response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    path?: string | null,
+    size?: number | string | null,
+    etag?: string | null,
+    dir?: boolean | null,
+    lastUpdateMilli?: number | string | null
+  }[] | null,
+  prefix?: string | null,
+  continuationToken?: string | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`volumes.remove`
+
+Delete a volume.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.volumes.remove({ volumeName: 'incoming' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | The name of an existing volume to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  volumeName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFiles
+
+`volumes.removeFiles`
+
+Delete one file of a volume (dir false), or a folder with everything in it (dir true). This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.volumes.removeFiles({ volumeName: 'incoming', prefix: 'samples/', dir: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | The name of the managed volume. |
+| `prefix` | `string` | Yes | The path of one file, such as samples/a.json, or of a folder with dir true, such as samples/. |
+| `dir` | `boolean` | Yes | Set true to delete a directory prefix recursively; false deletes a single file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  volumeName?: string | null,
+  prefix?: string | null,
+  dir?: boolean | null,
+  deletedCount?: number | string | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`volumes.update`
+
+Change a volume's description.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.volumes.update({
+	volumeName: 'incoming',
+	body: { description: 'This is the new description of the volume.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | The name of the volume to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  volumeName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  regionId?: string | number | null,
+  storageIntegrationId?: string | number | null,
+  path?: string | null,
+  status?: string | null,
+  createTime?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

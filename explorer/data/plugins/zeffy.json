@@ -1,0 +1,1811 @@
+{
+  "id": "zeffy",
+  "displayName": "Zeffy",
+  "description": "Look up Zeffy donations, donors and campaigns, record offline gifts and keep donor contacts current.",
+  "npmPackageName": "@corsair-dev/zeffy",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 14,
+    "webhooks": 7,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "campaigns.list"
+    }
+  },
+  "api": [
+    {
+      "path": "zeffy.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Get one campaign with its rates, questions and occurrences. payments.create needs these IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Campaign ID (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "banner_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "logo_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "goal_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "volume",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "creator_user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "occurrences",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, start?: number | string | null, end?: number | string | null, start_date?: number | string | null, end_date?: number | string | null, is_archived?: boolean | null }[] | null"
+          },
+          {
+            "key": "questions",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, label?: string | null, type?: string | null, required?: boolean | null, scope?: string | null, rate_ids?: (string | null)[] | null, choices?: { id?: string | number | null, label?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "rates",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, title?: string | null, description?: string | null, amount?: number | string | null, currency?: string | null, eligible_amount?: number | string | null, is_pay_what_you_can?: boolean | null, pay_what_you_can_minimum_amount?: number | string | null, is_add_on?: boolean | null, parent_rate_id?: string | number | null, seats?: number | string | null, minimum_to_buy?: number | string | null, maximum_to_buy?: number | string | null, early_bird_close_date?: number | string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List donation forms, events and other campaigns with their goal and amount raised. Pass next_cursor as starting_after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "creator_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter: campaigns created by this user (UUID)"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "{ lte?: number, lt?: number, gte?: number, gt?: number }",
+            "description": "Date or value range. Send at least one bound."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: campaign ID to end before"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: campaign ID to start after"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results (1-100, default 10)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | null, created?: number | string | null, updated?: number | string | null, deleted_at?: number | string | null, type?: string | null, category?: string | null, status?: string | null, title?: string | null, description?: string | null, locale?: string | null, url?: string | null, banner_url?: string | null, logo_url?: string | null, target?: number | string | null, goal_amount?: number | string | null, currency?: string | null, volume?: number | string | null, is_archived?: boolean | null, creator_user_id?: string | number | null, start_date?: number | string | null, end_date?: number | string | null, occurrences?: { id?: string | number | null, object?: string | null, start?: number | string | null, end?: number | string | null, start_date?: number | string | null, end_date?: number | string | null, is_archived?: boolean | null }[] | null, questions?: { id?: string | number | null, object?: string | null, label?: string | null, type?: string | null, required?: boolean | null, scope?: string | null, rate_ids?: (string | null)[] | null, choices?: { id?: string | number | null, label?: string | null }[] | null }[] | null, rates?: { id?: string | number | null, object?: string | null, title?: string | null, description?: string | null, amount?: number | string | null, currency?: string | null, eligible_amount?: number | string | null, is_pay_what_you_can?: boolean | null, pay_what_you_can_minimum_amount?: number | string | null, is_add_on?: boolean | null, parent_rate_id?: string | number | null, seats?: number | string | null, minimum_to_buy?: number | string | null, maximum_to_buy?: number | string | null, early_bird_close_date?: number | string | null }[] | null, metadata?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a contact. Give an email, or a first and last name. A contact that already has this email is refused, so use contacts.upsert to update it. The account's automations may message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string, first_name?: string, last_name?: string, phone_number?: string | null, address?: { line1: string, city: string | null, state: string | null, postal_code: string | null, country: string | null } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "donor_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_contribution",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "donation_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_donation_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_donation_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get one contact with address and giving history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Contact ID (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "donor_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_contribution",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "donation_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_donation_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_donation_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List donors and other contacts with their giving totals. Filter by exact email, or by when they were created or updated. Pass next_cursor as starting_after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter: exact match on the contact's primary or secondary email address"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "{ lte?: number, lt?: number, gte?: number, gt?: number }",
+            "description": "Date or value range. Send at least one bound."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "{ lte?: number, lt?: number, gte?: number, gt?: number }",
+            "description": "Date or value range. Send at least one bound."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: contact ID to end before"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: contact ID to start after"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results (1-100, default 10)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | null, created?: number | string | null, updated?: number | string | null, email?: string | null, first_name?: string | null, last_name?: string | null, phone_number?: string | null, address?: { line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null, donor_type?: string | null, total_contribution?: number | string | null, currency?: string | null, locale?: string | null, donation_count?: number | string | null, first_donation_date?: number | string | null, last_donation_date?: number | string | null, metadata?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.contacts.remove",
+      "shortPath": "contacts.remove",
+      "description": "Permanently delete a contact. Zeffy refuses one with an active membership or recurring donation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Contact ID (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "zeffy.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Edit a contact. Only the fields you send change, and null clears a field. This is the only way to change an email.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Contact ID (UUID)"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string | null, first_name?: string | null, last_name?: string | null, phone_number?: string | null, address?: { line1: string, city: string | null, state: string | null, postal_code: string | null, country: string | null } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "donor_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_contribution",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "donation_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_donation_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_donation_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.contacts.upsert",
+      "shortPath": "contacts.upsert",
+      "description": "Update the contact with this email, or create it. Only the fields you send change, and null clears a field. The email itself never changes here: use contacts.update for that. The account's automations may message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, first_name?: string | null, last_name?: string | null, phone_number?: string | null, address?: { line1: string, city: string | null, state: string | null, postal_code: string | null, country: string | null } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "donor_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_contribution",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "donation_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_donation_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_donation_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.payments.create",
+      "shortPath": "payments.create",
+      "description": "Record an offline payment (cash, cheque, in kind or other). It counts toward the campaign, finds or creates the donor by email, and can email the donor a tax receipt or a confirmation. The account's automations may message the donor. A donation form takes `amount`. A ticketed campaign takes `tickets` with rate IDs from campaigns.get. Auctions aren't supported.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ campaign_id: string | number, amount?: number, tickets?: { rate_id: string | number, quantity: number, amount?: number, attendees?: { answers: { question_id: string | number, answer?: string, choice_ids?: JsonValue[] }[] }[] }[], occurrence_id?: string | number, extra_donation?: number, answers?: { question_id: string | number, answer?: string, choice_ids?: string[] }[], payment_method?: cash | cheque | in_kind | other, email?: string, first_name?: string, last_name?: string, generate_tax_receipt?: boolean, send_confirmation_email?: boolean, payment_date?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "eligible_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refund_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refunds",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, amount?: number | string | null, currency?: string | null, status?: string | null, created?: number | string | null }[] | null"
+          },
+          {
+            "key": "dispute",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, amount?: number | string | null, currency?: string | null, status?: string | null, reason?: string | null, created?: number | string | null } | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_method",
+            "optional": true,
+            "type": "{ type?: string | null, brand?: string | null, last4?: string | null } | null"
+          },
+          {
+            "key": "buyer",
+            "optional": true,
+            "type": "{ email?: string | null, first_name?: string | null, last_name?: string | null, is_corporate?: boolean | null, company_name?: string | null, address?: { line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null } | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "{ code?: string | null, amount?: number | string | null } | null"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "campaign_category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_campaign_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "buyer_questions",
+            "optional": true,
+            "type": "{ question?: string | null, type?: string | null, answer?: string | (string | null)[] | boolean | null }[] | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | null, type?: string | null, amount?: number | string | null, currency?: string | null, recurrence_interval?: string | null, rate_id?: string | number | null, rate_title?: string | null, parent_rate_id?: string | number | null, parent_rate_title?: string | null, contact_id?: string | number | null, questions?: { question?: string | null, type?: string | null, answer?: string | (string | null)[] | boolean | null }[] | null, tribute?: { type?: string | null, honouree_name?: string | null } | null }[]"
+          },
+          {
+            "key": "occurrence_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "receipt_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "{ is_recurring?: boolean | null, status?: string | null, interval?: string | null, subscription_id?: string | number | null, current_period_start?: number | string | null, current_period_end?: number | string | null } | null"
+          },
+          {
+            "key": "fund",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, code?: string | null, name?: Record<string, string> | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.payments.get",
+      "shortPath": "payments.get",
+      "description": "Get one payment with its line items, refunds, dispute, tax receipt link and recurring details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Payment ID (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "eligible_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refund_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refunds",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, amount?: number | string | null, currency?: string | null, status?: string | null, created?: number | string | null }[] | null"
+          },
+          {
+            "key": "dispute",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, amount?: number | string | null, currency?: string | null, status?: string | null, reason?: string | null, created?: number | string | null } | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_method",
+            "optional": true,
+            "type": "{ type?: string | null, brand?: string | null, last4?: string | null } | null"
+          },
+          {
+            "key": "buyer",
+            "optional": true,
+            "type": "{ email?: string | null, first_name?: string | null, last_name?: string | null, is_corporate?: boolean | null, company_name?: string | null, address?: { line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null } | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "{ code?: string | null, amount?: number | string | null } | null"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "campaign_category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_campaign_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "buyer_questions",
+            "optional": true,
+            "type": "{ question?: string | null, type?: string | null, answer?: string | (string | null)[] | boolean | null }[] | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | null, type?: string | null, amount?: number | string | null, currency?: string | null, recurrence_interval?: string | null, rate_id?: string | number | null, rate_title?: string | null, parent_rate_id?: string | number | null, parent_rate_title?: string | null, contact_id?: string | number | null, questions?: { question?: string | null, type?: string | null, answer?: string | (string | null)[] | boolean | null }[] | null, tribute?: { type?: string | null, honouree_name?: string | null } | null }[]"
+          },
+          {
+            "key": "occurrence_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "receipt_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "{ is_recurring?: boolean | null, status?: string | null, interval?: string | null, subscription_id?: string | number | null, current_period_start?: number | string | null, current_period_end?: number | string | null } | null"
+          },
+          {
+            "key": "fund",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, code?: string | null, name?: Record<string, string> | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.payments.list",
+      "shortPath": "payments.list",
+      "description": "List payments, newest first. Filter by donor, campaign, status, type, currency or date. Pass next_cursor as starting_after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "cad | usd",
+            "description": "Filter by currency"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by contact ID (UUID)"
+          },
+          {
+            "key": "campaign",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by campaign ID (UUID)"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "online | manual | imported",
+            "description": "Filter by payment type"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "succeeded | failed | pending",
+            "description": "Filter by payment status"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "{ lte?: number, lt?: number, gte?: number, gt?: number }",
+            "description": "Date or value range. Send at least one bound."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: payment ID to end before"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: payment ID to start after"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results (1-100, default 10)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | null, created?: number | string | null, amount?: number | string | null, eligible_amount?: number | string | null, currency?: string | null, status?: string | null, type?: string | null, refund_status?: string | null, refunds?: { id?: string | number | null, object?: string | null, amount?: number | string | null, currency?: string | null, status?: string | null, created?: number | string | null }[] | null, dispute?: { id?: string | number | null, object?: string | null, amount?: number | string | null, currency?: string | null, status?: string | null, reason?: string | null, created?: number | string | null } | null, description?: string | null, contact?: string | null, payment_method?: { type?: string | null, brand?: string | null, last4?: string | null } | null, buyer?: { email?: string | null, first_name?: string | null, last_name?: string | null, is_corporate?: boolean | null, company_name?: string | null, address?: { line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null } | null, discount?: { code?: string | null, amount?: number | string | null } | null, campaign_type?: string | null, campaign_id?: string | number | null, campaign_category?: string | null, parent_campaign_id?: string | number | null, team_id?: string | number | null, buyer_questions?: { question?: string | null, type?: string | null, answer?: string | (string | null)[] | boolean | null }[] | null, items?: { id?: string | number | null, object?: string | null, type?: string | null, amount?: number | string | null, currency?: string | null, recurrence_interval?: string | null, rate_id?: string | number | null, rate_title?: string | null, parent_rate_id?: string | number | null, parent_rate_title?: string | null, contact_id?: string | number | null, questions?: { question?: string | null, type?: string | null, answer?: JsonValue | null }[] | null, tribute?: { type?: string | null, honouree_name?: string | null } | null }[] | null, occurrence_id?: string | number | null, receipt_url?: string | null, recurring?: { is_recurring?: boolean | null, status?: string | null, interval?: string | null, subscription_id?: string | number | null, current_period_start?: number | string | null, current_period_end?: number | string | null } | null, fund?: { id?: string | number | null, object?: string | null, code?: string | null, name?: Record<string, string> | null } | null, metadata?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.payments.remove",
+      "shortPath": "payments.remove",
+      "description": "Permanently delete a manual or imported payment and cancel its tax receipt. The contact stays, and Zeffy sends no email. Online payments are refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Payment ID (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "eligible_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refund_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refunds",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, amount?: number | string | null, currency?: string | null, status?: string | null, created?: number | string | null }[] | null"
+          },
+          {
+            "key": "dispute",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, amount?: number | string | null, currency?: string | null, status?: string | null, reason?: string | null, created?: number | string | null } | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_method",
+            "optional": true,
+            "type": "{ type?: string | null, brand?: string | null, last4?: string | null } | null"
+          },
+          {
+            "key": "buyer",
+            "optional": true,
+            "type": "{ email?: string | null, first_name?: string | null, last_name?: string | null, is_corporate?: boolean | null, company_name?: string | null, address?: { line1?: string | null, city?: string | null, state?: string | null, postal_code?: string | null, country?: string | null } | null } | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "{ code?: string | null, amount?: number | string | null } | null"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "campaign_category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_campaign_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "buyer_questions",
+            "optional": true,
+            "type": "{ question?: string | null, type?: string | null, answer?: string | (string | null)[] | boolean | null }[] | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | null, type?: string | null, amount?: number | string | null, currency?: string | null, recurrence_interval?: string | null, rate_id?: string | number | null, rate_title?: string | null, parent_rate_id?: string | number | null, parent_rate_title?: string | null, contact_id?: string | number | null, questions?: { question?: string | null, type?: string | null, answer?: string | (string | null)[] | boolean | null }[] | null, tribute?: { type?: string | null, honouree_name?: string | null } | null }[]"
+          },
+          {
+            "key": "occurrence_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "receipt_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "{ is_recurring?: boolean | null, status?: string | null, interval?: string | null, subscription_id?: string | number | null, current_period_start?: number | string | null, current_period_end?: number | string | null } | null"
+          },
+          {
+            "key": "fund",
+            "optional": true,
+            "type": "{ id?: string | number | null, object?: string | null, code?: string | null, name?: Record<string, string> | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one team member, removed ones included, so a campaign's creator_user_id always resolves.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "User ID (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zeffy.api.users.list",
+      "shortPath": "users.list",
+      "description": "List the team members who can sign in to the Zeffy dashboard. Set status to removed for former members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | removed",
+            "description": "Filter: `active` (default) or `removed` users"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "{ lte?: number, lt?: number, gte?: number, gt?: number }",
+            "description": "Date or value range. Send at least one bound."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: user ID to end before"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: user ID to start after"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results (1-100, default 10)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | null, created?: number | string | null, email?: string | null, first_name?: string | null, last_name?: string | null, role?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "zeffy.webhooks.contacts.created",
+      "shortPath": "contacts.created",
+      "description": "A contact was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "contact.created"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted, eventId: string, occurredAt?: string | null, paymentId?: number | string | null, contactId?: number | string | null, campaignId?: number | string | null, status?: string | null }",
+      "usageExample": "zeffy({\n    webhookHooks: {\n        contacts: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zeffy.webhooks.contacts.deleted",
+      "shortPath": "contacts.deleted",
+      "description": "A contact was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "contact.deleted"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted, eventId: string, occurredAt?: string | null, paymentId?: number | string | null, contactId?: number | string | null, campaignId?: number | string | null, status?: string | null }",
+      "usageExample": "zeffy({\n    webhookHooks: {\n        contacts: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zeffy.webhooks.contacts.updated",
+      "shortPath": "contacts.updated",
+      "description": "A contact field changed. Read contacts.get for the current state.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "contact.updated"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted, eventId: string, occurredAt?: string | null, paymentId?: number | string | null, contactId?: number | string | null, campaignId?: number | string | null, status?: string | null }",
+      "usageExample": "zeffy({\n    webhookHooks: {\n        contacts: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zeffy.webhooks.payments.completed",
+      "shortPath": "payments.completed",
+      "description": "A payment went through.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "payment.completed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted, eventId: string, occurredAt?: string | null, paymentId?: number | string | null, contactId?: number | string | null, campaignId?: number | string | null, status?: string | null }",
+      "usageExample": "zeffy({\n    webhookHooks: {\n        payments: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zeffy.webhooks.payments.created",
+      "shortPath": "payments.created",
+      "description": "A payment was recorded, whatever its status.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "payment.created"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted, eventId: string, occurredAt?: string | null, paymentId?: number | string | null, contactId?: number | string | null, campaignId?: number | string | null, status?: string | null }",
+      "usageExample": "zeffy({\n    webhookHooks: {\n        payments: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zeffy.webhooks.payments.deleted",
+      "shortPath": "payments.deleted",
+      "description": "A payment was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "payment.deleted"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted, eventId: string, occurredAt?: string | null, paymentId?: number | string | null, contactId?: number | string | null, campaignId?: number | string | null, status?: string | null }",
+      "usageExample": "zeffy({\n    webhookHooks: {\n        payments: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zeffy.webhooks.payments.updated",
+      "shortPath": "payments.updated",
+      "description": "A payment's status, amount, refunds, dispute, receipt, contact or fund changed. Read payments.get for the current state.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "payment.updated"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted, eventId: string, occurredAt?: string | null, paymentId?: number | string | null, contactId?: number | string | null, campaignId?: number | string | null, status?: string | null }",
+      "usageExample": "zeffy({\n    webhookHooks: {\n        payments: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

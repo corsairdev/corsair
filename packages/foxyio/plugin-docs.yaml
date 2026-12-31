@@ -1,0 +1,560 @@
+displayName: Foxy
+domain: foxy.io
+description: 'Manage a Foxy store: customers, transactions, refunds, subscriptions, carts, coupons and gift cards.'
+category: commerce
+docsUrl: https://api.foxycart.com/docs/
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Use a Foxy OAuth client of your own whose redirect URI is your Corsair redirect URL. Clients are made by a POST to https://api.foxycart.com/clients. Copy its client
+    ID and client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for foxyio. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+    client_secret:
+      required: true
+      label: Client secret
+    api_key:
+      required: true
+      label: Refresh token
+  check:
+    op: account.get
+overviewNote: 'In the Foxy admin, open **Integrations** and choose **Get Token**. Foxy shows a client ID, a client secret, a refresh token and an access token once. Paste the
+  first three here. The access token runs out after two hours, so Corsair gets new ones with the refresh token.
+
+
+  Start with account.get. Its `related.store` is the `store_id` that lists need. Replies hold plain IDs: `id` for the record, and `related` for its customer, store, subscription
+  and so on.
+
+
+  A subscription keeps its products in a cart, its `related.transaction_template`. To change what a customer pays, change the items of that cart. To charge a saved card once,
+  create a cart with the customer, add items, and call carts.charge.
+
+
+  Corsair can set up Foxy webhooks for transactions, subscriptions and customers by itself. Foxy signs each delivery but adds no time or delivery ID. Use the event, the ID
+  and `modifiedAt` to spot repeats.
+
+
+  Amounts are in the store''s currency, such as 19.95, not cents. Lists return 20 records unless you set `limit`, and `total_items` says how many there are. An empty list can
+  also mean that a filter has a wrong value, so check that before you act on it.'
+examples:
+  read:
+    path: account.get
+    title: Read which store this connection works with
+    args: {}
+  write:
+    path: customers.create
+    title: Add a customer
+    args:
+      store_id: 123
+      body:
+        first_name: Sam
+        last_name: Rivera
+        email: sam@example.org
+apiExamples:
+  stores.get:
+    args:
+      store_id: 123
+  stores.listUsers:
+    args:
+      store_id: 123
+      limit: 20
+  customers.list:
+    args:
+      store_id: 123
+      limit: 20
+  customers.get:
+    args:
+      customer_id: 123
+  customers.create:
+    args:
+      store_id: 123
+      body:
+        first_name: Sam
+        last_name: Rivera
+        email: sam@example.org
+  customers.update:
+    args:
+      customer_id: 123
+      body:
+        last_name: Rivera-Lee
+  customers.changeEmail:
+    args:
+      customer_id: 123
+      body:
+        email: sam.rivera@example.org
+  customers.delete:
+    args:
+      customer_id: 123
+  customers.getPaymentMethod:
+    args:
+      customer_id: 123
+  customerAddresses.list:
+    args:
+      customer_id: 123
+      limit: 20
+  customerAddresses.get:
+    args:
+      address_id: 123
+  customerAddresses.create:
+    args:
+      customer_id: 123
+      body:
+        address_name: Office
+        first_name: Sam
+        last_name: Rivera
+        address1: 12 Main Street
+        city: Austin
+        region: TX
+        postal_code: '78701'
+        country: US
+  customerAddresses.update:
+    args:
+      address_id: 123
+      body:
+        phone: '+15550100'
+  customerAddresses.delete:
+    args:
+      address_id: 123
+  storeAttributes.list:
+    args:
+      store_id: 123
+      limit: 20
+  storeAttributes.create:
+    args:
+      store_id: 123
+      body:
+        name: crm_id
+        value: A-100
+        visibility: private
+  storeAttributes.createPublic:
+    args:
+      store_id: 123
+      body:
+        name: opening_hours
+        value: 9am to 5pm
+  storeAttributes.update:
+    args:
+      attribute_id: 123
+      body:
+        value: A-101
+  storeAttributes.delete:
+    args:
+      attribute_id: 123
+  customerAttributes.list:
+    args:
+      customer_id: 123
+      limit: 20
+  customerAttributes.create:
+    args:
+      customer_id: 123
+      body:
+        name: crm_id
+        value: A-100
+        visibility: private
+  customerAttributes.createPublic:
+    args:
+      customer_id: 123
+      body:
+        name: opening_hours
+        value: 9am to 5pm
+  customerAttributes.update:
+    args:
+      attribute_id: 123
+      body:
+        value: A-101
+  customerAttributes.delete:
+    args:
+      attribute_id: 123
+  transactionAttributes.list:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactionAttributes.create:
+    args:
+      transaction_id: 123
+      body:
+        name: crm_id
+        value: A-100
+        visibility: private
+  transactionAttributes.createPublic:
+    args:
+      transaction_id: 123
+      body:
+        name: opening_hours
+        value: 9am to 5pm
+  transactionAttributes.update:
+    args:
+      attribute_id: 123
+      body:
+        value: A-101
+  transactionAttributes.delete:
+    args:
+      attribute_id: 123
+  subscriptionAttributes.list:
+    args:
+      subscription_id: 123
+      limit: 20
+  subscriptionAttributes.create:
+    args:
+      subscription_id: 123
+      body:
+        name: crm_id
+        value: A-100
+        visibility: private
+  subscriptionAttributes.createPublic:
+    args:
+      subscription_id: 123
+      body:
+        name: opening_hours
+        value: 9am to 5pm
+  subscriptionAttributes.update:
+    args:
+      attribute_id: 123
+      body:
+        value: A-101
+  subscriptionAttributes.delete:
+    args:
+      attribute_id: 123
+  transactions.list:
+    args:
+      store_id: 123
+      limit: 20
+  transactions.get:
+    args:
+      transaction_id: 123
+  transactions.update:
+    args:
+      transaction_id: 123
+      body:
+        hide_transaction: true
+  transactions.capture:
+    args:
+      transaction_id: 123
+  transactions.void:
+    args:
+      transaction_id: 123
+  transactions.refund:
+    args:
+      transaction_id: 123
+  transactions.sendEmails:
+    args:
+      transaction_id: 123
+  transactions.listItems:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactions.listPayments:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactions.listShipments:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactions.listTaxes:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactions.listDiscounts:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactions.listCustomFields:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactions.listLogs:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactions.listBillingAddresses:
+    args:
+      transaction_id: 123
+      limit: 20
+  transactionFolders.list:
+    args:
+      store_id: 123
+      limit: 20
+  transactionFolders.create:
+    args:
+      store_id: 123
+      body:
+        name: To pack
+  transactionFolders.moveTransaction:
+    args:
+      transaction_id: 123
+      body:
+        folder_id: 12
+  transactionFolders.delete:
+    args:
+      folder_id: 123
+  subscriptions.list:
+    args:
+      store_id: 123
+      limit: 20
+  subscriptions.get:
+    args:
+      subscription_id: 123
+  subscriptions.update:
+    args:
+      subscription_id: 123
+      body:
+        next_transaction_date: '2027-02-01'
+        frequency: 1m
+  subscriptions.cancel:
+    args:
+      subscription_id: 123
+      body:
+        end_date: '2027-01-31'
+  subscriptions.keep:
+    args:
+      subscription_id: 123
+      body:
+        end_date: null
+  subscriptions.chargePastDue:
+    args:
+      subscription_id: 123
+  subscriptions.listLogs:
+    args:
+      store_id: 123
+      limit: 20
+  subscriptions.listUpcoming:
+    args:
+      store_id: 123
+      limit: 20
+  subscriptions.getSettings:
+    args:
+      store_id: 123
+  subscriptions.listRevenueSnapshots:
+    args:
+      store_id: 123
+      limit: 20
+  carts.list:
+    args:
+      store_id: 123
+      limit: 20
+  carts.get:
+    args:
+      cart_id: 123
+  carts.create:
+    args:
+      store_id: 123
+      body:
+        customer_id: 789
+  carts.update:
+    args:
+      cart_id: 123
+      body:
+        customer_id: 789
+        shipping_city: Austin
+  carts.charge:
+    args:
+      cart_id: 123
+  carts.createLink:
+    args:
+      cart_id: 123
+  carts.delete:
+    args:
+      cart_id: 123
+  cartItems.list:
+    args:
+      cart_id: 123
+      limit: 20
+  cartItems.add:
+    args:
+      cart_id: 123
+      body:
+        name: Blue mug
+        price: 12.5
+        quantity: 2
+        code: MUG-01
+  cartItems.update:
+    args:
+      item_id: 123
+      body:
+        quantity: 3
+  cartItems.delete:
+    args:
+      item_id: 123
+  cartItems.listOptions:
+    args:
+      item_id: 123
+      limit: 20
+  cartItems.addOption:
+    args:
+      item_id: 123
+      body:
+        name: Size
+        value: Large
+        price_mod: 1
+  cartCoupons.list:
+    args:
+      cart_id: 123
+      limit: 20
+  cartCoupons.apply:
+    args:
+      cart_id: 123
+      body:
+        code: SPRING10
+  cartCoupons.remove:
+    args:
+      applied_coupon_id: 123
+  coupons.list:
+    args:
+      store_id: 123
+      limit: 20
+  coupons.get:
+    args:
+      coupon_id: 123
+  coupons.create:
+    args:
+      store_id: 123
+      body:
+        name: Spring sale
+        coupon_discount_type: price_percentage
+        coupon_discount_details: 0-10
+        number_of_uses_allowed_per_customer: 1
+        end_date: '2027-05-31'
+  coupons.update:
+    args:
+      coupon_id: 123
+      body:
+        end_date: '2027-06-30'
+  coupons.delete:
+    args:
+      coupon_id: 123
+  couponCodes.list:
+    args:
+      coupon_id: 123
+      limit: 20
+  couponCodes.create:
+    args:
+      coupon_id: 123
+      body:
+        code: SPRING10
+  couponCodes.delete:
+    args:
+      coupon_code_id: 123
+  couponCodes.listUses:
+    args:
+      coupon_code_id: 123
+      limit: 20
+  giftCards.list:
+    args:
+      store_id: 123
+      limit: 20
+  giftCards.get:
+    args:
+      gift_card_id: 123
+  giftCards.create:
+    args:
+      store_id: 123
+      body:
+        name: Store credit
+        currency_code: USD
+        expires_after: 1y
+  giftCards.delete:
+    args:
+      gift_card_id: 123
+  giftCardCodes.list:
+    args:
+      store_id: 123
+      limit: 20
+  giftCardCodes.get:
+    args:
+      gift_card_code_id: 123
+  giftCardCodes.create:
+    args:
+      gift_card_id: 123
+      body:
+        code: THANKS-SAM-50
+        current_balance: 50
+        end_date: '2027-12-31'
+  giftCardCodes.update:
+    args:
+      gift_card_code_id: 123
+      body:
+        current_balance: 75
+  giftCardCodes.sendEmail:
+    args:
+      gift_card_code_id: 123
+  giftCardCodes.delete:
+    args:
+      gift_card_code_id: 123
+  itemCategories.list:
+    args:
+      store_id: 123
+      limit: 20
+  itemCategories.get:
+    args:
+      item_category_id: 123
+  taxes.list:
+    args:
+      store_id: 123
+      limit: 20
+  taxes.get:
+    args:
+      tax_id: 123
+  taxes.update:
+    args:
+      tax_id: 123
+      body:
+        rate: 8.25
+  downloadables.list:
+    args:
+      store_id: 123
+      limit: 20
+  errorEntries.list:
+    args:
+      store_id: 123
+      limit: 20
+  errorEntries.update:
+    args:
+      error_entry_id: 123
+      body:
+        hide_error: true
+  reports.list:
+    args:
+      store_id: 123
+      limit: 20
+  reports.get:
+    args:
+      report_id: 123
+  reports.create:
+    args:
+      store_id: 123
+      body:
+        name: complete
+        datetime_start: '2026-12-01 00:00:00'
+        datetime_end: '2026-12-31 23:59:59'
+  paymentMethods.listExpiring:
+    args:
+      store_id: 123
+      limit: 20
+  webhooks.list:
+    args:
+      store_id: 123
+      limit: 20
+  webhooks.get:
+    args:
+      webhook_id: 123
+  webhooks.create:
+    args:
+      store_id: 123
+      body:
+        name: Orders
+        url: https://example.org/foxy
+        event_resource: transaction
+        encryption_key: choose-a-long-secret
+        format: json
+  webhooks.update:
+    args:
+      webhook_id: 123
+      body:
+        is_active: false
+  webhooks.delete:
+    args:
+      webhook_id: 123

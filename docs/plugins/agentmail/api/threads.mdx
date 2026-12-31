@@ -1,0 +1,403 @@
+---
+title: "AgentMail API: Threads"
+sidebarTitle: "Threads"
+description: "AgentMail API reference for Threads: 6 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`threads.delete`
+
+Delete a thread and all its messages for good. To move it to trash instead, add the label "trash" with threads.update.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.threads.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `thread_id` | `string` | Yes | ID of thread. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`threads.get`
+
+Get a thread (conversation) with its messages and their text.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.threads.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `thread_id` | `string` | Yes | ID of thread. |
+| `limit` | `number` | No | Maximum number of messages to return. Cannot exceed 100. |
+| `page_token` | `string` | No | Token returned by the previous response for retrieving the next, older page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `thread_id` | `string \| null` | No | ID of thread. |
+| `labels` | `(string \| null)[] \| null` | No | Labels of thread. |
+| `smart_labels` | `(string \| null)[] \| null` | No | Which of `labels` a smart label matched on one of the thread's messages. A label here may also have been set by hand. Always a subset of `labels`: a label removed from the thread leaves this list too. Empty when no smart label matched. Absent on threads last written before smart labels recorded this, where it is unknown. See [Smart labels](https://docs.agentmail.to/smart-labels). |
+| `timestamp` | `string \| null` | No | Timestamp of last sent or received message. |
+| `received_timestamp` | `string \| null` | No | Timestamp of last received message. |
+| `sent_timestamp` | `string \| null` | No | Timestamp of last sent message. |
+| `senders` | `(string \| null)[] \| null` | No | Senders in thread. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `recipients` | `(string \| null)[] \| null` | No | Recipients in thread. In format `username@domain.com` or `Display Name <username@domain.com>`. |
+| `subject` | `string \| null` | No | Subject of thread. |
+| `preview` | `string \| null` | No | Text preview of last message in thread. |
+| `attachments` | `object[] \| null` | No | Attachments in thread. |
+| `last_message_id` | `string \| null` | No | ID of last message in thread. |
+| `message_count` | `number \| null` | No | Number of messages in thread. |
+| `size` | `number \| null` | No | Size of thread in bytes. |
+| `updated_at` | `string \| null` | No | Time at which thread was last updated. |
+| `created_at` | `string \| null` | No | Time at which thread was created. |
+| `count` | `number \| null` | No | Number of messages in this response page. |
+| `limit` | `number \| null` | No | Maximum number of messages requested for this page. |
+| `next_page_token` | `string \| null` | No | Token for the next, older page of messages. Omitted when this page completes the thread. |
+| `messages` | `object[] \| null` | No | Messages in this page, ordered by `timestamp` ascending. The first page contains the newest messages; follow `next_page_token` to retrieve older pages. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attachment_id?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    content_disposition?: inline | attachment | string | null,
+    content_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    message_id?: string | null,
+    labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    from?: string | null,
+    reply_to?: (string | null)[] | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    text?: string | null,
+    html?: string | null,
+    extracted_text?: string | null,
+    extracted_html?: string | null,
+    attachments?: (any | null)[] | null,
+    in_reply_to?: string | null,
+    calendar_event_id?: string | null,
+    track_opens?: boolean | null,
+    opened_at?: string | null,
+    references?: (string | null)[] | null,
+    headers?: {
+    } | null,
+    authentication_results?: {
+      spf?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dkim?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      dmarc?: pass | fail | none | neutral | softfail | temperror | permerror | string | null,
+      spf_domain?: string | null,
+      dkim_domain?: string | null,
+      dmarc_domain?: string | null,
+      arc_sealer?: string | null
+    } | null,
+    smart_label_scores?: (any | null)[] | null,
+    agent_armor?: {
+      status?: pending | string | null,
+      started_at?: string | null,
+      deadline_at?: string | null
+    } | {
+      status?: complete | string | null,
+      verdict?: clear | review | string | null,
+      reason?: string | null,
+      model?: string | null,
+      completed_at?: string | null,
+      manual_override?: any | null
+    } | {
+      status?: unavailable | string | null,
+      unavailable_reason?: unsupported_dsn | payload_too_large | no_scannable_content | enqueue_failed | scorer_failed | contract_error | deadline_exceeded | string | null
+    } | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`threads.getAttachment`
+
+Get a link to download an attachment of a thread, and its text when AgentMail could read it.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.threads.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `thread_id` | `string` | Yes | ID of thread. |
+| `attachment_id` | `string` | Yes | ID of attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string \| null` | No | ID of attachment. |
+| `filename` | `string \| null` | No | Filename of attachment. |
+| `size` | `number \| null` | No | Size of attachment in bytes. |
+| `content_type` | `string \| null` | No | Content type of attachment. |
+| `content_disposition` | `inline \| attachment \| string \| null` | No | Content disposition of attachment. |
+| `content_id` | `string \| null` | No | Content ID of attachment. |
+| `download_url` | `string \| null` | No | Signed HTTPS CDN URL to download the attachment bytes. Retrieve a fresh URL when needed rather than storing it permanently. |
+| `text_url` | `string \| null` | No | Signed HTTPS CDN URL to download extracted plain text, when available. Omitted when no extracted text is available. Expires at the same time as download_url. |
+| `expires_at` | `string \| null` | No | Time at which download_url and text_url (when present) expire. Retrieve the attachment again to obtain fresh URLs. |
+
+
+
+---
+
+## list
+
+`threads.list`
+
+List threads (conversations), newest first, across all inboxes or in one. Filter by labels (such as ["unread"]), senders, recipients, subject or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.threads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `labels` | `string[]` | No | Labels to filter by. |
+| `before` | `string` | No | Timestamp before which to filter by. |
+| `after` | `string` | No | Timestamp after which to filter by. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+| `include_spam` | `boolean` | No | Include spam in results. |
+| `include_blocked` | `boolean` | No | Include blocked in results. |
+| `include_unauthenticated` | `boolean` | No | Include unauthenticated in results. |
+| `include_trash` | `boolean` | No | Include trash in results. |
+| `senders` | `string[]` | No | Filter to threads whose senders contain this value (substring match). Repeatable; all values must match. |
+| `recipients` | `string[]` | No | Filter to threads whose recipients contain this value (substring match). Repeatable; all values must match. |
+| `subject` | `string[]` | No | Filter to threads whose subject contains this value (substring match). Repeatable; all values must match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `threads` | `object[] \| null` | No | Ordered by `timestamp` descending. |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+(
+  {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    labels?: (string | null)[] | null,
+    smart_labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    received_timestamp?: string | null,
+    sent_timestamp?: string | null,
+    senders?: (string | null)[] | null,
+    recipients?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    last_message_id?: string | null,
+    message_count?: number | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`threads.search`
+
+Search threads by sender, recipients, subject and full text, best match first. Spam and trash are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.threads.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `q` | `string` | Yes | Full-text search query. Matched against the sender, recipients, and subject (substring) and the message body (tokenized full text). |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `before` | `string` | No | Timestamp before which to filter by. |
+| `after` | `string` | No | Timestamp after which to filter by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `threads` | `object[] \| null` | No | Ordered by relevance, best match first. |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+(
+  {
+    inbox_id?: string | null,
+    thread_id?: string | null,
+    labels?: (string | null)[] | null,
+    smart_labels?: (string | null)[] | null,
+    timestamp?: string | null,
+    received_timestamp?: string | null,
+    sent_timestamp?: string | null,
+    senders?: (string | null)[] | null,
+    recipients?: (string | null)[] | null,
+    subject?: string | null,
+    preview?: string | null,
+    attachments?: (any | null)[] | null,
+    last_message_id?: string | null,
+    message_count?: number | null,
+    size?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    highlights?: {
+      from?: (string | null)[] | null,
+      recipients?: (string | null)[] | null,
+      subject?: (string | null)[] | null,
+      text?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`threads.update`
+
+Add or remove labels on a whole thread. Mark as read: remove "unread", add "read". Move to trash: add "trash"; restore: remove it. Archive: add a label of your own such as "archived". Not for threads with 100 or more messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.threads.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `thread_id` | `string` | Yes | ID of thread. |
+| `add_labels` | `string[]` | No | Labels to add to thread. Cannot be system labels. |
+| `remove_labels` | `string[]` | No | Labels to remove from thread. Cannot be system labels. Takes priority over `add_labels` (in the event of duplicate labels passed in). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string \| null` | No | ID of thread. |
+| `labels` | `(string \| null)[] \| null` | No | Labels of thread. |
+
+
+
+---
+

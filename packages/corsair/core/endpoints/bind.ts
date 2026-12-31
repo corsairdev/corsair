@@ -34,6 +34,7 @@ import type { AccountNames } from '../permissions';
 import {
 	accountMode,
 	activeMode,
+	approvalTokenIsDelivered,
 	assertReadonlyAllowed,
 	enforcePermission,
 	evaluatePermission,
@@ -285,6 +286,11 @@ export function bindEndpointsRecursively({
 						tenantId,
 						approvalMode: permissionsOptions?.mode,
 						approvalHeld: approval !== undefined,
+						logToken: !approvalTokenIsDelivered({
+							permissionsOptions,
+							manual: manualConfig,
+							hub: hubConfig,
+						}),
 					});
 					if (permResult === 'blocked') {
 						let msg: string;
@@ -343,6 +349,8 @@ export function bindEndpointsRecursively({
 					try {
 						return await value(callCtx, callArgs);
 					} catch (error) {
+						// Reading twice does no harm, so a read that failed may run again.
+						if (endpointMetaEntry?.riskLevel !== 'read') approval?.threw(error);
 						if (error instanceof Error) {
 							const retryStrategy = await handleCorsairError(
 								error,

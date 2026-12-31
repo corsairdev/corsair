@@ -1,0 +1,145 @@
+---
+title: "Hasura API: Functions"
+sidebarTitle: "Functions"
+description: "Hasura API reference for Functions: 3 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`functions.list`
+
+Lists the database functions Hasura offers in its APIs.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.functions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  schema: string,
+  name: string,
+  exposed_as?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`functions.track`
+
+Offers a database function in the APIs of Hasura. By default every role that may read its result table can call it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.functions.track({
+	function: { schema: 'shop', name: 'search_articles' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `function` | `object \| string` | Yes | The function, such as &#123;"schema":"shop","name":"search_articles"&#125;. Without a schema, public |
+| `exposedAs` | `query \| mutation` | No | Left out, a function that changes data becomes a mutation and the others a query. query is refused for a function the database marks as VOLATILE |
+
+<AccordionGroup>
+<Accordion title="function full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## untrack
+
+`functions.untrack`
+
+Takes a database function out of the APIs of Hasura. Apps that call it break. The function stays in the database.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.functions.untrack({
+	function: { schema: 'shop', name: 'search_articles' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `function` | `object \| string` | Yes | The function, such as &#123;"schema":"shop","name":"search_articles"&#125;. Without a schema, public |
+
+<AccordionGroup>
+<Accordion title="function full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+

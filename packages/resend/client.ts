@@ -81,14 +81,60 @@ async function resendRequest<T>(
 	}
 }
 
-export async function makeResendRequest<T>(
+/** An endpoint's context: its token, and with a sign-in the way to renew it. */
+export type ResendCaller = {
+	key: string;
+	_refreshAuth?: () => Promise<string>;
+};
+
+/**
+ * Sends a write, and once more with a renewed token when Resend refuses the
+ * sign-in. Resend checks the token first, so a 401 means nothing ran. Core
+ * renews and repeats an operation that reads, so a read is repeated here only
+ * when it follows a write in the same operation. The new token stays on the caller for the requests
+ * that follow in the same operation.
+ */
+async function sendAs<T>(
+	caller: ResendCaller,
+	renews: boolean,
+	send: (key: string) => Promise<T>,
+): Promise<T> {
+	try {
+		return await send(caller.key);
+	} catch (error) {
+		const refused =
+			(error instanceof ApiError || error instanceof ResendAPIError) &&
+			error.status === 401;
+		if (!refused || !renews || !caller._refreshAuth) throw error;
+		caller.key = await caller._refreshAuth();
+		return send(caller.key);
+	}
+}
+
+type ResendRequestInit = {
+	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+	body?: unknown;
+	query?: Record<string, string | number | boolean | undefined>;
+	/** A read that follows a write in the same operation. */
+	readBack?: boolean;
+};
+
+export function makeResendRequest<T>(
+	endpoint: string,
+	caller: string | ResendCaller,
+	options: ResendRequestInit = {},
+): Promise<T> {
+	return sendAs(
+		typeof caller === 'string' ? { key: caller } : caller,
+		(options.method ?? 'GET') !== 'GET' || options.readBack === true,
+		(key) => sendJson<T>(endpoint, key, options),
+	);
+}
+
+async function sendJson<T>(
 	endpoint: string,
 	apiKey: string,
-	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: unknown;
-		query?: Record<string, string | number | boolean | undefined>;
-	} = {},
+	options: ResendRequestInit,
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
 
@@ -144,18 +190,20 @@ export async function makeResendRequest<T>(
  * Errors are core's ApiError unchanged, so the plugin's error handlers see the
  * status and Retry-After. A rate limit is retried; a spent quota is not.
  */
-export async function sendResendRequest<T>(
-	apiKey: string,
+export function sendResendRequest<T>(
+	caller: ResendCaller,
 	options: ApiRequestOptions,
 ): Promise<T> {
-	const config: OpenAPIConfig = {
-		BASE: RESEND_API_BASE,
-		VERSION: '1.0.0',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
-	};
-	return resendRequest<T>(config, options);
+	return sendAs(caller, options.method !== 'GET', (key) => {
+		const config: OpenAPIConfig = {
+			BASE: RESEND_API_BASE,
+			VERSION: '1.0.0',
+			WITH_CREDENTIALS: false,
+			CREDENTIALS: 'omit',
+			TOKEN: key,
+		};
+		return resendRequest<T>(config, options);
+	});
 }
 
 export type ResendEventHandler<T extends ResendEventName> = (

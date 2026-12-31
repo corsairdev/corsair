@@ -484,6 +484,64 @@ describe('processCorsair — webhook failures', () => {
 	});
 });
 
+describe('processCorsair — webhook bodies that are not JSON', () => {
+	const deliver = async (contentType: string, body: string) => {
+		const handler = jest.fn(async () => ({ success: true }));
+		const match = (request: { body: unknown }) =>
+			(typeof request.body === 'string'
+				? JSON.parse(request.body)
+				: request.body
+			).ticket_id !== undefined;
+		const ack = await processCorsair(
+			{
+				trengo: { webhooks: { message: { match, handler } } },
+				[CORSAIR_INTERNAL]: {
+					plugins: [],
+					kek: 'test-kek-with-at-least-32-characters!!',
+					multiTenancy: false,
+				},
+			},
+			{
+				headers: {},
+				body: JSON.stringify({
+					type: 'webhook',
+					payload: {
+						headers: { 'content-type': contentType },
+						body,
+						plugin: 'trengo',
+					},
+				}),
+			},
+			{ allowUnsignedTunnel: true },
+		);
+		return { ack, handler };
+	};
+
+	it('delivers a form as its fields', async () => {
+		const { ack, handler } = await deliver(
+			'application/x-www-form-urlencoded',
+			'message_id=1&ticket_id=2',
+		);
+		expect(ack.status).toBe('ok');
+		expect(handler).toHaveBeenCalledWith(
+			expect.objectContaining({
+				payload: { message_id: '1', ticket_id: '2' },
+				rawBody: 'message_id=1&ticket_id=2',
+			}),
+		);
+	});
+
+	it('refuses text nobody can read for good, instead of throwing', async () => {
+		const { ack, handler } = await deliver('application/json', '{oops');
+		expect(ack).toEqual({
+			status: 'failed',
+			retryable: false,
+			error: 'No matching webhook handler found',
+		});
+		expect(handler).not.toHaveBeenCalled();
+	});
+});
+
 describe('processCorsair — webhook challenge answers', () => {
 	// One plugin whose handler returns the given result for every delivery.
 	function corsairReturning(reply: Record<string, unknown>) {

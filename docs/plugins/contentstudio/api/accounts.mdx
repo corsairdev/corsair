@@ -1,0 +1,168 @@
+---
+title: "ContentStudio API: Accounts"
+sidebarTitle: "Accounts"
+description: "ContentStudio API reference for Accounts: 3 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createConnectLink
+
+`accounts.createConnectLink`
+
+Get a one-time link that connects a social account to the workspace, or reconnects one. Whoever opens it adds their own account, so give it only to the owner of the account. reconnect and analytics need account_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.accounts.createConnectLink({ workspace_id: '610a1e660cb41530ca40d372', platform: 'linkedin', process: 'connect' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `platform` | `facebook \| facebook-profile \| instagram \| instagram-via-facebook \| twitter \| linkedin \| pinterest \| tiktok \| youtube \| threads \| gmb \| tumblr` | Yes | OAuth platform key |
+| `process` | `connect \| reconnect \| analytics` | Yes | `connect` to add a new account, `reconnect` to refresh an expired/invalid account, `analytics` to authorize analytics for a connected LinkedIn personal profile |
+| `account_id` | `number \| string` | No | Required when process=reconnect (the account to refresh) or process=analytics (the LinkedIn personal profile) |
+| `return_url` | `string` | No | Optional URL the user is sent back to from the browser after finishing the connect flow. Must be an absolute http(s) URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  authorization_url?: string | null,
+  session_id?: number | string | null,
+  platform?: string | null,
+  process?: string | null,
+  account_name?: string | null,
+  expires_at?: string | null,
+  next_steps?: string[] | null,
+  security?: {
+    expires_in_minutes?: number | string | null,
+    single_use?: boolean | null,
+    warning?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disconnect
+
+`accounts.disconnect`
+
+Disconnect a social account from the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.accounts.disconnect({ workspace_id: '610a1e660cb41530ca40d372', account_id: '1329910333529595' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `account_id` | `number \| string` | Yes | Account `id` (platform identifier) from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List the connected social accounts. The id of each is what posts, queues and analytics take.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.accounts.list({
+	workspace_id: '610a1e660cb41530ca40d372',
+	platform: ['facebook', 'instagram'],
+	page: 1,
+	per_page: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `platform` | `(facebook \| twitter \| linkedin \| pinterest \| instagram \| gmb \| youtube \| tiktok \| tumblr \| threads \| bluesky \| telegram)[]` | No | Filter by platform(s). Use comma-separated values for multiple platforms |
+| `search` | `string` | No | Search term to filter accounts by name (e.g. 'BloomVille', 'Hello Support') |
+| `validity` | `(valid \| expiring_soon \| expired \| invalid)[]` | No | Filter by connection state. Use comma-separated values for more than one state. 'valid' also includes accounts with no stored state. Accounts that need attention: expired,expiring_soon,invalid |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Number of items per page (max: 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  platform?: string | null,
+  account_name?: string | null,
+  profile_picture?: string | null,
+  status?: string | null,
+  connected_at?: string | null,
+  expires_at?: string | null,
+  subscription_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

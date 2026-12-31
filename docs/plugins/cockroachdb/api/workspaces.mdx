@@ -1,0 +1,471 @@
+---
+title: "CockroachDB API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "CockroachDB API reference for Workspaces: 5 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCluster
+
+`workspaces.createCluster`
+
+Create a virtual cluster in a workspace. It uses the workspace's paid capacity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.workspaces.createCluster({
+	workspace_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { name: 'orders-dev', virtual_cpu_burst_limit: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | The unique identifier of the workspace to create the cluster in. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delete_protection?: ENABLED | DISABLED,
+  labels?: Record<string, string>,
+  name: string,
+  parent_id?: string | number,
+  primary_region?: string,
+  regions?: string[],
+  virtual_cpu_burst_limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `azure_cluster_identity_client_id` | `string \| number \| null` | No | — |
+| `cidr_range` | `string \| null` | No | — |
+| `cloud_provider` | `string \| null` | No | — |
+| `cockroach_version` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `customer_cloud_account` | `object \| null` | No | — |
+| `delete_protection` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `edition` | `string \| null` | No | — |
+| `egress_private_endpoint_principal` | `string \| null` | No | — |
+| `egress_traffic_policy` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `labels` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `network_visibility` | `string \| null` | No | — |
+| `operation_status` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `regions` | `object[] \| null` | No | — |
+| `sql_dns` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upgrade_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  dedicated?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null
+  } | null,
+  host?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null,
+    warm_pool?: {
+      count_per_region?: number | string | null,
+      region_targets?: Record<string, number | string> | null
+    } | null
+  } | null,
+  serverless?: {
+    routing_id?: string | number | null,
+    upgrade_type?: string | null,
+    usage_limits?: {
+      provisioned_virtual_cpus?: string | null,
+      request_unit_limit?: string | null,
+      storage_mib_limit?: string | null
+    } | null
+  } | null,
+  virtual?: {
+    routing_id?: string | number | null,
+    virtual_cpu_burst_limit?: number | string | null,
+    workspace_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_cloud_account full type">
+
+```text
+{
+  aws?: {
+    arn?: string | null
+  } | null,
+  azure?: {
+    subscription_id?: string | number | null,
+    tenant_id?: string | number | null
+  } | null,
+  gcp?: {
+    service_account_email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  disk_iops?: number | string | null,
+  internal_dns?: string | null,
+  machine_type?: string | null,
+  name?: string | null,
+  node_count?: number | string | null,
+  num_virtual_cpus?: number | string | null,
+  primary?: boolean | null,
+  private_endpoint_dns?: string | null,
+  s3_vpc_endpoint_id?: string | number | null,
+  sql_dns?: string | null,
+  ui_dns?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Get one virtual cluster workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.workspaces.get({ workspace_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | The unique identifier of the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_provider` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default_virtual_cpu_burst_limit` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `regions` | `(string \| null)[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List virtual cluster workspaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `workspaces` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  created_at?: string | null,
+  default_virtual_cpu_burst_limit?: number | string | null,
+  id?: string | number | null,
+  name?: string | null,
+  regions?: (string | null)[] | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Change a workspace's name or its default CPU limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.workspaces.update({
+	workspace_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { name: 'Shop' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | The unique identifier of the workspace. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  default_virtual_cpu_burst_limit?: number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_provider` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default_virtual_cpu_burst_limit` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `regions` | `(string \| null)[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## updateCluster
+
+`workspaces.updateCluster`
+
+Change a virtual cluster's regions, CPU limit, delete protection or folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.workspaces.updateCluster({
+	workspace_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { virtual_cpu_burst_limit: 8 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | The unique identifier of the workspace the cluster belongs to. |
+| `cluster_id` | `string \| number` | Yes | The unique identifier of the cluster. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delete_protection?: ENABLED | DISABLED,
+  labels?: Record<string, string>,
+  parent_id?: string | number,
+  primary_region?: string,
+  regions?: string[],
+  virtual_cpu_burst_limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `azure_cluster_identity_client_id` | `string \| number \| null` | No | — |
+| `cidr_range` | `string \| null` | No | — |
+| `cloud_provider` | `string \| null` | No | — |
+| `cockroach_version` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `customer_cloud_account` | `object \| null` | No | — |
+| `delete_protection` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `edition` | `string \| null` | No | — |
+| `egress_private_endpoint_principal` | `string \| null` | No | — |
+| `egress_traffic_policy` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `labels` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `network_visibility` | `string \| null` | No | — |
+| `operation_status` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `regions` | `object[] \| null` | No | — |
+| `sql_dns` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upgrade_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  dedicated?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null
+  } | null,
+  host?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null,
+    warm_pool?: {
+      count_per_region?: number | string | null,
+      region_targets?: Record<string, number | string> | null
+    } | null
+  } | null,
+  serverless?: {
+    routing_id?: string | number | null,
+    upgrade_type?: string | null,
+    usage_limits?: {
+      provisioned_virtual_cpus?: string | null,
+      request_unit_limit?: string | null,
+      storage_mib_limit?: string | null
+    } | null
+  } | null,
+  virtual?: {
+    routing_id?: string | number | null,
+    virtual_cpu_burst_limit?: number | string | null,
+    workspace_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_cloud_account full type">
+
+```text
+{
+  aws?: {
+    arn?: string | null
+  } | null,
+  azure?: {
+    subscription_id?: string | number | null,
+    tenant_id?: string | number | null
+  } | null,
+  gcp?: {
+    service_account_email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  disk_iops?: number | string | null,
+  internal_dns?: string | null,
+  machine_type?: string | null,
+  name?: string | null,
+  node_count?: number | string | null,
+  num_virtual_cpus?: number | string | null,
+  primary?: boolean | null,
+  private_endpoint_dns?: string | null,
+  s3_vpc_endpoint_id?: string | number | null,
+  sql_dns?: string | null,
+  ui_dns?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

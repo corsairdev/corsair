@@ -1,0 +1,94 @@
+---
+title: "authentik API: Reputation"
+sidebarTitle: "Reputation"
+description: "authentik API reference for Reputation: 2 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`reputation.list`
+
+Lists reputation scores. Failed sign-ins lower the score of a username and an IP address, and a reputation policy can block low ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.reputation.list({ identifier: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | No | Exact username or email address as typed at sign-in |
+| `ip` | `string \| string` | No | Exact IP address |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scores` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scores full type">
+
+```text
+{
+  id: string,
+  identifier?: string | number | null,
+  ip?: string | number | null,
+  score?: number | string | null,
+  country?: string | number | null,
+  network?: string | number | null,
+  updated?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reset
+
+`reputation.reset`
+
+Deletes a score, so that username and IP address start again at zero, for example after somebody mistyped their password too often.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.reputation.reset({ scoreId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoreId` | `string` | Yes | Id of the score, from reputation.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

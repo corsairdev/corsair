@@ -1,0 +1,511 @@
+displayName: Aryeo
+domain: aryeo.com
+description: 'Run a real estate photography business in Aryeo: orders, appointments, listings, customers, payments and team schedules.'
+category: other
+docsUrl: https://docs.aryeo.com
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: Key from the developer settings
+  check:
+    op: orders.list
+    args:
+      per_page: 1
+overviewNote: 'Make the API key in the Aryeo dashboard, in the developer settings of your company. Aryeo calls it an API key or a personal access token. It can do what the
+  person who made it can do.
+
+
+  Start with `orders.list`, `appointments.list` or `customers.list`. Lists return the main fields. Use `include` to add related records, such as the items of an order: the
+  field text of each list names what it takes.
+
+
+  Money is in cents, and `percent_off` is a part of one: 0.5 takes off half. What changes the total of an order, records a payment or refunds one is destructive. For a refund,
+  a recorded payment, a credit, a discount, the rate of a tax, and the quantity and unit price of an order item, the reply is compared with what was asked for, as far as Aryeo
+  shows it. A new order isn''t compared: look at its total in the reply. So is a change to a listing, an address or a video title, because the property website shows it. Aryeo
+  doesn''t say in which unit it takes a refund, so read `orders.refundPayment` first.
+
+
+  Booking, moving, changing, postponing and cancelling an appointment ask whether people should get a message. To change only the items, use `appointments.update`, which asks
+  too. `appointments.setItems`, `appointments.accept` and `appointments.decline` don''t offer the choice. Postponing one can cost the customer a late fee unless you waive it.
+  Times need an offset, such as `2027-06-30T20:30:00Z`.
+
+
+  The payment, status and invoice links of an order open without a sign-in. Reads leave them out, and `orders.revealLinks` returns them.
+
+
+  **Events.** Aryeo signs its webhooks with a secret that you choose. Add the webhook in the Aryeo dashboard, or ask their team when your account doesn''t show webhooks yet,
+  and enter the same secret here. Aryeo sends the kind of event and the record. The plugin hands on the IDs, and you read the record with its own operation. The signature has
+  no time in it, so an old delivery can come again: remember each `eventId` and skip one you have seen. A `before` hook gets the delivery as Aryeo sent it.'
+examples:
+  read:
+    path: orders.list
+    title: List the orders, and search them by address, customer, payment or fulfillment
+    args:
+      payment_status: UNPAID
+      per_page: 25
+      page: 1
+  write:
+    path: orders.setNotes
+    title: Replace the internal notes of an order
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      body:
+        internal_notes: These are internal notes about the order.
+apiExamples:
+  orders.list:
+    args:
+      payment_status: UNPAID
+      per_page: 25
+      page: 1
+  orders.get:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+  orders.revealLinks:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+  orders.create:
+    args:
+      body:
+        customer_id: 00000000-0000-4000-8000-000000000000
+        address_id: 00000000-0000-4000-8000-000000000000
+        notify: false
+        product_items:
+        - variant_id: 00000000-0000-4000-8000-000000000000
+          quantity: 1
+  orders.setNotes:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      body:
+        internal_notes: These are internal notes about the order.
+  orders.setBillingAddress:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      body:
+        city: Edison
+        city_region: ''
+        county_or_parish: ''
+        latitude: 40.52288659999999
+        longitude: -74.35929720000001
+        postal_code: '08817'
+        state_or_province: NJ
+        state_or_province_region: ''
+        street_name: Main St
+        street_number: '123'
+        unit_number: ''
+  orders.recordPayment:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      body:
+        amount: 500
+        currency: usd
+        collection_source: CASH
+        date: '2027-01-04'
+  orders.refundPayment:
+    args:
+      payment_id: 00000000-0000-4000-8000-000000000000
+      body:
+        date: '2027-01-04T17:03:26'
+        reason: requested_by_customer
+        amount: 1000
+        tip_amount: 0
+  orders.getPaymentInfo:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+  orders.addDiscount:
+    args:
+      body:
+        order_id: 00000000-0000-4000-8000-000000000000
+        coupon_data:
+          name: VIP Customer Discount
+          amount_off: 2500
+  orders.removeDiscount:
+    args:
+      discount_id: 00000000-0000-4000-8000-000000000000
+  orders.redeemPromotionCode:
+    args:
+      discounted_type: order
+      discounted_id: 00000000-0000-4000-8000-000000000000
+      body:
+        code: BEAVER
+  orders.addTax:
+    args:
+      body:
+        order_id: 00000000-0000-4000-8000-000000000000
+        tax_rate_data:
+          name: New York State Tax
+          applied_rate: 0.075
+  orders.removeTax:
+    args:
+      tax_id: 00000000-0000-4000-8000-000000000000
+  orders.addTag:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      body:
+        tag_id: 00000000-0000-4000-8000-000000000000
+  orders.setTags:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      body:
+        tag_ids:
+        - 00000000-0000-4000-8000-000000000000
+  orders.removeTag:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      tag_id: 00000000-0000-4000-8000-000000000000
+  orderItems.get:
+    args:
+      order_item_id: 00000000-0000-4000-8000-000000000000
+  orderItems.create:
+    args:
+      body:
+        order_id: 00000000-0000-4000-8000-000000000000
+        product_variant_id: 00000000-0000-4000-8000-000000000000
+        quantity: 1
+  orderItems.update:
+    args:
+      order_item_id: 00000000-0000-4000-8000-000000000000
+      body:
+        quantity: 2
+  orderItems.delete:
+    args:
+      order_item_id: 00000000-0000-4000-8000-000000000000
+  orderItems.listPayDefaults:
+    args:
+      order_item_id: 00000000-0000-4000-8000-000000000000
+  appointments.list:
+    args:
+      tense: UPCOMING
+      per_page: 25
+      page: 1
+  appointments.get:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+  appointments.create:
+    args:
+      body:
+        order_id: 00000000-0000-4000-8000-000000000000
+        start_at: '2027-06-30T20:30:00Z'
+        end_at: '2027-06-30T21:30:00Z'
+        company_team_member_ids:
+        - 00000000-0000-4000-8000-000000000000
+        notifyCompany: true
+        notifyCustomer: false
+  appointments.schedule:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+      body:
+        start_at: '2027-06-30T20:30:00Z'
+        end_at: '2027-06-30T21:30:00Z'
+        notify: true
+        auto_confirm: false
+        waive_fee: false
+  appointments.reschedule:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+      body:
+        start_at: '2027-06-30T20:30:00Z'
+        end_at: '2027-06-30T21:30:00Z'
+        notify: true
+  appointments.update:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+      body:
+        company_team_member_ids:
+        - 00000000-0000-4000-8000-000000000000
+        notify: false
+  appointments.setItems:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+      body:
+        item_ids:
+        - 00000000-0000-4000-8000-000000000000
+  appointments.postpone:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+      body:
+        notify: true
+        waive_fee: false
+  appointments.cancel:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+      body:
+        notify: true
+  appointments.accept:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+  appointments.decline:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+      body:
+        reason: I am unable to attend this appointment.
+  appointments.deleteDraft:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+  appointments.checkAvailability:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+      assignee_id: 00000000-0000-4000-8000-000000000000
+      duration: 60
+  appointments.get3dHomeLink:
+    args:
+      appointment_id: 00000000-0000-4000-8000-000000000000
+  scheduling.listDates:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      timeframe: MONTH
+      duration: 60
+      interval: 15
+      timezone: America/New_York
+      page: 1
+      per_page: 25
+  scheduling.listTimeslots:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      duration: 60
+      interval: 15
+      page: 1
+      per_page: 25
+      date: '2027-01-04'
+      timezone: America/New_York
+  scheduling.getAssignment:
+    args:
+      order_id: 00000000-0000-4000-8000-000000000000
+      strategy_type: DISTANCE
+  scheduling.listItemGroupings:
+    args:
+      item_ids:
+      - 00000000-0000-4000-8000-000000000000
+  scheduling.createBlock:
+    args:
+      body:
+        start_at: '2027-06-30T20:30:00Z'
+        end_at: '2027-06-30T21:30:00Z'
+        title: Other appointment
+        company_team_member_ids:
+        - 00000000-0000-4000-8000-000000000000
+  scheduling.getBlock:
+    args:
+      block_id: 00000000-0000-4000-8000-000000000000
+  scheduling.deleteBlock:
+    args:
+      block_id: 00000000-0000-4000-8000-000000000000
+  listings.list:
+    args:
+      status: FOR_SALE
+      per_page: 25
+      page: 1
+  listings.get:
+    args:
+      listing_id: 00000000-0000-4000-8000-000000000000
+  listings.create:
+    args:
+      body:
+        address_id: 00000000-0000-4000-8000-000000000000
+        list_agent_id: 00000000-0000-4000-8000-000000000000
+        sections:
+          images: true
+  listings.update:
+    args:
+      listing_id: 00000000-0000-4000-8000-000000000000
+      body:
+        title: Must see apartment!
+  listings.updateStatus:
+    args:
+      listing_id: 00000000-0000-4000-8000-000000000000
+      body:
+        status: SOLD
+  listings.searchDetails:
+    args:
+      listing_id: 00000000-0000-4000-8000-000000000000
+  listings.getStats:
+    args:
+      listing_id: 00000000-0000-4000-8000-000000000000
+  listings.getFloorPlan:
+    args:
+      listing_id: 00000000-0000-4000-8000-000000000000
+  videos.get:
+    args:
+      video_id: 00000000-0000-4000-8000-000000000000
+  videos.rename:
+    args:
+      video_id: 00000000-0000-4000-8000-000000000000
+      body:
+        title: Home Walkthrough Video
+  videos.delete:
+    args:
+      video_id: 00000000-0000-4000-8000-000000000000
+  addresses.create:
+    args:
+      body:
+        latitude: 42.35157458574123
+        longitude: -71.05763741484657
+  addresses.get:
+    args:
+      address_id: 00000000-0000-4000-8000-000000000000
+  addresses.update:
+    args:
+      address_id: 00000000-0000-4000-8000-000000000000
+      body:
+        unit_number: Unit 2F
+  customers.list:
+    args:
+      search: john
+      page: 1
+  customers.create:
+    args:
+      body:
+        owner_first_name: John
+        owner_last_name: Doe
+        email: john.doe@example.org
+        team_name: John Doe Realty
+  customers.listUsers:
+    args:
+      search: john
+      page: 1
+  customers.createUser:
+    args:
+      body:
+        first_name: John
+        last_name: Doe
+        email: john.doe@example.org
+        add_to_customer_team: true
+        customer_team_id: 00000000-0000-4000-8000-000000000000
+        role: member
+  customers.addCredit:
+    args:
+      customer_user_id: 00000000-0000-4000-8000-000000000000
+      body:
+        type: credit
+        amount: 100
+  customerTeams.getMember:
+    args:
+      customer_team_member_id: 00000000-0000-4000-8000-000000000000
+  customerTeams.listMembers:
+    args:
+      customer_team_id: 00000000-0000-4000-8000-000000000000
+      per_page: 10
+      page: 1
+  customerTeams.addAffiliateMember:
+    args:
+      body:
+        affiliate_id: '1234567890'
+        customer_user_id: 00000000-0000-4000-8000-000000000000
+  customerTeams.addTag:
+    args:
+      customer_team_id: 00000000-0000-4000-8000-000000000000
+      body:
+        tag_id: 00000000-0000-4000-8000-000000000000
+  customerTeams.setTags:
+    args:
+      customer_team_id: 00000000-0000-4000-8000-000000000000
+      body:
+        tag_ids:
+        - 00000000-0000-4000-8000-000000000000
+  customerTeams.removeTag:
+    args:
+      customer_team_id: 00000000-0000-4000-8000-000000000000
+      tag_id: 00000000-0000-4000-8000-000000000000
+  team.list:
+    args:
+      search: Brendan
+      per_page: 25
+      page: 1
+  team.get:
+    args:
+      company_team_member_id: 00000000-0000-4000-8000-000000000000
+  team.listEvents:
+    args:
+      company_team_member_id: 00000000-0000-4000-8000-000000000000
+      start: '2027-01-04T00:00:00Z'
+      end: '2027-01-11T00:00:00Z'
+  products.list:
+    args:
+      per_page: 25
+      page: 1
+      search: Photography
+  products.listCategories:
+    args:
+      per_page: 25
+      page: 1
+  products.addTag:
+    args:
+      product_id: 00000000-0000-4000-8000-000000000000
+      body:
+        tag_id: 00000000-0000-4000-8000-000000000000
+  products.setTags:
+    args:
+      product_id: 00000000-0000-4000-8000-000000000000
+      body:
+        tag_ids:
+        - 00000000-0000-4000-8000-000000000000
+  products.removeTag:
+    args:
+      product_id: 00000000-0000-4000-8000-000000000000
+      tag_id: 00000000-0000-4000-8000-000000000000
+  coupons.list:
+    args:
+      per_page: 25
+      page: 1
+  orderForms.list:
+    args:
+      per_page: 25
+      page: 1
+  orderForms.createSession:
+    args:
+      body:
+        order_form_id: 00000000-0000-4000-8000-000000000000
+        customer_id: 00000000-0000-4000-8000-000000000000
+        address_id: 00000000-0000-4000-8000-000000000000
+  tags.create:
+    args:
+      body:
+        type: customer_team
+        name: Photography
+        color: '#FFFFFF'
+  tags.update:
+    args:
+      tag_id: 00000000-0000-4000-8000-000000000000
+      body:
+        name: Photography
+        color: '#FFFFFF'
+  tasks.list:
+    args:
+      page: 1
+  tasks.get:
+    args:
+      task_id: 00000000-0000-4000-8000-000000000000
+  tasks.create:
+    args:
+      body:
+        name: Send the floor plan
+        due_at: '2027-01-05T17:00:00Z'
+        company_team_member_id: 00000000-0000-4000-8000-000000000000
+  tasks.update:
+    args:
+      task_id: 00000000-0000-4000-8000-000000000000
+      body:
+        name: Send the floor plan
+        due_at: '2027-01-06T17:00:00Z'
+  tasks.complete:
+    args:
+      task_id: 00000000-0000-4000-8000-000000000000
+      body:
+        completed_at: '2021-06-30T20:30:00Z'
+  tasks.reopen:
+    args:
+      task_id: 00000000-0000-4000-8000-000000000000
+  tasks.delete:
+    args:
+      task_id: 00000000-0000-4000-8000-000000000000
+  regions.list:
+    args:
+      type: STATE
+      country_code: US
+      per_page: 25
+      page: 1
+  territories.list:
+    args:
+      page: 1

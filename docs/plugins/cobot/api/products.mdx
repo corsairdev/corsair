@@ -1,0 +1,243 @@
+---
+title: "Cobot API: Products"
+sidebarTitle: "Products"
+description: "Cobot API reference for Products: 2 `cobot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cobot API reference](/plugins/cobot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`products.get`
+
+Read one extra for bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.products.get({ product_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    accountingCode?: string | null,
+    costCenter?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    revenueAccount?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    enabledForScopes?: string[] | null,
+    pricing?: {
+      unit?: string | null,
+      quantity?: string | null,
+      price?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    rates?: {
+      unit?: string | null,
+      priceUnit?: string | null,
+      billingFrequency?: string | null,
+      price?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null
+  } | null,
+  relationships?: {
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    category?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List the extras that can be added to bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.products.list({ space_id: '99da6cb66b5e6b39007690854fd66df9', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `scope` | `string[]` | No | Only return products enabled for the given scopes. Returns products matching any of the provided scopes. Returns all products if no scope is provided. |
+| `include` | `category` | No | Include product categories. The categories are returned in the order set up by admins, so should not be sorted again by the client. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    accountingCode?: string | null,
+    costCenter?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    revenueAccount?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    enabledForScopes?: string[] | null,
+    pricing?: {
+      unit?: string | null,
+      quantity?: string | null,
+      price?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    rates?: {
+      unit?: string | null,
+      priceUnit?: string | null,
+      billingFrequency?: string | null,
+      price?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null
+  } | null,
+  relationships?: {
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    category?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

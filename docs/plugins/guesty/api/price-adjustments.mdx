@@ -1,0 +1,178 @@
+---
+title: "Guesty API: Price Adjustments"
+sidebarTitle: "Price Adjustments"
+description: "Guesty API reference for Price Adjustments: 3 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`priceAdjustments.create`
+
+Use to create a manual price adjustments (increase or decrease) for a reservation. Amounts are in the reservation currency: a positive amount increases the price and a negative amount decreases it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.priceAdjustments.create({
+	body: {
+		reservationId: '623892d57f4f56afcb25587c',
+		priceAdjustments: [{ amount: -50, normalType: 'AF' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reservationId: number | string,
+  priceAdjustments: {
+    amount: number,
+    normalType: AF | AFO | ARC | LOSD | GCD | CO | PRO | CF | PCM | CM | LT | CT | TT | GST | VAT | TTH | LGT | HT | TAF | TRT | AFE | PF | CFE | RT | ST | COT | OCT | TOT | HSHAT | HST | MAT | SDC | TAX | MARF | MAR | AFWD | OT | OTHER,
+    secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | EXPEDIA_AFE,
+    description?: string,
+    realizationDates?: {
+      date?: string,
+      from?: string,
+      to?: string
+    }[],
+    parentInvoiceItemId?: number | string,
+    stayIndex?: number,
+    taxAdjustmentType?: DO_NOT_SPLIT | SPECIFIC_LINE_ITEM | SPLIT_TO_LINE_ITEMS,
+    baseInvoiceItemId?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## list
+
+`priceAdjustments.list`
+
+List the manual price changes of a reservation.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.priceAdjustments.list({ id: '623892d57f4f56afcb25587c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Reservation ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: JsonValue | null,
+  reservationId?: JsonValue | null,
+  accountId?: JsonValue | null,
+  amount?: number | string | null,
+  normalType?: string | null,
+  secondIdentifier?: string | null,
+  creationMethod?: string | null,
+  type?: string | null,
+  userName?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  attributedAt?: string | null,
+  adjustmentFlow?: string | null,
+  sourceName?: string | null,
+  parentInvoiceItemId?: JsonValue | null,
+  baseInvoiceItemId?: JsonValue | null,
+  taxAdjustmentType?: string | null,
+  realizationDatesRange?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  stayIndex?: number | string | null,
+  groupAutoAdjustmentId?: number | string | null,
+  baseAdjustmentId?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAdjustableItems
+
+`priceAdjustments.listAdjustableItems`
+
+Returns the line items of a reservation that can be adjusted: base line items (such as accommodation fare, cleaning fee and additional fees) and tax line items. Use the returned invoiceItemId as parentInvoiceItemId when creating a price adjustment.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.priceAdjustments.listAdjustableItems({ reservationId: '623892d57f4f56afcb25587c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | Reservation ID. |
+| `stayIndex` | `number` | No | Optional stay index for mid-stay. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoiceItemId?: number | string | null,
+  normalType?: string | null,
+  secondIdentifier?: string | null,
+  title?: string | null,
+  amount?: number | string | null,
+  isTaxNormalType?: boolean | null,
+  percentageAmount?: number | string | null,
+  taxableItems?: {
+    invoiceItemId?: number | string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    title?: string | null,
+    amount?: number | string | null,
+    taxAmount?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

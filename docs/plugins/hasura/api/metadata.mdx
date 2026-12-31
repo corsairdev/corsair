@@ -1,0 +1,125 @@
+---
+title: "Hasura API: Metadata"
+sidebarTitle: "Metadata"
+description: "Hasura API reference for Metadata: 3 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dropProblems
+
+`metadata.dropProblems`
+
+Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. When a whole database or GraphQL service is among them, nothing happens, because it may only be out of reach for now. Tables and rows stay. removed is what was there right before.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.metadata.dropProblems({
+	names: ['table shop.old_orders in source default'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | The name of every problem metadata.listProblems showed. When it shows others now, nothing happens |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="removed full type">
+
+```text
+{
+  type?: string | number | null,
+  name?: string | number | null,
+  reason?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProblems
+
+`metadata.listProblems`
+
+Lists what is set up in Hasura but does not work, such as a table that is gone or a service that does not answer, with the reason.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.metadata.listProblems({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistent` | `boolean` | Yes | — |
+| `problems` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="problems full type">
+
+```text
+{
+  type?: string | number | null,
+  name?: string | number | null,
+  reason?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reload
+
+`metadata.reload`
+
+Has Hasura look at its databases and remote services again, so that tables and columns changed elsewhere show up. The setup itself stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.hasura.api.metadata.reload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remoteSchemas` | `boolean` | No | false leaves remote GraphQL services alone |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistent` | `boolean` | Yes | — |
+
+
+
+---
+

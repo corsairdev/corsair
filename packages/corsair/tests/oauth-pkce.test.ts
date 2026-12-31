@@ -1,6 +1,7 @@
 import type { EventEmitter } from 'node:events';
 
 const mockSent: { body: string; headers: Record<string, string> }[] = [];
+let mockStatus = 200;
 jest.mock('node:https', () => ({
 	request: (
 		options: { headers: Record<string, string> },
@@ -17,7 +18,7 @@ jest.mock('node:https', () => ({
 			destroy: () => {},
 			end: () => {
 				mockSent.push({ body, headers: options.headers });
-				const res = Object.assign(new Emitter(), { statusCode: 200 });
+				const res = Object.assign(new Emitter(), { statusCode: mockStatus });
 				onResponse(res);
 				res.emit('data', JSON.stringify({ access_token: 'AT' }));
 				res.emit('end');
@@ -182,6 +183,27 @@ describe('exchangeCodeForTokens with codeExchangeParams', () => {
 		await exchangeCodeForTokens('CODE', 'id', 'shh', canva, 'https://app/cb');
 		expect(new URLSearchParams(mockSent[0]?.body).get('grant_type')).toBe(
 			'authorization_code',
+		);
+	});
+});
+
+describe('exchangeCodeForTokens statuses', () => {
+	afterEach(() => {
+		mockStatus = 200;
+	});
+
+	const exchange = () =>
+		exchangeCodeForTokens('CODE', 'id', 'shh', canva, 'https://app/cb');
+
+	it('accepts a token answered with 201 Created', async () => {
+		mockStatus = 201;
+		await expect(exchange()).resolves.toMatchObject({ access_token: 'AT' });
+	});
+
+	it.each([307, 400, 500])('refuses a %i answer', async (status) => {
+		mockStatus = status;
+		await expect(exchange()).rejects.toThrow(
+			`Token exchange failed (${status})`,
 		);
 	});
 });

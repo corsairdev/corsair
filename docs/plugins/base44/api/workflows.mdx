@@ -1,0 +1,941 @@
+---
+title: "Base44 API: Workflows"
+sidebarTitle: "Workflows"
+description: "Base44 API reference for Workflows: 16 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`workflows.archive`
+
+Archive a workflow, so it stops running.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.workflows.archive({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `workflow_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## cancelRun
+
+`workflows.cancelRun`
+
+Stop a workflow run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.workflows.cancelRun({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2', run_id: '0195f2a1-4c3e-7b21-9f0d-2a5c8e1b4d77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `run_id` | `string \| number` | Yes | ID of the run, as returned in `run_id` by List runs for a workflow. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `run_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`workflows.create`
+
+Make a workflow and start it running.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.workflows.create({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		name: 'Email me new signups',
+		description: 'Sends an email whenever a User record is created.',
+		definition: {
+			do: [],
+			document: { dsl: '1.0.0', name: 'notify', version: '1.0.0' },
+		},
+		trigger: {
+			config: { cron_expression: '0 9 * * *', timezone: 'UTC', trigger_type: 'scheduled' },
+		},
+		change_summary: 'Initial version',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  definition: Record<string, JsonValue>,
+  trigger: Record<string, JsonValue>,
+  change_summary?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_status` | `object \| null` | No | — |
+| `run_accounting_available` | `boolean \| null` | No | — |
+| `social_post` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `file_key` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `status_reason` | `string \| null \| null` | No | — |
+| `current_version_id` | `string \| number \| null \| null` | No | — |
+| `trigger` | `Record<string, JsonValue> \| null` | No | — |
+| `trigger_missing` | `boolean \| null` | No | — |
+| `app_type_context` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `last_run_at` | `string \| null \| null` | No | — |
+| `last_run_status` | `string \| null \| null` | No | — |
+| `consecutive_failures` | `number \| string \| null` | No | — |
+| `total_runs` | `number \| string \| null` | No | — |
+| `successful_runs` | `number \| string \| null` | No | — |
+| `failed_runs` | `number \| string \| null` | No | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `content_state` | `string \| null \| null` | No | — |
+| `content_state_detail` | `string \| null \| null` | No | — |
+| `content_revision` | `string \| null \| null` | No | — |
+| `runtime_available` | `boolean \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="setup_status full type">
+
+```text
+{
+  missing_connectors?: (string | null)[] | null,
+  missing_secret_names?: (string | null)[] | null,
+  missing_workspace_app_access?: boolean | null,
+  setup_check_failed?: boolean | null,
+  setup_check_blocker?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="social_post full type">
+
+```text
+{
+  platform?: string | null,
+  title?: string | null,
+  body?: string | null,
+  hashtags?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get one workflow with its full definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.get({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_status` | `object \| null` | No | — |
+| `run_accounting_available` | `boolean \| null` | No | — |
+| `social_post` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `file_key` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `status_reason` | `string \| null \| null` | No | — |
+| `current_version_id` | `string \| number \| null \| null` | No | — |
+| `trigger` | `Record<string, JsonValue> \| null` | No | — |
+| `trigger_missing` | `boolean \| null` | No | — |
+| `app_type_context` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `last_run_at` | `string \| null \| null` | No | — |
+| `last_run_status` | `string \| null \| null` | No | — |
+| `consecutive_failures` | `number \| string \| null` | No | — |
+| `total_runs` | `number \| string \| null` | No | — |
+| `successful_runs` | `number \| string \| null` | No | — |
+| `failed_runs` | `number \| string \| null` | No | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `content_state` | `string \| null \| null` | No | — |
+| `content_state_detail` | `string \| null \| null` | No | — |
+| `content_revision` | `string \| null \| null` | No | — |
+| `runtime_available` | `boolean \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="setup_status full type">
+
+```text
+{
+  missing_connectors?: (string | null)[] | null,
+  missing_secret_names?: (string | null)[] | null,
+  missing_workspace_app_access?: boolean | null,
+  setup_check_failed?: boolean | null,
+  setup_check_blocker?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="social_post full type">
+
+```text
+{
+  platform?: string | null,
+  title?: string | null,
+  body?: string | null,
+  hashtags?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`workflows.getRun`
+
+Get one run with its log, step by step.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.getRun({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2', run_id: '0195f2a1-4c3e-7b21-9f0d-2a5c8e1b4d77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `run_id` | `string \| number` | Yes | ID of the run, as returned in `run_id` by List runs for a workflow. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| number \| null` | No | — |
+| `workflow_id` | `string \| number \| null` | No | — |
+| `workflow_name` | `string \| null` | No | — |
+| `trigger_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `duration_ms` | `number \| string \| null` | No | — |
+| `steps_count` | `number \| string \| null` | No | — |
+| `error_message` | `string \| null \| null` | No | — |
+| `is_test_run` | `boolean \| null` | No | — |
+| `ai_analysis` | `string \| null \| null` | No | — |
+| `steps` | `Record<string, JsonValue>[] \| null` | No | — |
+| `credits_consumed` | `number \| string \| null` | No | — |
+| `status_reason` | `string \| null` | No | — |
+| `decision` | `string \| null` | No | — |
+| `definition_version_id` | `string \| number \| null` | No | — |
+| `approved_by_name` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getStats
+
+`workflows.getStats`
+
+Get how often workflows ran, failed and what they cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.getStats({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `since` | `string` | No | Start of the window, as an ISO 8601 datetime. Defaults to 24 hours ago. |
+| `until` | `string` | No | End of the window, as an ISO 8601 datetime. Defaults to now. |
+| `execution_product` | `workflows \| hooks` | No | Filter to workflows or hooks. Omit to include both. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_id?: string | number | null,
+  total?: number | string | null,
+  completed?: number | string | null,
+  failed?: number | string | null,
+  cancelled?: number | string | null,
+  avg_duration_ms?: number | string | null,
+  last_run_at?: string | null | null,
+  last_run_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVersion
+
+`workflows.getVersion`
+
+Get an earlier version of a workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.getVersion({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2', version_id: '9f2c1a7b3e5d84f60c1b2a9e7d4f8c3b6a5e2d1f0c9b8a7e6d5c4b3a2f1e0d9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `version_id` | `string \| number` | Yes | ID of the version, as returned in `version_id` by List workflow versions. It is the SHA-256 hash of the definition, not a Base44 object ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_id` | `string \| number \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List the workflows of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `include_archived` | `boolean` | No | Include archived workflows in the results. |
+| `limit` | `number` | No | Most workflows to return. |
+| `offset` | `number` | No | How many workflows to skip, for paging. |
+| `file_keys` | `string[]` | No | Look workflows up by their file name instead of paging. Repeat the parameter for several. At most 50, each at most 256 characters and free of path separators. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  run_accounting_available?: boolean | null,
+  social_post?: {
+    platform?: string | null,
+    title?: string | null,
+    body?: string | null,
+    hashtags?: (string | null)[] | null
+  } | null,
+  id?: string | number | null,
+  app_id?: string | number | null,
+  file_key?: string | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  status_reason?: string | null | null,
+  trigger?: Record<string, JsonValue> | null,
+  trigger_missing?: boolean | null,
+  total_runs?: number | string | null,
+  consecutive_failures?: number | string | null,
+  last_run_at?: string | null | null,
+  last_run_status?: string | null | null,
+  content_state?: string | null | null,
+  content_state_detail?: string | null | null,
+  content_revision?: string | null | null,
+  runtime_available?: boolean | null,
+  created_date?: string | null | null,
+  updated_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAllRuns
+
+`workflows.listAllRuns`
+
+List the runs of all workflows of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.listAllRuns({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `limit` | `number` | No | Most runs to return. |
+| `offset` | `number` | No | How many runs to skip, for paging. |
+| `status` | `string` | No | Keep only runs in this state, for example `failed`. |
+| `since` | `string` | No | Keep only runs that started at or after this ISO 8601 datetime. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  run_id?: string | number | null,
+  workflow_id?: string | number | null,
+  workflow_name?: string | null,
+  trigger_type?: string | null,
+  status?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  duration_ms?: number | string | null,
+  steps_count?: number | string | null,
+  error_message?: string | null | null,
+  is_test_run?: boolean | null,
+  credits_consumed?: number | string | null,
+  status_reason?: string | null,
+  decision?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRuns
+
+`workflows.listRuns`
+
+List the runs of one workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.listRuns({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `limit` | `number` | No | Most runs to return. |
+| `offset` | `number` | No | How many runs to skip, for paging. |
+| `status` | `string` | No | Keep only runs in this state, for example `failed`. |
+| `since` | `string` | No | Keep only runs that started at or after this ISO 8601 datetime. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  run_id?: string | number | null,
+  workflow_id?: string | number | null,
+  workflow_name?: string | null,
+  trigger_type?: string | null,
+  status?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  duration_ms?: number | string | null,
+  steps_count?: number | string | null,
+  error_message?: string | null | null,
+  is_test_run?: boolean | null,
+  credits_consumed?: number | string | null,
+  status_reason?: string | null,
+  decision?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVersions
+
+`workflows.listVersions`
+
+List earlier versions of a workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.listVersions({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `limit` | `number` | No | Most versions to return. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version_id?: string | number | null,
+  workflow_id?: string | number | null,
+  created_by?: string | null | null,
+  change_summary?: string | null | null,
+  created_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`workflows.restore`
+
+Bring back an archived workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.workflows.restore({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## run
+
+`workflows.run`
+
+Run a workflow now. It does what the workflow says, such as sending emails, and uses credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.workflows.run({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	workflow_id: '68b1c0d4e7b91d003c45a1f2',
+	body: {
+		trigger_payload: {
+			changed_fields: ['title'],
+			entity_name: 'Task',
+			operation: 'create',
+			proposed: { title: 'Ship it' },
+			service_role: false,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  replay_from_run_id?: string | number | null,
+  trigger_payload?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `run_id` | `string \| number \| null \| null` | No | — |
+
+
+
+---
+
+## setStatus
+
+`workflows.setStatus`
+
+Turn a workflow on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.workflows.setStatus({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', workflow_id: '68b1c0d4e7b91d003c45a1f2', status: 'inactive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `status` | `active \| inactive` | Yes | — |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Change a workflow. It runs the new version from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.workflows.update({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	workflow_id: '68b1c0d4e7b91d003c45a1f2',
+	body: {
+		name: 'Email me new signups',
+		description: 'Sends an email whenever a User record is created.',
+		definition: {
+			do: [],
+			document: { dsl: '1.0.0', name: 'notify', version: '1.0.0' },
+		},
+		trigger: {
+			config: { cron_expression: '0 9 * * *', timezone: 'UTC', trigger_type: 'scheduled' },
+		},
+		change_summary: 'Send to the ops alias instead',
+		base_version_id: '6a1f0c2e9b3d4a5e6f708192',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `workflow_id` | `string \| number` | Yes | ID of the workflow, as returned in `id` by List workflows. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  definition?: Record<string, JsonValue> | null,
+  trigger?: Record<string, JsonValue> | null,
+  change_summary?: string | null,
+  base_version_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_status` | `object \| null` | No | — |
+| `run_accounting_available` | `boolean \| null` | No | — |
+| `social_post` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `file_key` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `status_reason` | `string \| null \| null` | No | — |
+| `current_version_id` | `string \| number \| null \| null` | No | — |
+| `trigger` | `Record<string, JsonValue> \| null` | No | — |
+| `trigger_missing` | `boolean \| null` | No | — |
+| `app_type_context` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `last_run_at` | `string \| null \| null` | No | — |
+| `last_run_status` | `string \| null \| null` | No | — |
+| `consecutive_failures` | `number \| string \| null` | No | — |
+| `total_runs` | `number \| string \| null` | No | — |
+| `successful_runs` | `number \| string \| null` | No | — |
+| `failed_runs` | `number \| string \| null` | No | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `content_state` | `string \| null \| null` | No | — |
+| `content_state_detail` | `string \| null \| null` | No | — |
+| `content_revision` | `string \| null \| null` | No | — |
+| `runtime_available` | `boolean \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="setup_status full type">
+
+```text
+{
+  missing_connectors?: (string | null)[] | null,
+  missing_secret_names?: (string | null)[] | null,
+  missing_workspace_app_access?: boolean | null,
+  setup_check_failed?: boolean | null,
+  setup_check_blocker?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="social_post full type">
+
+```text
+{
+  platform?: string | null,
+  title?: string | null,
+  body?: string | null,
+  hashtags?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`workflows.validate`
+
+Check a workflow definition without saving it.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.workflows.validate({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		definition: {
+			do: [],
+			document: { dsl: '1.0.0', name: 'notify', version: '1.0.0' },
+		},
+		trigger_type: 'scheduled',
+		trigger: {
+			condition: '${ .trigger.data.status == "open" }',
+			config: {
+				entity_name: 'Task',
+				events: ['create'],
+				trigger_type: 'entity',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  definition: Record<string, JsonValue>,
+  trigger_type?: string | null,
+  trigger?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | — |
+| `warnings` | `Record<string, JsonValue>[] \| null` | No | — |
+| `errors` | `Record<string, JsonValue>[] \| null` | No | — |
+| `supported_task_types` | `(string \| null)[] \| null` | No | — |
+| `available_activities` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,148 @@
+---
+title: "Hasura plugin"
+sidebarTitle: "Overview"
+description: "Work with the databases behind your Hasura and with Hasura itself: find, count, add and change rows, run GraphQL and SQL, offer tables, link them, decide which role sees what, and set up event triggers and scheduled calls."
+---
+
+Use **Hasura** through Corsair: one client, typed API calls.
+
+You need the address you open Hasura at, such as https://my-app.hasura.app, and its admin secret. In Hasura Cloud, open the project, then Env vars, and copy HASURA_GRAPHQL_ADMIN_SECRET. On your own server it is the value of the same variable or of the start option --admin-secret. The admin secret can do everything in Hasura and in its databases, so Corsair can as well: role in the graphql operations shows what other people get. Corsair has to reach the server over HTTPS, and Corsair Cloud reaches it from the internet.
+
+Made for the Hasura GraphQL Engine 2, from 2.36 on, on your own server and in Hasura Cloud. 2.49.2 or later is safest, or 2.45.5 and later 2.45 releases: before, a role could find out rows it may not see through table computed fields. Hasura DDN, version 3, is another product and does not work here. The operations for tables, permissions and rows work with Postgres databases; for the other kinds, use graphql.query, graphql.mutate and sql.run. For reading, rows.list, rows.count and graphql.query are plain reads, while both SQL operations are marked destructive. Whether a call asks first is up to the permissions set for Corsair, such as mode cautious. Call tables.get first: it shows the columns, the links and what each role may do. A change to permissions, functions or remote services counts at once for everybody who uses the API. Rows added or changed here also set off the event triggers of Hasura. Header values and the paths of addresses are left out of every answer, because they can hold keys. Hasura does not sign the calls of event triggers, so there are no triggers in Corsair.
+
+[Hasura API reference](https://hasura.io/docs/2.0/api-reference/overview/)
+
+**What you get:**
+
+- 51 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hasura better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hasura better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hasura better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hasura better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hasura } from '@corsair-dev/hasura';
+
+export const corsair = createCorsair({
+	plugins: [
+		hasura({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Hasura credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+hasura({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hasura',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find drafts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hasura.api.rows.list({
+	table: { schema: 'shop', name: 'article' },
+	columns: ['id', 'title'],
+	where: {
+		status: { _eq: 'draft' },
+	},
+	limit: 10,
+});
+```
+
+
+**Add an article**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hasura.api.rows.insert({
+	table: { schema: 'shop', name: 'article' },
+	rows: [{ title: 'Opening hours', status: 'draft' }],
+	returning: ['id'],
+});
+```
+
+
+See the full list on the [API](/plugins/hasura/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hasura/api">
+    Every `hasura.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

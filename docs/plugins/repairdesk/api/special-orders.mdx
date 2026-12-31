@@ -1,0 +1,331 @@
+---
+title: "RepairDesk API: Special Orders"
+sidebarTitle: "Special Orders"
+description: "RepairDesk API reference for Special Orders: 6 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`specialOrders.archive`
+
+Archive a special order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.specialOrders.archive({ special_order_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `special_order_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archiveMany
+
+`specialOrders.archiveMany`
+
+Archive several special orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.specialOrders.archiveMany({
+	ids: [4711],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archived?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`specialOrders.delete`
+
+Delete a special order.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.specialOrders.delete({ special_order_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `special_order_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilters
+
+`specialOrders.getFilters`
+
+Get the statuses and suppliers of special orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.specialOrders.getFilters({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statuses?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  suppliers?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`specialOrders.list`
+
+List or filter special orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.specialOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `id \| name \| status` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `item_name` | `string` | No | Partial match on the item name. |
+| `item_id` | `string \| number` | No | The item number. |
+| `supplier` | `number` | No | Supplier ID. |
+| `tracking_id` | `string \| number` | No | Partial match on the tracking ID. |
+| `with_po` | `0 \| 1` | No | 1 lists only items on a purchase order. |
+| `with_estimate` | `0 \| 1` | No | 1 lists only items on an estimate. |
+| `order_date` | `string` | No | Ordered on (YYYY-MM-DD). |
+| `status` | `number` | No | Status (see the special-order metadata). Archived items are listed only when asked for. |
+| `type` | `number` | No | Special-order type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    item_no?: string | number | null,
+    name?: string | number | null,
+    supplier_id?: string | number | null,
+    status?: number | string | null,
+    status_name?: string | number | null,
+    type?: number | string | null,
+    required_qty?: number | string | null,
+    order_link?: string | number | null,
+    tracking_id?: string | number | null,
+    order_notes?: string | number | null,
+    order_date?: string | number | null,
+    expected_receive_date?: string | number | null,
+    receive_date?: string | number | null,
+    cost_price?: string | number | null,
+    retail_price?: string | number | null,
+    purchase_order_id?: string | number | null,
+    purchase_order_number?: string | number | null,
+    ticket_id?: string | number | null,
+    ticket_number?: string | number | null,
+    estimate_id?: string | number | null,
+    estimate_number?: string | number | null,
+    invoice_id?: string | number | null,
+    invoice_number?: string | number | null,
+    customer?: {
+      id?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      email?: string | number | null,
+      mobile?: string | number | null
+    } | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markReceived
+
+`specialOrders.markReceived`
+
+Record the day a special order arrived.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.specialOrders.markReceived({ special_order_id: 25, receive_date: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `special_order_id` | `string \| number` | Yes | — |
+| `receive_date` | `string` | Yes | Received on (YYYY-MM-DD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

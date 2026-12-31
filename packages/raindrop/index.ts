@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	RAINDROP_OAUTH_AUTH_URL,
 	RAINDROP_OAUTH_TOKEN_URL,
@@ -29,11 +30,11 @@ import { errorHandlers } from './error-handlers';
 import { RaindropSchema } from './schema';
 
 export type RaindropPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * A Raindrop.io test token (App Management Console > your app > Test
 	 * token) or an OAuth access token, used as is for the default tenant.
-	 * Another tenant uses its own connection.
+	 * Another tenant uses its own connection. `managed` ignores it.
 	 */
 	key?: string;
 	hooks?: InternalRaindropPlugin['hooks'];
@@ -45,11 +46,14 @@ export type RaindropPluginOptions = {
  * `oauth_2`: an app registered in Raindrop's App Management Console; access
  * tokens "expire after two weeks" and are refreshed with the refresh token.
  * `api_key`: the app's test token, which reaches only the account that made
- * the app and doesn't expire. Both are sent as `Authorization: Bearer`.
+ * the app and doesn't expire. `managed`: people sign in through Corsair Hub,
+ * which holds the app and renews the token. All are sent as
+ * `Authorization: Bearer`.
  */
 export const raindropAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type RaindropContext = CorsairPluginContext<
@@ -149,6 +153,17 @@ export function raindrop<const T extends RaindropPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: RaindropKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// Corsair's Raindrop app issued the token. A missing connection never
+			// falls back to the key option, which is someone's own account.
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('raindrop', 'managed');
+				const token = await tryGetStoredKey(() =>
+					resolveManagedAccessToken(ctx, 'raindrop'),
+				);
+				if (!token) throw new AuthMissingError('raindrop', 'managed');
+				return token;
+			}
 			// The key option is the default tenant's; another tenant uses its own connection.
 			if (options.key && ctx.tenantId === 'default') return options.key;
 			if (ctx.authType === 'oauth_2') {

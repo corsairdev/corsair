@@ -6,11 +6,13 @@ import type {
 	CorsairPluginContext,
 	KeyBuilderContext,
 	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { Contacts, Folders, Tasks, Timelogs } from './endpoints';
 import type {
 	WrikeEndpointInputs,
@@ -23,15 +25,17 @@ import {
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { WrikeSchema } from './schema';
 
-/** Wrike runs the same v4 API on three hosts; an account lives on one. */
-export type WrikeHostOption = 'www' | 'eu' | 'us2';
+/** Wrike runs the same v4 API on several hosts; an account lives on one. */
+export type WrikeHostOption = 'www' | 'eu' | 'us2' | 'ap';
 
 export type WrikePluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** A permanent access token (`api_key` only: it never stands in for a sign-in). */
 	key?: string;
 	/**
 	 * The region the account lives in. A token only works against its own host,
-	 * and nothing in the token says which, so this is configured.
+	 * and nothing in the token says which, so a permanent token needs this set.
+	 * A sign-in uses the host Wrike named for the account instead.
 	 */
 	host?: WrikeHostOption;
 	hooks?: InternalWrikePlugin['hooks'];
@@ -41,10 +45,15 @@ export type WrikePluginOptions = {
 
 export type WrikeContext = CorsairPluginContext<
 	typeof WrikeSchema,
-	WrikePluginOptions
+	WrikePluginOptions,
+	undefined,
+	typeof wrikeAuthConfig
 >;
 
-export type WrikeKeyBuilderContext = KeyBuilderContext<WrikePluginOptions>;
+export type WrikeKeyBuilderContext = KeyBuilderContext<
+	WrikePluginOptions,
+	typeof wrikeAuthConfig
+>;
 
 export type WrikeBoundEndpoints = BindEndpoints<typeof wrikeEndpointsNested>;
 
@@ -215,6 +224,18 @@ export const wrikeEndpointSchemas = {
 
 const defaultAuthType = 'api_key' as const;
 
+/**
+ * `host` is where the account's API calls go, such as `app-eu.wrike.com`. Wrike
+ * names it in the token reply, and it is stored under the same name.
+ */
+export const wrikeAuthConfig = {
+	api_key: {},
+	oauth_2: { account: ['host'] as const },
+	managed: { account: ['host'] as const },
+} as const satisfies PluginAuthConfig;
+
+const WRIKE_TOKEN_URL = 'https://login.wrike.com/oauth2/token';
+
 const wrikeEndpointMeta = {
 	'tasks.list': {
 		riskLevel: 'read',
@@ -330,7 +351,8 @@ export type BaseWrikePlugin<T extends WrikePluginOptions> = CorsairPlugin<
 	typeof wrikeEndpointsNested,
 	{},
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof wrikeAuthConfig
 >;
 
 export type InternalWrikePlugin = BaseWrikePlugin<WrikePluginOptions>;
@@ -347,6 +369,17 @@ export function wrike<const T extends WrikePluginOptions>(
 	};
 	return {
 		id: 'wrike',
+		authConfig: wrikeAuthConfig,
+		oauthConfig: {
+			providerName: 'Wrike',
+			authUrl: 'https://login.wrike.com/oauth2/authorize/v4',
+			tokenUrl: WRIKE_TOKEN_URL,
+			// Covers every operation here, reads included. Wrike separates scopes
+			// with commas, so a second one would go in this same string.
+			scopes: ['wsReadWrite'],
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+		},
 		schema: WrikeSchema,
 		options: options,
 		hooks: options.hooks,
@@ -357,6 +390,39 @@ export function wrike<const T extends WrikePluginOptions>(
 		pluginWebhookMatcher: () => false,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: WrikeKeyBuilderContext, source) => {
+			if (
+				options.authType !== 'api_key' ||
+				ctx.authType === 'oauth_2' ||
+				ctx.authType === 'managed'
+			) {
+				// A sign-in never falls back to a permanent token.
+				const authType =
+					options.authType === 'managed' || ctx.authType === 'managed'
+						? 'managed'
+						: 'oauth_2';
+				if (
+					source !== 'endpoint' ||
+					(ctx.authType !== 'oauth_2' && ctx.authType !== 'managed') ||
+					ctx.authType !== options.authType ||
+					!ctx.keys
+				)
+					throw new AuthMissingError('wrike', authType);
+				try {
+					return ctx.authType === 'managed'
+						? await resolveManagedAccessToken(ctx, 'wrike')
+						: await getOAuthAccessToken(ctx, {
+								plugin: 'wrike',
+								tokenUrl: WRIKE_TOKEN_URL,
+								tokenAuthMethod: 'body',
+							});
+				} catch (error) {
+					// The account has no encryption key until someone connects it.
+					if (error instanceof Error && /no dek found/i.test(error.message))
+						throw new AuthMissingError('wrike', authType);
+					throw error;
+				}
+			}
+
 			if (source === 'endpoint' && options.key) {
 				return options.key;
 			}

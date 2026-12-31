@@ -2,6 +2,7 @@ import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import { shoplineDefinitions, shoplineOperations } from './endpoints/manifest';
+import { sendGetWithBody } from './get-with-body';
 import type { ShoplineContext } from './index';
 import { protectShoplineOutput } from './privacy';
 
@@ -127,6 +128,28 @@ function retryAfterMs(value: string | null): number | undefined {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
+/**
+ * Why a call failed before any answer. A request that could not be sent at all
+ * (a token with a character no header takes, a body where none may be) is a
+ * `TypeError` without a cause; only a network failure or a timeout has one or
+ * is another error. The reason can quote the token, so that is cut out.
+ */
+// `unknown` because anything can be thrown.
+function noAnswerMessage(error: unknown, key: string): string {
+	// Read by shape: an error of Node's own can come from another realm.
+	const { name, message, cause } = (error ?? {}) as Partial<Error>;
+	if (
+		name === 'TypeError' &&
+		message &&
+		message !== 'fetch failed' &&
+		cause === undefined
+	) {
+		const reason = message.split(key.trim() || key).join(REDACTED);
+		return `Shopline request was not sent: ${reason}`;
+	}
+	return 'Shopline request could not reach the API';
+}
+
 export async function makeShoplineRequest(
 	ctx: ShoplineContext,
 	options: ShoplineRequest,
@@ -152,23 +175,32 @@ export async function makeShoplineRequest(
 		body: options.body,
 	};
 	return withCappedRateLimitWaits(async () => {
+		const headers = {
+			Accept: 'application/json',
+			...options.headers,
+			Authorization: authorization,
+			'Content-Type': 'application/json; charset=utf-8',
+		};
+		const sent =
+			options.body === undefined ? undefined : JSON.stringify(options.body);
 		let response: Response;
 		try {
-			response = await fetch(url, {
-				method: options.method,
-				redirect: 'error',
-				signal: AbortSignal.timeout(SHOPLINE_DEFAULT_TIMEOUT_MS),
-				headers: {
-					Accept: 'application/json',
-					...options.headers,
-					Authorization: authorization,
-					'Content-Type': 'application/json; charset=utf-8',
-				},
-				body:
-					options.body === undefined ? undefined : JSON.stringify(options.body),
-			});
-		} catch {
-			throw new Error('Shopline request could not reach the API');
+			response =
+				options.method === 'GET' && sent !== undefined
+					? await sendGetWithBody(url, {
+							headers,
+							body: sent,
+							timeoutMs: SHOPLINE_DEFAULT_TIMEOUT_MS,
+						})
+					: await fetch(url, {
+							method: options.method,
+							redirect: 'error',
+							signal: AbortSignal.timeout(SHOPLINE_DEFAULT_TIMEOUT_MS),
+							headers,
+							body: sent,
+						});
+		} catch (error) {
+			throw new Error(noAnswerMessage(error, ctx.key));
 		}
 		let body: unknown;
 		try {

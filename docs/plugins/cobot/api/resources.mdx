@@ -1,0 +1,1429 @@
+---
+title: "Cobot API: Resources"
+sidebarTitle: "Resources"
+description: "Cobot API reference for Resources: 7 `cobot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cobot API reference](/plugins/cobot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`resources.create`
+
+Add a resource to a space. It starts hidden from members: resources.update shows it.
+
+**Risk:** `write`
+
+```ts
+await corsair.cobot.api.resources.create({
+	body: {
+		name: 'Room 1',
+		capacity: 8,
+		space_id: '99da6cb66b5e6b39007690854fd66df9',
+		hidden: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  resourceType?: room | desk | other | null,
+  pricePerHour?: {
+    net: string,
+    currency: string,
+    taxes?: {
+      rate: string,
+      name: string
+    }[] | null
+  },
+  description?: string | null,
+  onlyAdminsCanBook?: boolean,
+  units?: number | null,
+  capacity?: number | null,
+  bookingCutoff?: number | null,
+  cancellationPeriod?: number | null,
+  minBookingDuration?: number | null,
+  maxBookingDuration?: number | null,
+  color?: string | null,
+  bookingTimesString?: string | null,
+  accountingCode?: string | null,
+  costCenter?: {
+    name: string,
+    number: string
+  } | null,
+  revenueAccount?: {
+    name: string,
+    number: string
+  } | null,
+  discounts?: {
+    pricePerHour: {
+      net: string
+    },
+    minimumDuration: {
+      hours: number,
+      minutes: number
+    }
+  }[],
+  pricing?: {
+    currency?: string,
+    pricePerHour?: {
+      net: string
+    } | null,
+    priceCap?: {
+      maximumDuration?: {
+        hours: number,
+        minutes: number
+      }
+    } | null,
+    priceCaps?: {
+      price: {
+        net: string
+      },
+      maximumDuration: {
+        hours: number,
+        minutes: number
+      }
+    }[],
+    discounts?: {
+      pricePerHour: {
+        net: string
+      },
+      minimumDuration: {
+        hours: number,
+        minutes: number
+      }
+    }[],
+    taxes?: {
+      rate: string,
+      name: string
+    }[] | null,
+    fixedRates?: {
+      price: {
+        net: string
+      },
+      maximumDuration: {
+        hours: number,
+        minutes: number
+      }
+    }[]
+  },
+  space_id: string,
+  hidden: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    resourceType?: string | null,
+    usage?: string | null,
+    pricing?: {
+      currency?: string | null,
+      pricePerHour?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      discounts?: {
+        pricePerHour?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        minimumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null,
+      priceCaps?: JsonValue[] | null,
+      priceCap?: {
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      } | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      fixedRates?: {
+        price?: {
+          net?: string | null
+        } | null,
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null
+    } | null,
+    accountingCode?: string | null,
+    area?: {
+      unit?: string | null,
+      number?: number | string | null
+    }[] | null,
+    areaPreferredUnit?: string | null,
+    costCenter?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    revenueAccount?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    description?: string | null,
+    hidden?: boolean | null,
+    onlyAdminsCanBook?: boolean | null,
+    canBook?: boolean | null,
+    units?: number | string | null,
+    capacity?: number | string | null,
+    cancellationPeriod?: number | string | null,
+    bookingCutoff?: number | string | null,
+    minBookingDuration?: number | string | null,
+    maxBookingDuration?: number | string | null,
+    color?: string | null,
+    photo?: {
+      icon?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      default?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      small?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      medium?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      large?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null
+    } | null,
+    bookingTimes?: (
+      {
+        from?: string | null,
+        to?: string | null,
+        weekdays?: (number | string)[] | null
+      } | {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      }
+    )[] | null,
+    bookingTimesString?: string | null
+  } | null,
+  relationships?: {
+    categories?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    externalResource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    media?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    resourceAvailability?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    products?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`resources.get`
+
+Read one resource with its price and rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.resources.get({ resource_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | Return only these fields of a resource. For more photos, name media here and in include, with every other field you need. |
+| `include` | `string[]` | No | List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    resourceType?: string | null,
+    usage?: string | null,
+    pricing?: {
+      currency?: string | null,
+      pricePerHour?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      discounts?: {
+        pricePerHour?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        minimumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null,
+      priceCaps?: JsonValue[] | null,
+      priceCap?: {
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      } | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      fixedRates?: {
+        price?: {
+          net?: string | null
+        } | null,
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null
+    } | null,
+    accountingCode?: string | null,
+    area?: {
+      unit?: string | null,
+      number?: number | string | null
+    }[] | null,
+    areaPreferredUnit?: string | null,
+    costCenter?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    revenueAccount?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    description?: string | null,
+    hidden?: boolean | null,
+    onlyAdminsCanBook?: boolean | null,
+    canBook?: boolean | null,
+    units?: number | string | null,
+    capacity?: number | string | null,
+    cancellationPeriod?: number | string | null,
+    bookingCutoff?: number | string | null,
+    minBookingDuration?: number | string | null,
+    maxBookingDuration?: number | string | null,
+    color?: string | null,
+    photo?: {
+      icon?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      default?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      small?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      medium?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      large?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null
+    } | null,
+    bookingTimes?: (
+      {
+        from?: string | null,
+        to?: string | null,
+        weekdays?: (number | string)[] | null
+      } | {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      }
+    )[] | null,
+    bookingTimesString?: string | null
+  } | null,
+  relationships?: {
+    categories?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    externalResource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    media?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    resourceAvailability?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    products?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAvailability
+
+`resources.getAvailability`
+
+Read when a resource is free in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.resources.getAvailability({ resource_id: '99da6cb66b5e6b39007690854fd66df9', from: '2027-01-04T09:00:00Z', to: '2027-01-04T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | — |
+| `from` | `string` | Yes | The time from when on to return the availability. |
+| `to` | `string` | Yes | The time until when to return the availability. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    availableTimes?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`resources.list`
+
+List what can be booked in a space, such as meeting rooms and desks.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.resources.list({ space_id: '99da6cb66b5e6b39007690854fd66df9', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `usage` | `bookable \| allocatable \| all` | No | Filter resources by their usage. Defaults to `bookable` for backward compatibility. |
+| `fields` | `string[]` | No | Return only these fields of a resource. For more photos, name media here and in include, with every other field you need. |
+| `include` | `string[]` | No | List of related resources to sideload in the `included` array. Including `categories` requires the `read_resource_categories` scope. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    resourceType?: string | null,
+    usage?: string | null,
+    pricing?: {
+      currency?: string | null,
+      pricePerHour?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      discounts?: {
+        pricePerHour?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        minimumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null,
+      priceCaps?: JsonValue[] | null,
+      priceCap?: {
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      } | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      fixedRates?: {
+        price?: {
+          net?: string | null
+        } | null,
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null
+    } | null,
+    accountingCode?: string | null,
+    area?: {
+      unit?: string | null,
+      number?: number | string | null
+    }[] | null,
+    areaPreferredUnit?: string | null,
+    costCenter?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    revenueAccount?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    description?: string | null,
+    hidden?: boolean | null,
+    onlyAdminsCanBook?: boolean | null,
+    canBook?: boolean | null,
+    units?: number | string | null,
+    capacity?: number | string | null,
+    cancellationPeriod?: number | string | null,
+    bookingCutoff?: number | string | null,
+    minBookingDuration?: number | string | null,
+    maxBookingDuration?: number | string | null,
+    color?: string | null,
+    photo?: {
+      icon?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      default?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      small?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      medium?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      large?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null
+    } | null,
+    bookingTimes?: (
+      {
+        from?: string | null,
+        to?: string | null,
+        weekdays?: (number | string)[] | null
+      } | {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      }
+    )[] | null,
+    bookingTimesString?: string | null
+  } | null,
+  relationships?: {
+    categories?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    externalResource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    media?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    resourceAvailability?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    products?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailabilities
+
+`resources.listAvailabilities`
+
+Read when several resources are free in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.resources.listAvailabilities({
+	space_id: '99da6cb66b5e6b39007690854fd66df9',
+	from: '2027-01-04T09:00:00Z',
+	to: '2027-01-04T17:00:00Z',
+	resource_ids: ['99da6cb66b5e6b39007690854fd66df9'],
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `from` | `string` | Yes | The time from when on to return the availability. |
+| `to` | `string` | Yes | The time until when to return the availability. |
+| `resource_ids` | `string[]` | Yes | List of resource ids to return availabilities for. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    availableTimes?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailable
+
+`resources.listAvailable`
+
+List the resources that are free for a whole period.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.resources.listAvailable({ space_id: '99da6cb66b5e6b39007690854fd66df9', from: '2027-01-04T09:00:00Z', to: '2027-01-04T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `from` | `string` | Yes | The start of the timespan to check for availability. |
+| `to` | `string` | Yes | The end of the timespan to check for availability. |
+| `ignore_booking_id` | `number \| string` | No | Id of a booking to not consider when determining availability. Useful for determining availbility before moving a booking to a different time. |
+| `ignore_booking_times` | `true \| false` | No | If set to true, returns resources as available even when the requested time is outside of the resource's booking times setting or blocked by calendar blockers. Option available only for admins of a space. |
+| `resource_ids` | `string[]` | No | Limit returned resources to the given resource ids (comma separated). |
+| `fields` | `string[]` | No | Return only these fields of a resource. For more photos, name media here and in include, with every other field you need. |
+| `include` | `string[]` | No | List of related resources to sideload in the `included` array. Including `categories` requires the `read_resource_categories` scope. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    resourceType?: string | null,
+    usage?: string | null,
+    pricing?: {
+      currency?: string | null,
+      pricePerHour?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      discounts?: {
+        pricePerHour?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        minimumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null,
+      priceCaps?: JsonValue[] | null,
+      priceCap?: {
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      } | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      fixedRates?: {
+        price?: {
+          net?: string | null
+        } | null,
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null
+    } | null,
+    accountingCode?: string | null,
+    area?: {
+      unit?: string | null,
+      number?: number | string | null
+    }[] | null,
+    areaPreferredUnit?: string | null,
+    costCenter?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    revenueAccount?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    description?: string | null,
+    hidden?: boolean | null,
+    onlyAdminsCanBook?: boolean | null,
+    canBook?: boolean | null,
+    units?: number | string | null,
+    capacity?: number | string | null,
+    cancellationPeriod?: number | string | null,
+    bookingCutoff?: number | string | null,
+    minBookingDuration?: number | string | null,
+    maxBookingDuration?: number | string | null,
+    color?: string | null,
+    photo?: {
+      icon?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      default?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      small?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      medium?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      large?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null
+    } | null,
+    bookingTimes?: (
+      {
+        from?: string | null,
+        to?: string | null,
+        weekdays?: (number | string)[] | null
+      } | {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      }
+    )[] | null,
+    bookingTimesString?: string | null
+  } | null,
+  relationships?: {
+    categories?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    externalResource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    media?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    resourceAvailability?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    products?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`resources.update`
+
+Change a resource. Members see a new price, new rules or whether it is hidden at once. Read it with resources.get first and send units, bookingCutoff, cancellationPeriod and minBookingDuration as they are: Cobot has defaults for these, such as 0 for the cancellation period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.resources.update({
+	resource_id: '99da6cb66b5e6b39007690854fd66df9',
+	body: {
+		pricePerHour: { net: '25.0', currency: 'EUR' },
+		hidden: false,
+		units: 1,
+		bookingCutoff: 60,
+		cancellationPeriod: 24,
+		minBookingDuration: 30,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  resourceType?: room | desk | other | null,
+  pricePerHour?: {
+    net: string,
+    currency: string,
+    taxes?: {
+      rate: string,
+      name: string
+    }[] | null
+  },
+  description?: string | null,
+  hidden?: boolean,
+  onlyAdminsCanBook?: boolean,
+  units: number | null,
+  capacity?: number | null,
+  bookingCutoff: number | null,
+  cancellationPeriod: number | null,
+  minBookingDuration: number | null,
+  maxBookingDuration?: number | null,
+  color?: string | null,
+  bookingTimesString?: string | null,
+  accountingCode?: string | null,
+  costCenter?: {
+    name: string,
+    number: string
+  } | null,
+  revenueAccount?: {
+    name: string,
+    number: string
+  } | null,
+  discounts?: {
+    pricePerHour: {
+      net: string
+    },
+    minimumDuration: {
+      hours: number,
+      minutes: number
+    }
+  }[],
+  pricing?: {
+    currency?: string,
+    pricePerHour?: {
+      net: string
+    } | null,
+    priceCap?: {
+      maximumDuration?: {
+        hours: number,
+        minutes: number
+      }
+    } | null,
+    priceCaps?: {
+      price: {
+        net: string
+      },
+      maximumDuration: {
+        hours: number,
+        minutes: number
+      }
+    }[],
+    discounts?: {
+      pricePerHour: {
+        net: string
+      },
+      minimumDuration: {
+        hours: number,
+        minutes: number
+      }
+    }[],
+    taxes?: {
+      rate: string,
+      name: string
+    }[] | null,
+    fixedRates?: {
+      price: {
+        net: string
+      },
+      maximumDuration: {
+        hours: number,
+        minutes: number
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    resourceType?: string | null,
+    usage?: string | null,
+    pricing?: {
+      currency?: string | null,
+      pricePerHour?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      discounts?: {
+        pricePerHour?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        minimumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null,
+      priceCaps?: JsonValue[] | null,
+      priceCap?: {
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      } | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      fixedRates?: {
+        price?: {
+          net?: string | null
+        } | null,
+        maximumDuration?: {
+          hours?: number | string | null,
+          minutes?: number | string | null
+        } | null
+      }[] | null
+    } | null,
+    accountingCode?: string | null,
+    area?: {
+      unit?: string | null,
+      number?: number | string | null
+    }[] | null,
+    areaPreferredUnit?: string | null,
+    costCenter?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    revenueAccount?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    description?: string | null,
+    hidden?: boolean | null,
+    onlyAdminsCanBook?: boolean | null,
+    canBook?: boolean | null,
+    units?: number | string | null,
+    capacity?: number | string | null,
+    cancellationPeriod?: number | string | null,
+    bookingCutoff?: number | string | null,
+    minBookingDuration?: number | string | null,
+    maxBookingDuration?: number | string | null,
+    color?: string | null,
+    photo?: {
+      icon?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      default?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      small?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      medium?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null,
+      large?: {
+        url?: string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null
+    } | null,
+    bookingTimes?: (
+      {
+        from?: string | null,
+        to?: string | null,
+        weekdays?: (number | string)[] | null
+      } | {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      }
+    )[] | null,
+    bookingTimesString?: string | null
+  } | null,
+  relationships?: {
+    categories?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    externalResource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    media?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null,
+    resourceAvailability?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    products?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      }[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

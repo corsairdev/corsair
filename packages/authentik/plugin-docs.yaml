@@ -1,0 +1,485 @@
+displayName: authentik
+domain: goauthentik.io
+description: 'Run your authentik: find, add and lock users, end sessions, manage groups, roles and access to applications,
+  set up OpenID Connect, SAML and proxy sign-ins, invite people, and look into events, tasks and certificates.'
+category: security
+readmeAuthLine: 'You need the address you open authentik at, such as https://auth.example.org, and an API token.
+  The token can do what its user can, so make a user for it: in the admin interface of authentik, under Directory,
+  Users, add a service account. To look things up, put it in the group authentik Read-only, which comes with authentik.
+  For changes, give it a role with the rights for just these. The token of a full administrator, such as one of
+  the group authentik Admins, gives the AI control over every login of your company: use one only if you mean that.
+  Then open Directory, Tokens and App passwords, and make a new token with this user and API Token as the intent.
+  So that it keeps working, turn Expiring off, or remember the day it ends. Copy the token with the button in its
+  row. An app password does not work here. Corsair has to reach the server over HTTPS, and Corsair Cloud reaches
+  it from the internet.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://auth.example.org
+    api_key:
+      required: true
+      label: API token
+      placeholder: With API Token as its intent
+  check:
+    op: account.get
+overviewNote: 'You need the address you open authentik at, such as https://auth.example.org, and an API token. The
+  token can do what its user can, so make a user for it: in the admin interface of authentik, under Directory, Users,
+  add a service account. To look things up, put it in the group authentik Read-only, which comes with authentik.
+  For changes, give it a role with the rights for just these. The token of a full administrator, such as one of
+  the group authentik Admins, gives the AI control over every login of your company: use one only if you mean that.
+  Then open Directory, Tokens and App passwords, and make a new token with this user and API Token as the intent.
+  So that it keeps working, turn Expiring off, or remember the day it ends. Copy the token with the button in its
+  row. An app password does not work here. Corsair has to reach the server over HTTPS, and Corsair Cloud reaches
+  it from the internet.
+
+
+  Made for authentik 2026.5 and later on your own server. 2026.5.9, 2026.8.7 or later is better: they fix critical
+  security holes in authentik itself. The user the token belongs to is protected: it cannot be disabled, deleted
+  or taken out of its groups and roles here, since that could end the connection. So is the last person with full
+  rights. A group or user that is all that keeps an application closed is not deleted, because authentik would then
+  let everybody in. For that the token has to see access rules, and one that sees only some of them can miss others.
+  A user or group that authentik syncs to Google Workspace, Entra or a SCIM app is deleted there too, and so is
+  the account of whoever loses access to an application with a SCIM provider. These ask first, with deleteSyncedAccounts:
+  users.delete, groups.delete, taking parents away in groups.update, the change to match all in applications.update,
+  and applications.addAccess, updateAccess and removeAccess. Nothing else asks: groups.addMember and groups.removeMember
+  do not, and neither does giving a group new parents. With an access rule that is turned around (negate), coming
+  into a group can take access too. applications.create opens an application to everybody until applications.addAccess
+  names who may. Tokens, client secrets, private keys, recovery links and the ids of invitations never come back;
+  invitations.getLink gives the link of one. Attributes are hidden by their names, such as password or api_key:
+  a secret under another name is shown, and so is one that a policy or mapping cuts up or encodes. Policies and
+  mappings can be read and tested but not written, since they are Python that runs on the server. authentik does
+  not sign the notifications it sends to webhooks, so there are no triggers.
+
+
+  [authentik API reference](https://api.goauthentik.io/)'
+examples:
+  read:
+    path: users.list
+    title: Find a user
+    args:
+      search: kim
+      limit: 10
+  write:
+    path: groups.create
+    title: Add a group
+    args:
+      name: Design team
+apiExamples:
+  account.get:
+    args: {}
+  server.getVersion:
+    args: {}
+  server.getLicense:
+    args: {}
+  users.list:
+    args:
+      search: example.org
+      limit: 10
+  users.create:
+    args:
+      username: kim
+      name: Kim Example
+      email: kim@example.org
+      groupIds:
+      - 3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c
+  users.get:
+    args:
+      userId: 12
+  users.update:
+    args:
+      userId: 900012
+      attributes:
+        department: Sales
+  users.disable:
+    args:
+      userId: 900012
+  users.enable:
+    args:
+      userId: 900012
+  users.delete:
+    args:
+      userId: 900012
+      deleteSyncedAccounts: true
+  users.setPassword:
+    args:
+      userId: 900012
+      password: correct-horse-battery-staple
+  users.sendRecoveryEmail:
+    args:
+      userId: 900012
+      validFor: hours=2
+  users.listPaths:
+    args: {}
+  users.createServiceAccount:
+    args:
+      name: backup-script
+  users.listDevices:
+    args:
+      userId: 12
+  users.deleteDevice:
+    args:
+      kind: totp
+      deviceId: '900004'
+      userId: 900012
+  sessions.list:
+    args:
+      username: kim
+  sessions.end:
+    args:
+      sessionId: a1d5e8c4-2b7f-4e16-8f3a-6c9b0d1e2f34
+  sessions.endAll:
+    args:
+      userId: 900012
+  consents.list:
+    args:
+      userId: 12
+  consents.revoke:
+    args:
+      consentId: 900005
+  grants.list:
+    args:
+      kind: refresh
+      userId: 12
+  grants.revoke:
+    args:
+      kind: refresh
+      grantId: 900031
+  groups.list:
+    args:
+      search: team
+  groups.create:
+    args:
+      name: Design team
+  groups.get:
+    args:
+      groupId: 3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c
+  groups.update:
+    args:
+      groupId: 3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c
+      attributes:
+        room: '2.14'
+  groups.delete:
+    args:
+      groupId: 3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c
+      deleteSyncedAccounts: true
+  groups.addMember:
+    args:
+      groupId: 3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c
+      userId: 900012
+  groups.removeMember:
+    args:
+      groupId: 3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c
+      userId: 900012
+  roles.list:
+    args:
+      userId: 12
+      inherited: true
+  roles.create:
+    args:
+      name: Help desk
+  roles.get:
+    args:
+      roleId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  roles.rename:
+    args:
+      roleId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      name: Support
+  roles.delete:
+    args:
+      roleId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  roles.addMember:
+    args:
+      roleId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      userId: 900012
+  roles.removeMember:
+    args:
+      roleId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      userId: 900012
+  roles.listPermissions:
+    args:
+      roleId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  permissions.list:
+    args:
+      search: password
+  roles.addPermission:
+    args:
+      roleId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      permission: authentik_core.reset_user_password
+  roles.removePermission:
+    args:
+      roleId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      permission: authentik_core.reset_user_password
+  applications.list:
+    args:
+      search: wiki
+  applications.create:
+    args:
+      name: Wiki
+      slug: wiki
+      providerId: 900007
+      launchUrl: https://wiki.example.org/
+  applications.get:
+    args:
+      application: wiki
+  applications.update:
+    args:
+      application: wiki
+      description: Notes of the team
+  applications.delete:
+    args:
+      application: wiki
+  applications.checkAccess:
+    args:
+      application: wiki
+      userId: 12
+  applications.listForUser:
+    args:
+      userId: 12
+  applications.listAccess:
+    args:
+      application: wiki
+  applications.addAccess:
+    args:
+      application: wiki
+      groupId: 3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c
+  applications.updateAccess:
+    args:
+      accessId: a1d5e8c4-2b7f-4e16-8f3a-6c9b0d1e2f34
+      application: wiki
+      order: 5
+  applications.removeAccess:
+    args:
+      accessId: a1d5e8c4-2b7f-4e16-8f3a-6c9b0d1e2f34
+      application: wiki
+  providers.list:
+    args: {}
+  providers.get:
+    args:
+      providerId: 7
+  providers.delete:
+    args:
+      providerId: 900007
+  providers.createOAuth2:
+    args:
+      name: Wiki
+      redirectUris:
+      - url: https://wiki.example.org/oauth/callback
+  providers.updateOAuth2:
+    args:
+      providerId: 900007
+      redirectUris:
+      - url: https://wiki.example.org/oauth/callback
+  providers.createSaml:
+    args:
+      name: Payroll
+      acsUrl: https://payroll.example.org/saml/acs
+      audience: https://payroll.example.org
+      binding: post
+  providers.updateSaml:
+    args:
+      providerId: 900007
+      audience: https://payroll.example.org
+  providers.createProxy:
+    args:
+      name: Printer
+      mode: proxy
+      externalUrl: https://printer.example.org
+      internalUrl: http://printer.internal
+  providers.updateProxy:
+    args:
+      providerId: 900007
+      internalUrl: http://printer.internal:8080
+  providers.getSetupUrls:
+    args:
+      providerId: 7
+  providers.previewClaims:
+    args:
+      protocol: oauth2
+      providerId: 7
+      userId: 12
+  providers.getSamlMetadata:
+    args:
+      providerId: 7
+  providers.getSyncStatus:
+    args:
+      protocol: scim
+      providerId: 7
+  providers.syncObject:
+    args:
+      protocol: scim
+      providerId: 900007
+      userId: 900012
+  events.list:
+    args:
+      action: login_failed
+      limit: 10
+  events.get:
+    args:
+      eventId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  events.getVolume:
+    args:
+      action: login
+      days: 7
+  events.getTopApplications:
+    args:
+      top: 5
+  notifications.list:
+    args:
+      unread: true
+  notifications.markAllRead:
+    args: {}
+  notificationRules.list:
+    args: {}
+  notificationRules.create:
+    args:
+      name: Failed sign-ins
+      action: login_failed
+      groupId: 3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c
+      transportIds:
+      - 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      severity: warning
+  notificationRules.get:
+    args:
+      ruleId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  notificationRules.update:
+    args:
+      ruleId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+      severity: alert
+  notificationRules.delete:
+    args:
+      ruleId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  notificationTransports.list:
+    args: {}
+  notificationTransports.test:
+    args:
+      transportId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  invitations.list:
+    args: {}
+  invitations.getLink:
+    args:
+      name: sam-example
+  invitations.create:
+    args:
+      name: sam-example
+      flow: company-enrollment
+      expires: '2099-01-31T00:00:00Z'
+      data:
+        email: sam@example.org
+  invitations.sendEmail:
+    args:
+      name: sam-example
+      to:
+      - sam@example.org
+  invitations.delete:
+    args:
+      name: sam-example
+  flows.list:
+    args:
+      designation: authentication
+  flows.get:
+    args:
+      flow: default-authentication-flow
+  flows.listStages:
+    args:
+      flow: default-authentication-flow
+  stages.list:
+    args:
+      kind: email
+  policies.list:
+    args: {}
+  policies.get:
+    args:
+      policyId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  policies.test:
+    args:
+      policyId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+      userId: 900012
+  reputation.list:
+    args:
+      identifier: kim
+  reputation.reset:
+    args:
+      scoreId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  mappings.list:
+    args:
+      kind: oauth2
+  mappings.get:
+    args:
+      mappingId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  mappings.test:
+    args:
+      mappingId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+      userId: 900012
+  sources.list:
+    args: {}
+  sources.get:
+    args:
+      source: company-directory
+  sources.getSyncStatus:
+    args:
+      protocol: ldap
+      source: company-directory
+  certificates.list:
+    args:
+      hasPrivateKey: true
+  certificates.get:
+    args:
+      certificateId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  certificates.delete:
+    args:
+      certificateId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  certificates.generate:
+    args:
+      name: Signing 2027
+      days: 365
+  brands.list:
+    args: {}
+  outposts.list:
+    args: {}
+  outposts.getHealth:
+    args:
+      outpostId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  outposts.addProvider:
+    args:
+      outpostId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+      providerId: 900007
+  outposts.removeProvider:
+    args:
+      outpostId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+      providerId: 900007
+  blueprints.list:
+    args: {}
+  blueprints.apply:
+    args:
+      blueprintId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  tasks.list:
+    args:
+      status: error
+  tasks.get:
+    args:
+      taskId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  tasks.getSummary:
+    args: {}
+  tasks.retry:
+    args:
+      taskId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  schedules.list:
+    args: {}
+  schedules.run:
+    args:
+      scheduleId: c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c
+  tokens.list:
+    args:
+      kind: api
+  tokens.create:
+    args:
+      identifier: backup-script
+      userId: 900012
+      kind: app_password
+      description: Nightly backup
+  tokens.delete:
+    args:
+      token: backup-script

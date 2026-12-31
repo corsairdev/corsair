@@ -1,0 +1,486 @@
+---
+title: "RepairDesk API: Variants"
+sidebarTitle: "Variants"
+description: "RepairDesk API reference for Variants: 7 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variants.create`
+
+Add a variant to a product.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.variants.create({
+	product_id: 25,
+	in_stock: 25,
+	cost_price: 25,
+	retail_price: 25,
+	attributes: [{ variant_attribute_id: 25, attribute_value: 'example' }],
+	retail_margin: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `upc` | `string` | No | — |
+| `upc_code` | `string` | No | — |
+| `in_stock` | `number` | Yes | — |
+| `cost_price` | `number` | Yes | — |
+| `retail_price` | `number` | Yes | — |
+| `attributes` | `object[]` | Yes | — |
+| `retail_margin` | `number` | Yes | — |
+| `stock_warning` | `number` | No | — |
+| `reorder_level` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  variant_attribute_id: string | number,
+  attribute_value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`variants.createMany`
+
+Add several variants to a product.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.variants.createMany({
+	product_id: 25,
+	variants: [{
+		upc: 'example',
+		upc_code: 'example',
+		in_stock: 25,
+		cost_price: 25,
+		retail_price: 25,
+		attributes: [{ variant_attribute_id: 25, attribute_value: 'example' }],
+		retail_margin: 25,
+		stock_warning: 25,
+		reorder_level: 25,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `variants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  upc: string,
+  upc_code?: string,
+  in_stock: number,
+  cost_price: number,
+  retail_price: number,
+  attributes: {
+    variant_attribute_id: string | number,
+    attribute_value: string
+  }[],
+  retail_margin: number,
+  stock_warning?: number,
+  reorder_level?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAveragePrices
+
+`variants.getAveragePrices`
+
+Get the average prices of the variants of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.variants.getAveragePrices({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  average_retail_price?: string | number | null,
+  average_cost_price?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilters
+
+`variants.getFilters`
+
+Get the attributes and suppliers for the variants of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.variants.getFilters({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    values?: (string | number)[] | null,
+    is_system?: boolean | number | string | null
+  }[] | null,
+  suppliers?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variants.list`
+
+List the variants of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.variants.list({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `sort_column` | `id \| item_no` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `keyword` | `string` | No | Matches item number, name, SKU or an attribute name or value. |
+| `suppliers` | `number[]` | No | Supplier IDs: suppliers[]=1&suppliers[]=2. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    item_no?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    upc_code?: string | number | null,
+    attributes?: {
+      id?: string | number | null,
+      attribute_id?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    in_stock?: number | string | null,
+    cost_price?: string | number | null,
+    retail_price?: string | number | null,
+    retail_margin?: string | number | null,
+    online_price?: string | number | null,
+    sale_price?: string | number | null,
+    minimum_price?: string | number | null,
+    stock_warning?: number | string | null,
+    reorder_level?: number | string | null,
+    is_low_stock?: boolean | number | string | null,
+    is_serialized?: boolean | number | string | null,
+    serial_count?: number | string | null,
+    serials_in_stock?: number | string | null,
+    in_purchase_orders?: number | string | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: number | string | null,
+    device_location?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveSerials
+
+`variants.moveSerials`
+
+Move serials of a product to its variants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.variants.moveSerials({
+	product_id: 25,
+	serials: [{ serial_id: 25, variant_product_id: 25 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `serials` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="serials full type">
+
+```text
+{
+  serial_id: string | number,
+  variant_product_id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variants.update`
+
+Change a variant with its stock and prices. in_stock sets the stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.variants.update({
+	product_id: 25,
+	variant_id: 25,
+	in_stock: 25,
+	cost_price: 25,
+	retail_price: 25,
+	retail_margin: 25,
+	online_price: 25,
+	sale_price: 25,
+	minimum_price: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `variant_id` | `string \| number` | Yes | — |
+| `warranty` | `string` | No | — |
+| `warranty_timeframe` | `number` | No | — |
+| `device_location` | `string` | No | — |
+| `name` | `string` | No | — |
+| `in_stock` | `number` | Yes | — |
+| `cost_price` | `number` | Yes | — |
+| `retail_price` | `number` | Yes | — |
+| `attributes` | `object[]` | No | — |
+| `retail_margin` | `number` | Yes | — |
+| `online_price` | `number` | Yes | — |
+| `sale_price` | `number` | Yes | — |
+| `minimum_price` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  id: string | number,
+  variant_attribute_id: string | number,
+  attribute_name: string,
+  attribute_value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
