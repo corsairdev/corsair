@@ -183,6 +183,14 @@ it('asks to connect when a sign-in has no token, even with a key in the options'
 			'endpoint',
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
+	// Core leaves the auth type out when it has no database.
+	const { authType: _none, ...bare } = ctx;
+	await expect(
+		kernel({ authType: 'managed', key: 'options-key' }).keyBuilder?.(
+			{ ...bare, keys: undefined } as never,
+			'endpoint',
+		),
+	).rejects.toMatchObject({ name: 'AuthMissingError', authType: 'managed' });
 });
 
 it('asks to connect an account nobody has connected yet', async () => {
@@ -200,4 +208,12 @@ it('asks to connect an account nobody has connected yet', async () => {
 		AuthMissingError,
 	);
 	expect(sent).toHaveLength(0);
+});
+
+it('says an API key is needed before it asks an account to connect', async () => {
+	const ctx = { authType: 'managed', meteredOperationId: 'apiKeys.create' };
+	await expect(
+		// The fake context only has the fields the key builder reads.
+		kernel({ authType: 'managed' }).keyBuilder?.(ctx as never, 'endpoint'),
+	).rejects.toThrow(/apiKeys\.create needs an API key/);
 });

@@ -30,7 +30,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { KernelSchema } from './schema';
-import { signInToken } from './signin';
+import { assertReachable, isSignedIn, signInToken } from './signin';
 
 export type KernelPluginOptions = {
 	/**
@@ -239,6 +239,9 @@ export function kernel<const T extends KernelPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: KernelKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// Before asking to connect: a sign-in could not run it either.
+			if (ctx.meteredOperationId)
+				assertReachable(options, ctx.meteredOperationId);
 
 			// A sign-in never falls back to a key from the options.
 			if (ctx.authType === 'managed') {
@@ -247,7 +250,8 @@ export function kernel<const T extends KernelPluginOptions>(
 				);
 			}
 
-			if (options.key) return options.key;
+			// Core leaves out ctx.authType without a database, so the options decide.
+			if (options.key && !isSignedIn(options)) return options.key;
 
 			if (ctx.authType === 'managed_pricing') {
 				// Core resolves the managed key itself when Hub is configured;
@@ -261,7 +265,7 @@ export function kernel<const T extends KernelPluginOptions>(
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('kernel', 'api_key');
+			if (!storedKey) throw new AuthMissingError('kernel', options.authType);
 			return storedKey;
 		},
 	} satisfies InternalKernelPlugin;
