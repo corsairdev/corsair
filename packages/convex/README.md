@@ -34,7 +34,7 @@ pnpm add @corsair-dev/convex
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+A Convex team or personal access token by default. Use `convex({ authType: 'managed' })` to let people sign in with Convex through Corsair Hub, or `convex({ authType: 'oauth_2' })` for your own Convex OAuth app.
 
 ## Webhooks
 
