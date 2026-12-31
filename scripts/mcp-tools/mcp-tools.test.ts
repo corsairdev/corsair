@@ -232,6 +232,11 @@ test('a plain write with an argument that does more waits for a person', () => {
 		planTools(list(saved), decisions).open[0]?.why;
 	const status = { status: { type: 'string', enum: ['Open', 'Deleted'] } };
 	assert.match(doubt(write('update-ticket', status))!, /"Deleted"/);
+	const referred = write('update-ticket', {
+		status: { $ref: '#/$defs/Status' },
+	});
+	referred.inputSchema.$defs = { Status: { anyOf: [status.status] } };
+	assert.match(doubt(referred)!, /"Deleted"/);
 	assert.match(doubt(write('update-user', { role: {} }))!, /change access/);
 	assert.match(
 		doubt(write('update-event', { sendUpdates: {} }))!,
@@ -421,6 +426,23 @@ test('compare sees a tightened definition, a pattern called title, and new risk'
 			'minor: the description changed',
 		],
 	);
+	// A second warning word behind the first one.
+	assert.match(
+		changes(
+			shaped(plain, 'Drafts public notes.'),
+			shaped(plain, 'Drafts public notes, then publishes them.'),
+		)[0]!,
+		/^breaking: its words/,
+	);
+});
+
+test('a tool left out may have any name', () => {
+	const tools = list(
+		tool('get-note', READ, { description: 'Not submit-feedback(.' }),
+		tool('submit-feedback('),
+	);
+	const { notes } = emitTools(tools, planTools(tools, {}), {});
+	assert.match(notes.join(), /names submit-feedback\(, left out/);
 });
 
 test('two tools may not share a definition by the accident of its name', () => {
@@ -454,8 +476,18 @@ test('the saved list is read from the address typed, and the reply before the st
 		`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id, result })}\n\n`;
 	globalThis.fetch = (async (_url: string, init: RequestInit) => {
 		const { id, method } = JSON.parse(String(init.body));
+		if (id === undefined)
+			assert.equal(
+				new Headers(init.headers).get('mcp-protocol-version'),
+				'2025-03-26',
+			);
 		if (id === undefined) return new Response(null, { status: 202 });
-		const result = method === 'tools/list' ? { tools: [tool('get-x')] } : {};
+		const named = new Headers(init.headers).get('mcp-protocol-version');
+		if (method !== 'initialize') assert.equal(named, '2025-03-26');
+		const result =
+			method === 'tools/list'
+				? { tools: [tool('get-x')] }
+				: { protocolVersion: '2025-03-26' };
 		// Never closed: the answer has to be enough.
 		return new Response(
 			new ReadableStream({

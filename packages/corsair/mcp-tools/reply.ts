@@ -79,7 +79,7 @@ const KNOWN_KEY =
 // Query values that sign a person in. A signature (`X-Amz-Signature`, `sig`)
 // stays: it is what makes a short-lived upload or download link work.
 const SIGNS_IN =
-	/^(?:token|access_?token|auth|auth_?token|api_?key|key|password|secret|invite|invite_?token|login_?token|magic|jwt|session|session_?id)$/i;
+	/^(?:token|access_?token|refresh_?token|client_?secret|auth|auth_?token|api_?key|key|password|secret|invite|invite_?token|login_?token|magic|jwt|session|session_?id)$/i;
 
 /** An address without a login in it, a sign-in in its query, or a webhook's path. */
 function cleanAddress(value: string, isWebhook: boolean): string {
@@ -110,13 +110,18 @@ function cleanAddress(value: string, isWebhook: boolean): string {
 // value with a space is not an address. Lower case, so a host name keeps it.
 const TOKEN_MARK = 'zz-corsair-hidden-token-zz';
 
-function withoutToken(value: string, token: string, isWebhook: boolean) {
-	if (!token) return cleanAddress(value, isWebhook);
-	const marked = value
-		.replaceAll(token, TOKEN_MARK)
-		.replaceAll(encodeURIComponent(token), TOKEN_MARK);
-	return cleanAddress(marked, isWebhook).replaceAll(TOKEN_MARK, HIDDEN);
-}
+const markToken = (value: string, token: string) =>
+	token
+		? value
+				.replaceAll(token, TOKEN_MARK)
+				.replaceAll(encodeURIComponent(token), TOKEN_MARK)
+		: value;
+
+const withoutToken = (value: string, token: string, isWebhook = false) =>
+	cleanAddress(markToken(value, token), isWebhook).replaceAll(
+		TOKEN_MARK,
+		HIDDEN,
+	);
 
 /** What says which credential it is, inside an object named like one. */
 const DESCRIBES =
@@ -161,8 +166,12 @@ export function withoutSecrets(
 	}
 	const out: Record<string, unknown> = {};
 	for (const [key, item] of Object.entries(value)) {
+		// A record keyed by the token would give it away too. Two such keys stay two.
+		const shown = withoutToken(key, token);
+		let name = shown;
+		for (let n = 2; Object.hasOwn(out, name); n++) name = `${shown} ${n}`;
 		// defineProperty: a key named __proto__ would otherwise set the prototype.
-		Object.defineProperty(out, key, {
+		Object.defineProperty(out, name, {
 			value: withoutSecrets(item, token, key, inside),
 			enumerable: true,
 			configurable: true,
@@ -247,10 +256,11 @@ function fileFrom(
 		bytes.fill('*', at, at + secret.length);
 	}
 	const filename = text(uri)?.split(/[?#]/)[0]?.split('/').pop();
+	const type = text(mimeType);
 	return toFileOutput(
 		new Uint8Array(bytes),
-		text(mimeType),
-		filename ? { filename } : {},
+		type && markToken(type, token) === type ? type : undefined,
+		filename ? { filename: withoutToken(filename, token) } : {},
 	);
 }
 

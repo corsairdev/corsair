@@ -1,6 +1,7 @@
 import type { SavedTool } from './plan.ts';
 
 const PROTOCOL = '2025-06-18';
+const SPOKEN = ['2025-03-26', PROTOCOL, '2025-11-25'];
 
 type Reply = { result?: Record<string, unknown>; error?: { code?: number } };
 
@@ -38,6 +39,7 @@ export async function fetchTools(
 ): Promise<SavedTool[]> {
 	if (new URL(url).protocol !== 'https:') throw new Error('https only');
 	let session: string | null = null;
+	let version = PROTOCOL;
 	const send = async (
 		method: string,
 		params: Record<string, unknown>,
@@ -51,9 +53,7 @@ export async function fetchTools(
 				Accept: 'application/json, text/event-stream',
 				'Content-Type': 'application/json',
 				Authorization: `Bearer ${token}`,
-				...(method === 'initialize'
-					? {}
-					: { 'MCP-Protocol-Version': PROTOCOL }),
+				...(method === 'initialize' ? {} : { 'MCP-Protocol-Version': version }),
 				...(session ? { 'Mcp-Session-Id': session } : {}),
 			},
 			body: JSON.stringify({
@@ -74,7 +74,7 @@ export async function fetchTools(
 		throw new Error(`${method} got no reply`);
 	};
 
-	await send(
+	const hello = await send(
 		'initialize',
 		{
 			protocolVersion: PROTOCOL,
@@ -83,6 +83,10 @@ export async function fetchTools(
 		},
 		0,
 	);
+	// The server may pick another revision, and refuses requests that don't name it.
+	version = String(hello.result?.protocolVersion ?? PROTOCOL);
+	if (!SPOKEN.includes(version))
+		throw new Error(`The server speaks MCP ${version}, which this doesn't`);
 	await send('notifications/initialized', {});
 	const tools: SavedTool[] = [];
 	let cursor: unknown;

@@ -177,12 +177,6 @@ export type PluginEntry = PluginSummary & {
 	/** Set when plugin-docs.yaml has a `connect:` block. */
 	connect?: PluginConnect;
 	api: DocsApiEndpoint[];
-	/**
-	 * Set when a sign-in reaches a different API than a key does. Connected that
-	 * way, the app has these operations in place of `api`. A path is in both when
-	 * a key can run that operation too.
-	 */
-	signIn?: { api: DocsApiEndpoint[] };
 	webhooks: DocsWebhook[];
 	db: DocsDbEntity[];
 	/** What the plugin runs through one generic action (anyapi's SKUs, fal's models), when it keeps a catalog. */

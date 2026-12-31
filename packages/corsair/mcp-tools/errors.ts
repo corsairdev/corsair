@@ -32,7 +32,12 @@ export class McpToolAPIError extends Error {
 
 	constructor(
 		message: string,
-		detail: { kind: McpFailure; tool: string; code?: number },
+		detail: {
+			kind: McpFailure;
+			tool: string;
+			code?: number;
+			outcomeUnknown?: boolean;
+		},
 	) {
 		super(message);
 		Object.setPrototypeOf(this, new.target.prototype);
@@ -41,7 +46,8 @@ export class McpToolAPIError extends Error {
 		this.tool = detail.tool;
 		if (detail.code !== undefined) this.code = String(detail.code);
 		this.body = { message };
-		this.outcomeUnknown = detail.kind === 'may_have_run';
+		this.outcomeUnknown =
+			detail.outcomeUnknown ?? detail.kind === 'may_have_run';
 	}
 }
 
@@ -100,6 +106,8 @@ export function toolFailure(input: {
 	code?: number;
 	/** The tool's argument names. */
 	argumentNames: readonly string[];
+	/** Set when the server broke during a change, whatever its words say. */
+	outcomeUnknown?: boolean;
 }): McpToolAPIError {
 	const said = input.said ?? '';
 	const kind =
@@ -109,14 +117,22 @@ export function toolFailure(input: {
 		kind === 'tool_gone'
 			? []
 			: input.argumentNames.filter((name) => mentions(said, name));
-	return failure(input.appName, input.tool, kind, { named, code: input.code });
+	return failure(input.appName, input.tool, kind, {
+		named,
+		code: input.code,
+		outcomeUnknown: input.outcomeUnknown,
+	});
 }
 
 export function failure(
 	appName: string,
 	tool: string,
 	kind: McpFailure,
-	detail: { named?: readonly string[]; code?: number } = {},
+	detail: {
+		named?: readonly string[];
+		code?: number;
+		outcomeUnknown?: boolean;
+	} = {},
 ): McpToolAPIError {
 	const check = detail.named?.length
 		? `. It names: ${detail.named.slice(0, 5).join(', ')}`
@@ -124,7 +140,7 @@ export function failure(
 	const next = kind === 'may_have_run' ? '. Look before you run it again' : '';
 	return new McpToolAPIError(
 		`${appName} ${SAYS[kind]} (${tool})${check}${next}.`,
-		{ kind, tool, code: detail.code },
+		{ kind, tool, code: detail.code, outcomeUnknown: detail.outcomeUnknown },
 	);
 }
 

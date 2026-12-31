@@ -202,28 +202,51 @@ const FINAL_VALUES =
 const RISKY_ARGUMENT =
 	/^(?:(?:is )?(?:public|admin|published)|roles?|permissions?|visibility|access level|(?:send|notify)(?: \w+){0,3}|(?:invite|share)(?: \w+){0,3})$/;
 
+/** A definition of the tool's own that `$ref` names. */
+function definitionOf(tool: SavedTool, $ref: unknown): unknown {
+	const [, group, name] =
+		/^#\/(\$defs|definitions)\/([^/]+)$/.exec(String($ref)) ?? [];
+	return group && name
+		? (tool.inputSchema[group] as Record<string, unknown> | undefined)?.[name]
+		: undefined;
+}
+
+/** A schema with the ones it refers to, joins or chooses between. */
+function partsOf(tool: SavedTool, schema: unknown): Record<string, unknown>[] {
+	const found = new Set<Record<string, unknown>>();
+	const visit = (node: unknown) => {
+		if (!node || typeof node !== 'object') return;
+		const part = node as Record<string, unknown>;
+		if (found.has(part)) return;
+		found.add(part);
+		visit(definitionOf(tool, part.$ref));
+		for (const group of ['allOf', 'anyOf', 'oneOf'])
+			if (Array.isArray(part[group])) part[group].forEach(visit);
+	};
+	visit(schema);
+	return [...found];
+}
+
 /** What in a plain write's arguments a person should look at. */
-function argumentDoubt(tool: SavedTool, plugin: string): string | undefined {
-	const properties = propertiesOf(tool);
-	const names = Object.keys(properties);
+function argumentDoubts(tool: SavedTool, plugin: string): string[] {
 	const required = requiredOf(tool);
-	for (const name of names) {
-		const { enum: values, type } = properties[name] as {
-			enum?: unknown[];
-			type?: unknown;
-		};
-		const final = values?.find((v) => FINAL_VALUES.test(String(v)));
-		if (final) return `"${name}" can be "${final}"`;
+	const doubts: string[] = [];
+	for (const [name, schema] of Object.entries(propertiesOf(tool))) {
+		const parts = partsOf(tool, schema);
+		const final = parts
+			.flatMap((p) => [...(Array.isArray(p.enum) ? p.enum : []), p.const])
+			.find((v) => FINAL_VALUES.test(String(v)));
+		if (final) doubts.push(`"${name}" can be "${final}"`);
 		if (RISKY_ARGUMENT.test(words(name).join(' ')))
-			return `"${name}" may reach other people or change access`;
+			doubts.push(`"${name}" may reach other people or change access`);
 		if (
 			has(tool.name, plugin, /^(?:set|toggle|replace|switch)\b/) &&
-			(type === 'boolean' || type === 'array') &&
+			parts.some((p) => p.type === 'boolean' || p.type === 'array') &&
 			!required.includes(name)
 		)
-			return `"${name}" decides what it does and is optional`;
+			doubts.push(`"${name}" decides what it does and is optional`);
 	}
-	return undefined;
+	return doubts;
 }
 
 /**
@@ -231,7 +254,18 @@ function argumentDoubt(tool: SavedTool, plugin: string): string | undefined {
  * the risk level a person or the rules settled on may no longer hold.
  */
 export const riskSigns = (tool: SavedTool, plugin: string): string =>
-	JSON.stringify([riskOf(tool, plugin), argumentDoubt(tool, plugin)]);
+	JSON.stringify([
+		riskOf(tool, plugin),
+		// Every warning word, not only the first: "public" can hide "publishes".
+		[
+			...new Set(
+				(tool.description ?? '')
+					.match(new RegExp(REACHES_OUT_SAYS, 'gi'))
+					?.map((said) => said.trim().toLowerCase()),
+			),
+		].sort(),
+		argumentDoubts(tool, plugin),
+	]);
 
 /** The arguments every call must give: named at the top or in an `allOf`. */
 function alwaysRequired(tool: SavedTool): Set<string> {
@@ -243,14 +277,7 @@ function alwaysRequired(tool: SavedTool): Set<string> {
 		const { required, allOf, $ref } = schema as Record<string, unknown>;
 		if (Array.isArray(required)) for (const r of required) found.add(String(r));
 		if (Array.isArray(allOf)) allOf.forEach(visit);
-		const definition =
-			typeof $ref === 'string'
-				? /^#\/(\$defs|definitions)\/([^/]+)$/.exec($ref)
-				: null;
-		if (definition) {
-			const group = tool.inputSchema[definition[1]!];
-			visit((group as Record<string, unknown> | undefined)?.[definition[2]!]);
-		}
+		visit(definitionOf(tool, $ref));
 	};
 	visit(tool.inputSchema);
 	return found;
@@ -341,7 +368,7 @@ export function planTools(list: SavedList, decisions: Decisions): Plan {
 		}
 		const doubt =
 			risk.level === 'write' && !decided
-				? argumentDoubt(shaped, list.plugin)
+				? argumentDoubts(shaped, list.plugin)[0]
 				: undefined;
 		if (doubt) {
 			plan.open.push({ tool, why: doubt });
