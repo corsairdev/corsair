@@ -424,6 +424,11 @@ it('keeps an approval when the model read before an action fails', async () => {
 	await expect(run()).rejects.toMatchObject({ status: 429 });
 	f.mockRejectedValueOnce(new Error('timeout'));
 	await expect(run()).rejects.toMatchObject({ status: 424 });
+	// How long Tuya asks to wait stays on the error.
+	f.mockResolvedValueOnce(
+		new Response('', { status: 503, headers: { 'retry-after': '7' } }),
+	);
+	await expect(run()).rejects.toMatchObject({ status: 424, retryAfter: 7000 });
 	expect(f.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(true);
 	// After the action was sent, a server error may mean that it ran.
 	f.mockResolvedValueOnce(model('set_mode')).mockResolvedValueOnce(failed(500));

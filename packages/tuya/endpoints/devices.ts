@@ -80,7 +80,7 @@ function filters(a: z.output<typeof list>) {
 	};
 }
 // A 4xx says that nothing ran, so an approval for the call stays valid.
-function refusal(message: string, status = 400) {
+function refusal(message: string, status = 400, retryAfter?: number) {
 	return new ApiError(
 		{ url: things, method: 'GET' },
 		{
@@ -91,6 +91,7 @@ function refusal(message: string, status = 400) {
 			body: { error: { message } },
 		},
 		message,
+		{ retryAfter },
 	);
 }
 // Tuya sends at most 20 devices and does not say that there are more, so a
@@ -276,6 +277,7 @@ function modelReadFailure(error: unknown) {
 		'Nothing was sent: the device model could not be read to check the action. ' +
 			(error instanceof Error ? error.message : 'Try again.'),
 		424,
+		error instanceof ApiError ? error.retryAfter : undefined,
 	);
 }
 // Tuya answers success to an action the device does not have, and nothing
