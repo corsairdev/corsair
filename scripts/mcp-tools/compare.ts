@@ -16,6 +16,8 @@ const isObject = (value: unknown): value is Json =>
 
 // Lists in which the order says nothing.
 const SETS = ['required', 'enum', 'type'];
+// A value and not a schema, whatever keys it has.
+const VALUES = ['const', 'default'];
 
 /** The same schema with its keys sorted and its words for people left out. */
 function shape(value: unknown, inNames = false): unknown {
@@ -33,18 +35,20 @@ function shape(value: unknown, inNames = false): unknown {
 			.sort()
 			.map((k) => [
 				k,
-				SETS.includes(k) && Array.isArray(value[k]) && !inNames
-					? value[k].map((v) => JSON.stringify(v)).sort()
-					: shape(
-							value[k],
-							!inNames &&
-								[
-									'properties',
-									'patternProperties',
-									'$defs',
-									'definitions',
-								].includes(k),
-						),
+				VALUES.includes(k) && !inNames
+					? JSON.stringify(value[k])
+					: SETS.includes(k) && Array.isArray(value[k]) && !inNames
+						? value[k].map((v) => JSON.stringify(v)).sort()
+						: shape(
+								value[k],
+								!inNames &&
+									[
+										'properties',
+										'patternProperties',
+										'$defs',
+										'definitions',
+									].includes(k),
+							),
 			]),
 	);
 }
