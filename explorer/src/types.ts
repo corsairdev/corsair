@@ -126,6 +126,8 @@ export type PluginConnect = {
 	without_key?: 'ready' | 'choice';
 	/** Beside `without_key`: the operations that need the key, by name or by group (`editing.*`). All others run without. */
 	needs_key?: string[];
+	/** A sign-in and a key reach different APIs: the operations an account that signed in runs. A key runs only the others. */
+	sign_in_runs?: string[];
 	/** A read that needs the key, or `none`: why a key can't be tried. */
 	check?:
 		| {
@@ -175,12 +177,6 @@ export type PluginEntry = PluginSummary & {
 	/** Set when plugin-docs.yaml has a `connect:` block. */
 	connect?: PluginConnect;
 	api: DocsApiEndpoint[];
-	/**
-	 * Set when a sign-in reaches a different API than a key does. Connected that
-	 * way, the app has these operations in place of `api`. A path is in both when
-	 * a key can run that operation too.
-	 */
-	signIn?: { api: DocsApiEndpoint[] };
 	webhooks: DocsWebhook[];
 	db: DocsDbEntity[];
 	/** What the plugin runs through one generic action (anyapi's SKUs, fal's models), when it keeps a catalog. */

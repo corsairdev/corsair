@@ -1,5 +1,6 @@
 import type { DocsApiEndpoint } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import type { PluginConnect } from './plugin-connect.ts';
 
 /**
  * The operations a plugin has only when it is connected with a sign-in, or
@@ -26,4 +27,28 @@ export async function signInOperations(
 	const result = introspectPluginForDocs([signedIn], signedIn.id);
 	if (!result.ok) throw new Error(result.error);
 	return result.data.api;
+}
+
+/**
+ * One list for the catalog: the key's operations, then the ones only a sign-in
+ * has, which `sign_in_runs` names so that nobody is offered one of the other way.
+ */
+export function listBothWays<T extends { shortPath: string }>(
+	key: T[],
+	signIn: T[] | undefined,
+	connect: PluginConnect | undefined,
+): { api: T[]; connect: PluginConnect | undefined } {
+	const known = new Set(key.map((e) => e.shortPath));
+	const added = (signIn ?? []).filter((e) => !known.has(e.shortPath));
+	if (added.length === 0) return { api: key, connect };
+	// The key's operations never start with `mcp` (pickWay), unless it shares some.
+	const shares = key.some((e) => e.shortPath.startsWith('mcp.'));
+	const runs = shares ? added.map((e) => e.shortPath) : ['mcp.*'];
+	return {
+		api: [...key, ...added],
+		connect: {
+			...connect,
+			sign_in_runs: [...(connect?.sign_in_runs ?? []), ...runs],
+		},
+	};
 }

@@ -28,9 +28,11 @@ export function emitTools(
 	const renames = plan.tools
 		.filter((t) => /[-_]/.test(t.saved.name))
 		.sort((a, b) => b.saved.name.length - a.saved.name.length);
+	const literally = (name: string) =>
+		name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 	const pattern = renames.length
 		? new RegExp(
-				`(?<![\\w/-])(?:${renames.map((t) => t.saved.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w-])`,
+				`(?<![\\w/-])(?:${renames.map((t) => literally(t.saved.name)).join('|')})(?![\\w-])`,
 				'g',
 			)
 		: undefined;
@@ -65,7 +67,10 @@ export function emitTools(
 		const words = oneLine(saved.description ?? saved.title ?? '');
 		if (!words) notes.push(`${saved.name}: the vendor gives no description`);
 		for (const { tool } of plan.leftOut) {
-			if (/[-_]/.test(tool) && new RegExp(`\\b${tool}\\b`).test(words))
+			if (
+				/[-_]/.test(tool) &&
+				new RegExp(`(?<!\\w)${literally(tool)}(?!\\w)`).test(words)
+			)
 				notes.push(`${saved.name}: its description names ${tool}, left out`);
 		}
 		const description = shorten(rename(words || name));

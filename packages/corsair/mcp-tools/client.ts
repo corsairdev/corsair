@@ -14,7 +14,7 @@ import { hiddenFailure, readReply, textOf } from './reply';
 export type McpServer = {
 	/** The app's name in error messages, for example `Slite`. */
 	appName: string;
-	/** The server's address. https only: every request carries the token. */
+	/** The server's address: https, since every request carries the token. */
 	url: string;
 	/** For one call, its reply included. 60 seconds by default. */
 	timeoutMs?: number;
@@ -226,13 +226,13 @@ async function attempt(
 	server: McpServer,
 	call: McpToolCall,
 	token: string,
+	deadline: number,
 ): Promise<McpToolOutput> {
-	const timeoutMs = server.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const session: Session = {
 		token,
 		version: server.protocolVersion ?? DEFAULT_PROTOCOL_VERSION,
-		signal: AbortSignal.timeout(timeoutMs),
-		deadline: Date.now() + timeoutMs,
+		signal: AbortSignal.timeout(Math.max(0, deadline - Date.now())),
+		deadline,
 	};
 	if (server.handshake) {
 		const response = await post(server, session, call.tool, {
@@ -298,19 +298,17 @@ async function attempt(
 	}
 	if (reply.error) {
 		const { code, message } = reply.error;
+		// The server broke while it handled a change, as an HTTP 500 says.
+		const broke = !call.readOnly && code === INTERNAL_ERROR;
 		const failed = toolFailure({
 			appName: server.appName,
 			tool: call.tool,
 			said: typeof message === 'string' ? message : undefined,
 			code: typeof code === 'number' ? code : undefined,
 			argumentNames,
+			outcomeUnknown: broke,
 		});
-		// The server broke while it handled the call, as an HTTP 500 says.
-		if (
-			!call.readOnly &&
-			code === INTERNAL_ERROR &&
-			failed.kind === 'refused'
-		) {
+		if (broke && failed.kind === 'refused') {
 			throw failure(server.appName, call.tool, 'may_have_run', { code });
 		}
 		throw failed;
@@ -347,6 +345,22 @@ async function attempt(
 	return output;
 }
 
+/** The result of `work`, or a TimeoutError once the deadline has passed. */
+async function within<T>(work: Promise<T>, deadline: number): Promise<T> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const late = new Promise<never>((_, reject) => {
+		timer = setTimeout(
+			() => reject(new DOMException('The call timed out', 'TimeoutError')),
+			Math.max(0, deadline - Date.now()),
+		);
+	});
+	try {
+		return await Promise.race([work, late]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 /**
  * Runs one tool with `tools/call`.
  *
@@ -359,8 +373,17 @@ export async function callMcpTool(
 	server: McpServer,
 	call: McpToolCall,
 ): Promise<McpToolOutput> {
+	const { protocol, hostname } = new URL(server.url);
+	const here = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+	if (protocol !== 'https:' && !(protocol === 'http:' && here)) {
+		throw new Error(
+			`${server.appName}: the MCP server's address must be https`,
+		);
+	}
+	// One for the whole call: both attempts, and the renewal between them.
+	const deadline = Date.now() + (server.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 	try {
-		return await attempt(server, call, call.token);
+		return await attempt(server, call, call.token, deadline);
 	} catch (error) {
 		if (!(error instanceof Refused)) throw error;
 		if (
@@ -371,9 +394,9 @@ export async function callMcpTool(
 			throw error.error;
 		}
 	}
-	const fresh = await call.renew();
+	const fresh = await within(call.renew(), deadline);
 	try {
-		return await attempt(server, call, fresh);
+		return await attempt(server, call, fresh, deadline);
 	} catch (error) {
 		throw error instanceof Refused ? error.error : error;
 	}

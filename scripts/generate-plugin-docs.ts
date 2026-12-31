@@ -2040,7 +2040,7 @@ description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId
 <Info>
 ${range}Part of the [${escapeMdxText(title)} API reference](${base}), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
+${kind.page === 'sign-in' ? `\n${kind.info}\n` : ''}
 ${page.sections.map((s) => s.text).join('\n')}
 `,
 		};
