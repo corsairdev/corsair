@@ -82,8 +82,8 @@ function setupSteps(
 		{
 			title: 'Start it with one prompt',
 			body: skill.schedule
-				? `Open the prompt in Claude or ChatGPT, or copy it into any agent. It runs once and shows you the result. With a Corsair repo it also saves the skill and schedules it: ${lowerFirst(skill.schedule)}.`
-				: 'Open the prompt in Claude or ChatGPT, or copy it into any agent. It runs once and shows you the result, and saves the skill if you have a Corsair repo.',
+				? `Copy the prompt into Claude, ChatGPT or any other agent. It runs once and shows you the result. With a Corsair repo it also saves the skill and schedules it: ${lowerFirst(skill.schedule)}.`
+				: 'Copy the prompt into Claude, ChatGPT or any other agent. It runs once and shows you the result, and saves the skill if you have a Corsair repo.',
 		},
 	];
 }
