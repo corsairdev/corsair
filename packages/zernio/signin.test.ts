@@ -188,3 +188,22 @@ it('checks webhooks with the webhook secret either way', async () => {
 		).resolves.toBe('hook-secret');
 	}
 });
+
+it.each(['managed', 'oauth_2'] as const)(
+	'asks to connect an account nobody has connected yet (%s)',
+	async (authType) => {
+		const testDb = await accountDatabase('zernio');
+		cleanup = () => testDb.cleanup();
+		const { sent } = mockVendor(TOKEN_URL, () => Response.json({}));
+		const corsair = createCorsair({
+			plugins: [zernio({ authType, permissions: { mode: 'open' } })],
+			database: testDb.db,
+			kek,
+			hub,
+		});
+		await expect(corsair.zernio.api.posts.list({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(sent).toHaveLength(0);
+	},
+);

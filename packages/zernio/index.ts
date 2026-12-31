@@ -33,6 +33,7 @@ import {
 export { verifyZernioSignature } from './webhooks';
 
 import { ZernioSchema } from './schema';
+import { signInToken } from './signin';
 import { zernioWebhookContract } from './webhooks/contract';
 
 export type ZernioPluginOptions = {
@@ -176,14 +177,18 @@ export function zernio<const T extends ZernioPluginOptions>(
 			}
 			// A sign-in never falls back to a key from the options.
 			if (ctx.authType === 'managed') {
-				return resolveManagedAccessToken(ctx, 'zernio');
+				return signInToken('managed', () =>
+					resolveManagedAccessToken(ctx, 'zernio'),
+				);
 			}
 			if (ctx.authType === 'oauth_2') {
-				return getOAuthAccessToken(ctx, {
-					plugin: 'zernio',
-					tokenUrl: ZERNIO_OAUTH.tokenUrl,
-					tokenAuthMethod: ZERNIO_OAUTH.tokenAuthMethod,
-				});
+				return signInToken('oauth_2', () =>
+					getOAuthAccessToken(ctx, {
+						plugin: 'zernio',
+						tokenUrl: ZERNIO_OAUTH.tokenUrl,
+						tokenAuthMethod: ZERNIO_OAUTH.tokenAuthMethod,
+					}),
+				);
 			}
 			if (options.key) return options.key;
 
