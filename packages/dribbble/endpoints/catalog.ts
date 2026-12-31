@@ -372,7 +372,7 @@ export const meta = {
 	'shots.list': {
 		riskLevel: 'read',
 		description:
-			'Page through the authenticated user’s own shots. Dribbble has no search and no way to read other people’s shots.',
+			'Page through the authenticated user’s own shots. Dribbble’s API has no search and can’t read other people’s shots: to find those, search the web for pages on dribbble.com.',
 	},
 	'shots.get': {
 		riskLevel: 'read',

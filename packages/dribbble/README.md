@@ -24,7 +24,7 @@ pnpm add @corsair-dev/dribbble
 | `shots.create` | `dribbble.api.shots.create` | `destructive` | Upload and publish a shot, or schedule its publication. Use a GIF, JPG, or PNG at 400 by 300 or 800 by 600 pixels, up to 8 MiB. Poll shots.get with the returned shotId after the upload is accepted. |
 | `shots.delete` | `dribbble.api.shots.delete` | `destructive` | Permanently delete a shot. |
 | `shots.get` | `dribbble.api.shots.get` | `read` | Fetch a shot owned by the currently authenticated user, including its attachments and publishing details. Someone else’s shot answers 404, even a public one. |
-| `shots.list` | `dribbble.api.shots.list` | `read` | Page through the authenticated user’s own shots. Dribbble has no search and no way to read other people’s shots. |
+| `shots.list` | `dribbble.api.shots.list` | `read` | Page through the authenticated user’s own shots. Dribbble’s API has no search and can’t read other people’s shots: to find those, search the web for pages on dribbble.com. |
 | `shots.update` | `dribbble.api.shots.update` | `destructive` | Edit a shot. Sending tags replaces the existing tag set. Send an empty team_id to remove the team association. |
 | `users.getCurrent` | `dribbble.api.users.getCurrent` | `read` | Read the currently authenticated user, their teams, and whether they can publish shots. |
 

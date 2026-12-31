@@ -5,9 +5,9 @@ import { cleanDribbbleOutput, errorRedactor } from './privacy';
 export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 const origin = 'https://api.dribbble.com';
 
-/** Dribbble answers "Not found." for a public shot that belongs to someone else. */
+/** Dribbble answers "Not found." for a public shot of someone else, and for an own upload it is still processing. */
 const NOT_YOUR_SHOT =
-	"Dribbble's API only works with shots the connected account owns. It can't open or search other people's shots.";
+	"Dribbble's API only works with shots the connected account owns, and a new upload answers this until Dribbble has processed it. To find other people's shots, search the web for pages on dribbble.com.";
 
 function num(value: string | null) {
 	if (!value || !/^\d+$/.test(value)) return;
