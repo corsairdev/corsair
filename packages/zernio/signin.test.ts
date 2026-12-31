@@ -69,7 +69,6 @@ it('keeps the API key as the default and describes the Zernio sign-in', () => {
 			'accounts:write',
 			'automations:read',
 			'automations:write',
-			'email',
 		],
 		tokenAuthMethod: 'body',
 		requiresRegisteredRedirect: true,

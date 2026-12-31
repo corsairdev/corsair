@@ -63,8 +63,8 @@ export const zernioAuthConfig = {
 /**
  * Connect with Zernio (OAuth 2.1, PKCE): https://docs.zernio.com/oauth. The
  * scopes are the ones this plugin's operations list in Zernio's OpenAPI spec
- * (`x-oauth-scopes`), plus `email` to name the account. Webhooks are under
- * `automations`.
+ * (`x-oauth-scopes`). Webhooks are under `automations`. `email` is left out:
+ * Zernio refuses it from a client that didn't register it by name.
  */
 const ZERNIO_OAUTH = {
 	providerName: 'Zernio',
@@ -77,7 +77,6 @@ const ZERNIO_OAUTH = {
 		'accounts:write',
 		'automations:read',
 		'automations:write',
-		'email',
 	],
 	tokenAuthMethod: 'body',
 	requiresRegisteredRedirect: true,
