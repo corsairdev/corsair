@@ -69,20 +69,21 @@ function setupSteps(
 					: ''
 			}`
 		: `Connect the apps you use: ${listNames(names, optional)}.`;
+	// The same three steps the setup after "Set this up" walks through (hub's welcome flow, a skill's run).
 	return [
 		{
-			title: 'Sign in to Corsair',
-			body: "You get one MCP URL for all your agents. It's free.",
-		},
-		{
 			title: 'Connect its apps',
-			body: `${connect} You sign in to each app once.`,
+			body: `Sign in to Corsair, free. ${connect} You sign in to each app once.`,
 		},
 		{
-			title: 'Paste the prompt into your agent',
+			title: 'Add Corsair to your agent',
+			body: 'One URL for Claude, ChatGPT, Cursor, Codex or any agent that takes MCP. Corsair shows you where it goes.',
+		},
+		{
+			title: 'Start it with one prompt',
 			body: skill.schedule
-				? `Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent runs it once. With a Corsair repo it also saves the skill and schedules it: ${lowerFirst(skill.schedule)}.`
-				: 'Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent runs it once, and saves the skill if you have a Corsair repo. Ask for it again any time.',
+				? `Open the prompt in Claude or ChatGPT, or copy it into any agent. It runs once and shows you the result. With a Corsair repo it also saves the skill and schedules it: ${lowerFirst(skill.schedule)}.`
+				: 'Open the prompt in Claude or ChatGPT, or copy it into any agent. It runs once and shows you the result, and saves the skill if you have a Corsair repo.',
 		},
 	];
 }
@@ -237,7 +238,7 @@ export default async function SkillPage({ params }: Params) {
 				lede={skill.summary}
 				ctas={[
 					{
-						label: `Set up ${skill.name}`,
+						label: 'Set this up',
 						href: setup,
 						track: { surface: 'skill_hero', skill: skill.slug },
 					},
@@ -301,7 +302,7 @@ export default async function SkillPage({ params }: Params) {
 				title={`Put ${skill.name.toLowerCase()} to work.`}
 				ctas={[
 					{
-						label: `Set up ${skill.name}`,
+						label: 'Set this up',
 						href: setup,
 						track: { surface: 'skill_end', skill: skill.slug },
 					},
