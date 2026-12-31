@@ -581,11 +581,13 @@ export default function PrivacyPolicyPage() {
 						viewing their runs and usage; managing Google Play app releases,
 						store listings, products, subscriptions, and orders, and reading and
 						replying to reviews; viewing Google AdSense accounts, sites, ad
-						units, and earnings reports; viewing, editing, and publishing Google
-						Tag Manager containers, and managing their accounts and users; and
-						viewing and managing Google Merchant Center accounts, products,
-						inventory, promotions, and reports. The Google Health and YouTube
-						parts at the end of this section describe access to that data.
+						units, and earnings reports; viewing, editing, publishing, and
+						deleting Google Tag Manager containers, managing who has access to
+						them, and, when a Customer uses its own Google app, changing Tag
+						Manager account settings; and viewing and managing Google Merchant
+						Center accounts, products, inventory, promotions, and reports. The
+						Google Health and YouTube parts at the end of this section describe
+						access to that data.
 					</p>
 				</LegalSubsection>
 
