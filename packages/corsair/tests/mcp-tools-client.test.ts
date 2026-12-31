@@ -638,6 +638,23 @@ describe('sending again', () => {
 			outcomeUnknown: true,
 		});
 		expect((await failureOf(run())).outcomeUnknown).toBe(false);
+		// A code of the server's own, or none, says no more than that.
+		for (const error of [
+			{ code: -32001, message: 'Failed' },
+			{ message: '' },
+		]) {
+			answer = sse({ jsonrpc: '2.0', id: 1, error });
+			expect(await failureOf(run(change))).toMatchObject({
+				kind: 'may_have_run',
+				outcomeUnknown: true,
+			});
+		}
+		answer = sse({
+			jsonrpc: '2.0',
+			id: 1,
+			error: { code: -32602, message: 'Invalid params' },
+		});
+		expect((await failureOf(run(change))).outcomeUnknown).toBe(false);
 		// The same said inside a result.
 		answer = sse(textResult('Internal error after commit', true));
 		expect((await failureOf(run(change))).outcomeUnknown).toBe(true);

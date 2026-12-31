@@ -444,6 +444,10 @@ test('compare sees a tightened definition, a pattern called title, and new risk'
 	const valued = (...values: string[]) =>
 		shaped({ properties: { id: { enum: values } } });
 	assert.deepEqual(changes(valued('a', 'b'), valued('b', 'a')), []);
+	const outside = shaped({
+		properties: { id: { $ref: 'https://vendor.test/schema.json' } },
+	});
+	assert.deepEqual(changes(outside, outside), []);
 	const plain = { properties: { id: {} } };
 	assert.deepEqual(
 		changes(shaped(plain), shaped(plain, 'Adds a note and notifies the team.')),

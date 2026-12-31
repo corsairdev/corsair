@@ -49,8 +49,8 @@ const MAX_REPLY_BYTES = 20_000_000;
 // A longer wait than this is the caller's to plan: the 429 is passed on.
 const MAX_RATE_LIMIT_WAIT_MS = 20_000;
 const CALL_ID = 1;
-/** JSON-RPC's code for a fault inside the server. */
-const INTERNAL_ERROR = -32603;
+/** JSON-RPC's codes for a request refused before anything ran. */
+const NOT_RUN = new Set<unknown>([-32700, -32600, -32601, -32602]);
 
 type RpcReply = {
 	// unknown: the server's JSON, checked field by field where it is read.
@@ -302,18 +302,20 @@ async function attempt(
 	}
 	if (reply.error) {
 		const { code, message } = reply.error;
-		// The server broke while it handled a change, as an HTTP 500 says.
-		const broke = !call.readOnly && code === INTERNAL_ERROR;
+		// Any other code can come from inside the tool, after part of the change.
+		const unsure = !call.readOnly && !NOT_RUN.has(code);
 		const failed = toolFailure({
 			appName: server.appName,
 			tool: call.tool,
 			said: typeof message === 'string' ? message : undefined,
 			code: typeof code === 'number' ? code : undefined,
 			argumentNames,
-			midway: broke,
+			midway: unsure,
 		});
-		if (broke && failed.kind === 'refused') {
-			throw failure(server.appName, call.tool, 'may_have_run', { code });
+		if (unsure && failed.kind === 'refused') {
+			throw failure(server.appName, call.tool, 'may_have_run', {
+				code: typeof code === 'number' ? code : undefined,
+			});
 		}
 		throw failed;
 	}
