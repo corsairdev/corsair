@@ -124,6 +124,7 @@ export async function change(
 ): Promise<{ success: true }> {
 	await call(ctx, operation, input, endpoint, {
 		...options,
+		// Any answer will do, because nothing reads it.
 		reply: z.unknown(),
 	});
 	return { success: true };

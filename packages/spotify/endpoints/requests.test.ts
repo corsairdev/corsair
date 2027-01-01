@@ -11,6 +11,10 @@ import { spotify } from '../index';
 // `unknown` because each action sends another body. The tests compare it whole.
 type Sent = { method: string; path: string; body?: unknown; type?: string };
 
+// `unknown` because the actions return 69 different types, and a test that runs
+// them from a table uses none.
+type Run = () => Promise<unknown>;
+
 const testDb = createTestDatabase();
 const { api } = createCorsair({
 	plugins: [spotify({ authType: 'oauth_2', key: 'token' })],
@@ -22,7 +26,7 @@ const realFetch = global.fetch;
 let sent: Sent[] = [];
 let reply: () => Response;
 
-const json = (body: unknown, status = 200, headers = {}) =>
+const json = (body: Sent['body'], status = 200, headers = {}) =>
 	new Response(JSON.stringify(body), {
 		status,
 		headers: { 'Content-Type': 'application/json', ...headers },
@@ -55,7 +59,7 @@ const ID = '4iV5W9uYEdYUVa79Axb7Rh';
 const TRACK = `spotify:track:${ID}`;
 const LINK = `https://open.spotify.com/intl-de/track/${ID}?si=abc`;
 
-const reads: [string, () => Promise<unknown>, string][] = [
+const reads: [string, Run, string][] = [
 	[
 		'albums.get',
 		() => api.albums.get({ id: ID, market: 'US' }),
@@ -238,7 +242,7 @@ const business: typeof reads = [
 	],
 ];
 
-const changes: [string, () => Promise<unknown>, string, string, unknown?][] = [
+const changes: [string, Run, string, string, Sent['body']?][] = [
 	[
 		'library.save',
 		() => api.library.save({ uris: [TRACK, LINK] }),
@@ -381,7 +385,7 @@ const changes: [string, () => Promise<unknown>, string, string, unknown?][] = [
 ];
 
 // Only the request matters here. The reply is empty, which most actions refuse.
-const sends = (run: () => Promise<unknown>) => run().catch(() => undefined);
+const sends = (run: Run) => run().catch(() => undefined);
 
 describe('what each action sends', () => {
 	it.each([...reads, ...business])('%s', async (_name, run, path) => {
@@ -430,8 +434,7 @@ describe('what each action sends', () => {
 	});
 });
 
-// `unknown` because the actions return 69 different types, and none is used.
-const refused = (run: () => Promise<unknown>) =>
+const refused = (run: Run) =>
 	run().then(
 		() => undefined,
 		(error) => error,
