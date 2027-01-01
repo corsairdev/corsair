@@ -1,0 +1,351 @@
+---
+title: "Spotify API: Audiobooks"
+sidebarTitle: "Audiobooks"
+description: "Spotify API reference for Audiobooks: 4 `spotify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spotify API reference](/plugins/spotify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`audiobooks.get`
+
+Get an audiobook
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.audiobooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the audiobook. Its URI or link works too |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `authors` | `object[]` | No | — |
+| `narrators` | `object[]` | No | — |
+| `description` | `string` | No | — |
+| `publisher` | `string` | No | — |
+| `edition` | `string` | No | — |
+| `total_chapters` | `number \| null` | No | — |
+| `languages` | `string[]` | No | — |
+| `explicit` | `boolean` | No | — |
+| `external_urls` | `object` | No | — |
+| `href` | `string` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `uri` | `string` | No | — |
+| `chapters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="narrators full type">
+
+```text
+{
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="external_urls full type">
+
+```text
+{
+  spotify?: string
+}
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url: string,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chapters full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: (
+    {
+      id: string,
+      name: string,
+      chapter_number?: number,
+      description?: string,
+      duration_ms?: number,
+      release_date?: string,
+      is_playable?: boolean,
+      resume_point?: {
+        fully_played?: boolean,
+        resume_position_ms?: number
+      },
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChapters
+
+`audiobooks.getChapters`
+
+Get the chapters of an audiobook
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.audiobooks.getChapters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the audiobook. Its URI or link works too |
+| `limit` | `number` | No | How many to return, 1 to 50 (20) |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string \| null` | No | — |
+| `offset` | `number` | No | — |
+| `previous` | `string \| null` | No | — |
+| `total` | `number` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    chapter_number?: number,
+    description?: string,
+    duration_ms?: number,
+    release_date?: string,
+    is_playable?: boolean,
+    resume_point?: {
+      fully_played?: boolean,
+      resume_position_ms?: number
+    },
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    uri?: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`audiobooks.getMany`
+
+Get up to 50 audiobooks at once
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.audiobooks.getMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Spotify IDs, URIs or links of the audiobooks. At most 50 |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audiobooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="audiobooks full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    authors?: {
+      name?: string
+    }[],
+    narrators?: {
+      name?: string
+    }[],
+    description?: string,
+    publisher?: string,
+    edition?: string,
+    total_chapters?: number | null,
+    languages?: string[],
+    explicit?: boolean,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    uri?: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`audiobooks.search`
+
+Search for audiobooks
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.audiobooks.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words to look for. Filters work too, like "artist:Nirvana year:1991" |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `limit` | `number` | No | How many to return, 1 to 10 (5). Apps with Business access: up to 50 |
+| `offset` | `number` | No | How many to skip, to read the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audiobooks` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="audiobooks full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: (
+    {
+      id: string,
+      name: string,
+      authors?: {
+        name?: string
+      }[],
+      narrators?: {
+        name?: string
+      }[],
+      description?: string,
+      publisher?: string,
+      edition?: string,
+      total_chapters?: number | null,
+      languages?: string[],
+      explicit?: boolean,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

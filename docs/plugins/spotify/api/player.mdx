@@ -1,0 +1,1029 @@
+---
+title: "Spotify API: Player"
+sidebarTitle: "Player"
+description: "Spotify API reference for Player: 16 `spotify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spotify API reference](/plugins/spotify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToQueue
+
+`player.addToQueue`
+
+Add a track or episode to the queue
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.addToQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string` | Yes | URI or link of a track or episode |
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## getCurrentlyPlaying
+
+`player.getCurrentlyPlaying`
+
+Get what is playing now, or null
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.player.getCurrentlyPlaying({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `additional_types` | `string` | No | "track,episode" to get podcast episodes as episodes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `number` | No | — |
+| `context` | `object \| null` | No | — |
+| `progress_ms` | `number \| null` | No | — |
+| `is_playing` | `boolean` | No | — |
+| `item` | `object \| null` | No | — |
+| `currently_playing_type` | `string` | No | — |
+| `actions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string,
+  type?: string,
+  uri?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  id: string | null,
+  name: string,
+  artists?: {
+    id: string | null,
+    name: string
+  }[],
+  album?: {
+    id?: string,
+    name?: string,
+    album_type?: string,
+    total_tracks?: number,
+    available_markets?: string[],
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    release_date?: string,
+    release_date_precision?: string,
+    artists?: {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      }
+    }[],
+    uri?: string
+  },
+  duration_ms?: number,
+  explicit?: boolean,
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string | null,
+  is_local?: boolean,
+  is_playable?: boolean,
+  popularity?: number,
+  preview_url?: string | null,
+  track_number?: number,
+  type?: string,
+  uri?: string,
+  show?: {
+    id?: string,
+    name?: string,
+    description?: string,
+    publisher?: string,
+    total_episodes?: number | null,
+    languages?: string[],
+    explicit?: boolean,
+    media_type?: string,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    uri?: string
+  },
+  description?: string,
+  release_date?: string,
+  resume_point?: {
+    fully_played?: boolean,
+    resume_position_ms?: number
+  },
+  images?: {
+    url: string,
+    height?: number | null,
+    width?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  disallows?: {
+    resuming?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDevices
+
+`player.getDevices`
+
+Get the devices you can play on
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.player.getDevices({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string,
+  type?: string,
+  is_active?: boolean,
+  is_private_session?: boolean,
+  is_restricted?: boolean,
+  volume_percent?: number | null,
+  supports_volume?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueue
+
+`player.getQueue`
+
+Get what plays next
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.player.getQueue({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currently_playing` | `object \| null` | No | — |
+| `queue` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="currently_playing full type">
+
+```text
+{
+  id: string | null,
+  name: string,
+  artists?: {
+    id: string | null,
+    name: string
+  }[],
+  album?: {
+    id?: string,
+    name?: string,
+    album_type?: string,
+    total_tracks?: number,
+    available_markets?: string[],
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    release_date?: string,
+    release_date_precision?: string,
+    artists?: {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      }
+    }[],
+    uri?: string
+  },
+  duration_ms?: number,
+  explicit?: boolean,
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string | null,
+  is_local?: boolean,
+  is_playable?: boolean,
+  popularity?: number,
+  preview_url?: string | null,
+  track_number?: number,
+  type?: string,
+  uri?: string,
+  show?: {
+    id?: string,
+    name?: string,
+    description?: string,
+    publisher?: string,
+    total_episodes?: number | null,
+    languages?: string[],
+    explicit?: boolean,
+    media_type?: string,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    uri?: string
+  },
+  description?: string,
+  release_date?: string,
+  resume_point?: {
+    fully_played?: boolean,
+    resume_position_ms?: number
+  },
+  images?: {
+    url: string,
+    height?: number | null,
+    width?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queue full type">
+
+```text
+{
+  id: string | null,
+  name: string,
+  artists?: {
+    id: string | null,
+    name: string
+  }[],
+  album?: {
+    id?: string,
+    name?: string,
+    album_type?: string,
+    total_tracks?: number,
+    available_markets?: string[],
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    release_date?: string,
+    release_date_precision?: string,
+    artists?: {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      }
+    }[],
+    uri?: string
+  },
+  duration_ms?: number,
+  explicit?: boolean,
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string | null,
+  is_local?: boolean,
+  is_playable?: boolean,
+  popularity?: number,
+  preview_url?: string | null,
+  track_number?: number,
+  type?: string,
+  uri?: string,
+  show?: {
+    id?: string,
+    name?: string,
+    description?: string,
+    publisher?: string,
+    total_episodes?: number | null,
+    languages?: string[],
+    explicit?: boolean,
+    media_type?: string,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    uri?: string
+  },
+  description?: string,
+  release_date?: string,
+  resume_point?: {
+    fully_played?: boolean,
+    resume_position_ms?: number
+  },
+  images?: {
+    url: string,
+    height?: number | null,
+    width?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecentlyPlayed
+
+`player.getRecentlyPlayed`
+
+Get recently played tracks
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.player.getRecentlyPlayed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to return, 1 to 50 (20) |
+| `after` | `number` | No | Unix time in milliseconds. Not together with `before` |
+| `before` | `number` | No | Unix time in milliseconds. Not together with `after` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `cursors` | `object \| null` | No | — |
+| `limit` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  track: {
+    id: string | null,
+    name: string,
+    artists?: {
+      id: string | null,
+      name: string
+    }[],
+    album?: {
+      id?: string,
+      name?: string,
+      album_type?: string,
+      total_tracks?: number,
+      available_markets?: string[],
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      release_date?: string,
+      release_date_precision?: string,
+      artists?: {
+        id: string,
+        name: string,
+        external_urls?: {
+          spotify?: string
+        }
+      }[],
+      uri?: string
+    },
+    duration_ms?: number,
+    explicit?: boolean,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string | null,
+    is_local?: boolean,
+    is_playable?: boolean,
+    popularity?: number,
+    preview_url?: string | null,
+    track_number?: number,
+    type?: string,
+    uri?: string
+  },
+  played_at?: string,
+  context?: {
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    type?: string,
+    uri?: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="cursors full type">
+
+```text
+{
+  after?: string,
+  before?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getState
+
+`player.getState`
+
+Get the device, volume, shuffle, repeat and what is playing, or null
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.player.getState({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `additional_types` | `string` | No | "track,episode" to get podcast episodes as episodes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `number` | No | — |
+| `context` | `object \| null` | No | — |
+| `progress_ms` | `number \| null` | No | — |
+| `is_playing` | `boolean` | No | — |
+| `item` | `object \| null` | No | — |
+| `currently_playing_type` | `string` | No | — |
+| `actions` | `object` | No | — |
+| `device` | `object` | No | — |
+| `repeat_state` | `string` | No | — |
+| `shuffle_state` | `boolean` | No | — |
+| `smart_shuffle` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string,
+  type?: string,
+  uri?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  id: string | null,
+  name: string,
+  artists?: {
+    id: string | null,
+    name: string
+  }[],
+  album?: {
+    id?: string,
+    name?: string,
+    album_type?: string,
+    total_tracks?: number,
+    available_markets?: string[],
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    release_date?: string,
+    release_date_precision?: string,
+    artists?: {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      }
+    }[],
+    uri?: string
+  },
+  duration_ms?: number,
+  explicit?: boolean,
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string | null,
+  is_local?: boolean,
+  is_playable?: boolean,
+  popularity?: number,
+  preview_url?: string | null,
+  track_number?: number,
+  type?: string,
+  uri?: string,
+  show?: {
+    id?: string,
+    name?: string,
+    description?: string,
+    publisher?: string,
+    total_episodes?: number | null,
+    languages?: string[],
+    explicit?: boolean,
+    media_type?: string,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    uri?: string
+  },
+  description?: string,
+  release_date?: string,
+  resume_point?: {
+    fully_played?: boolean,
+    resume_position_ms?: number
+  },
+  images?: {
+    url: string,
+    height?: number | null,
+    width?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  disallows?: {
+    resuming?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null,
+  name?: string,
+  type?: string,
+  is_active?: boolean,
+  is_private_session?: boolean,
+  is_restricted?: boolean,
+  volume_percent?: number | null,
+  supports_volume?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`player.pause`
+
+Pause playback
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.pause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## resume
+
+`player.resume`
+
+Resume playback
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.resume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## seek
+
+`player.seek`
+
+Go to a position in what is playing
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.seek({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position_ms` | `number` | Yes | Where to go, in milliseconds |
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## setRepeat
+
+`player.setRepeat`
+
+Repeat the song, the album or playlist, or nothing
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.setRepeat({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `track \| context \| off` | Yes | track: this song. context: the whole album or playlist |
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## setShuffle
+
+`player.setShuffle`
+
+Turn shuffle on or off
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.setShuffle({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `boolean` | Yes | — |
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## setVolume
+
+`player.setVolume`
+
+Set the volume, 0 to 100
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.setVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_percent` | `number` | Yes | — |
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## skipToNext
+
+`player.skipToNext`
+
+Skip to the next track
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.skipToNext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## skipToPrevious
+
+`player.skipToPrevious`
+
+Go back to the previous track
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.skipToPrevious({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## startPlayback
+
+`player.startPlayback`
+
+Play an album, artist, playlist or list of tracks
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.startPlayback({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | No | Device to use, from player.getDevices. The active one when left out |
+| `context_uri` | `string` | No | URI or link of an album, artist or playlist to play |
+| `uris` | `string[]` | No | URIs or links of tracks to play, in place of context_uri |
+| `offset` | `object` | No | Where in the album or playlist to start, the first is 0 |
+| `position_ms` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="offset full type">
+
+```text
+{
+  position?: number,
+  uri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## transfer
+
+`player.transfer`
+
+Move playback to another device
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.player.transfer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | The device to move to, from getDevices |
+| `play` | `boolean` | No | true starts playing there. Otherwise it stays as it is |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

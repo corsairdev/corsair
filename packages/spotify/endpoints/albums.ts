@@ -1,111 +1,56 @@
-import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSpotifyRequest } from '../client';
+import { idOf, idsOf } from '../client';
 import type { SpotifyEndpoints } from '../index';
-import type { SpotifyEndpointOutputs } from './types';
+import { call, keep } from './call';
+import type {
+	AlbumsGetManyResponse,
+	AlbumsGetNewReleasesResponse,
+	AlbumsGetResponse,
+	AlbumsGetTracksResponse,
+	AlbumsSearchResponse,
+} from './types';
 
-export const get: SpotifyEndpoints['albumsGet'] = async (ctx, input) => {
-	const query: Record<string, string | undefined> = {};
-	if (input.market) {
-		query.market = input.market;
-	}
+export const get: SpotifyEndpoints['albumsGet'] = async (ctx, input) =>
+	keep(
+		ctx.db.albums,
+		await call<AlbumsGetResponse>(
+			ctx,
+			'albums.get',
+			input,
+			`albums/${idOf(input.id)}`,
+			{ query: { market: input.market } },
+		),
+	);
 
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['albumsGet']
-	>(`albums/${input.id}`, ctx, {
-		method: 'GET',
-		query,
+export const getMany: SpotifyEndpoints['albumsGetMany'] = (ctx, input) =>
+	call<AlbumsGetManyResponse>(ctx, 'albums.getMany', input, 'albums', {
+		query: { ids: idsOf(input.ids), market: input.market },
 	});
 
-	if (result && ctx.db.albums) {
-		try {
-			await ctx.db.albums.upsertByEntityId(result.id, {
-				...result,
-			});
-		} catch (error) {
-			console.warn('Failed to save album to database:', error);
-		}
-	}
-
-	await logEventFromContext(
-		ctx,
-		'spotify.albums.get',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const getNewReleases: SpotifyEndpoints['albumsGetNewReleases'] = async (
+export const getNewReleases: SpotifyEndpoints['albumsGetNewReleases'] = (
 	ctx,
 	input,
-) => {
-	const query: Record<string, string | number | undefined> = { ...input };
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['albumsGetNewReleases']
-	>('browse/new-releases', ctx, {
-		method: 'GET',
-		query,
-	});
-
-	await logEventFromContext(
+) =>
+	call<AlbumsGetNewReleasesResponse>(
 		ctx,
-		'spotify.albums.getNewReleases',
-		{ ...input },
-		'completed',
+		'albums.getNewReleases',
+		input,
+		'browse/new-releases',
+		{ query: { ...input }, business: true },
 	);
-	return result;
-};
 
-export const getTracks: SpotifyEndpoints['albumsGetTracks'] = async (
+export const getTracks: SpotifyEndpoints['albumsGetTracks'] = (
 	ctx,
-	input,
-) => {
-	const query: Record<string, string | number | undefined> = { ...input };
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['albumsGetTracks']
-	>(`albums/${input.id}/tracks`, ctx, {
-		method: 'GET',
-		query,
-	});
-
-	await logEventFromContext(
+	{ id, ...query },
+) =>
+	call<AlbumsGetTracksResponse>(
 		ctx,
-		'spotify.albums.getTracks',
-		{ ...input },
-		'completed',
+		'albums.getTracks',
+		{ id, ...query },
+		`albums/${idOf(id)}/tracks`,
+		{ query },
 	);
-	return result;
-};
 
-export const search: SpotifyEndpoints['albumsSearch'] = async (ctx, input) => {
-	const query: Record<string, string | number | undefined> = {
-		q: input.q,
-		type: input.type || 'album',
-	};
-	if (input.market) {
-		query.market = input.market;
-	}
-	if (input.limit) {
-		query.limit = input.limit;
-	}
-	if (input.offset) {
-		query.offset = input.offset;
-	}
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['albumsSearch']
-	>('search', ctx, {
-		method: 'GET',
-		query,
+export const search: SpotifyEndpoints['albumsSearch'] = (ctx, input) =>
+	call<AlbumsSearchResponse>(ctx, 'albums.search', input, 'search', {
+		query: { ...input, type: input.type || 'album' },
 	});
-
-	await logEventFromContext(
-		ctx,
-		'spotify.albums.search',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};

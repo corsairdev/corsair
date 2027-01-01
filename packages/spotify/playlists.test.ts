@@ -29,10 +29,11 @@ describe('getUserPlaylists', () => {
 	])('routes %j to %s', async (input, endpoint) => {
 		await corsair.spotify.api.playlists.getUserPlaylists(input);
 
-		expect(request).toHaveBeenCalledWith(endpoint, expect.anything(), {
-			method: 'GET',
-			query: {},
-		});
+		expect(request).toHaveBeenCalledWith(
+			endpoint,
+			expect.anything(),
+			expect.objectContaining({ method: 'GET', query: {} }),
+		);
 	});
 
 	it('forwards pagination without leaking user_id into the query', async () => {
@@ -45,7 +46,7 @@ describe('getUserPlaylists', () => {
 		expect(request).toHaveBeenCalledWith(
 			'users/spotify/playlists',
 			expect.anything(),
-			{ method: 'GET', query: { limit: 5, offset: 10 } },
+			{ method: 'GET', query: { limit: 5, offset: 10 }, business: true },
 		);
 	});
 

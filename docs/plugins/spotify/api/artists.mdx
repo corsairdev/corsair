@@ -1,0 +1,428 @@
+---
+title: "Spotify API: Artists"
+sidebarTitle: "Artists"
+description: "Spotify API reference for Artists: 6 `spotify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spotify API reference](/plugins/spotify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`artists.get`
+
+Get an artist
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.artists.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the artist. Its URI or link works too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `external_urls` | `object` | No | — |
+| `followers` | `object` | No | — |
+| `genres` | `string[]` | No | — |
+| `href` | `string` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `popularity` | `number` | No | — |
+| `uri` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="external_urls full type">
+
+```text
+{
+  spotify?: string
+}
+```
+</Accordion>
+
+<Accordion title="followers full type">
+
+```text
+{
+  total?: number
+}
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url: string,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAlbums
+
+`artists.getAlbums`
+
+Get the albums of an artist
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.artists.getAlbums({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the artist. Its URI or link works too |
+| `include_groups` | `string` | No | Any of album, single, appears_on, compilation, with commas |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `limit` | `number` | No | How many to return, 1 to 10 (5) |
+| `offset` | `number` | No | How many to skip, to read the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string \| null` | No | — |
+| `offset` | `number` | No | — |
+| `previous` | `string \| null` | No | — |
+| `total` | `number` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  album_type: string,
+  total_tracks?: number,
+  available_markets?: string[],
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string,
+  images?: {
+    url: string,
+    height?: number | null,
+    width?: number | null
+  }[] | null,
+  release_date?: string,
+  release_date_precision?: string,
+  artists?: {
+    id: string,
+    name: string,
+    external_urls?: {
+      spotify?: string
+    }
+  }[],
+  uri?: string,
+  album_group?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`artists.getMany`
+
+Get up to 50 artists at once
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.artists.getMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Spotify IDs, URIs or links of the artists. At most 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="artists full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    external_urls?: {
+      spotify?: string
+    },
+    followers?: {
+      total?: number
+    },
+    genres?: string[],
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    popularity?: number,
+    uri?: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRelatedArtists
+
+`artists.getRelatedArtists`
+
+Get artists like this one. Only for a Spotify app with Business access.
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.artists.getRelatedArtists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the artist. Its URI or link works too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="artists full type">
+
+```text
+{
+  id: string,
+  name: string,
+  external_urls?: {
+    spotify?: string
+  },
+  followers?: {
+    total?: number
+  },
+  genres?: string[],
+  href?: string,
+  images?: {
+    url: string,
+    height?: number | null,
+    width?: number | null
+  }[] | null,
+  popularity?: number,
+  uri?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopTracks
+
+`artists.getTopTracks`
+
+Get an artist's most popular tracks. Only for a Spotify app with Business access.
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.artists.getTopTracks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the artist. Its URI or link works too |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tracks full type">
+
+```text
+{
+  id: string | null,
+  name: string,
+  artists?: {
+    id: string | null,
+    name: string
+  }[],
+  album?: {
+    id?: string,
+    name?: string,
+    album_type?: string,
+    total_tracks?: number,
+    available_markets?: string[],
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    release_date?: string,
+    release_date_precision?: string,
+    artists?: {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      }
+    }[],
+    uri?: string
+  },
+  duration_ms?: number,
+  explicit?: boolean,
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string | null,
+  is_local?: boolean,
+  is_playable?: boolean,
+  popularity?: number,
+  preview_url?: string | null,
+  track_number?: number,
+  type?: string,
+  uri?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`artists.search`
+
+Search for artists
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.artists.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words to look for. Filters work too, like "artist:Nirvana year:1991" |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `limit` | `number` | No | How many to return, 1 to 10 (5). Apps with Business access: up to 50 |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `type` | `artist` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artists` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="artists full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: (
+    {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      },
+      followers?: {
+        total?: number
+      },
+      genres?: string[],
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      popularity?: number,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

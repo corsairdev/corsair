@@ -1,26 +1,40 @@
 import { z } from 'zod';
 
-const AlbumSchema = z.object({
+// ── Parts ───────────────────────────────────────────────────────────────────
+
+const Links = z.object({ spotify: z.string().optional() }).optional();
+
+const Images = z
+	.array(
+		z.object({
+			url: z.string(),
+			height: z.number().nullable().optional(),
+			width: z.number().nullable().optional(),
+		}),
+	)
+	.nullable()
+	.optional();
+
+const paging = <T extends z.ZodType>(item: T) =>
+	z.object({
+		href: z.string().optional(),
+		limit: z.number().optional(),
+		next: z.string().nullable().optional(),
+		offset: z.number().optional(),
+		previous: z.string().nullable().optional(),
+		total: z.number().optional(),
+		items: z.array(item),
+	});
+
+export const AlbumSchema = z.object({
 	id: z.string(),
 	name: z.string(),
 	album_type: z.string(),
 	total_tracks: z.number().optional(),
 	available_markets: z.array(z.string()).optional(),
-	external_urls: z
-		.object({
-			spotify: z.string().optional(),
-		})
-		.optional(),
+	external_urls: Links,
 	href: z.string().optional(),
-	images: z
-		.array(
-			z.object({
-				url: z.string(),
-				height: z.number().nullable().optional(),
-				width: z.number().nullable().optional(),
-			}),
-		)
-		.optional(),
+	images: Images,
 	release_date: z.string().optional(),
 	release_date_precision: z.string().optional(),
 	artists: z
@@ -28,123 +42,173 @@ const AlbumSchema = z.object({
 			z.object({
 				id: z.string(),
 				name: z.string(),
-				external_urls: z
-					.object({
-						spotify: z.string().optional(),
-					})
-					.optional(),
+				external_urls: Links,
 			}),
 		)
 		.optional(),
+	uri: z.string().optional(),
 });
 
-const ArtistSchema = z.object({
+export const ArtistSchema = z.object({
 	id: z.string(),
 	name: z.string(),
-	external_urls: z
-		.object({
-			spotify: z.string().optional(),
-		})
-		.optional(),
-	followers: z
-		.object({
-			total: z.number().optional(),
-		})
-		.optional(),
+	external_urls: Links,
+	followers: z.object({ total: z.number().optional() }).optional(),
 	genres: z.array(z.string()).optional(),
 	href: z.string().optional(),
-	images: z
-		.array(
-			z.object({
-				url: z.string(),
-				height: z.number().nullable().optional(),
-				width: z.number().nullable().optional(),
-			}),
-		)
-		.optional(),
+	images: Images,
 	popularity: z.number().optional(),
+	uri: z.string().optional(),
 });
 
-const TrackSchema = z.object({
-	id: z.string(),
+export const TrackSchema = z.object({
+	// A local file in a playlist has no ID.
+	id: z.string().nullable(),
 	name: z.string(),
 	artists: z
-		.array(
-			z.object({
-				id: z.string(),
-				name: z.string(),
-			}),
-		)
+		.array(z.object({ id: z.string().nullable(), name: z.string() }))
 		.optional(),
-	album: AlbumSchema.optional(),
+	album: AlbumSchema.partial().optional(),
 	duration_ms: z.number().optional(),
 	explicit: z.boolean().optional(),
-	external_urls: z
-		.object({
-			spotify: z.string().optional(),
-		})
-		.optional(),
-	href: z.string().optional(),
+	external_urls: Links,
+	href: z.string().nullable().optional(),
 	is_local: z.boolean().optional(),
+	is_playable: z.boolean().optional(),
 	popularity: z.number().optional(),
 	preview_url: z.string().nullable().optional(),
 	track_number: z.number().optional(),
+	type: z.string().optional(),
+	uri: z.string().optional(),
 });
 
-const PlaylistSchema = z.object({
+const ResumePoint = z
+	.object({
+		fully_played: z.boolean().optional(),
+		resume_position_ms: z.number().optional(),
+	})
+	.optional();
+
+const ShowSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	description: z.string().optional(),
+	publisher: z.string().optional(),
+	total_episodes: z.number().nullable().optional(),
+	languages: z.array(z.string()).optional(),
+	explicit: z.boolean().optional(),
+	media_type: z.string().optional(),
+	external_urls: Links,
+	href: z.string().optional(),
+	images: Images,
+	uri: z.string().optional(),
+});
+
+const EpisodeSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	description: z.string().optional(),
+	duration_ms: z.number().optional(),
+	release_date: z.string().optional(),
+	explicit: z.boolean().optional(),
+	is_playable: z.boolean().optional(),
+	languages: z.array(z.string()).optional(),
+	resume_point: ResumePoint,
+	external_urls: Links,
+	href: z.string().optional(),
+	images: Images,
+	type: z.string().optional(),
+	uri: z.string().optional(),
+});
+
+const AudiobookSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	authors: z.array(z.object({ name: z.string().optional() })).optional(),
+	narrators: z.array(z.object({ name: z.string().optional() })).optional(),
+	description: z.string().optional(),
+	publisher: z.string().optional(),
+	edition: z.string().optional(),
+	total_chapters: z.number().nullable().optional(),
+	languages: z.array(z.string()).optional(),
+	explicit: z.boolean().optional(),
+	external_urls: Links,
+	href: z.string().optional(),
+	images: Images,
+	uri: z.string().optional(),
+});
+
+const ChapterSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	chapter_number: z.number().optional(),
+	description: z.string().optional(),
+	duration_ms: z.number().optional(),
+	release_date: z.string().optional(),
+	is_playable: z.boolean().optional(),
+	resume_point: ResumePoint,
+	external_urls: Links,
+	href: z.string().optional(),
+	images: Images,
+	uri: z.string().optional(),
+});
+
+/** What a player or a playlist holds: a track or a podcast episode. */
+const PlayableSchema = TrackSchema.extend({
+	show: ShowSchema.partial().optional(),
+	description: z.string().optional(),
+	release_date: z.string().optional(),
+	resume_point: ResumePoint,
+	images: Images,
+});
+
+const PlaylistTrackSchema = z.object({
+	added_at: z.string().nullable().optional(),
+	added_by: z.object({ id: z.string().optional() }).nullable().optional(),
+	is_local: z.boolean().optional(),
+	item: PlayableSchema.nullable().describe(
+		'The track or episode. Null when Spotify no longer has it',
+	),
+	track: PlayableSchema.nullable()
+		.optional()
+		.describe('The old name of `item`. Use `item`'),
+});
+
+export const PlaylistSchema = z.object({
 	id: z.string(),
 	name: z.string(),
 	description: z.string().nullable().optional(),
-	public: z.boolean().optional(),
+	public: z.boolean().nullable().optional(),
 	collaborative: z.boolean().optional(),
 	owner: z
 		.object({
 			id: z.string(),
-			display_name: z.string().optional(),
-			external_urls: z
-				.object({
-					spotify: z.string().optional(),
-				})
-				.optional(),
+			display_name: z.string().nullable().optional(),
+			external_urls: Links,
 		})
 		.optional(),
-	followers: z
+	followers: z.object({ total: z.number().optional() }).optional(),
+	images: Images,
+	snapshot_id: z.string().optional(),
+	items: z
 		.object({
+			href: z.string().optional(),
 			total: z.number().optional(),
+			next: z.string().nullable().optional(),
+			items: z.array(PlaylistTrackSchema).optional(),
 		})
-		.optional(),
-	images: z
-		.array(
-			z.object({
-				url: z.string(),
-				height: z.number().nullable().optional(),
-				width: z.number().nullable().optional(),
-			}),
-		)
-		.optional(),
+		.optional()
+		.describe('How many items it has. playlists.get also gives the first 100'),
 	tracks: z
 		.object({
 			href: z.string().optional(),
 			total: z.number().optional(),
 		})
-		.optional(),
-	external_urls: z
-		.object({
-			spotify: z.string().optional(),
-		})
-		.optional(),
+		.optional()
+		.describe('The old name of `items`. Use `items`'),
+	external_urls: Links,
 	href: z.string().optional(),
-});
-
-const PlaylistTrackSchema = z.object({
-	added_at: z.string().optional(),
-	added_by: z
-		.object({
-			id: z.string().optional(),
-		})
-		.optional(),
-	is_local: z.boolean().optional(),
-	track: TrackSchema.optional(),
+	uri: z.string().optional(),
 });
 
 const AudioFeaturesSchema = z.object({
@@ -164,254 +228,392 @@ const AudioFeaturesSchema = z.object({
 	time_signature: z.number().optional(),
 });
 
+const ContextSchema = z
+	.object({
+		external_urls: Links,
+		href: z.string().optional(),
+		type: z.string().optional(),
+		uri: z.string().optional(),
+	})
+	.nullable()
+	.optional();
+
 const CurrentlyPlayingSchema = z.object({
 	timestamp: z.number().optional(),
-	context: z
-		.object({
-			external_urls: z
-				.object({
-					spotify: z.string().optional(),
-				})
-				.optional(),
-			href: z.string().optional(),
-			type: z.string().optional(),
-			uri: z.string().optional(),
-		})
-		.optional(),
-	progress_ms: z.number().optional(),
+	context: ContextSchema,
+	progress_ms: z.number().nullable().optional(),
 	is_playing: z.boolean().optional(),
-	item: TrackSchema.optional(),
+	item: PlayableSchema.nullable().optional(),
 	currently_playing_type: z.string().optional(),
 	actions: z
 		.object({
-			disallows: z
-				.object({
-					resuming: z.boolean().optional(),
-				})
-				.optional(),
+			disallows: z.object({ resuming: z.boolean().optional() }).optional(),
 		})
 		.optional(),
 });
 
-const AlbumsGetInputSchema = z.object({
+const DeviceSchema = z.object({
+	id: z.string().nullable().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	is_active: z.boolean().optional(),
+	is_private_session: z.boolean().optional(),
+	is_restricted: z.boolean().optional(),
+	volume_percent: z.number().nullable().optional(),
+	supports_volume: z.boolean().optional(),
+});
+
+export const ProfileSchema = z.object({
 	id: z.string(),
-	market: z.string().optional(),
+	account_id: z.string().optional(),
+	display_name: z.string().nullable().optional(),
+	external_urls: Links,
+	href: z.string().optional(),
+	images: Images,
+	type: z.string().optional(),
+	uri: z.string().optional(),
 });
 
-const AlbumsGetNewReleasesInputSchema = z.object({
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-	country: z.string().optional(),
+const Done = z.object({ success: z.literal(true) });
+const Snapshot = z.object({
+	snapshot_id: z
+		.string()
+		.optional()
+		.describe('The version of the playlist after this change'),
 });
 
-const AlbumsGetTracksInputSchema = z.object({
-	id: z.string(),
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-	market: z.string().optional(),
-});
+// ── Inputs ──────────────────────────────────────────────────────────────────
 
-const AlbumsSearchInputSchema = z.object({
-	q: z.string(),
-	type: z.literal('album').optional(),
-	market: z.string().optional(),
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-});
+const id = (kind: string) =>
+	z.string().describe(`Spotify ID of the ${kind}. Its URI or link works too`);
+const ids = (kind: string, max: number) =>
+	z
+		.array(z.string())
+		.min(1)
+		.max(max)
+		.describe(`Spotify IDs, URIs or links of the ${kind}. At most ${max}`);
+const market = z
+	.string()
+	.optional()
+	.describe('Two-letter country code, like "US"');
+const offset = z
+	.number()
+	.optional()
+	.describe('How many to skip, to read the next page');
+const limit = (max: number, usual = 20) =>
+	z.number().optional().describe(`How many to return, 1 to ${max} (${usual})`);
+const device_id = z
+	.string()
+	.optional()
+	.describe(
+		'Device to use, from player.getDevices. The active one when left out',
+	);
+const additional_types = z
+	.string()
+	.optional()
+	.describe('"track,episode" to get podcast episodes as episodes');
+const uris = (max: number, what: string) =>
+	z
+		.array(z.string())
+		.min(1)
+		.max(max)
+		.describe(`${what}, as Spotify URIs or links. At most ${max}`);
 
-const ArtistsGetInputSchema = z.object({
-	id: z.string(),
-});
+const page = { limit: limit(50), offset };
+const byId = (kind: string) => z.object({ id: id(kind), market });
+const byIds = (kind: string, max: number) =>
+	z.object({ ids: ids(kind, max), market });
 
-const ArtistsGetAlbumsInputSchema = z.object({
-	id: z.string(),
-	include_groups: z.string().optional(),
-	market: z.string().optional(),
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-});
+const search = {
+	q: z
+		.string()
+		.describe(
+			'Words to look for. Filters work too, like "artist:Nirvana year:1991"',
+		),
+	market,
+	limit: z
+		.number()
+		.optional()
+		.describe(
+			'How many to return, 1 to 10 (5). Apps with Business access: up to 50',
+		),
+	offset,
+};
 
-const ArtistsGetRelatedArtistsInputSchema = z.object({
-	id: z.string(),
-});
+const TIME_RANGE = z
+	.enum(['short_term', 'medium_term', 'long_term'])
+	.optional()
+	.describe(
+		'short_term: about 4 weeks. medium_term: about 6 months (used when left out). long_term: about a year',
+	);
 
-const ArtistsGetTopTracksInputSchema = z.object({
-	id: z.string(),
-	market: z.string().optional(),
-});
-
-const ArtistsSearchInputSchema = z.object({
-	q: z.string(),
-	type: z.literal('artist').optional(),
-	market: z.string().optional(),
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-});
-
-const LibraryGetLikedTracksInputSchema = z.object({
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-	market: z.string().optional(),
-});
-
-const MyDataGetFollowedArtistsInputSchema = z.object({
-	type: z.literal('artist').optional(),
-	limit: z.number().optional(),
-	after: z.string().optional(),
-});
-
-const PlayerAddToQueueInputSchema = z.object({
-	uri: z.string(),
-	device_id: z.string().optional(),
-});
-
-const PlayerGetCurrentlyPlayingInputSchema = z.object({
-	market: z.string().optional(),
-	additional_types: z.string().optional(),
-});
-
-const PlayerSkipToNextInputSchema = z.object({
-	device_id: z.string().optional(),
-});
-
-const PlayerPauseInputSchema = z.object({
-	device_id: z.string().optional(),
-});
-
-const PlayerSkipToPreviousInputSchema = z.object({
-	device_id: z.string().optional(),
-});
-
-const PlayerGetRecentlyPlayedInputSchema = z.object({
-	limit: z.number().optional(),
-	after: z.number().optional(),
-	before: z.number().optional(),
-});
-
-const PlayerResumeInputSchema = z.object({
-	device_id: z.string().optional(),
-});
-
-const PlayerSetVolumeInputSchema = z.object({
-	volume_percent: z.number(),
-	device_id: z.string().optional(),
-});
-
-const PlayerStartPlaybackInputSchema = z.object({
-	device_id: z.string().optional(),
-	context_uri: z.string().optional(),
-	uris: z.array(z.string()).optional(),
-	offset: z
-		.object({
-			position: z.number().optional(),
-			uri: z.string().optional(),
-		})
-		.optional(),
-	position_ms: z.number().optional(),
-});
-
-const PlaylistsAddItemInputSchema = z.object({
-	playlist_id: z.string(),
-	uris: z.array(z.string()),
-	position: z.number().optional(),
-});
-
-const PlaylistsCreateInputSchema = z.object({
-	user_id: z.string(),
-	name: z.string(),
-	public: z.boolean().optional(),
-	collaborative: z.boolean().optional(),
-	description: z.string().optional(),
-});
-
-const PlaylistsGetInputSchema = z.object({
-	playlist_id: z.string(),
-	market: z.string().optional(),
-	fields: z.string().optional(),
-	additional_types: z.string().optional(),
-});
-
-const PlaylistsGetUserPlaylistsInputSchema = z.object({
-	user_id: z.string().optional(),
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-});
-
-const PlaylistsGetTracksInputSchema = z.object({
-	playlist_id: z.string(),
-	market: z.string().optional(),
-	fields: z.string().optional(),
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-	additional_types: z.string().optional(),
-});
-
-const PlaylistsRemoveItemInputSchema = z.object({
-	playlist_id: z.string(),
-	tracks: z.array(
-		z.object({
-			uri: z.string(),
-		}),
+const playlist_id = id('playlist');
+const onDevice = z.object({ device_id });
+const inLibrary = z.object({
+	uris: uris(
+		40,
+		'Tracks, albums, episodes, shows, audiobooks, artists, users or playlists',
 	),
-	snapshot_id: z.string().optional(),
-});
-
-const PlaylistsSearchInputSchema = z.object({
-	q: z.string(),
-	type: z.literal('playlist').optional(),
-	market: z.string().optional(),
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-});
-
-const TracksGetInputSchema = z.object({
-	id: z.string(),
-	market: z.string().optional(),
-});
-
-const TracksGetAudioFeaturesInputSchema = z.object({
-	id: z.string(),
-});
-
-const TracksSearchInputSchema = z.object({
-	q: z.string(),
-	type: z.literal('track').optional(),
-	market: z.string().optional(),
-	limit: z.number().optional(),
-	offset: z.number().optional(),
 });
 
 export const SpotifyEndpointInputSchemas = {
-	albumsGet: AlbumsGetInputSchema,
-	albumsGetNewReleases: AlbumsGetNewReleasesInputSchema,
-	albumsGetTracks: AlbumsGetTracksInputSchema,
-	albumsSearch: AlbumsSearchInputSchema,
-	artistsGet: ArtistsGetInputSchema,
-	artistsGetAlbums: ArtistsGetAlbumsInputSchema,
-	artistsGetRelatedArtists: ArtistsGetRelatedArtistsInputSchema,
-	artistsGetTopTracks: ArtistsGetTopTracksInputSchema,
-	artistsSearch: ArtistsSearchInputSchema,
-	libraryGetLikedTracks: LibraryGetLikedTracksInputSchema,
-	myDataGetFollowedArtists: MyDataGetFollowedArtistsInputSchema,
-	playerAddToQueue: PlayerAddToQueueInputSchema,
-	playerGetCurrentlyPlaying: PlayerGetCurrentlyPlayingInputSchema,
-	playerSkipToNext: PlayerSkipToNextInputSchema,
-	playerPause: PlayerPauseInputSchema,
-	playerSkipToPrevious: PlayerSkipToPreviousInputSchema,
-	playerGetRecentlyPlayed: PlayerGetRecentlyPlayedInputSchema,
-	playerResume: PlayerResumeInputSchema,
-	playerSetVolume: PlayerSetVolumeInputSchema,
-	playerStartPlayback: PlayerStartPlaybackInputSchema,
-	playlistsAddItem: PlaylistsAddItemInputSchema,
-	playlistsCreate: PlaylistsCreateInputSchema,
-	playlistsGet: PlaylistsGetInputSchema,
-	playlistsGetUserPlaylists: PlaylistsGetUserPlaylistsInputSchema,
-	playlistsGetTracks: PlaylistsGetTracksInputSchema,
-	playlistsRemoveItem: PlaylistsRemoveItemInputSchema,
-	playlistsSearch: PlaylistsSearchInputSchema,
-	tracksGet: TracksGetInputSchema,
-	tracksGetAudioFeatures: TracksGetAudioFeaturesInputSchema,
-	tracksSearch: TracksSearchInputSchema,
+	albumsGet: byId('album'),
+	albumsGetMany: byIds('albums', 20),
+	albumsGetNewReleases: z.object({ ...page, country: market }),
+	albumsGetTracks: z.object({ id: id('album'), ...page, market }),
+	albumsSearch: z.object({ ...search, type: z.literal('album').optional() }),
+
+	artistsGet: z.object({ id: id('artist') }),
+	artistsGetMany: z.object({ ids: ids('artists', 50) }),
+	artistsGetAlbums: z.object({
+		id: id('artist'),
+		include_groups: z
+			.string()
+			.optional()
+			.describe('Any of album, single, appears_on, compilation, with commas'),
+		market,
+		limit: limit(10, 5),
+		offset,
+	}),
+	artistsGetRelatedArtists: z.object({ id: id('artist') }),
+	artistsGetTopTracks: byId('artist'),
+	artistsSearch: z.object({ ...search, type: z.literal('artist').optional() }),
+
+	tracksGet: byId('track'),
+	tracksGetMany: byIds('tracks', 50),
+	tracksGetAudioFeatures: z.object({ id: id('track') }),
+	tracksSearch: z.object({ ...search, type: z.literal('track').optional() }),
+
+	showsGet: byId('podcast'),
+	showsGetMany: byIds('podcasts', 50),
+	showsGetEpisodes: z.object({ id: id('podcast'), ...page, market }),
+	showsSearch: z.object(search),
+
+	episodesGet: byId('episode'),
+	episodesGetMany: byIds('episodes', 50),
+	episodesSearch: z.object(search),
+
+	audiobooksGet: byId('audiobook'),
+	audiobooksGetMany: byIds('audiobooks', 50),
+	audiobooksGetChapters: z.object({ id: id('audiobook'), ...page, market }),
+	audiobooksSearch: z.object(search),
+
+	chaptersGet: byId('chapter'),
+	chaptersGetMany: byIds('chapters', 50),
+
+	searchAll: z.object({
+		...search,
+		types: z
+			.array(
+				z.enum([
+					'album',
+					'artist',
+					'playlist',
+					'track',
+					'show',
+					'episode',
+					'audiobook',
+				]),
+			)
+			.min(1)
+			.describe('Kinds to look in. Each gives its own list'),
+		best_match: z
+			.boolean()
+			.optional()
+			.describe('Also give the one best match over all kinds'),
+		include_external: z.literal('audio').optional(),
+	}),
+
+	libraryGetLikedTracks: z.object({ ...page, market }),
+	libraryGetSavedAlbums: z.object({ ...page, market }),
+	libraryGetSavedShows: z.object(page),
+	libraryGetSavedEpisodes: z.object({ ...page, market }),
+	libraryGetSavedAudiobooks: z.object(page),
+	libraryCheck: inLibrary,
+	librarySave: inLibrary,
+	libraryRemove: inLibrary,
+
+	myDataGetProfile: z.object({}),
+	myDataGetFollowedArtists: z.object({
+		type: z.literal('artist').optional(),
+		limit: limit(50),
+		after: z
+			.string()
+			.optional()
+			.describe('ID of the last artist of the page before'),
+	}),
+	myDataGetTopArtists: z.object({ time_range: TIME_RANGE, ...page }),
+	myDataGetTopTracks: z.object({ time_range: TIME_RANGE, ...page }),
+
+	playerAddToQueue: z.object({
+		uri: z.string().describe('URI or link of a track or episode'),
+		device_id,
+	}),
+	playerGetCurrentlyPlaying: z.object({ market, additional_types }),
+	playerGetDevices: z.object({}),
+	playerGetQueue: z.object({}),
+	playerGetRecentlyPlayed: z.object({
+		limit: limit(50),
+		after: z
+			.number()
+			.optional()
+			.describe('Unix time in milliseconds. Not together with `before`'),
+		before: z
+			.number()
+			.optional()
+			.describe('Unix time in milliseconds. Not together with `after`'),
+	}),
+	playerGetState: z.object({ market, additional_types }),
+	playerPause: onDevice,
+	playerResume: onDevice,
+	playerSeek: z.object({
+		position_ms: z.number().min(0).describe('Where to go, in milliseconds'),
+		device_id,
+	}),
+	playerSetRepeat: z.object({
+		state: z
+			.enum(['track', 'context', 'off'])
+			.describe('track: this song. context: the whole album or playlist'),
+		device_id,
+	}),
+	playerSetShuffle: z.object({ state: z.boolean(), device_id }),
+	playerSetVolume: z.object({
+		volume_percent: z.number().min(0).max(100),
+		device_id,
+	}),
+	playerSkipToNext: onDevice,
+	playerSkipToPrevious: onDevice,
+	playerStartPlayback: z.object({
+		device_id,
+		context_uri: z
+			.string()
+			.optional()
+			.describe('URI or link of an album, artist or playlist to play'),
+		uris: z
+			.array(z.string())
+			.optional()
+			.describe('URIs or links of tracks to play, in place of context_uri'),
+		offset: z
+			.object({
+				position: z.number().optional(),
+				uri: z.string().optional(),
+			})
+			.optional()
+			.describe('Where in the album or playlist to start, the first is 0'),
+		position_ms: z.number().optional(),
+	}),
+	playerTransfer: z.object({
+		device_id: z.string().describe('The device to move to, from getDevices'),
+		play: z
+			.boolean()
+			.optional()
+			.describe('true starts playing there. Otherwise it stays as it is'),
+	}),
+
+	playlistsAddItem: z.object({
+		playlist_id,
+		uris: uris(100, 'Tracks or episodes'),
+		position: z
+			.number()
+			.optional()
+			.describe('Where to put them, the top is 0. The end when left out'),
+	}),
+	playlistsCreate: z.object({
+		name: z.string(),
+		description: z.string().optional(),
+		public: z
+			.boolean()
+			.optional()
+			.describe('Whether it shows on the profile. Spotify takes true'),
+		collaborative: z
+			.boolean()
+			.optional()
+			.describe('Lets others change it. It is then not public'),
+		user_id: z
+			.string()
+			.optional()
+			.describe('Not used: a playlist is always made for the signed-in user'),
+	}),
+	playlistsGet: z.object({
+		playlist_id,
+		market,
+		fields: z
+			.string()
+			.optional()
+			.describe('Only these fields, like "name,owner(display_name)"'),
+		additional_types,
+	}),
+	playlistsGetCoverImage: z.object({ playlist_id }),
+	playlistsGetTracks: z.object({
+		playlist_id,
+		market,
+		fields: z
+			.string()
+			.optional()
+			.describe('Only these fields, like "total,items(item(name,uri))"'),
+		limit: limit(100, 100),
+		offset,
+		additional_types,
+	}),
+	playlistsGetUserPlaylists: z.object({
+		user_id: z
+			.string()
+			.optional()
+			.describe(
+				'Leave out for your own. Another person needs an app with Business access',
+			),
+		...page,
+	}),
+	playlistsRemoveItem: z.object({
+		playlist_id,
+		tracks: z
+			.array(z.object({ uri: z.string() }))
+			.min(1)
+			.max(100)
+			.describe('Every copy of these tracks or episodes goes. At most 100'),
+		snapshot_id: z.string().optional(),
+	}),
+	playlistsReorderItems: z.object({
+		playlist_id,
+		range_start: z
+			.number()
+			.describe('Position of the first item to move, the top is 0'),
+		insert_before: z.number().describe('Position to move it in front of'),
+		range_length: z
+			.number()
+			.optional()
+			.describe('How many items to move. One when left out'),
+		snapshot_id: z.string().optional(),
+	}),
+	playlistsReplaceItems: z.object({
+		playlist_id,
+		uris: z
+			.array(z.string())
+			.max(100)
+			.describe(
+				'What the playlist holds from now on, as URIs or links. An empty list empties it. At most 100',
+			),
+	}),
+	playlistsSearch: z.object({
+		...search,
+		type: z.literal('playlist').optional(),
+	}),
+	playlistsSetCoverImage: z.object({
+		playlist_id,
+		image_base64: z
+			.string()
+			.describe('A JPEG as base64 text, at most 256 KB of text'),
+	}),
+	playlistsUpdate: z.object({
+		playlist_id,
+		name: z.string().optional(),
+		description: z.string().optional(),
+		public: z.boolean().optional(),
+		collaborative: z
+			.boolean()
+			.optional()
+			.describe('Only a playlist that is not public can be collaborative'),
+	}),
 } as const;
 
 export type SpotifyEndpointInputs = {
@@ -420,425 +622,297 @@ export type SpotifyEndpointInputs = {
 	>;
 };
 
-export type AlbumsGetInput = z.infer<typeof AlbumsGetInputSchema>;
-export type AlbumsGetNewReleasesInput = z.infer<
-	typeof AlbumsGetNewReleasesInputSchema
->;
-export type AlbumsGetTracksInput = z.infer<typeof AlbumsGetTracksInputSchema>;
-export type AlbumsSearchInput = z.infer<typeof AlbumsSearchInputSchema>;
-export type ArtistsGetInput = z.infer<typeof ArtistsGetInputSchema>;
-export type ArtistsGetAlbumsInput = z.infer<typeof ArtistsGetAlbumsInputSchema>;
-export type ArtistsGetRelatedArtistsInput = z.infer<
-	typeof ArtistsGetRelatedArtistsInputSchema
->;
-export type ArtistsGetTopTracksInput = z.infer<
-	typeof ArtistsGetTopTracksInputSchema
->;
-export type ArtistsSearchInput = z.infer<typeof ArtistsSearchInputSchema>;
-export type LibraryGetLikedTracksInput = z.infer<
-	typeof LibraryGetLikedTracksInputSchema
->;
-export type MyDataGetFollowedArtistsInput = z.infer<
-	typeof MyDataGetFollowedArtistsInputSchema
->;
-export type PlayerAddToQueueInput = z.infer<typeof PlayerAddToQueueInputSchema>;
-export type PlayerGetCurrentlyPlayingInput = z.infer<
-	typeof PlayerGetCurrentlyPlayingInputSchema
->;
-export type PlayerSkipToNextInput = z.infer<typeof PlayerSkipToNextInputSchema>;
-export type PlayerPauseInput = z.infer<typeof PlayerPauseInputSchema>;
-export type PlayerSkipToPreviousInput = z.infer<
-	typeof PlayerSkipToPreviousInputSchema
->;
-export type PlayerGetRecentlyPlayedInput = z.infer<
-	typeof PlayerGetRecentlyPlayedInputSchema
->;
-export type PlayerResumeInput = z.infer<typeof PlayerResumeInputSchema>;
-export type PlayerSetVolumeInput = z.infer<typeof PlayerSetVolumeInputSchema>;
-export type PlayerStartPlaybackInput = z.infer<
-	typeof PlayerStartPlaybackInputSchema
->;
-export type PlaylistsAddItemInput = z.infer<typeof PlaylistsAddItemInputSchema>;
-export type PlaylistsCreateInput = z.infer<typeof PlaylistsCreateInputSchema>;
-export type PlaylistsGetInput = z.infer<typeof PlaylistsGetInputSchema>;
-export type PlaylistsGetUserPlaylistsInput = z.infer<
-	typeof PlaylistsGetUserPlaylistsInputSchema
->;
-export type PlaylistsGetTracksInput = z.infer<
-	typeof PlaylistsGetTracksInputSchema
->;
-export type PlaylistsRemoveItemInput = z.infer<
-	typeof PlaylistsRemoveItemInputSchema
->;
-export type PlaylistsSearchInput = z.infer<typeof PlaylistsSearchInputSchema>;
-export type TracksGetInput = z.infer<typeof TracksGetInputSchema>;
-export type TracksGetAudioFeaturesInput = z.infer<
-	typeof TracksGetAudioFeaturesInputSchema
->;
-export type TracksSearchInput = z.infer<typeof TracksSearchInputSchema>;
+// ── Replies ─────────────────────────────────────────────────────────────────
 
-export type Album = z.infer<typeof AlbumSchema>;
-export type Artist = z.infer<typeof ArtistSchema>;
-export type Track = z.infer<typeof TrackSchema>;
-export type Playlist = z.infer<typeof PlaylistSchema>;
-export type PlaylistTrack = z.infer<typeof PlaylistTrackSchema>;
-export type AudioFeatures = z.infer<typeof AudioFeaturesSchema>;
-export type CurrentlyPlaying = z.infer<typeof CurrentlyPlayingSchema>;
+const saved = <K extends string, T extends z.ZodType>(name: K, item: T) =>
+	paging(
+		z.object({
+			added_at: z.string().optional(),
+			// Null when Spotify no longer has it.
+			[name]: item.nullable(),
+		} as { added_at: z.ZodOptional<z.ZodString> } & Record<
+			K,
+			z.ZodNullable<T>
+		>),
+	);
 
-const AlbumsGetResponseSchema = AlbumSchema;
-const AlbumsGetNewReleasesResponseSchema = z.object({
-	albums: z.object({
-		href: z.string().optional(),
-		limit: z.number().optional(),
-		next: z.string().nullable().optional(),
-		offset: z.number().optional(),
-		previous: z.string().nullable().optional(),
-		total: z.number().optional(),
-		items: z.array(AlbumSchema).optional(),
-	}),
-});
-const AlbumsGetTracksResponseSchema = z.object({
-	href: z.string().optional(),
-	limit: z.number().optional(),
-	next: z.string().nullable().optional(),
-	offset: z.number().optional(),
-	previous: z.string().nullable().optional(),
-	total: z.number().optional(),
-	items: z.array(TrackSchema).optional(),
-});
-const AlbumsSearchResponseSchema = z.object({
-	albums: z.object({
-		href: z.string().optional(),
-		limit: z.number().optional(),
-		next: z.string().nullable().optional(),
-		offset: z.number().optional(),
-		previous: z.string().nullable().optional(),
-		total: z.number().optional(),
-		items: z.array(AlbumSchema).optional(),
-	}),
-});
-
-const ArtistsGetResponseSchema = ArtistSchema;
-const ArtistsGetAlbumsResponseSchema = z.object({
-	href: z.string().optional(),
-	limit: z.number().optional(),
-	next: z.string().nullable().optional(),
-	offset: z.number().optional(),
-	previous: z.string().nullable().optional(),
-	total: z.number().optional(),
-	items: z.array(AlbumSchema).optional(),
-});
-const ArtistsGetRelatedArtistsResponseSchema = z.object({
-	artists: z.array(ArtistSchema).optional(),
-});
-const ArtistsGetTopTracksResponseSchema = z.object({
-	tracks: z.array(TrackSchema).optional(),
-});
-const ArtistsSearchResponseSchema = z.object({
-	artists: z.object({
-		href: z.string().optional(),
-		limit: z.number().optional(),
-		next: z.string().nullable().optional(),
-		offset: z.number().optional(),
-		previous: z.string().nullable().optional(),
-		total: z.number().optional(),
-		items: z.array(ArtistSchema).optional(),
-	}),
-});
-
-const LibraryGetLikedTracksResponseSchema = z.object({
-	href: z.string().optional(),
-	limit: z.number().optional(),
-	next: z.string().nullable().optional(),
-	offset: z.number().optional(),
-	previous: z.string().nullable().optional(),
-	total: z.number().optional(),
-	items: z
-		.array(
-			z.object({
-				added_at: z.string().optional(),
-				track: TrackSchema.optional(),
-			}),
-		)
-		.optional(),
-});
-
-const MyDataGetFollowedArtistsResponseSchema = z.object({
-	artists: z.object({
-		href: z.string().optional(),
-		limit: z.number().optional(),
-		next: z.string().nullable().optional(),
-		cursors: z
-			.object({
-				after: z.string().nullable().optional(),
-			})
-			.optional(),
-		total: z.number().optional(),
-		items: z.array(ArtistSchema).optional(),
-	}),
-});
-
-const PlayerAddToQueueResponseSchema = z.object({});
-const PlayerGetCurrentlyPlayingResponseSchema =
-	CurrentlyPlayingSchema.nullable().optional();
-const PlayerSkipToNextResponseSchema = z.object({});
-const PlayerPauseResponseSchema = z.object({});
-const PlayerSkipToPreviousResponseSchema = z.object({});
-const PlayerGetRecentlyPlayedResponseSchema = z.object({
-	items: z
-		.array(
-			z.object({
-				track: TrackSchema.optional(),
-				played_at: z.string().optional(),
-				context: z
-					.object({
-						type: z.string().optional(),
-						href: z.string().optional(),
-						external_urls: z
-							.object({
-								spotify: z.string().optional(),
-							})
-							.optional(),
-						uri: z.string().optional(),
-					})
-					.nullable()
-					.optional(),
-			}),
-		)
-		.optional(),
-	next: z.string().nullable().optional(),
-	cursors: z
-		.object({
-			after: z.string().optional(),
-			before: z.string().optional(),
-		})
-		.optional(),
-	limit: z.number().optional(),
-});
-const PlayerResumeResponseSchema = z.object({});
-const PlayerSetVolumeResponseSchema = z.object({});
-const PlayerStartPlaybackResponseSchema = z.object({});
-
-const PlaylistsAddItemResponseSchema = z.object({
-	snapshot_id: z.string().optional(),
-});
-const PlaylistsCreateResponseSchema = PlaylistSchema;
-const PlaylistsGetResponseSchema = PlaylistSchema;
-const PlaylistsGetUserPlaylistsResponseSchema = z.object({
-	href: z.string().optional(),
-	limit: z.number().optional(),
-	next: z.string().nullable().optional(),
-	offset: z.number().optional(),
-	previous: z.string().nullable().optional(),
-	total: z.number().optional(),
-	items: z.array(PlaylistSchema.nullable()).optional(),
-});
-const PlaylistsGetTracksResponseSchema = z.object({
-	href: z.string().optional(),
-	limit: z.number().optional(),
-	next: z.string().nullable().optional(),
-	offset: z.number().optional(),
-	previous: z.string().nullable().optional(),
-	total: z.number().optional(),
-	items: z.array(PlaylistTrackSchema).optional(),
-});
-const PlaylistsRemoveItemResponseSchema = z.object({
-	snapshot_id: z.string().optional(),
-});
-const PlaylistsSearchResponseSchema = z.object({
-	playlists: z.object({
-		href: z.string().optional(),
-		limit: z.number().optional(),
-		next: z.string().nullable().optional(),
-		offset: z.number().optional(),
-		previous: z.string().nullable().optional(),
-		total: z.number().optional(),
-		items: z.array(PlaylistSchema.nullable()).optional(),
-	}),
-});
-
-const TracksGetResponseSchema = TrackSchema;
-const TracksGetAudioFeaturesResponseSchema = AudioFeaturesSchema;
-const TracksSearchResponseSchema = z.object({
-	tracks: z.object({
-		href: z.string().optional(),
-		limit: z.number().optional(),
-		next: z.string().nullable().optional(),
-		offset: z.number().optional(),
-		previous: z.string().nullable().optional(),
-		total: z.number().optional(),
-		items: z.array(TrackSchema).optional(),
-	}),
-});
-
-export type AlbumsGetResponse = z.infer<typeof AlbumsGetResponseSchema>;
-export type AlbumsGetNewReleasesResponse = z.infer<
-	typeof AlbumsGetNewReleasesResponseSchema
->;
-export type AlbumsGetTracksResponse = z.infer<
-	typeof AlbumsGetTracksResponseSchema
->;
-export type AlbumsSearchResponse = z.infer<typeof AlbumsSearchResponseSchema>;
-export type ArtistsGetResponse = z.infer<typeof ArtistsGetResponseSchema>;
-export type ArtistsGetAlbumsResponse = z.infer<
-	typeof ArtistsGetAlbumsResponseSchema
->;
-export type ArtistsGetRelatedArtistsResponse = z.infer<
-	typeof ArtistsGetRelatedArtistsResponseSchema
->;
-export type ArtistsGetTopTracksResponse = z.infer<
-	typeof ArtistsGetTopTracksResponseSchema
->;
-export type ArtistsSearchResponse = z.infer<typeof ArtistsSearchResponseSchema>;
-export type LibraryGetLikedTracksResponse = z.infer<
-	typeof LibraryGetLikedTracksResponseSchema
->;
-export type MyDataGetFollowedArtistsResponse = z.infer<
-	typeof MyDataGetFollowedArtistsResponseSchema
->;
-export type PlayerAddToQueueResponse = z.infer<
-	typeof PlayerAddToQueueResponseSchema
->;
-export type PlayerGetCurrentlyPlayingResponse = z.infer<
-	typeof PlayerGetCurrentlyPlayingResponseSchema
->;
-export type PlayerSkipToNextResponse = z.infer<
-	typeof PlayerSkipToNextResponseSchema
->;
-export type PlayerPauseResponse = z.infer<typeof PlayerPauseResponseSchema>;
-export type PlayerSkipToPreviousResponse = z.infer<
-	typeof PlayerSkipToPreviousResponseSchema
->;
-export type PlayerGetRecentlyPlayedResponse = z.infer<
-	typeof PlayerGetRecentlyPlayedResponseSchema
->;
-export type PlayerResumeResponse = z.infer<typeof PlayerResumeResponseSchema>;
-export type PlayerSetVolumeResponse = z.infer<
-	typeof PlayerSetVolumeResponseSchema
->;
-export type PlayerStartPlaybackResponse = z.infer<
-	typeof PlayerStartPlaybackResponseSchema
->;
-export type PlaylistsAddItemResponse = z.infer<
-	typeof PlaylistsAddItemResponseSchema
->;
-export type PlaylistsCreateResponse = z.infer<
-	typeof PlaylistsCreateResponseSchema
->;
-export type PlaylistsGetResponse = z.infer<typeof PlaylistsGetResponseSchema>;
-export type PlaylistsGetUserPlaylistsResponse = z.infer<
-	typeof PlaylistsGetUserPlaylistsResponseSchema
->;
-export type PlaylistsGetTracksResponse = z.infer<
-	typeof PlaylistsGetTracksResponseSchema
->;
-export type PlaylistsRemoveItemResponse = z.infer<
-	typeof PlaylistsRemoveItemResponseSchema
->;
-export type PlaylistsSearchResponse = z.infer<
-	typeof PlaylistsSearchResponseSchema
->;
-export type TracksGetResponse = z.infer<typeof TracksGetResponseSchema>;
-export type TracksGetAudioFeaturesResponse = z.infer<
-	typeof TracksGetAudioFeaturesResponseSchema
->;
-export type TracksSearchResponse = z.infer<typeof TracksSearchResponseSchema>;
+// A search can hold empty places where Spotify removed something.
+const AlbumPage = paging(AlbumSchema.nullable());
+const ArtistPage = paging(ArtistSchema.nullable());
+const TrackPage = paging(TrackSchema.nullable());
+const PlaylistPage = paging(PlaylistSchema.nullable());
+const ShowPage = paging(ShowSchema.nullable());
+const EpisodePage = paging(EpisodeSchema.nullable());
+const AudiobookPage = paging(AudiobookSchema.nullable());
 
 export const SpotifyEndpointOutputSchemas = {
-	albumsGet: AlbumsGetResponseSchema,
-	albumsGetNewReleases: AlbumsGetNewReleasesResponseSchema,
-	albumsGetTracks: AlbumsGetTracksResponseSchema,
-	albumsSearch: AlbumsSearchResponseSchema,
-	artistsGet: ArtistsGetResponseSchema,
-	artistsGetAlbums: ArtistsGetAlbumsResponseSchema,
-	artistsGetRelatedArtists: ArtistsGetRelatedArtistsResponseSchema,
-	artistsGetTopTracks: ArtistsGetTopTracksResponseSchema,
-	artistsSearch: ArtistsSearchResponseSchema,
-	libraryGetLikedTracks: LibraryGetLikedTracksResponseSchema,
-	myDataGetFollowedArtists: MyDataGetFollowedArtistsResponseSchema,
-	playerAddToQueue: PlayerAddToQueueResponseSchema,
-	playerGetCurrentlyPlaying: PlayerGetCurrentlyPlayingResponseSchema,
-	playerSkipToNext: PlayerSkipToNextResponseSchema,
-	playerPause: PlayerPauseResponseSchema,
-	playerSkipToPrevious: PlayerSkipToPreviousResponseSchema,
-	playerGetRecentlyPlayed: PlayerGetRecentlyPlayedResponseSchema,
-	playerResume: PlayerResumeResponseSchema,
-	playerSetVolume: PlayerSetVolumeResponseSchema,
-	playerStartPlayback: PlayerStartPlaybackResponseSchema,
-	playlistsAddItem: PlaylistsAddItemResponseSchema,
-	playlistsCreate: PlaylistsCreateResponseSchema,
-	playlistsGet: PlaylistsGetResponseSchema,
-	playlistsGetUserPlaylists: PlaylistsGetUserPlaylistsResponseSchema,
-	playlistsGetTracks: PlaylistsGetTracksResponseSchema,
-	playlistsRemoveItem: PlaylistsRemoveItemResponseSchema,
-	playlistsSearch: PlaylistsSearchResponseSchema,
-	tracksGet: TracksGetResponseSchema,
-	tracksGetAudioFeatures: TracksGetAudioFeaturesResponseSchema,
-	tracksSearch: TracksSearchResponseSchema,
+	albumsGet: AlbumSchema.extend({ tracks: paging(TrackSchema).optional() }),
+	albumsGetMany: z.object({ albums: z.array(AlbumSchema.nullable()) }),
+	albumsGetNewReleases: z.object({ albums: paging(AlbumSchema) }),
+	albumsGetTracks: paging(TrackSchema),
+	albumsSearch: z.object({ albums: AlbumPage }),
+
+	artistsGet: ArtistSchema,
+	artistsGetMany: z.object({ artists: z.array(ArtistSchema.nullable()) }),
+	artistsGetAlbums: paging(
+		AlbumSchema.extend({ album_group: z.string().optional() }),
+	),
+	artistsGetRelatedArtists: z.object({
+		artists: z.array(ArtistSchema),
+	}),
+	artistsGetTopTracks: z.object({ tracks: z.array(TrackSchema) }),
+	artistsSearch: z.object({ artists: ArtistPage }),
+
+	tracksGet: TrackSchema.extend({ id: z.string() }),
+	tracksGetMany: z.object({ tracks: z.array(TrackSchema.nullable()) }),
+	tracksGetAudioFeatures: AudioFeaturesSchema,
+	tracksSearch: z.object({ tracks: TrackPage }),
+
+	showsGet: ShowSchema.extend({ episodes: EpisodePage.optional() }),
+	showsGetMany: z.object({ shows: z.array(ShowSchema.nullable()) }),
+	showsGetEpisodes: EpisodePage,
+	showsSearch: z.object({ shows: ShowPage }),
+
+	episodesGet: EpisodeSchema.extend({ show: ShowSchema.optional() }),
+	episodesGetMany: z.object({ episodes: z.array(EpisodeSchema.nullable()) }),
+	episodesSearch: z.object({ episodes: EpisodePage }),
+
+	audiobooksGet: AudiobookSchema.extend({
+		chapters: paging(ChapterSchema.nullable()).optional(),
+	}),
+	audiobooksGetMany: z.object({
+		audiobooks: z.array(AudiobookSchema.nullable()),
+	}),
+	audiobooksGetChapters: paging(ChapterSchema.nullable()),
+	audiobooksSearch: z.object({ audiobooks: AudiobookPage }),
+
+	chaptersGet: ChapterSchema.extend({ audiobook: AudiobookSchema.optional() }),
+	chaptersGetMany: z.object({ chapters: z.array(ChapterSchema.nullable()) }),
+
+	searchAll: z.object({
+		albums: AlbumPage.optional(),
+		artists: ArtistPage.optional(),
+		tracks: TrackPage.optional(),
+		playlists: PlaylistPage.optional(),
+		shows: ShowPage.optional(),
+		episodes: EpisodePage.optional(),
+		audiobooks: AudiobookPage.optional(),
+		best_match: z
+			.object({
+				items: z
+					.array(
+						z.object({
+							id: z.string().optional(),
+							name: z.string().optional(),
+							type: z.string().optional(),
+							uri: z.string().optional(),
+						}),
+					)
+					.optional(),
+			})
+			.optional(),
+	}),
+
+	libraryGetLikedTracks: saved('track', TrackSchema),
+	libraryGetSavedAlbums: saved('album', AlbumSchema),
+	libraryGetSavedShows: saved('show', ShowSchema),
+	libraryGetSavedEpisodes: saved('episode', EpisodeSchema),
+	libraryGetSavedAudiobooks: AudiobookPage,
+	libraryCheck: z.object({
+		items: z.array(z.object({ uri: z.string(), saved: z.boolean() })),
+	}),
+	librarySave: Done,
+	libraryRemove: Done,
+
+	myDataGetProfile: ProfileSchema,
+	myDataGetFollowedArtists: z.object({
+		artists: z.object({
+			href: z.string().optional(),
+			limit: z.number().optional(),
+			next: z.string().nullable().optional(),
+			cursors: z
+				.object({ after: z.string().nullable().optional() })
+				.nullable()
+				.optional(),
+			total: z.number().optional(),
+			items: z.array(ArtistSchema),
+		}),
+	}),
+	myDataGetTopArtists: paging(ArtistSchema),
+	myDataGetTopTracks: paging(TrackSchema),
+
+	playerAddToQueue: Done,
+	playerGetCurrentlyPlaying: CurrentlyPlayingSchema.nullable(),
+	playerGetDevices: z.object({ devices: z.array(DeviceSchema) }),
+	playerGetQueue: z.object({
+		currently_playing: PlayableSchema.nullable().optional(),
+		queue: z.array(PlayableSchema),
+	}),
+	playerGetRecentlyPlayed: z.object({
+		items: z.array(
+			z.object({
+				track: TrackSchema,
+				played_at: z.string().optional(),
+				context: ContextSchema,
+			}),
+		),
+		next: z.string().nullable().optional(),
+		cursors: z
+			.object({ after: z.string().optional(), before: z.string().optional() })
+			.nullable()
+			.optional(),
+		limit: z.number().optional(),
+	}),
+	playerGetState: CurrentlyPlayingSchema.extend({
+		device: DeviceSchema.optional(),
+		repeat_state: z.string().optional(),
+		shuffle_state: z.boolean().optional(),
+		smart_shuffle: z.boolean().optional(),
+	}).nullable(),
+	playerPause: Done,
+	playerResume: Done,
+	playerSeek: Done,
+	playerSetRepeat: Done,
+	playerSetShuffle: Done,
+	playerSetVolume: Done,
+	playerSkipToNext: Done,
+	playerSkipToPrevious: Done,
+	playerStartPlayback: Done,
+	playerTransfer: Done,
+
+	playlistsAddItem: Snapshot,
+	playlistsCreate: PlaylistSchema,
+	playlistsGet: PlaylistSchema,
+	playlistsGetCoverImage: z.object({ images: Images }),
+	playlistsGetTracks: paging(PlaylistTrackSchema),
+	playlistsGetUserPlaylists: PlaylistPage,
+	playlistsRemoveItem: Snapshot,
+	playlistsReorderItems: Snapshot,
+	playlistsReplaceItems: Snapshot,
+	playlistsSearch: z.object({ playlists: PlaylistPage }),
+	playlistsSetCoverImage: Done,
+	playlistsUpdate: Done,
 } as const;
 
 export type SpotifyEndpointOutputs = {
-	albumsGet: AlbumsGetResponse;
-	albumsGetNewReleases: AlbumsGetNewReleasesResponse;
-	albumsGetTracks: AlbumsGetTracksResponse;
-	albumsSearch: AlbumsSearchResponse;
-	artistsGet: ArtistsGetResponse;
-	artistsGetAlbums: ArtistsGetAlbumsResponse;
-	artistsGetRelatedArtists: ArtistsGetRelatedArtistsResponse;
-	artistsGetTopTracks: ArtistsGetTopTracksResponse;
-	artistsSearch: ArtistsSearchResponse;
-	libraryGetLikedTracks: LibraryGetLikedTracksResponse;
-	myDataGetFollowedArtists: MyDataGetFollowedArtistsResponse;
-	playerAddToQueue: PlayerAddToQueueResponse;
-	playerGetCurrentlyPlaying: PlayerGetCurrentlyPlayingResponse;
-	playerSkipToNext: PlayerSkipToNextResponse;
-	playerPause: PlayerPauseResponse;
-	playerSkipToPrevious: PlayerSkipToPreviousResponse;
-	playerGetRecentlyPlayed: PlayerGetRecentlyPlayedResponse;
-	playerResume: PlayerResumeResponse;
-	playerSetVolume: PlayerSetVolumeResponse;
-	playerStartPlayback: PlayerStartPlaybackResponse;
-	playlistsAddItem: PlaylistsAddItemResponse;
-	playlistsCreate: PlaylistsCreateResponse;
-	playlistsGet: PlaylistsGetResponse;
-	playlistsGetUserPlaylists: PlaylistsGetUserPlaylistsResponse;
-	playlistsGetTracks: PlaylistsGetTracksResponse;
-	playlistsRemoveItem: PlaylistsRemoveItemResponse;
-	playlistsSearch: PlaylistsSearchResponse;
-	tracksGet: TracksGetResponse;
-	tracksGetAudioFeatures: TracksGetAudioFeaturesResponse;
-	tracksSearch: TracksSearchResponse;
+	[K in keyof typeof SpotifyEndpointOutputSchemas]: z.infer<
+		(typeof SpotifyEndpointOutputSchemas)[K]
+	>;
 };
 
-export {
-	AlbumsGetInputSchema,
-	AlbumsGetNewReleasesInputSchema,
-	AlbumsGetTracksInputSchema,
-	AlbumsSearchInputSchema,
-	ArtistsGetInputSchema,
-	ArtistsGetAlbumsInputSchema,
-	ArtistsGetRelatedArtistsInputSchema,
-	ArtistsGetTopTracksInputSchema,
-	ArtistsSearchInputSchema,
-	LibraryGetLikedTracksInputSchema,
-	MyDataGetFollowedArtistsInputSchema,
-	PlayerAddToQueueInputSchema,
-	PlayerGetCurrentlyPlayingInputSchema,
-	PlayerSkipToNextInputSchema,
-	PlayerPauseInputSchema,
-	PlayerSkipToPreviousInputSchema,
-	PlayerGetRecentlyPlayedInputSchema,
-	PlayerResumeInputSchema,
-	PlayerSetVolumeInputSchema,
-	PlayerStartPlaybackInputSchema,
-	PlaylistsAddItemInputSchema,
-	PlaylistsCreateInputSchema,
-	PlaylistsGetInputSchema,
-	PlaylistsGetUserPlaylistsInputSchema,
-	PlaylistsGetTracksInputSchema,
-	PlaylistsRemoveItemInputSchema,
-	PlaylistsSearchInputSchema,
-	TracksGetInputSchema,
-	TracksGetAudioFeaturesInputSchema,
-	TracksSearchInputSchema,
-};
+export type Album = z.infer<typeof AlbumSchema>;
+export type Artist = z.infer<typeof ArtistSchema>;
+export type AudioFeatures = z.infer<typeof AudioFeaturesSchema>;
+export type Audiobook = z.infer<typeof AudiobookSchema>;
+export type Chapter = z.infer<typeof ChapterSchema>;
+export type CurrentlyPlaying = z.infer<typeof CurrentlyPlayingSchema>;
+export type Device = z.infer<typeof DeviceSchema>;
+export type Episode = z.infer<typeof EpisodeSchema>;
+export type Playlist = z.infer<typeof PlaylistSchema>;
+export type PlaylistTrack = z.infer<typeof PlaylistTrackSchema>;
+export type Show = z.infer<typeof ShowSchema>;
+export type Track = z.infer<typeof TrackSchema>;
+
+export type AlbumsGetManyResponse = SpotifyEndpointOutputs['albumsGetMany'];
+export type AlbumsGetNewReleasesResponse =
+	SpotifyEndpointOutputs['albumsGetNewReleases'];
+export type AlbumsGetResponse = SpotifyEndpointOutputs['albumsGet'];
+export type AlbumsGetTracksResponse = SpotifyEndpointOutputs['albumsGetTracks'];
+export type AlbumsSearchResponse = SpotifyEndpointOutputs['albumsSearch'];
+export type ArtistsGetAlbumsResponse =
+	SpotifyEndpointOutputs['artistsGetAlbums'];
+export type ArtistsGetManyResponse = SpotifyEndpointOutputs['artistsGetMany'];
+export type ArtistsGetRelatedArtistsResponse =
+	SpotifyEndpointOutputs['artistsGetRelatedArtists'];
+export type ArtistsGetResponse = SpotifyEndpointOutputs['artistsGet'];
+export type ArtistsGetTopTracksResponse =
+	SpotifyEndpointOutputs['artistsGetTopTracks'];
+export type ArtistsSearchResponse = SpotifyEndpointOutputs['artistsSearch'];
+export type AudiobooksGetChaptersResponse =
+	SpotifyEndpointOutputs['audiobooksGetChapters'];
+export type AudiobooksGetManyResponse =
+	SpotifyEndpointOutputs['audiobooksGetMany'];
+export type AudiobooksGetResponse = SpotifyEndpointOutputs['audiobooksGet'];
+export type AudiobooksSearchResponse =
+	SpotifyEndpointOutputs['audiobooksSearch'];
+export type ChaptersGetManyResponse = SpotifyEndpointOutputs['chaptersGetMany'];
+export type ChaptersGetResponse = SpotifyEndpointOutputs['chaptersGet'];
+export type EpisodesGetManyResponse = SpotifyEndpointOutputs['episodesGetMany'];
+export type EpisodesGetResponse = SpotifyEndpointOutputs['episodesGet'];
+export type EpisodesSearchResponse = SpotifyEndpointOutputs['episodesSearch'];
+export type LibraryCheckResponse = SpotifyEndpointOutputs['libraryCheck'];
+export type LibraryGetLikedTracksResponse =
+	SpotifyEndpointOutputs['libraryGetLikedTracks'];
+export type LibraryGetSavedAlbumsResponse =
+	SpotifyEndpointOutputs['libraryGetSavedAlbums'];
+export type LibraryGetSavedAudiobooksResponse =
+	SpotifyEndpointOutputs['libraryGetSavedAudiobooks'];
+export type LibraryGetSavedEpisodesResponse =
+	SpotifyEndpointOutputs['libraryGetSavedEpisodes'];
+export type LibraryGetSavedShowsResponse =
+	SpotifyEndpointOutputs['libraryGetSavedShows'];
+export type LibraryRemoveResponse = SpotifyEndpointOutputs['libraryRemove'];
+export type LibrarySaveResponse = SpotifyEndpointOutputs['librarySave'];
+export type MyDataGetFollowedArtistsResponse =
+	SpotifyEndpointOutputs['myDataGetFollowedArtists'];
+export type MyDataGetProfileResponse =
+	SpotifyEndpointOutputs['myDataGetProfile'];
+export type MyDataGetTopArtistsResponse =
+	SpotifyEndpointOutputs['myDataGetTopArtists'];
+export type MyDataGetTopTracksResponse =
+	SpotifyEndpointOutputs['myDataGetTopTracks'];
+export type PlayerAddToQueueResponse =
+	SpotifyEndpointOutputs['playerAddToQueue'];
+export type PlayerGetCurrentlyPlayingResponse =
+	SpotifyEndpointOutputs['playerGetCurrentlyPlaying'];
+export type PlayerGetDevicesResponse =
+	SpotifyEndpointOutputs['playerGetDevices'];
+export type PlayerGetQueueResponse = SpotifyEndpointOutputs['playerGetQueue'];
+export type PlayerGetRecentlyPlayedResponse =
+	SpotifyEndpointOutputs['playerGetRecentlyPlayed'];
+export type PlayerGetStateResponse = SpotifyEndpointOutputs['playerGetState'];
+export type PlayerPauseResponse = SpotifyEndpointOutputs['playerPause'];
+export type PlayerResumeResponse = SpotifyEndpointOutputs['playerResume'];
+export type PlayerSeekResponse = SpotifyEndpointOutputs['playerSeek'];
+export type PlayerSetRepeatResponse = SpotifyEndpointOutputs['playerSetRepeat'];
+export type PlayerSetShuffleResponse =
+	SpotifyEndpointOutputs['playerSetShuffle'];
+export type PlayerSetVolumeResponse = SpotifyEndpointOutputs['playerSetVolume'];
+export type PlayerSkipToNextResponse =
+	SpotifyEndpointOutputs['playerSkipToNext'];
+export type PlayerSkipToPreviousResponse =
+	SpotifyEndpointOutputs['playerSkipToPrevious'];
+export type PlayerStartPlaybackResponse =
+	SpotifyEndpointOutputs['playerStartPlayback'];
+export type PlayerTransferResponse = SpotifyEndpointOutputs['playerTransfer'];
+export type PlaylistsAddItemResponse =
+	SpotifyEndpointOutputs['playlistsAddItem'];
+export type PlaylistsCreateResponse = SpotifyEndpointOutputs['playlistsCreate'];
+export type PlaylistsGetCoverImageResponse =
+	SpotifyEndpointOutputs['playlistsGetCoverImage'];
+export type PlaylistsGetResponse = SpotifyEndpointOutputs['playlistsGet'];
+export type PlaylistsGetTracksResponse =
+	SpotifyEndpointOutputs['playlistsGetTracks'];
+export type PlaylistsGetUserPlaylistsResponse =
+	SpotifyEndpointOutputs['playlistsGetUserPlaylists'];
+export type PlaylistsRemoveItemResponse =
+	SpotifyEndpointOutputs['playlistsRemoveItem'];
+export type PlaylistsReorderItemsResponse =
+	SpotifyEndpointOutputs['playlistsReorderItems'];
+export type PlaylistsReplaceItemsResponse =
+	SpotifyEndpointOutputs['playlistsReplaceItems'];
+export type PlaylistsSearchResponse = SpotifyEndpointOutputs['playlistsSearch'];
+export type PlaylistsSetCoverImageResponse =
+	SpotifyEndpointOutputs['playlistsSetCoverImage'];
+export type PlaylistsUpdateResponse = SpotifyEndpointOutputs['playlistsUpdate'];
+export type SearchAllResponse = SpotifyEndpointOutputs['searchAll'];
+export type ShowsGetEpisodesResponse =
+	SpotifyEndpointOutputs['showsGetEpisodes'];
+export type ShowsGetManyResponse = SpotifyEndpointOutputs['showsGetMany'];
+export type ShowsGetResponse = SpotifyEndpointOutputs['showsGet'];
+export type ShowsSearchResponse = SpotifyEndpointOutputs['showsSearch'];
+export type TracksGetAudioFeaturesResponse =
+	SpotifyEndpointOutputs['tracksGetAudioFeatures'];
+export type TracksGetManyResponse = SpotifyEndpointOutputs['tracksGetMany'];
+export type TracksGetResponse = SpotifyEndpointOutputs['tracksGet'];
+export type TracksSearchResponse = SpotifyEndpointOutputs['tracksSearch'];

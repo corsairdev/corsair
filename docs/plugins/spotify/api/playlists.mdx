@@ -1,0 +1,1520 @@
+---
+title: "Spotify API: Playlists"
+sidebarTitle: "Playlists"
+description: "Spotify API reference for Playlists: 12 `spotify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spotify API reference](/plugins/spotify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItem
+
+`playlists.addItem`
+
+Add up to 100 tracks or episodes to a playlist
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.playlists.addItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+| `uris` | `string[]` | Yes | Tracks or episodes, as Spotify URIs or links. At most 100 |
+| `position` | `number` | No | Where to put them, the top is 0. The end when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot_id` | `string` | No | The version of the playlist after this change |
+
+
+
+---
+
+## create
+
+`playlists.create`
+
+Create a playlist
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.playlists.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `public` | `boolean` | No | Whether it shows on the profile. Spotify takes true |
+| `collaborative` | `boolean` | No | Lets others change it. It is then not public |
+| `user_id` | `string` | No | Not used: a playlist is always made for the signed-in user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+| `collaborative` | `boolean` | No | — |
+| `owner` | `object` | No | — |
+| `followers` | `object` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `snapshot_id` | `string` | No | — |
+| `items` | `object` | No | How many items it has. playlists.get also gives the first 100 |
+| `tracks` | `object` | No | The old name of `items`. Use `items` |
+| `external_urls` | `object` | No | — |
+| `href` | `string` | No | — |
+| `uri` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string,
+  display_name?: string | null,
+  external_urls?: {
+    spotify?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="followers full type">
+
+```text
+{
+  total?: number
+}
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url: string,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  href?: string,
+  total?: number,
+  next?: string | null,
+  items?: {
+    added_at?: string | null,
+    added_by?: {
+      id?: string
+    } | null,
+    is_local?: boolean,
+    item: {
+      id: string | null,
+      name: string,
+      artists?: {
+        id: string | null,
+        name: string
+      }[],
+      album?: {
+        id?: string,
+        name?: string,
+        album_type?: string,
+        total_tracks?: number,
+        available_markets?: string[],
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        release_date?: string,
+        release_date_precision?: string,
+        artists?: {
+          id: string,
+          name: string,
+          external_urls?: {
+            spotify?: string
+          }
+        }[],
+        uri?: string
+      },
+      duration_ms?: number,
+      explicit?: boolean,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string | null,
+      is_local?: boolean,
+      is_playable?: boolean,
+      popularity?: number,
+      preview_url?: string | null,
+      track_number?: number,
+      type?: string,
+      uri?: string,
+      show?: {
+        id?: string,
+        name?: string,
+        description?: string,
+        publisher?: string,
+        total_episodes?: number | null,
+        languages?: string[],
+        explicit?: boolean,
+        media_type?: string,
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        uri?: string
+      },
+      description?: string,
+      release_date?: string,
+      resume_point?: {
+        fully_played?: boolean,
+        resume_position_ms?: number
+      },
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null
+    } | null,
+    track?: {
+      id: string | null,
+      name: string,
+      artists?: {
+        id: string | null,
+        name: string
+      }[],
+      album?: {
+        id?: string,
+        name?: string,
+        album_type?: string,
+        total_tracks?: number,
+        available_markets?: string[],
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        release_date?: string,
+        release_date_precision?: string,
+        artists?: {
+          id: string,
+          name: string,
+          external_urls?: {
+            spotify?: string
+          }
+        }[],
+        uri?: string
+      },
+      duration_ms?: number,
+      explicit?: boolean,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string | null,
+      is_local?: boolean,
+      is_playable?: boolean,
+      popularity?: number,
+      preview_url?: string | null,
+      track_number?: number,
+      type?: string,
+      uri?: string,
+      show?: {
+        id?: string,
+        name?: string,
+        description?: string,
+        publisher?: string,
+        total_episodes?: number | null,
+        languages?: string[],
+        explicit?: boolean,
+        media_type?: string,
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        uri?: string
+      },
+      description?: string,
+      release_date?: string,
+      resume_point?: {
+        fully_played?: boolean,
+        resume_position_ms?: number
+      },
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="tracks full type">
+
+```text
+{
+  href?: string,
+  total?: number
+}
+```
+</Accordion>
+
+<Accordion title="external_urls full type">
+
+```text
+{
+  spotify?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`playlists.get`
+
+Get a playlist
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.playlists.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `fields` | `string` | No | Only these fields, like "name,owner(display_name)" |
+| `additional_types` | `string` | No | "track,episode" to get podcast episodes as episodes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+| `collaborative` | `boolean` | No | — |
+| `owner` | `object` | No | — |
+| `followers` | `object` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `snapshot_id` | `string` | No | — |
+| `items` | `object` | No | How many items it has. playlists.get also gives the first 100 |
+| `tracks` | `object` | No | The old name of `items`. Use `items` |
+| `external_urls` | `object` | No | — |
+| `href` | `string` | No | — |
+| `uri` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string,
+  display_name?: string | null,
+  external_urls?: {
+    spotify?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="followers full type">
+
+```text
+{
+  total?: number
+}
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url: string,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  href?: string,
+  total?: number,
+  next?: string | null,
+  items?: {
+    added_at?: string | null,
+    added_by?: {
+      id?: string
+    } | null,
+    is_local?: boolean,
+    item: {
+      id: string | null,
+      name: string,
+      artists?: {
+        id: string | null,
+        name: string
+      }[],
+      album?: {
+        id?: string,
+        name?: string,
+        album_type?: string,
+        total_tracks?: number,
+        available_markets?: string[],
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        release_date?: string,
+        release_date_precision?: string,
+        artists?: {
+          id: string,
+          name: string,
+          external_urls?: {
+            spotify?: string
+          }
+        }[],
+        uri?: string
+      },
+      duration_ms?: number,
+      explicit?: boolean,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string | null,
+      is_local?: boolean,
+      is_playable?: boolean,
+      popularity?: number,
+      preview_url?: string | null,
+      track_number?: number,
+      type?: string,
+      uri?: string,
+      show?: {
+        id?: string,
+        name?: string,
+        description?: string,
+        publisher?: string,
+        total_episodes?: number | null,
+        languages?: string[],
+        explicit?: boolean,
+        media_type?: string,
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        uri?: string
+      },
+      description?: string,
+      release_date?: string,
+      resume_point?: {
+        fully_played?: boolean,
+        resume_position_ms?: number
+      },
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null
+    } | null,
+    track?: {
+      id: string | null,
+      name: string,
+      artists?: {
+        id: string | null,
+        name: string
+      }[],
+      album?: {
+        id?: string,
+        name?: string,
+        album_type?: string,
+        total_tracks?: number,
+        available_markets?: string[],
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        release_date?: string,
+        release_date_precision?: string,
+        artists?: {
+          id: string,
+          name: string,
+          external_urls?: {
+            spotify?: string
+          }
+        }[],
+        uri?: string
+      },
+      duration_ms?: number,
+      explicit?: boolean,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string | null,
+      is_local?: boolean,
+      is_playable?: boolean,
+      popularity?: number,
+      preview_url?: string | null,
+      track_number?: number,
+      type?: string,
+      uri?: string,
+      show?: {
+        id?: string,
+        name?: string,
+        description?: string,
+        publisher?: string,
+        total_episodes?: number | null,
+        languages?: string[],
+        explicit?: boolean,
+        media_type?: string,
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        uri?: string
+      },
+      description?: string,
+      release_date?: string,
+      resume_point?: {
+        fully_played?: boolean,
+        resume_position_ms?: number
+      },
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="tracks full type">
+
+```text
+{
+  href?: string,
+  total?: number
+}
+```
+</Accordion>
+
+<Accordion title="external_urls full type">
+
+```text
+{
+  spotify?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCoverImage
+
+`playlists.getCoverImage`
+
+Get the cover image of a playlist
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.playlists.getCoverImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  url: string,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTracks
+
+`playlists.getTracks`
+
+Get the tracks and episodes in a playlist
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.playlists.getTracks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `fields` | `string` | No | Only these fields, like "total,items(item(name,uri))" |
+| `limit` | `number` | No | How many to return, 1 to 100 (100) |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `additional_types` | `string` | No | "track,episode" to get podcast episodes as episodes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string \| null` | No | — |
+| `offset` | `number` | No | — |
+| `previous` | `string \| null` | No | — |
+| `total` | `number` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  added_at?: string | null,
+  added_by?: {
+    id?: string
+  } | null,
+  is_local?: boolean,
+  item: {
+    id: string | null,
+    name: string,
+    artists?: {
+      id: string | null,
+      name: string
+    }[],
+    album?: {
+      id?: string,
+      name?: string,
+      album_type?: string,
+      total_tracks?: number,
+      available_markets?: string[],
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      release_date?: string,
+      release_date_precision?: string,
+      artists?: {
+        id: string,
+        name: string,
+        external_urls?: {
+          spotify?: string
+        }
+      }[],
+      uri?: string
+    },
+    duration_ms?: number,
+    explicit?: boolean,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string | null,
+    is_local?: boolean,
+    is_playable?: boolean,
+    popularity?: number,
+    preview_url?: string | null,
+    track_number?: number,
+    type?: string,
+    uri?: string,
+    show?: {
+      id?: string,
+      name?: string,
+      description?: string,
+      publisher?: string,
+      total_episodes?: number | null,
+      languages?: string[],
+      explicit?: boolean,
+      media_type?: string,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      uri?: string
+    },
+    description?: string,
+    release_date?: string,
+    resume_point?: {
+      fully_played?: boolean,
+      resume_position_ms?: number
+    },
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null
+  } | null,
+  track?: {
+    id: string | null,
+    name: string,
+    artists?: {
+      id: string | null,
+      name: string
+    }[],
+    album?: {
+      id?: string,
+      name?: string,
+      album_type?: string,
+      total_tracks?: number,
+      available_markets?: string[],
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      release_date?: string,
+      release_date_precision?: string,
+      artists?: {
+        id: string,
+        name: string,
+        external_urls?: {
+          spotify?: string
+        }
+      }[],
+      uri?: string
+    },
+    duration_ms?: number,
+    explicit?: boolean,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string | null,
+    is_local?: boolean,
+    is_playable?: boolean,
+    popularity?: number,
+    preview_url?: string | null,
+    track_number?: number,
+    type?: string,
+    uri?: string,
+    show?: {
+      id?: string,
+      name?: string,
+      description?: string,
+      publisher?: string,
+      total_episodes?: number | null,
+      languages?: string[],
+      explicit?: boolean,
+      media_type?: string,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      uri?: string
+    },
+    description?: string,
+    release_date?: string,
+    resume_point?: {
+      fully_played?: boolean,
+      resume_position_ms?: number
+    },
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserPlaylists
+
+`playlists.getUserPlaylists`
+
+Get your playlists
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.playlists.getUserPlaylists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | Leave out for your own. Another person needs an app with Business access |
+| `limit` | `number` | No | How many to return, 1 to 50 (20) |
+| `offset` | `number` | No | How many to skip, to read the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string \| null` | No | — |
+| `offset` | `number` | No | — |
+| `previous` | `string \| null` | No | — |
+| `total` | `number` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    description?: string | null,
+    public?: boolean | null,
+    collaborative?: boolean,
+    owner?: {
+      id: string,
+      display_name?: string | null,
+      external_urls?: {
+        spotify?: string
+      }
+    },
+    followers?: {
+      total?: number
+    },
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    snapshot_id?: string,
+    items?: {
+      href?: string,
+      total?: number,
+      next?: string | null,
+      items?: {
+        added_at?: string | null,
+        added_by?: {
+          id?: string
+        } | null,
+        is_local?: boolean,
+        item: {
+          id: string | null,
+          name: string,
+          artists?: {
+            id: string | null,
+            name: string
+          }[],
+          album?: {
+            id?: string,
+            name?: string,
+            album_type?: string,
+            total_tracks?: number,
+            available_markets?: string[],
+            external_urls?: {
+              spotify?: string
+            },
+            href?: string,
+            images?: {
+              url: string,
+              height?: number | null,
+              width?: number | null
+            }[] | null,
+            release_date?: string,
+            release_date_precision?: string,
+            artists?: {
+              id: string,
+              name: string,
+              external_urls?: {
+                spotify?: string
+              }
+            }[],
+            uri?: string
+          },
+          duration_ms?: number,
+          explicit?: boolean,
+          external_urls?: {
+            spotify?: string
+          },
+          href?: string | null,
+          is_local?: boolean,
+          is_playable?: boolean,
+          popularity?: number,
+          preview_url?: string | null,
+          track_number?: number,
+          type?: string,
+          uri?: string,
+          show?: {
+            id?: string,
+            name?: string,
+            description?: string,
+            publisher?: string,
+            total_episodes?: number | null,
+            languages?: string[],
+            explicit?: boolean,
+            media_type?: string,
+            external_urls?: {
+              spotify?: string
+            },
+            href?: string,
+            images?: {
+              url: string,
+              height?: number | null,
+              width?: number | null
+            }[] | null,
+            uri?: string
+          },
+          description?: string,
+          release_date?: string,
+          resume_point?: {
+            fully_played?: boolean,
+            resume_position_ms?: number
+          },
+          images?: {
+            url: string,
+            height?: number | null,
+            width?: number | null
+          }[] | null
+        } | null,
+        track?: {
+          id: string | null,
+          name: string,
+          artists?: {
+            id: string | null,
+            name: string
+          }[],
+          album?: {
+            id?: string,
+            name?: string,
+            album_type?: string,
+            total_tracks?: number,
+            available_markets?: string[],
+            external_urls?: {
+              spotify?: string
+            },
+            href?: string,
+            images?: {
+              url: string,
+              height?: number | null,
+              width?: number | null
+            }[] | null,
+            release_date?: string,
+            release_date_precision?: string,
+            artists?: {
+              id: string,
+              name: string,
+              external_urls?: {
+                spotify?: string
+              }
+            }[],
+            uri?: string
+          },
+          duration_ms?: number,
+          explicit?: boolean,
+          external_urls?: {
+            spotify?: string
+          },
+          href?: string | null,
+          is_local?: boolean,
+          is_playable?: boolean,
+          popularity?: number,
+          preview_url?: string | null,
+          track_number?: number,
+          type?: string,
+          uri?: string,
+          show?: {
+            id?: string,
+            name?: string,
+            description?: string,
+            publisher?: string,
+            total_episodes?: number | null,
+            languages?: string[],
+            explicit?: boolean,
+            media_type?: string,
+            external_urls?: {
+              spotify?: string
+            },
+            href?: string,
+            images?: {
+              url: string,
+              height?: number | null,
+              width?: number | null
+            }[] | null,
+            uri?: string
+          },
+          description?: string,
+          release_date?: string,
+          resume_point?: {
+            fully_played?: boolean,
+            resume_position_ms?: number
+          },
+          images?: {
+            url: string,
+            height?: number | null,
+            width?: number | null
+          }[] | null
+        } | null
+      }[]
+    },
+    tracks?: {
+      href?: string,
+      total?: number
+    },
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    uri?: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeItem
+
+`playlists.removeItem`
+
+Remove tracks or episodes from a playlist
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.playlists.removeItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+| `tracks` | `object[]` | Yes | Every copy of these tracks or episodes goes. At most 100 |
+| `snapshot_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracks full type">
+
+```text
+{
+  uri: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot_id` | `string` | No | The version of the playlist after this change |
+
+
+
+---
+
+## reorderItems
+
+`playlists.reorderItems`
+
+Move items to another place in a playlist
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.playlists.reorderItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+| `range_start` | `number` | Yes | Position of the first item to move, the top is 0 |
+| `insert_before` | `number` | Yes | Position to move it in front of |
+| `range_length` | `number` | No | How many items to move. One when left out |
+| `snapshot_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot_id` | `string` | No | The version of the playlist after this change |
+
+
+
+---
+
+## replaceItems
+
+`playlists.replaceItems`
+
+Replace everything in a playlist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spotify.api.playlists.replaceItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+| `uris` | `string[]` | Yes | What the playlist holds from now on, as URIs or links. An empty list empties it. At most 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot_id` | `string` | No | The version of the playlist after this change |
+
+
+
+---
+
+## search
+
+`playlists.search`
+
+Search for playlists
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.playlists.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words to look for. Filters work too, like "artist:Nirvana year:1991" |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `limit` | `number` | No | How many to return, 1 to 10 (5). Apps with Business access: up to 50 |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `type` | `playlist` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlists` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="playlists full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: (
+    {
+      id: string,
+      name: string,
+      description?: string | null,
+      public?: boolean | null,
+      collaborative?: boolean,
+      owner?: {
+        id: string,
+        display_name?: string | null,
+        external_urls?: {
+          spotify?: string
+        }
+      },
+      followers?: {
+        total?: number
+      },
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      snapshot_id?: string,
+      items?: {
+        href?: string,
+        total?: number,
+        next?: string | null,
+        items?: {
+          added_at?: string | null,
+          added_by?: {
+            id?: string
+          } | null,
+          is_local?: boolean,
+          item: {
+            id: string | null,
+            name: string,
+            artists?: {
+              id: string | null,
+              name: string
+            }[],
+            album?: {
+              id?: string,
+              name?: string,
+              album_type?: string,
+              total_tracks?: number,
+              available_markets?: string[],
+              external_urls?: {
+                spotify?: string
+              },
+              href?: string,
+              images?: {
+                url: string,
+                height?: number | null,
+                width?: number | null
+              }[] | null,
+              release_date?: string,
+              release_date_precision?: string,
+              artists?: {
+                id: string,
+                name: string,
+                external_urls?: {
+                  spotify?: string
+                }
+              }[],
+              uri?: string
+            },
+            duration_ms?: number,
+            explicit?: boolean,
+            external_urls?: {
+              spotify?: string
+            },
+            href?: string | null,
+            is_local?: boolean,
+            is_playable?: boolean,
+            popularity?: number,
+            preview_url?: string | null,
+            track_number?: number,
+            type?: string,
+            uri?: string,
+            show?: {
+              id?: string,
+              name?: string,
+              description?: string,
+              publisher?: string,
+              total_episodes?: number | null,
+              languages?: string[],
+              explicit?: boolean,
+              media_type?: string,
+              external_urls?: {
+                spotify?: string
+              },
+              href?: string,
+              images?: {
+                url: string,
+                height?: number | null,
+                width?: number | null
+              }[] | null,
+              uri?: string
+            },
+            description?: string,
+            release_date?: string,
+            resume_point?: {
+              fully_played?: boolean,
+              resume_position_ms?: number
+            },
+            images?: {
+              url: string,
+              height?: number | null,
+              width?: number | null
+            }[] | null
+          } | null,
+          track?: {
+            id: string | null,
+            name: string,
+            artists?: {
+              id: string | null,
+              name: string
+            }[],
+            album?: {
+              id?: string,
+              name?: string,
+              album_type?: string,
+              total_tracks?: number,
+              available_markets?: string[],
+              external_urls?: {
+                spotify?: string
+              },
+              href?: string,
+              images?: {
+                url: string,
+                height?: number | null,
+                width?: number | null
+              }[] | null,
+              release_date?: string,
+              release_date_precision?: string,
+              artists?: {
+                id: string,
+                name: string,
+                external_urls?: {
+                  spotify?: string
+                }
+              }[],
+              uri?: string
+            },
+            duration_ms?: number,
+            explicit?: boolean,
+            external_urls?: {
+              spotify?: string
+            },
+            href?: string | null,
+            is_local?: boolean,
+            is_playable?: boolean,
+            popularity?: number,
+            preview_url?: string | null,
+            track_number?: number,
+            type?: string,
+            uri?: string,
+            show?: {
+              id?: string,
+              name?: string,
+              description?: string,
+              publisher?: string,
+              total_episodes?: number | null,
+              languages?: string[],
+              explicit?: boolean,
+              media_type?: string,
+              external_urls?: {
+                spotify?: string
+              },
+              href?: string,
+              images?: {
+                url: string,
+                height?: number | null,
+                width?: number | null
+              }[] | null,
+              uri?: string
+            },
+            description?: string,
+            release_date?: string,
+            resume_point?: {
+              fully_played?: boolean,
+              resume_position_ms?: number
+            },
+            images?: {
+              url: string,
+              height?: number | null,
+              width?: number | null
+            }[] | null
+          } | null
+        }[]
+      },
+      tracks?: {
+        href?: string,
+        total?: number
+      },
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCoverImage
+
+`playlists.setCoverImage`
+
+Set the cover image of a playlist. Spotify can answer 502 just after its songs changed: send it again
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.playlists.setCoverImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+| `image_base64` | `string` | Yes | A JPEG as base64 text, at most 256 KB of text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`playlists.update`
+
+Change the name, description or visibility of a playlist
+
+**Risk:** `write`
+
+```ts
+await corsair.spotify.api.playlists.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | Spotify ID of the playlist. Its URI or link works too |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `public` | `boolean` | No | — |
+| `collaborative` | `boolean` | No | Only a playlist that is not public can be collaborative |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

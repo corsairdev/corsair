@@ -1,0 +1,323 @@
+---
+title: "Spotify API: Shows"
+sidebarTitle: "Shows"
+description: "Spotify API reference for Shows: 4 `spotify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spotify API reference](/plugins/spotify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`shows.get`
+
+Get a podcast
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.shows.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the podcast. Its URI or link works too |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `publisher` | `string` | No | — |
+| `total_episodes` | `number \| null` | No | — |
+| `languages` | `string[]` | No | — |
+| `explicit` | `boolean` | No | — |
+| `media_type` | `string` | No | — |
+| `external_urls` | `object` | No | — |
+| `href` | `string` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `uri` | `string` | No | — |
+| `episodes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="external_urls full type">
+
+```text
+{
+  spotify?: string
+}
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url: string,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="episodes full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: (
+    {
+      id: string,
+      name: string,
+      description?: string,
+      duration_ms?: number,
+      release_date?: string,
+      explicit?: boolean,
+      is_playable?: boolean,
+      languages?: string[],
+      resume_point?: {
+        fully_played?: boolean,
+        resume_position_ms?: number
+      },
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      type?: string,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEpisodes
+
+`shows.getEpisodes`
+
+Get the episodes of a podcast
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.shows.getEpisodes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the podcast. Its URI or link works too |
+| `limit` | `number` | No | How many to return, 1 to 50 (20) |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string \| null` | No | — |
+| `offset` | `number` | No | — |
+| `previous` | `string \| null` | No | — |
+| `total` | `number` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    description?: string,
+    duration_ms?: number,
+    release_date?: string,
+    explicit?: boolean,
+    is_playable?: boolean,
+    languages?: string[],
+    resume_point?: {
+      fully_played?: boolean,
+      resume_position_ms?: number
+    },
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    type?: string,
+    uri?: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`shows.getMany`
+
+Get up to 50 podcasts at once
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.shows.getMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Spotify IDs, URIs or links of the podcasts. At most 50 |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shows full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    description?: string,
+    publisher?: string,
+    total_episodes?: number | null,
+    languages?: string[],
+    explicit?: boolean,
+    media_type?: string,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    uri?: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`shows.search`
+
+Search for podcasts
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.shows.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words to look for. Filters work too, like "artist:Nirvana year:1991" |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `limit` | `number` | No | How many to return, 1 to 10 (5). Apps with Business access: up to 50 |
+| `offset` | `number` | No | How many to skip, to read the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shows` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shows full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: (
+    {
+      id: string,
+      name: string,
+      description?: string,
+      publisher?: string,
+      total_episodes?: number | null,
+      languages?: string[],
+      explicit?: boolean,
+      media_type?: string,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

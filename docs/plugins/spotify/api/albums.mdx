@@ -1,0 +1,463 @@
+---
+title: "Spotify API: Albums"
+sidebarTitle: "Albums"
+description: "Spotify API reference for Albums: 5 `spotify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spotify API reference](/plugins/spotify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`albums.get`
+
+Get an album
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.albums.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the album. Its URI or link works too |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `album_type` | `string` | Yes | — |
+| `total_tracks` | `number` | No | — |
+| `available_markets` | `string[]` | No | — |
+| `external_urls` | `object` | No | — |
+| `href` | `string` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `release_date` | `string` | No | — |
+| `release_date_precision` | `string` | No | — |
+| `artists` | `object[]` | No | — |
+| `uri` | `string` | No | — |
+| `tracks` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="external_urls full type">
+
+```text
+{
+  spotify?: string
+}
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url: string,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="artists full type">
+
+```text
+{
+  id: string,
+  name: string,
+  external_urls?: {
+    spotify?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tracks full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: {
+    id: string | null,
+    name: string,
+    artists?: {
+      id: string | null,
+      name: string
+    }[],
+    album?: {
+      id?: string,
+      name?: string,
+      album_type?: string,
+      total_tracks?: number,
+      available_markets?: string[],
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      release_date?: string,
+      release_date_precision?: string,
+      artists?: {
+        id: string,
+        name: string,
+        external_urls?: {
+          spotify?: string
+        }
+      }[],
+      uri?: string
+    },
+    duration_ms?: number,
+    explicit?: boolean,
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string | null,
+    is_local?: boolean,
+    is_playable?: boolean,
+    popularity?: number,
+    preview_url?: string | null,
+    track_number?: number,
+    type?: string,
+    uri?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`albums.getMany`
+
+Get up to 20 albums at once
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.albums.getMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Spotify IDs, URIs or links of the albums. At most 20 |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albums` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="albums full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    album_type: string,
+    total_tracks?: number,
+    available_markets?: string[],
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    release_date?: string,
+    release_date_precision?: string,
+    artists?: {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      }
+    }[],
+    uri?: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNewReleases
+
+`albums.getNewReleases`
+
+Get new album releases. Only for a Spotify app with Business access.
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.albums.getNewReleases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to return, 1 to 50 (20) |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `country` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albums` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="albums full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: {
+    id: string,
+    name: string,
+    album_type: string,
+    total_tracks?: number,
+    available_markets?: string[],
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    release_date?: string,
+    release_date_precision?: string,
+    artists?: {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      }
+    }[],
+    uri?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTracks
+
+`albums.getTracks`
+
+Get the tracks of an album
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.albums.getTracks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the album. Its URI or link works too |
+| `limit` | `number` | No | How many to return, 1 to 50 (20) |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string \| null` | No | — |
+| `offset` | `number` | No | — |
+| `previous` | `string \| null` | No | — |
+| `total` | `number` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | null,
+  name: string,
+  artists?: {
+    id: string | null,
+    name: string
+  }[],
+  album?: {
+    id?: string,
+    name?: string,
+    album_type?: string,
+    total_tracks?: number,
+    available_markets?: string[],
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    release_date?: string,
+    release_date_precision?: string,
+    artists?: {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      }
+    }[],
+    uri?: string
+  },
+  duration_ms?: number,
+  explicit?: boolean,
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string | null,
+  is_local?: boolean,
+  is_playable?: boolean,
+  popularity?: number,
+  preview_url?: string | null,
+  track_number?: number,
+  type?: string,
+  uri?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`albums.search`
+
+Search for albums
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.albums.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words to look for. Filters work too, like "artist:Nirvana year:1991" |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `limit` | `number` | No | How many to return, 1 to 10 (5). Apps with Business access: up to 50 |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `type` | `album` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albums` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="albums full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items: (
+    {
+      id: string,
+      name: string,
+      album_type: string,
+      total_tracks?: number,
+      available_markets?: string[],
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      release_date?: string,
+      release_date_precision?: string,
+      artists?: {
+        id: string,
+        name: string,
+        external_urls?: {
+          spotify?: string
+        }
+      }[],
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
