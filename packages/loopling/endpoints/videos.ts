@@ -90,9 +90,10 @@ export const create: LooplingEndpoints['videosCreate'] = async (
 		}
 		started = read.data;
 	} catch (error) {
-		if (error instanceof Error && isOutcomeUnknown(error)) {
+		// What a repeat is refused for says nothing about the submit before it.
+		if (error instanceof Error && (keptKey || isOutcomeUnknown(error))) {
 			keepKey(rawInput, request, key);
-			error.message += ` The video may have started all the same. To find out, repeat this call with idempotency_key "${key}": the same key never starts a second one.`;
+			error.message += ` The video may have started all the same. Repeat this call with idempotency_key "${key}" until it answers with a video: the same key never starts a second one.`;
 		}
 		throw error;
 	}

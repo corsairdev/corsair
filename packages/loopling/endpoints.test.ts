@@ -313,6 +313,28 @@ describe('videos.create', () => {
 		expect(sentKeys()[4]).not.toBe(key);
 	});
 
+	it.each([
+		[402, 'insufficient_ink_error'],
+		[503, 'provider_error'],
+	])(
+		'keeps the key when a repeat is refused with a %i',
+		async (status, type) => {
+			answer(lostConnection(), refusal(status, type, 'Not now.'));
+
+			const error = await failure(api.videos.create(textToVideo));
+
+			const [key] = sentKeys();
+			expect(sentKeys()).toEqual([key, key]);
+			expect(error).toHaveProperty('status', status);
+			expect(error.message).toContain('Not now.');
+			expect(error.message).toContain(`idempotency_key "${key}"`);
+
+			answer(json(202, queued));
+			await api.videos.create(textToVideo);
+			expect(sentKeys()[2]).toBe(key);
+		},
+	);
+
 	it('never sends a kept key with another request', async () => {
 		answer(lostConnection(), lostConnection(), lostConnection());
 		const input = { ...textToVideo };
