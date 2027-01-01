@@ -10,11 +10,13 @@ export type Request = {
 	/** The caller asked for products that are not food, so a sister database may answer. */
 	sisters?: boolean;
 	/** Puts the reply in the shape that the operation returns. `unknown`: it checks the reply itself. */
-	read?: (reply: unknown) => { count: number };
+	read?: (reply: unknown) => { count?: unknown };
 	/** Asked when this one fails, or finds nothing and is not `sure` of that. */
 	otherwise?: Request;
 	sure?: boolean;
 };
+/** Sends a request. `unknown`: each address replies in its own shape, which only the caller's schema knows. */
+export type Ask = (call: Request) => Promise<unknown>;
 
 const base = 'https://world.openfoodfacts.org';
 const maxBytes = 32 * 1024 * 1024;

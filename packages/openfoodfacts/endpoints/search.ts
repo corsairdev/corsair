@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import type { Request } from '../client';
-import { found, tagOptions } from './schemas';
+import type { Ask, Request } from '../client';
+import { found, page, tagOptions } from './schemas';
 
 export const tagFilters = [
 	'categories_tags',
@@ -75,14 +75,9 @@ const indexTags: Partial<Record<TagFilter, [field: string, list: string]>> = {
 	origins_tags: ['origins', 'origins'],
 	states_tags: ['states', 'states'],
 };
-/** Filters with names that no list has in full, and what stands before them. */
+/** Filters with names that people type as they like, and what stands before them. */
 const indexNames: Partial<Record<TagFilter, [field: string, prefix: string]>> =
-	{
-		brands_tags: ['brands', 'xx:'],
-		stores_tags: ['stores', ''],
-		manufacturing_places_tags: ['manufacturing_places', ''],
-		emb_codes_tags: ['emb_codes', ''],
-	};
+	{ brands_tags: ['brands', 'xx:'], stores_tags: ['stores', ''] };
 /** Filters with a few fixed values, so none can be a synonym. */
 const indexGrades: Partial<Record<TagFilter, [field: string, value: RegExp]>> =
 	{
@@ -170,7 +165,35 @@ const slug = (name: string) =>
 		.replace(/[^\p{L}\p{N}]+/gu, '-')
 		.replace(/^-|-$/g, '');
 
-type Ask = (call: Request) => Promise<unknown>;
+const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+/**
+ * The usual spellings of a name. The index keeps them apart: on 2027-01-01 it
+ * had 596 products of ferrero and 1,313 of Ferrero.
+ */
+function spellings(name: string) {
+	const words = slug(name).split('-');
+	// A tag has lost its signs: hershey-s is Hershey's, marks-spencer is Marks & Spencer.
+	const signed = words.join(' ').replace(/ s$/, "'s");
+	const plain = [
+		name,
+		words.join('-'),
+		words.join(' '),
+		signed,
+		signed.replace(' ', ' & '),
+	];
+	return [
+		...new Set(
+			plain.flatMap((text) => {
+				const lower = text.toLowerCase();
+				const each = lower.replace(/(?<![\p{L}\p{N}'’])\p{L}/gu, capital);
+				return [text, lower, capital(lower), each, text.toUpperCase()].flatMap(
+					(spelling) => [spelling, spelling.replace(/'/g, '’')],
+				);
+			}),
+		),
+	];
+}
+
 /**
  * The real tag behind a name or a synonym: en:peanuts for en:peanut. The index
  * finds only real tags and does not say when one is not. Left out, a synonym
@@ -222,13 +245,16 @@ async function tagClause(name: TagFilter, a: Search, ask: Ask) {
 					),
 				);
 			}
-			// The index has some of these in several spellings, so leaving one out would miss the others.
+			// A spelling that is not among the usual ones would stay in, so leaving one out is for the server.
 			const named = indexNames[name];
-			if (!named || without || values.length > 1) return undefined;
+			if (!named || without) return undefined;
 			const [field, prefix] = named;
-			return clause(field, [
-				part.startsWith(prefix) && prefix ? part : prefix + slug(part),
-			]);
+			return clause(
+				field,
+				values.flatMap((v) =>
+					spellings(v.replace(/^xx:/, '')).map((text) => prefix + text),
+				),
+			);
 		}),
 	);
 	return clauses.includes(undefined) ? undefined : clauses.join(' ');
@@ -284,13 +310,12 @@ async function inIndex(a: Search, ask: Ask): Promise<Request | undefined> {
 			.map((name) => tagClause(name, a, ask)),
 	);
 	if (tags.includes(undefined)) return undefined;
-	const translated = a.lc && a.lc !== 'en' ? `_${a.lc}` : undefined;
+	const translated = `_${a.lc ?? 'en'}`;
 	const fields = new Set(['code']);
 	for (const name of a.fields) {
 		const own = indexFields.get(name);
 		if (own) fields.add(own);
-		if (spoken.has(name)) fields.add(`${name}_en`);
-		if (translated && spoken.has(name)) fields.add(name + translated);
+		if (spoken.has(name)) fields.add(`${name}_en`).add(name + translated);
 	}
 	return {
 		origin: indexOrigin,
@@ -304,20 +329,21 @@ async function inIndex(a: Search, ask: Ask): Promise<Request | undefined> {
 			page: a.page,
 			page_size: a.page_size ?? 20,
 		},
-		read: (reply) => asPage(found.parse(reply), a.fields, translated),
+		read: (reply) =>
+			page.parse(asPage(found.parse(reply), a.fields, translated)),
 		// A brand or shop it does not find can have another spelling.
 		sure: !tagFilters.some((name) => a[name] && indexNames[name]),
 	};
 }
 
 type Hit = z.output<typeof found>['hits'][number];
-function fieldOf(hit: Hit, name: string, translated?: string) {
+function fieldOf(hit: Hit, name: string, translated: string) {
 	if (name === 'url')
 		return `https://world.openfoodfacts.org/product/${hit.code}`;
 	const own = hit[indexFields.get(name) ?? name];
-	// Some products have a name, but none in their own language.
+	// Without a name in the language asked for: the product's own, then the English one.
 	if (spoken.has(name))
-		return (translated && hit[name + translated]) || own || hit[`${name}_en`];
+		return hit[name + translated] || own || hit[`${name}_en`];
 	if (!Array.isArray(own)) return own;
 	// Brands have no language. The server leaves out the sign for that.
 	if (name === 'brands_tags' || name === 'brands' || name === 'stores') {
@@ -331,7 +357,7 @@ function fieldOf(hit: Hit, name: string, translated?: string) {
 function asPage(
 	reply: z.output<typeof found>,
 	fields: string[],
-	translated?: string,
+	translated: string,
 ) {
 	return {
 		count: reply.count,

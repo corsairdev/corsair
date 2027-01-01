@@ -180,6 +180,8 @@ export const page = z.looseObject({
 export const found = z.looseObject({
 	count: z.number(),
 	is_count_exact: z.boolean().nullish(),
+	/** A search that ran out of time has only some of the products. */
+	timed_out: z.literal(false).nullish(),
 	page: amount,
 	page_size: amount,
 	hits: z.looseObject({ code: z.string() }).array(),

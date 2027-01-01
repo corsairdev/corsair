@@ -163,8 +163,11 @@ describe('products.search', () => {
 		expect(sent).toHaveBeenCalledTimes(1);
 	});
 	it.each([
-		[{ brands_tags: 'Dr. Oetker' }, 'brands:("xx:dr-oetker")'],
-		[{ stores_tags: 'Lidl' }, 'stores:("lidl")'],
+		[{ stores_tags: 'lidl' }, 'stores:("lidl" OR "Lidl" OR "LIDL")'],
+		[
+			{ brands_tags: 'chobani|xx:oatly' },
+			'brands:("xx:chobani" OR "xx:Chobani" OR "xx:CHOBANI" OR "xx:oatly" OR "xx:Oatly" OR "xx:OATLY")',
+		],
 		[{ nova_groups_tags: '-4' }, 'NOT nova_group:("4")'],
 		[{ barcodes: ['12345678', '23456789'] }, 'code:("12345678" OR "23456789")'],
 		[
@@ -180,6 +183,28 @@ describe('products.search', () => {
 		await api.products.search(input);
 		expect(searched(sent)).toHaveLength(1);
 		expect(searched(sent)[0]?.searchParams.get('q')).toBe(q);
+	});
+	it.each([
+		['coca-cola', ['coca-cola', 'Coca-Cola', 'Coca Cola', 'Coca cola']],
+		['hershey-s', ['hershey-s', "Hershey's", 'Hershey’s', "HERSHEY'S"]],
+		['marks-spencer', ['marks-spencer', 'Marks & Spencer', 'Marks & spencer']],
+		['Häagen-Dazs', ['haagen-dazs', 'Häagen-Dazs', 'Haagen Dazs']],
+	])('looks for every usual spelling of %s', async (brand, spellings) => {
+		const sent = index([{ code: '1' }]);
+		await api.products.search({ brands_tags: brand });
+		const q = searched(sent)[0]?.searchParams.get('q');
+		for (const spelling of spellings) expect(q).toContain(`"xx:${spelling}"`);
+	});
+	it('gives names in English unless asked, then in the language of the product', async () => {
+		index([
+			{ code: '1', product_name: 'Schokolade', product_name_en: 'Chocolate' },
+			{ code: '2', product_name: 'Hafer' },
+		]);
+		const { products } = await api.products.search({ text: 'food' });
+		expect(products?.map((item) => item.product_name)).toEqual([
+			'Chocolate',
+			'Hafer',
+		]);
 	});
 	// The index finds nothing for en:peanut, so it would let every peanut through.
 	it('leaves out the real tag behind a synonym', async () => {
@@ -228,6 +253,29 @@ describe('products.search', () => {
 	it.each([
 		['fails', { text: 'oats' }, () => new Response('', { status: 400 })],
 		['sends something else', { text: 'oats' }, () => Response.json({})],
+		[
+			'runs out of time',
+			{ text: 'oats' },
+			() =>
+				Response.json({
+					count: 0,
+					page: 1,
+					page_size: 20,
+					timed_out: true,
+					hits: [],
+				}),
+		],
+		[
+			'sends a product that is none',
+			{ text: 'oats' },
+			() =>
+				Response.json({
+					count: 1,
+					page: 1,
+					page_size: 20,
+					hits: [{ code: { no: 1 } }],
+				}),
+		],
 		[
 			'finds no such brand',
 			{ brands_tags: 'oats' },
