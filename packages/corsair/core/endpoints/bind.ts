@@ -362,7 +362,14 @@ export function bindEndpointsRecursively({
 								errorHandlers,
 							);
 
-							if (attemptNumber < (retryStrategy.maxRetries || 0)) {
+							// A change that may have been made is never sent again, whatever
+							// the plugin's error handler asks for.
+							const mayHaveRun =
+								(error as { outcomeUnknown?: unknown }).outcomeUnknown === true;
+							if (
+								!mayHaveRun &&
+								attemptNumber < (retryStrategy.maxRetries || 0)
+							) {
 								const newAttempt = attemptNumber + 1;
 
 								console.log(

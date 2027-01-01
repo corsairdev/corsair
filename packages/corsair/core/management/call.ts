@@ -1,6 +1,7 @@
 import type { CorsairInternalConfig } from '..';
 import { AccountSelectionError } from '../account-lookup';
 import { AuthMissingError } from '../auth/errors/auth-missing';
+import { OperationLockedError } from '../endpoints/locked';
 import {
 	PermissionRequiredError,
 	ReadonlyForbiddenError,
@@ -105,6 +106,11 @@ function normalizeCallError(err: unknown, plugin: string): ManagementApiError {
 		if (err.reason === 'used') return approvalInUse();
 		return permissionDenied(err.reason);
 	}
+	if (err instanceof OperationLockedError)
+		return new ManagementApiError(400, 'operation_locked', err.message);
+	// Its message and body are Corsair's own words, never the vendor's.
+	if (err instanceof Error && err.name === 'McpToolAPIError')
+		return providerError(502, { message: err.message });
 	if (err instanceof Error && err.name === 'ApiError') {
 		const e = err as { status?: number; body?: unknown };
 		return providerError(typeof e.status === 'number' ? e.status : 502, e.body);

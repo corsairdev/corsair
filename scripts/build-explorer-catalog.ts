@@ -60,6 +60,7 @@ import {
 	readRecommendedAuth,
 } from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
+import { listBothWays, signInOperations } from './sign-in-way.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -374,8 +375,24 @@ async function buildPluginEntry(
 	const webhooks = hidesPlaceholderWebhooks(data.webhooks, pluginId)
 		? []
 		: data.webhooks.map((w) => toWebhook(w, pluginId));
-	const api = data.api.map((e) => toApiEndpoint(e, pluginId));
+	const keyApi = data.api.map((e) => toApiEndpoint(e, pluginId));
 	const db = data.db.map((d) => ({ ...d }));
+	let bothWays: ReturnType<typeof listBothWays<DocsApiEndpoint>>;
+	try {
+		const operations = await signInOperations(
+			plugin,
+			factory as (options: Record<string, unknown>) => CorsairPlugin,
+		);
+		bothWays = listBothWays(
+			keyApi,
+			operations?.map((e) => toApiEndpoint(e, pluginId)),
+			docsConfig.connect,
+		);
+	} catch (e) {
+		return { error: `With a sign-in: ${(e as Error).message}` };
+	}
+
+	const { api, connect } = bothWays;
 
 	const pluginAuthConfig =
 		(
@@ -398,7 +415,7 @@ async function buildPluginEntry(
 	});
 
 	// A block that names a field or an operation the plugin doesn't have fails the build, not the person connecting.
-	const problems = connectProblems(docsConfig.connect, {
+	const problems = connectProblems(connect, {
 		auth,
 		api,
 		signIn: offersSignIn(entrySource, authTypes),
@@ -429,7 +446,7 @@ async function buildPluginEntry(
 		...(replacedBy ? { replacedBy } : {}),
 		...(category ? { category } : {}),
 		auth,
-		...(docsConfig.connect ? { connect: docsConfig.connect } : {}),
+		...(connect ? { connect } : {}),
 		api,
 		webhooks,
 		db,

@@ -58,6 +58,7 @@ export default defineConfig([
 			'orm.ts',
 			'setup.ts',
 			'http.ts',
+			'mcp-tools.ts',
 			'connect.ts',
 			'tests.ts',
 		],
