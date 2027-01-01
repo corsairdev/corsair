@@ -100,6 +100,18 @@ export function toVideo(hit: VideoHit): Video {
 	};
 }
 
+/**
+ * A search's input with its words under `query`. Pixabay's own API calls them
+ * `q`, so that is what an agent that knows it sends.
+ */
+// unknown: raw caller input, parsed by the operation's input schema.
+export function namedQuery(input: unknown): unknown {
+	if (typeof input !== 'object' || input === null) return input;
+	if (!('q' in input) || 'query' in input) return input;
+	const { q, ...rest } = input;
+	return { ...rest, query: q };
+}
+
 /** The parameters both searches send, under Pixabay's names. */
 export function searchQuery({
 	query,
