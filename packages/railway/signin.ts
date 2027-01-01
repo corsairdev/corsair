@@ -31,6 +31,18 @@ export async function signInToken(
 	}
 }
 
+/**
+ * Workspace fields Railway refuses to every sign-in. One of them in a query
+ * makes Railway refuse all of it, so a sign-in doesn't ask for them.
+ */
+const REFUSED_FIELDS =
+	/ (?:restrictProjectVisibilityToGroups|supportedWithdrawalPlatforms|usersWithout2FA)\b/g;
+
+/** An operation's query without the fields a sign-in can't read. */
+export function signInQuery(query: string): string {
+	return query.replace(REFUSED_FIELDS, '');
+}
+
 const renewed = new WeakSet<object>();
 
 /**

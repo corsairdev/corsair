@@ -1,5 +1,7 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
+import { railwayOperations } from './endpoints/manifest';
 import { railway } from './index';
+import { signInQuery } from './signin';
 import type { AuthType, Sent } from './signin-test-support';
 import {
 	accountDatabase,
@@ -48,6 +50,10 @@ afterEach(() => {
 	cleanup?.();
 	cleanup = undefined;
 });
+
+// Railway answered "Not Authorized" to each of them on 2027-01-01.
+const REFUSED_TO_A_SIGN_IN =
+	/restrictProjectVisibilityToGroups|supportedWithdrawalPlatforms|usersWithout2FA/;
 
 const refused = () =>
 	Response.json({ errors: [{ message: 'Unauthorized' }] }, { status: 401 });
@@ -154,6 +160,13 @@ describe.each(['managed', 'oauth_2'] as const)('signed in (%s)', (authType) => {
 		expect(renewals).toHaveLength(1);
 	});
 
+	it('leaves out the workspace fields Railway refuses to a sign-in', async () => {
+		const { api, sent } = await connect(authType, me);
+		await api.me.get({});
+		expect(sent[0]?.body).toMatch(/workspaces \{[^}]* name [^}]*updatedAt/);
+		expect(sent[0]?.body).not.toMatch(REFUSED_TO_A_SIGN_IN);
+	});
+
 	it('says to use a token when Railway refuses the access', async () => {
 		const { api, sent, renewals } = await connect(authType, (request) =>
 			isUserCheck(request) ? Response.json({ sub: 'u1' }) : denied(),
@@ -169,6 +182,19 @@ describe.each(['managed', 'oauth_2'] as const)('signed in (%s)', (authType) => {
 		expect(sent.filter((request) => !isUserCheck(request))).toHaveLength(1);
 		expect(renewals).toHaveLength(0);
 	});
+});
+
+it('leaves every query of a sign-in with something to ask for', () => {
+	const asking = railwayOperations.filter(({ document }) =>
+		REFUSED_TO_A_SIGN_IN.test(document),
+	);
+	expect(asking.map(({ id }) => id)).toEqual(
+		expect.arrayContaining(['me.get', 'projects.list', 'workspaces.get']),
+	);
+	for (const { document } of asking) {
+		expect(signInQuery(document)).not.toMatch(REFUSED_TO_A_SIGN_IN);
+		expect(signInQuery(document)).not.toMatch(/\{\s*\}/);
+	}
 });
 
 it('without Hub, renews with your own app through the token endpoint', async () => {
@@ -188,6 +214,7 @@ it('sends a stored token as before, never renews it and adds no hint', async () 
 		request.body.includes('projectDelete') ? denied() : refused(),
 	);
 	await expect(api.me.get({})).rejects.toMatchObject({ status: 401 });
+	expect(sent[0]?.body).toMatch(REFUSED_TO_A_SIGN_IN);
 	await expect(api.projects.delete({ id: 'p1' })).rejects.toMatchObject({
 		message: 'Railway 403: Not Authorized',
 	});

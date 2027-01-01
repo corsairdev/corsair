@@ -6,7 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import type { RailwayCaller } from './signin';
-import { isSignedIn, withRenewal } from './signin';
+import { isSignedIn, signInQuery, withRenewal } from './signin';
 
 /**
  * Railway's public GraphQL API: one endpoint,
@@ -159,7 +159,7 @@ export function graphqlStatus(messages: readonly string[]): number {
 }
 
 const SIGN_IN_ACCESS =
-	'This connection signed in with Railway, which gives member access to the workspaces chosen at sign-in. For account, token, billing and workspace admin operations, connect with a Railway API token instead.';
+	'This connection signed in with Railway, which gives member access to the workspaces chosen at sign-in. Lists across workspaces are refused: pass a workspaceId from me.get. To delete a project, and for account, token, billing and workspace admin operations, connect with a Railway API token instead.';
 
 /**
  * Railway answers a sign-in token it no longer accepts with HTTP 200 and "Not
@@ -253,7 +253,10 @@ async function sendRailwayRequest(
 	const requestOptions: ApiRequestOptions = {
 		method: 'POST',
 		url: RAILWAY_GRAPHQL_PATH,
-		body: { query: call.query, variables: call.variables },
+		body: {
+			query: isSignedIn(ctx) ? signInQuery(call.query) : call.query,
+			variables: call.variables,
+		},
 		mediaType: 'application/json',
 	};
 	// `unknown` because the body is untrusted JSON until checked below.
