@@ -140,7 +140,10 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
-const kling = (input: Json = {}, maxCostCents?: number) => ({
+const kling = (
+	input: Json = {},
+	maxCostCents?: number,
+): { modelPath: string; input: Json; maxCostCents?: number } => ({
 	modelPath: KLING,
 	input: { prompt: 'waves', ...input },
 	...(maxCostCents && { maxCostCents }),
@@ -274,27 +277,45 @@ describe("higgsfield on Corsair's key", () => {
 		);
 	});
 
-	it('prices again when the arguments of a failed submit are used for something else', async () => {
-		const answers: Parameters<typeof managed>[0] = {
-			quote: { type: 'estimate', usd: '0.100' },
-			submit: 422,
-		};
-		const { api, ran } = await managed(answers);
-		const args = kling({ duration: 3 });
-		await expect(api.generations.submit(args)).rejects.toThrow('422');
+	it.each<[string, (args: ReturnType<typeof kling>) => void]>([
+		[
+			'model',
+			(args) => {
+				args.modelPath = 'kling-video/v3.0/4k/text-to-video';
+			},
+		],
+		[
+			'input',
+			(args) => {
+				args.input.duration = 15;
+			},
+		],
+		[
+			'limit',
+			(args) => {
+				args.maxCostCents = 30;
+			},
+		],
+	])(
+		'prices again when only the %s differs from a failed submit',
+		async (_what, change) => {
+			const answers: Parameters<typeof managed>[0] = {
+				quote: { type: 'estimate', usd: '0.100' },
+				submit: 422,
+			};
+			const { api, ran } = await managed(answers);
+			const args = kling({ duration: 3 });
+			await expect(api.generations.submit(args)).rejects.toThrow('422');
 
-		answers.submit = undefined;
-		answers.quote = { type: 'estimate', usd: '3.000' };
-		for (const change of [
-			{ modelPath: 'kling-video/v3.0/4k/text-to-video' },
-			{ input: { ...args.input, duration: 15 } },
-			{ maxCostCents: 30 },
-		])
-			await expect(
-				api.generations.submit(Object.assign(args, kling(), change)),
-			).rejects.toThrow('this run costs $3');
-		expect(ran()).toHaveLength(1);
-	});
+			answers.submit = undefined;
+			answers.quote = { type: 'estimate', usd: '3.000' };
+			change(args);
+			await expect(api.generations.submit(args)).rejects.toThrow(
+				'this run costs $3',
+			);
+			expect(ran()).toHaveLength(1);
+		},
+	);
 
 	it("does not take a call on your own key for an approval on Corsair's", async () => {
 		const answers: Parameters<typeof managed>[0] = {
