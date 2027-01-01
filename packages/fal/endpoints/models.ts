@@ -6,12 +6,8 @@ import {
 	waitOnStatusStream,
 } from '../client';
 import type { FalEndpoints } from '../index';
-import {
-	checkManagedRun,
-	isManaged,
-	MANAGED_MODEL_IDS,
-	MANAGED_MODELS,
-} from '../managed';
+import { checkManagedRun, isManaged } from '../managed';
+import { MANAGED_MODEL_IDS, MANAGED_MODELS } from '../managed-models';
 import { readQueueStatus, submitToQueue } from './queue';
 import type {
 	ModelsSearchInput,
