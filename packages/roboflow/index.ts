@@ -5,12 +5,14 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	OAuthConfig,
 	PickAuth,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { Inference, Platform } from './endpoints';
 import type {
 	RoboflowEndpointInputs,
@@ -22,9 +24,16 @@ import {
 } from './endpoints/types';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { RoboflowSchema } from './schema';
+import { isSignedIn, signInToken } from './signin';
 
 export type RoboflowPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: a Roboflow key. `managed`: sign in with Roboflow through
+	 * Corsair. `oauth_2`: sign in through your own Roboflow OAuth app. `infer`
+	 * works with an API key only.
+	 */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** A Roboflow key. Read for `api_key` only. */
 	key?: string;
 	hooks?: InternalRoboflowPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -139,6 +148,34 @@ export const roboflowEndpointSchemas = {
 
 const defaultAuthType = 'api_key' as const;
 
+/**
+ * Sign in with Roboflow (OAuth 2.1, PKCE). Its tokens work on
+ * api.roboflow.com. The scopes are the ones its Platform API spec names for
+ * this plugin's operations (listing models needs `model:infer`).
+ * https://docs.roboflow.com/reference/authentication/authentication/sign-in-with-roboflow-getting-started
+ */
+const ROBOFLOW_OAUTH = {
+	providerName: 'Roboflow',
+	authUrl: 'https://app.roboflow.com/oauth/authorize',
+	tokenUrl: 'https://app.roboflow.com/oauth/token',
+	scopes: [
+		'openid',
+		'profile',
+		'email',
+		'workspace:read',
+		'project:read',
+		'project:create',
+		'project:update',
+		'version:read',
+		'version:update',
+		'image:create',
+		'model:infer',
+	],
+	tokenAuthMethod: 'body',
+	requiresRegisteredRedirect: true,
+	pkce: true,
+} satisfies OAuthConfig;
+
 const roboflowEndpointMeta = {
 	'account.get': {
 		riskLevel: 'read',
@@ -186,7 +223,7 @@ const roboflowEndpointMeta = {
 	infer: {
 		riskLevel: 'write',
 		description:
-			'Run a trained model on an image on the serverless inference host, returning predictions and their count; billed per image',
+			'Run a trained model on an image on the serverless inference host, returning predictions and their count; billed per image. Needs a connection with an API key',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof roboflowEndpointsNested>;
 
@@ -213,6 +250,7 @@ export function roboflow<const T extends RoboflowPluginOptions>(
 	};
 	return {
 		id: 'roboflow',
+		oauthConfig: ROBOFLOW_OAUTH,
 		schema: RoboflowSchema,
 		options: options,
 		hooks: options.hooks,
@@ -223,7 +261,25 @@ export function roboflow<const T extends RoboflowPluginOptions>(
 		pluginWebhookMatcher: () => false,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: RoboflowKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
+			// A sign-in never falls back to a key from the options.
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return signInToken('managed', () =>
+					resolveManagedAccessToken(ctx, 'roboflow'),
+				);
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return signInToken('oauth_2', () =>
+					getOAuthAccessToken(ctx, {
+						plugin: 'roboflow',
+						tokenUrl: ROBOFLOW_OAUTH.tokenUrl,
+						tokenAuthMethod: ROBOFLOW_OAUTH.tokenAuthMethod,
+					}),
+				);
+			}
+
+			// Core leaves out ctx.authType without a database, so the options decide.
+			if (source === 'endpoint' && options.key && !isSignedIn(options)) {
 				return options.key;
 			}
 
@@ -232,7 +288,7 @@ export function roboflow<const T extends RoboflowPluginOptions>(
 				if (res) return res;
 			}
 
-			throw new AuthMissingError('roboflow', ctx.authType ?? 'api_key');
+			throw new AuthMissingError('roboflow', ctx.authType ?? options.authType);
 		},
 	} satisfies InternalRoboflowPlugin;
 }
