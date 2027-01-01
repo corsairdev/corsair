@@ -79,3 +79,12 @@ export function markSignInTools(
 		})),
 	};
 }
+
+/** The same rule for a card in the list, which has the count but not the tools. */
+export function usableToolCount(
+	pluginId: string,
+	api: number,
+	signInOn: boolean,
+): number {
+	return signInOn ? api : api - (signInTools(pluginId)?.length ?? 0);
+}

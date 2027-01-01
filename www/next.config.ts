@@ -21,19 +21,23 @@ const nextConfig: NextConfig = {
 			'../explorer/data/categories.json',
 			'../scripts/plugin-categories.json',
 		],
-		// The category filter, and the checked-in catalog when there's no database.
+		// The category filter, which tools need a sign-in, and the checked-in catalog
+		// when there's no database.
 		'/integrations': [
+			'../explorer/data/sign-in-tools.json',
 			'../explorer/data/categories.json',
 			'../scripts/plugin-categories.json',
 			'../explorer/data/catalog.json',
 		],
 		// The listing's later pages and the full list its search fetches read the same files.
 		'/integrations/page/[page]': [
+			'../explorer/data/sign-in-tools.json',
 			'../explorer/data/categories.json',
 			'../scripts/plugin-categories.json',
 			'../explorer/data/catalog.json',
 		],
 		'/api/integrations': [
+			'../explorer/data/sign-in-tools.json',
 			'../explorer/data/categories.json',
 			'../scripts/plugin-categories.json',
 			'../explorer/data/catalog.json',
