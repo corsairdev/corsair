@@ -266,13 +266,15 @@ describeLive('changes', () => {
 	});
 
 	afterAll(async () => {
-		// By name, because a refused reply to `create` leaves no ID here.
-		const { items: mine } = await api.playlists.getUserPlaylists({ limit: 50 });
-		const made = mine.filter((playlist) => playlist?.name.startsWith(name));
-		const ids = new Set(made.flatMap((playlist) => playlist?.id ?? []));
-		if (playlist_id) ids.add(playlist_id);
-		if (ids.size === 0) return;
-		const uris = [...ids].map((id) => `spotify:playlist:${id}`);
+		const ids = [playlist_id];
+		if (!playlist_id) {
+			// A refused reply to `create` leaves no ID here, so go by the name.
+			const mine = await api.playlists.getUserPlaylists({ limit: 50 });
+			const made = mine.items.filter((item) => item?.name.startsWith(name));
+			ids.splice(0, 1, ...made.flatMap((item) => item?.id ?? []));
+		}
+		if (ids.length === 0) return;
+		const uris = ids.map((id) => `spotify:playlist:${id}`);
 		await checked('libraryRemove', api.library.remove({ uris }));
 		const { items } = await api.library.check({ uris });
 		expect(items.filter((item) => item.saved)).toEqual([]);

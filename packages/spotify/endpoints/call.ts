@@ -81,6 +81,17 @@ type CallOptions = SpotifyRequestOptions & {
 	partly?: boolean;
 };
 
+/** Refuses an answer of Spotify's that has no usable value for what is named. */
+export function refuseUnusable(missing: string[], method = 'GET') {
+	if (missing.length === 0) return;
+	// 502, because a change was made: core must not count it as refused.
+	throw new SpotifyAPIError(
+		`Spotify's answer has no usable ${missing.join(', ')}.${method === 'GET' ? '' : ' The change was made, so check before you repeat it.'}`,
+		undefined,
+		502,
+	);
+}
+
 /** One call to Spotify, noted in the event log as `spotify.<operation>`. */
 export async function call<T>(
 	ctx: SpotifyContext,
@@ -105,15 +116,7 @@ export async function call<T>(
 		noted(input),
 		'completed',
 	);
-	const missing = lacks(reply, result, partly);
-	if (missing.length > 0) {
-		// 502, because a change was made: core must not count it as refused.
-		throw new SpotifyAPIError(
-			`Spotify's answer has no usable ${missing.join(', ')}.${method === 'GET' ? '' : ' The change was made, so check before you repeat it.'}`,
-			undefined,
-			502,
-		);
-	}
+	refuseUnusable(lacks(reply, result, partly), method);
 	return result;
 }
 

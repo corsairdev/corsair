@@ -479,6 +479,18 @@ describe('what an action refuses', () => {
 		expect(error.message).toBe("Spotify's answer has no usable items.name.");
 	});
 
+	it('a search over all kinds with a group that lacks what it needs', async () => {
+		const search = () => api.search.all({ q: 'x', types: ['artist', 'track'] });
+		reply = () => json({ tracks: { items: [] } });
+		expect(await search()).toEqual({ tracks: { items: [] } });
+		reply = () => json({ artists: { items: [{ id: 'a' }] } });
+		expect((await refused(search)).message).toBe(
+			"Spotify's answer has no usable artists.items.name.",
+		);
+		reply = () => json({ artists: {} });
+		expect((await refused(search)).status).toBe(502);
+	});
+
 	it('a library check with fewer answers than items', async () => {
 		reply = () => json([true]);
 		const uris = ['spotify:album:a', 'spotify:album:b'];
