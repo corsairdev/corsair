@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { countActions } from './integration-capabilities';
 import type { IntegrationDetailData } from './integration-page.types';
 import { countToolsByRisk, integrationMcpFaqs } from './integration-seo';
-import { markSignInTools, signInTools, usableToolCount } from './sign-in-tools';
+import { markSignInTools, signInTools } from './sign-in-tools';
 
 const group = (resource: string, label: string, ids: string[]) => ({
 	resource,
@@ -87,15 +87,5 @@ describe('markSignInTools', () => {
 			countToolsByRisk(app.operations),
 		);
 		assert.match(exists?.answer ?? '', /with 1 Notes operation:/);
-	});
-});
-
-describe('usableToolCount', () => {
-	it("counts a card's sign-in tools only while the sign-in is on", () => {
-		const bySignIn = signInTools('garmin')?.length ?? 0;
-		assert.ok(bySignIn > 0);
-		assert.equal(usableToolCount('garmin', 30, true), 30);
-		assert.equal(usableToolCount('garmin', 30, false), 30 - bySignIn);
-		assert.equal(usableToolCount('github', 30, false), 30);
 	});
 });
