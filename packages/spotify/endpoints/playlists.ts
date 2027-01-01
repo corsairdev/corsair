@@ -1,188 +1,183 @@
-import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSpotifyRequest } from '../client';
+import { idOf, uriOf } from '../client';
 import type { SpotifyEndpoints } from '../index';
-import type { SpotifyEndpointOutputs } from './types';
+import { call, change, keep } from './call';
+import type {
+	PlaylistsAddItemResponse,
+	PlaylistsCreateResponse,
+	PlaylistsGetCoverImageResponse,
+	PlaylistsGetResponse,
+	PlaylistsGetTracksResponse,
+	PlaylistsGetUserPlaylistsResponse,
+	PlaylistsRemoveItemResponse,
+	PlaylistsReorderItemsResponse,
+	PlaylistsReplaceItemsResponse,
+	PlaylistsSearchResponse,
+} from './types';
 
-export const addItem: SpotifyEndpoints['playlistsAddItem'] = async (
-	ctx,
-	input,
-) => {
-	const query: Record<string, string | number | undefined> = {};
-	if (input.position !== undefined) {
-		query.position = input.position;
-	}
+// Spotify took `/playlists/{id}/tracks` and `/users/{id}/playlists` away from
+// Personal apps in February 2026. `/items` and `/me/playlists` work for every app.
 
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playlistsAddItem']
-	>(`playlists/${input.playlist_id}/tracks`, ctx, {
-		method: 'POST',
-		query,
-		body: {
-			uris: input.uris,
-		},
-	});
-
-	await logEventFromContext(
+export const addItem: SpotifyEndpoints['playlistsAddItem'] = (ctx, input) =>
+	call<PlaylistsAddItemResponse>(
 		ctx,
-		'spotify.playlists.addItem',
-		{ ...input },
-		'completed',
+		'playlists.addItem',
+		input,
+		`playlists/${idOf(input.playlist_id)}/items`,
+		{
+			method: 'POST',
+			body: { uris: input.uris.map(uriOf), position: input.position },
+		},
 	);
-	return result;
-};
 
 export const create: SpotifyEndpoints['playlistsCreate'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playlistsCreate']
-	>(`users/${input.user_id}/playlists`, ctx, {
-		method: 'POST',
-		body: input,
-	});
-
-	if (result && ctx.db.playlists) {
-		try {
-			await ctx.db.playlists.upsertByEntityId(result.id, {
-				...result,
-			});
-		} catch (error) {
-			console.warn('Failed to save playlist to database:', error);
-		}
-	}
-
-	await logEventFromContext(
-		ctx,
-		'spotify.playlists.create',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const get: SpotifyEndpoints['playlistsGet'] = async (ctx, input) => {
-	const query: Record<string, string | undefined> = { ...input };
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playlistsGet']
-	>(`playlists/${input.playlist_id}`, ctx, {
-		method: 'GET',
-		query,
-	});
-
-	if (result && ctx.db.playlists) {
-		try {
-			await ctx.db.playlists.upsertByEntityId(result.id, {
-				...result,
-			});
-		} catch (error) {
-			console.warn('Failed to save playlist to database:', error);
-		}
-	}
-
-	await logEventFromContext(
-		ctx,
-		'spotify.playlists.get',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const getUserPlaylists: SpotifyEndpoints['playlistsGetUserPlaylists'] =
-	async (ctx, input) => {
-		const { user_id, ...query } = input;
-		const endpoint =
-			user_id && user_id !== 'me'
-				? `users/${user_id}/playlists`
-				: 'me/playlists';
-
-		const result = await makeAuthenticatedSpotifyRequest<
-			SpotifyEndpointOutputs['playlistsGetUserPlaylists']
-		>(endpoint, ctx, {
-			method: 'GET',
-			query,
-		});
-
-		await logEventFromContext(
+	const { name, collaborative, description } = input;
+	return keep(
+		ctx.db.playlists,
+		await call<PlaylistsCreateResponse>(
 			ctx,
-			'spotify.playlists.getUserPlaylists',
-			{ ...input },
-			'completed',
-		);
-		return result;
-	};
-
-export const getTracks: SpotifyEndpoints['playlistsGetTracks'] = async (
-	ctx,
-	input,
-) => {
-	const query: Record<string, string | number | undefined> = { ...input };
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playlistsGetTracks']
-	>(`playlists/${input.playlist_id}/tracks`, ctx, {
-		method: 'GET',
-		query,
-	});
-
-	await logEventFromContext(
-		ctx,
-		'spotify.playlists.getTracks',
-		{ ...input },
-		'completed',
+			'playlists.create',
+			input,
+			'me/playlists',
+			{
+				method: 'POST',
+				body: {
+					name,
+					// A collaborative playlist has to be private.
+					public: input.public ?? (collaborative ? false : undefined),
+					collaborative,
+					description,
+				},
+			},
+		),
 	);
-	return result;
 };
 
-export const removeItem: SpotifyEndpoints['playlistsRemoveItem'] = async (
+export const get: SpotifyEndpoints['playlistsGet'] = async (
+	ctx,
+	{ playlist_id, ...query },
+) => {
+	const playlist = await call<PlaylistsGetResponse>(
+		ctx,
+		'playlists.get',
+		{ playlist_id, ...query },
+		`playlists/${idOf(playlist_id)}`,
+		{ query },
+	);
+	// With `fields` the answer is only a part, which must not replace a whole one.
+	return query.fields ? playlist : keep(ctx.db.playlists, playlist);
+};
+
+export const getUserPlaylists: SpotifyEndpoints['playlistsGetUserPlaylists'] = (
+	ctx,
+	{ user_id, ...query },
+) =>
+	call<PlaylistsGetUserPlaylistsResponse>(
+		ctx,
+		'playlists.getUserPlaylists',
+		{ user_id, ...query },
+		user_id && user_id !== 'me'
+			? `users/${idOf(user_id)}/playlists`
+			: 'me/playlists',
+		{ query },
+	);
+
+export const getTracks: SpotifyEndpoints['playlistsGetTracks'] = (
+	ctx,
+	{ playlist_id, ...query },
+) =>
+	call<PlaylistsGetTracksResponse>(
+		ctx,
+		'playlists.getTracks',
+		{ playlist_id, ...query },
+		`playlists/${idOf(playlist_id)}/items`,
+		{ query },
+	);
+
+export const removeItem: SpotifyEndpoints['playlistsRemoveItem'] = (
 	ctx,
 	input,
-) => {
-	// Spotify replaced DELETE /playlists/{id}/tracks with /items in February 2026
-	// (the old route is gone for development-mode apps) and renamed `tracks` to `items`.
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playlistsRemoveItem']
-	>(`playlists/${input.playlist_id}/items`, ctx, {
-		method: 'DELETE',
-		body: {
-			items: input.tracks,
-			...(input.snapshot_id && { snapshot_id: input.snapshot_id }),
+) =>
+	call<PlaylistsRemoveItemResponse>(
+		ctx,
+		'playlists.removeItem',
+		input,
+		`playlists/${idOf(input.playlist_id)}/items`,
+		{
+			method: 'DELETE',
+			body: {
+				items: input.tracks.map(({ uri }) => ({ uri: uriOf(uri) })),
+				snapshot_id: input.snapshot_id,
+			},
 		},
-	});
-
-	await logEventFromContext(
-		ctx,
-		'spotify.playlists.removeItem',
-		{ ...input },
-		'completed',
 	);
-	return result;
-};
 
-export const search: SpotifyEndpoints['playlistsSearch'] = async (
+export const reorderItems: SpotifyEndpoints['playlistsReorderItems'] = (
+	ctx,
+	{ playlist_id, ...body },
+) =>
+	call<PlaylistsReorderItemsResponse>(
+		ctx,
+		'playlists.reorderItems',
+		{ playlist_id, ...body },
+		`playlists/${idOf(playlist_id)}/items`,
+		{ method: 'PUT', body },
+	);
+
+export const replaceItems: SpotifyEndpoints['playlistsReplaceItems'] = (
 	ctx,
 	input,
-) => {
-	const query: Record<string, string | number | undefined> = {
-		...input,
-		// Spotify's search endpoint requires `type`; default it like `albums.search` does.
-		type: input.type || 'playlist',
-	};
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playlistsSearch']
-	>('search', ctx, {
-		method: 'GET',
-		query,
-	});
-
-	await logEventFromContext(
+) =>
+	call<PlaylistsReplaceItemsResponse>(
 		ctx,
-		'spotify.playlists.search',
-		{ ...input },
-		'completed',
+		'playlists.replaceItems',
+		input,
+		`playlists/${idOf(input.playlist_id)}/items`,
+		{ method: 'PUT', body: { uris: input.uris.map(uriOf) } },
 	);
-	return result;
-};
+
+export const update: SpotifyEndpoints['playlistsUpdate'] = (
+	ctx,
+	{ playlist_id, ...body },
+) =>
+	change(
+		ctx,
+		'playlists.update',
+		{ playlist_id, ...body },
+		`playlists/${idOf(playlist_id)}`,
+		{ method: 'PUT', body },
+	);
+
+export const getCoverImage: SpotifyEndpoints['playlistsGetCoverImage'] = async (
+	ctx,
+	input,
+) => ({
+	images: await call<PlaylistsGetCoverImageResponse['images']>(
+		ctx,
+		'playlists.getCoverImage',
+		input,
+		`playlists/${idOf(input.playlist_id)}/images`,
+	),
+});
+
+export const setCoverImage: SpotifyEndpoints['playlistsSetCoverImage'] = (
+	ctx,
+	{ playlist_id, image_base64 },
+) =>
+	change(
+		ctx,
+		'playlists.setCoverImage',
+		{ playlist_id },
+		`playlists/${idOf(playlist_id)}/images`,
+		{
+			method: 'PUT',
+			jpeg: image_base64.replace(/^data:image\/jpe?g;base64,/, ''),
+		},
+	);
+
+export const search: SpotifyEndpoints['playlistsSearch'] = (ctx, input) =>
+	call<PlaylistsSearchResponse>(ctx, 'playlists.search', input, 'search', {
+		query: { ...input, type: input.type || 'playlist' },
+	});

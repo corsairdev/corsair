@@ -1,0 +1,545 @@
+---
+title: "Spotify API: Search"
+sidebarTitle: "Search"
+description: "Spotify API reference for Search: 1 `spotify.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spotify API reference](/plugins/spotify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## all
+
+`search.all`
+
+Search songs, albums, artists, playlists, podcasts, episodes and audiobooks at once
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.search.all({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words to look for. Filters work too, like "artist:Nirvana year:1991" |
+| `market` | `string` | No | Two-letter country code, like "US" |
+| `limit` | `number` | No | How many to return, 1 to 10 (5). Apps with Business access: up to 50 |
+| `offset` | `number` | No | How many to skip, to read the next page |
+| `types` | `(album \| artist \| playlist \| track \| show \| episode \| audiobook)[]` | Yes | Kinds to look in. Each gives its own list |
+| `best_match` | `boolean` | No | Also give the one best match over all kinds |
+| `include_external` | `audio` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albums` | `object` | No | — |
+| `artists` | `object` | No | — |
+| `tracks` | `object` | No | — |
+| `playlists` | `object` | No | — |
+| `shows` | `object` | No | — |
+| `episodes` | `object` | No | — |
+| `audiobooks` | `object` | No | — |
+| `best_match` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="albums full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items?: (
+    {
+      id: string,
+      name: string,
+      album_type: string,
+      total_tracks?: number,
+      available_markets?: string[],
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      release_date?: string,
+      release_date_precision?: string,
+      artists?: {
+        id: string,
+        name: string,
+        external_urls?: {
+          spotify?: string
+        }
+      }[],
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="artists full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items?: (
+    {
+      id: string,
+      name: string,
+      external_urls?: {
+        spotify?: string
+      },
+      followers?: {
+        total?: number
+      },
+      genres?: string[],
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      popularity?: number,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="tracks full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items?: (
+    {
+      id: string | null,
+      name: string,
+      artists?: {
+        id: string | null,
+        name: string
+      }[],
+      album?: {
+        id?: string,
+        name?: string,
+        album_type?: string,
+        total_tracks?: number,
+        available_markets?: string[],
+        external_urls?: {
+          spotify?: string
+        },
+        href?: string,
+        images?: {
+          url: string,
+          height?: number | null,
+          width?: number | null
+        }[] | null,
+        release_date?: string,
+        release_date_precision?: string,
+        artists?: {
+          id: string,
+          name: string,
+          external_urls?: {
+            spotify?: string
+          }
+        }[],
+        uri?: string
+      },
+      duration_ms?: number,
+      explicit?: boolean,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string | null,
+      is_local?: boolean,
+      is_playable?: boolean,
+      popularity?: number,
+      preview_url?: string | null,
+      track_number?: number,
+      type?: string,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="playlists full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items?: (
+    {
+      id: string,
+      name: string,
+      description?: string | null,
+      public?: boolean | null,
+      collaborative?: boolean,
+      owner?: {
+        id: string,
+        display_name?: string | null,
+        external_urls?: {
+          spotify?: string
+        }
+      },
+      followers?: {
+        total?: number
+      },
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      snapshot_id?: string,
+      items?: {
+        href?: string,
+        total?: number,
+        next?: string | null,
+        items?: {
+          added_at?: string | null,
+          added_by?: {
+            id?: string
+          } | null,
+          is_local?: boolean,
+          item?: {
+            id: string | null,
+            name: string,
+            artists?: {
+              id: string | null,
+              name: string
+            }[],
+            album?: {
+              id?: string,
+              name?: string,
+              album_type?: string,
+              total_tracks?: number,
+              available_markets?: string[],
+              external_urls?: {
+                spotify?: string
+              },
+              href?: string,
+              images?: {
+                url: string,
+                height?: number | null,
+                width?: number | null
+              }[] | null,
+              release_date?: string,
+              release_date_precision?: string,
+              artists?: {
+                id: string,
+                name: string,
+                external_urls?: {
+                  spotify?: string
+                }
+              }[],
+              uri?: string
+            },
+            duration_ms?: number,
+            explicit?: boolean,
+            external_urls?: {
+              spotify?: string
+            },
+            href?: string | null,
+            is_local?: boolean,
+            is_playable?: boolean,
+            popularity?: number,
+            preview_url?: string | null,
+            track_number?: number,
+            type?: string,
+            uri?: string,
+            show?: {
+              id?: string,
+              name?: string,
+              description?: string,
+              publisher?: string,
+              total_episodes?: number | null,
+              languages?: string[],
+              explicit?: boolean,
+              media_type?: string,
+              external_urls?: {
+                spotify?: string
+              },
+              href?: string,
+              images?: {
+                url: string,
+                height?: number | null,
+                width?: number | null
+              }[] | null,
+              uri?: string
+            },
+            description?: string,
+            release_date?: string,
+            resume_point?: {
+              fully_played?: boolean,
+              resume_position_ms?: number
+            },
+            images?: {
+              url: string,
+              height?: number | null,
+              width?: number | null
+            }[] | null
+          } | null,
+          track?: {
+            id: string | null,
+            name: string,
+            artists?: {
+              id: string | null,
+              name: string
+            }[],
+            album?: {
+              id?: string,
+              name?: string,
+              album_type?: string,
+              total_tracks?: number,
+              available_markets?: string[],
+              external_urls?: {
+                spotify?: string
+              },
+              href?: string,
+              images?: {
+                url: string,
+                height?: number | null,
+                width?: number | null
+              }[] | null,
+              release_date?: string,
+              release_date_precision?: string,
+              artists?: {
+                id: string,
+                name: string,
+                external_urls?: {
+                  spotify?: string
+                }
+              }[],
+              uri?: string
+            },
+            duration_ms?: number,
+            explicit?: boolean,
+            external_urls?: {
+              spotify?: string
+            },
+            href?: string | null,
+            is_local?: boolean,
+            is_playable?: boolean,
+            popularity?: number,
+            preview_url?: string | null,
+            track_number?: number,
+            type?: string,
+            uri?: string,
+            show?: {
+              id?: string,
+              name?: string,
+              description?: string,
+              publisher?: string,
+              total_episodes?: number | null,
+              languages?: string[],
+              explicit?: boolean,
+              media_type?: string,
+              external_urls?: {
+                spotify?: string
+              },
+              href?: string,
+              images?: {
+                url: string,
+                height?: number | null,
+                width?: number | null
+              }[] | null,
+              uri?: string
+            },
+            description?: string,
+            release_date?: string,
+            resume_point?: {
+              fully_played?: boolean,
+              resume_position_ms?: number
+            },
+            images?: {
+              url: string,
+              height?: number | null,
+              width?: number | null
+            }[] | null
+          } | null
+        }[]
+      },
+      tracks?: {
+        href?: string,
+        total?: number
+      },
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="shows full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items?: (
+    {
+      id: string,
+      name: string,
+      description?: string,
+      publisher?: string,
+      total_episodes?: number | null,
+      languages?: string[],
+      explicit?: boolean,
+      media_type?: string,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="episodes full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items?: (
+    {
+      id: string,
+      name: string,
+      description?: string,
+      duration_ms?: number,
+      release_date?: string,
+      explicit?: boolean,
+      is_playable?: boolean,
+      languages?: string[],
+      resume_point?: {
+        fully_played?: boolean,
+        resume_position_ms?: number
+      },
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      type?: string,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="audiobooks full type">
+
+```text
+{
+  href?: string,
+  limit?: number,
+  next?: string | null,
+  offset?: number,
+  previous?: string | null,
+  total?: number,
+  items?: (
+    {
+      id: string,
+      name: string,
+      authors?: {
+        name?: string
+      }[],
+      narrators?: {
+        name?: string
+      }[],
+      description?: string,
+      publisher?: string,
+      edition?: string,
+      total_chapters?: number | null,
+      languages?: string[],
+      explicit?: boolean,
+      external_urls?: {
+        spotify?: string
+      },
+      href?: string,
+      images?: {
+        url: string,
+        height?: number | null,
+        width?: number | null
+      }[] | null,
+      uri?: string
+    } | null
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="best_match full type">
+
+```text
+{
+  items?: {
+    id?: string,
+    name?: string,
+    type?: string,
+    uri?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,32 +1,51 @@
-import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSpotifyRequest } from '../client';
 import type { SpotifyEndpoints } from '../index';
-import type { SpotifyEndpointOutputs } from './types';
+import { call, keep } from './call';
+import type {
+	MyDataGetFollowedArtistsResponse,
+	MyDataGetProfileResponse,
+	MyDataGetTopArtistsResponse,
+	MyDataGetTopTracksResponse,
+} from './types';
+
+export const getProfile: SpotifyEndpoints['myDataGetProfile'] = async (
+	ctx,
+	input,
+) =>
+	keep(
+		ctx.db.users,
+		await call<MyDataGetProfileResponse>(ctx, 'myData.getProfile', input, 'me'),
+	);
 
 export const getFollowedArtists: SpotifyEndpoints['myDataGetFollowedArtists'] =
-	async (ctx, input) => {
-		const query: Record<string, string | number | undefined> = {
-			type: input.type || 'artist',
-		};
-		if (input.limit) {
-			query.limit = input.limit;
-		}
-		if (input.after) {
-			query.after = input.after;
-		}
-
-		const result = await makeAuthenticatedSpotifyRequest<
-			SpotifyEndpointOutputs['myDataGetFollowedArtists']
-		>('me/following', ctx, {
-			method: 'GET',
-			query,
-		});
-
-		await logEventFromContext(
+	(ctx, input) =>
+		call<MyDataGetFollowedArtistsResponse>(
 			ctx,
-			'spotify.myData.getFollowedArtists',
-			{ ...input },
-			'completed',
+			'myData.getFollowedArtists',
+			input,
+			'me/following',
+			{ query: { ...input, type: input.type || 'artist' } },
 		);
-		return result;
-	};
+
+export const getTopArtists: SpotifyEndpoints['myDataGetTopArtists'] = (
+	ctx,
+	input,
+) =>
+	call<MyDataGetTopArtistsResponse>(
+		ctx,
+		'myData.getTopArtists',
+		input,
+		'me/top/artists',
+		{ query: { ...input } },
+	);
+
+export const getTopTracks: SpotifyEndpoints['myDataGetTopTracks'] = (
+	ctx,
+	input,
+) =>
+	call<MyDataGetTopTracksResponse>(
+		ctx,
+		'myData.getTopTracks',
+		input,
+		'me/top/tracks',
+		{ query: { ...input } },
+	);

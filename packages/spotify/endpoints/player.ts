@@ -1,233 +1,141 @@
-import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSpotifyRequest } from '../client';
+import { uriOf } from '../client';
 import type { SpotifyEndpoints } from '../index';
-import type { SpotifyEndpointOutputs } from './types';
+import { call, change } from './call';
+import type {
+	PlayerGetCurrentlyPlayingResponse,
+	PlayerGetDevicesResponse,
+	PlayerGetQueueResponse,
+	PlayerGetRecentlyPlayedResponse,
+	PlayerGetStateResponse,
+} from './types';
 
-export const addToQueue: SpotifyEndpoints['playerAddToQueue'] = async (
-	ctx,
-	input,
-) => {
-	const query: Record<string, string | undefined> = {
-		uri: input.uri,
-	};
-	if (input.device_id) {
-		query.device_id = input.device_id;
-	}
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playerAddToQueue']
-	>('me/player/queue', ctx, {
+export const addToQueue: SpotifyEndpoints['playerAddToQueue'] = (ctx, input) =>
+	change(ctx, 'player.addToQueue', input, 'me/player/queue', {
 		method: 'POST',
-		query,
+		query: { uri: uriOf(input.uri), device_id: input.device_id },
 	});
 
-	await logEventFromContext(
-		ctx,
-		'spotify.player.addToQueue',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
+// Spotify answers 204 with no body when nothing is playing.
 export const getCurrentlyPlaying: SpotifyEndpoints['playerGetCurrentlyPlaying'] =
-	async (ctx, input) => {
-		const query: Record<string, string | undefined> = {};
-		if (input.market) {
-			query.market = input.market;
-		}
-		if (input.additional_types) {
-			query.additional_types = input.additional_types;
-		}
-
-		const result = await makeAuthenticatedSpotifyRequest<
-			SpotifyEndpointOutputs['playerGetCurrentlyPlaying']
-		>('me/player/currently-playing', ctx, {
-			method: 'GET',
-			query,
-		});
-
-		await logEventFromContext(
+	async (ctx, input) =>
+		(await call<PlayerGetCurrentlyPlayingResponse | undefined>(
 			ctx,
-			'spotify.player.getCurrentlyPlaying',
-			{ ...input },
-			'completed',
-		);
-		return result;
-	};
+			'player.getCurrentlyPlaying',
+			input,
+			'me/player/currently-playing',
+			{ query: { ...input } },
+		)) ?? null;
 
-export const skipToNext: SpotifyEndpoints['playerSkipToNext'] = async (
+export const getState: SpotifyEndpoints['playerGetState'] = async (
 	ctx,
 	input,
-) => {
-	const query: Record<string, string | undefined> = {};
-	if (input.device_id) {
-		query.device_id = input.device_id;
-	}
+) =>
+	(await call<PlayerGetStateResponse | undefined>(
+		ctx,
+		'player.getState',
+		input,
+		'me/player',
+		{ query: { ...input } },
+	)) ?? null;
 
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playerSkipToNext']
-	>('me/player/next', ctx, {
+export const getDevices: SpotifyEndpoints['playerGetDevices'] = (ctx, input) =>
+	call<PlayerGetDevicesResponse>(
+		ctx,
+		'player.getDevices',
+		input,
+		'me/player/devices',
+	);
+
+export const getQueue: SpotifyEndpoints['playerGetQueue'] = (ctx, input) =>
+	call<PlayerGetQueueResponse>(
+		ctx,
+		'player.getQueue',
+		input,
+		'me/player/queue',
+	);
+
+export const getRecentlyPlayed: SpotifyEndpoints['playerGetRecentlyPlayed'] = (
+	ctx,
+	input,
+) =>
+	call<PlayerGetRecentlyPlayedResponse>(
+		ctx,
+		'player.getRecentlyPlayed',
+		input,
+		'me/player/recently-played',
+		{ query: { ...input } },
+	);
+
+export const skipToNext: SpotifyEndpoints['playerSkipToNext'] = (ctx, input) =>
+	change(ctx, 'player.skipToNext', input, 'me/player/next', {
 		method: 'POST',
-		query,
+		query: { ...input },
 	});
 
-	await logEventFromContext(
-		ctx,
-		'spotify.player.skipToNext',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const pause: SpotifyEndpoints['playerPause'] = async (ctx, input) => {
-	const query: Record<string, string | undefined> = {};
-	if (input.device_id) {
-		query.device_id = input.device_id;
-	}
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playerPause']
-	>('me/player/pause', ctx, {
-		method: 'PUT',
-		query,
-	});
-
-	await logEventFromContext(
-		ctx,
-		'spotify.player.pause',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const skipToPrevious: SpotifyEndpoints['playerSkipToPrevious'] = async (
+export const skipToPrevious: SpotifyEndpoints['playerSkipToPrevious'] = (
 	ctx,
 	input,
-) => {
-	const query: Record<string, string | undefined> = {};
-	if (input.device_id) {
-		query.device_id = input.device_id;
-	}
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playerSkipToPrevious']
-	>('me/player/previous', ctx, {
+) =>
+	change(ctx, 'player.skipToPrevious', input, 'me/player/previous', {
 		method: 'POST',
-		query,
+		query: { ...input },
 	});
 
-	await logEventFromContext(
-		ctx,
-		'spotify.player.skipToPrevious',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const getRecentlyPlayed: SpotifyEndpoints['playerGetRecentlyPlayed'] =
-	async (ctx, input) => {
-		const query: Record<string, string | number | undefined> = {};
-		if (input.limit) {
-			query.limit = input.limit;
-		}
-		if (input.after) {
-			query.after = input.after;
-		}
-		if (input.before) {
-			query.before = input.before;
-		}
-
-		const result = await makeAuthenticatedSpotifyRequest<
-			SpotifyEndpointOutputs['playerGetRecentlyPlayed']
-		>('me/player/recently-played', ctx, {
-			method: 'GET',
-			query,
-		});
-
-		await logEventFromContext(
-			ctx,
-			'spotify.player.getRecentlyPlayed',
-			{ ...input },
-			'completed',
-		);
-		return result;
-	};
-
-export const resume: SpotifyEndpoints['playerResume'] = async (ctx, input) => {
-	const query: Record<string, string | undefined> = {};
-	if (input.device_id) {
-		query.device_id = input.device_id;
-	}
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playerResume']
-	>('me/player/play', ctx, {
+export const pause: SpotifyEndpoints['playerPause'] = (ctx, input) =>
+	change(ctx, 'player.pause', input, 'me/player/pause', {
 		method: 'PUT',
-		query,
+		query: { ...input },
 	});
 
-	await logEventFromContext(
-		ctx,
-		'spotify.player.resume',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
+export const resume: SpotifyEndpoints['playerResume'] = (ctx, input) =>
+	change(ctx, 'player.resume', input, 'me/player/play', {
+		method: 'PUT',
+		query: { ...input },
+	});
 
-export const setVolume: SpotifyEndpoints['playerSetVolume'] = async (
+export const startPlayback: SpotifyEndpoints['playerStartPlayback'] = (
 	ctx,
 	input,
 ) => {
-	const query: Record<string, string | number | undefined> = {
-		volume_percent: input.volume_percent,
-	};
-	if (input.device_id) {
-		query.device_id = input.device_id;
-	}
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playerSetVolume']
-	>('me/player/volume', ctx, {
+	const { device_id, context_uri, uris, offset, position_ms } = input;
+	return change(ctx, 'player.startPlayback', input, 'me/player/play', {
 		method: 'PUT',
-		query,
+		query: { device_id },
+		body: {
+			context_uri: context_uri && uriOf(context_uri),
+			uris: uris?.map(uriOf),
+			offset: offset?.uri ? { ...offset, uri: uriOf(offset.uri) } : offset,
+			position_ms,
+		},
 	});
-
-	await logEventFromContext(
-		ctx,
-		'spotify.player.setVolume',
-		{ ...input },
-		'completed',
-	);
-	return result;
 };
 
-export const startPlayback: SpotifyEndpoints['playerStartPlayback'] = async (
-	ctx,
-	input,
-) => {
-	const query: Record<string, string | undefined> = {};
-	if (input.device_id) {
-		query.device_id = input.device_id;
-	}
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['playerStartPlayback']
-	>('me/player/play', ctx, {
+export const seek: SpotifyEndpoints['playerSeek'] = (ctx, input) =>
+	change(ctx, 'player.seek', input, 'me/player/seek', {
 		method: 'PUT',
-		query,
-		body: input,
+		query: { ...input },
 	});
 
-	await logEventFromContext(
-		ctx,
-		'spotify.player.startPlayback',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
+export const setRepeat: SpotifyEndpoints['playerSetRepeat'] = (ctx, input) =>
+	change(ctx, 'player.setRepeat', input, 'me/player/repeat', {
+		method: 'PUT',
+		query: { ...input },
+	});
+
+export const setShuffle: SpotifyEndpoints['playerSetShuffle'] = (ctx, input) =>
+	change(ctx, 'player.setShuffle', input, 'me/player/shuffle', {
+		method: 'PUT',
+		query: { ...input },
+	});
+
+export const setVolume: SpotifyEndpoints['playerSetVolume'] = (ctx, input) =>
+	change(ctx, 'player.setVolume', input, 'me/player/volume', {
+		method: 'PUT',
+		query: { ...input },
+	});
+
+export const transfer: SpotifyEndpoints['playerTransfer'] = (ctx, input) =>
+	change(ctx, 'player.transfer', input, 'me/player', {
+		method: 'PUT',
+		body: { device_ids: [input.device_id], play: input.play },
+	});

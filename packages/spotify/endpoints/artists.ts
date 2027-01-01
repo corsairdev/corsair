@@ -1,114 +1,67 @@
-import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSpotifyRequest } from '../client';
+import { idOf, idsOf } from '../client';
 import type { SpotifyEndpoints } from '../index';
-import type { SpotifyEndpointOutputs } from './types';
+import { call, keep } from './call';
+import type {
+	ArtistsGetAlbumsResponse,
+	ArtistsGetManyResponse,
+	ArtistsGetRelatedArtistsResponse,
+	ArtistsGetResponse,
+	ArtistsGetTopTracksResponse,
+	ArtistsSearchResponse,
+} from './types';
 
-export const get: SpotifyEndpoints['artistsGet'] = async (ctx, input) => {
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['artistsGet']
-	>(`artists/${input.id}`, ctx, {
-		method: 'GET',
-	});
-
-	if (result && ctx.db.artists) {
-		try {
-			await ctx.db.artists.upsertByEntityId(result.id, {
-				...result,
-			});
-		} catch (error) {
-			console.warn('Failed to save artist to database:', error);
-		}
-	}
-
-	await logEventFromContext(
-		ctx,
-		'spotify.artists.get',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const getAlbums: SpotifyEndpoints['artistsGetAlbums'] = async (
-	ctx,
-	input,
-) => {
-	const query: Record<string, string | number | undefined> = { ...input };
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['artistsGetAlbums']
-	>(`artists/${input.id}/albums`, ctx, {
-		method: 'GET',
-		query,
-	});
-
-	await logEventFromContext(
-		ctx,
-		'spotify.artists.getAlbums',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const getRelatedArtists: SpotifyEndpoints['artistsGetRelatedArtists'] =
-	async (ctx, input) => {
-		const result = await makeAuthenticatedSpotifyRequest<
-			SpotifyEndpointOutputs['artistsGetRelatedArtists']
-		>(`artists/${input.id}/related-artists`, ctx, {
-			method: 'GET',
-		});
-
-		await logEventFromContext(
+export const get: SpotifyEndpoints['artistsGet'] = async (ctx, input) =>
+	keep(
+		ctx.db.artists,
+		await call<ArtistsGetResponse>(
 			ctx,
-			'spotify.artists.getRelatedArtists',
-			{ ...input },
-			'completed',
-		);
-		return result;
-	};
+			'artists.get',
+			input,
+			`artists/${idOf(input.id)}`,
+		),
+	);
 
-export const getTopTracks: SpotifyEndpoints['artistsGetTopTracks'] = async (
+export const getMany: SpotifyEndpoints['artistsGetMany'] = (ctx, input) =>
+	call<ArtistsGetManyResponse>(ctx, 'artists.getMany', input, 'artists', {
+		query: { ids: idsOf(input.ids) },
+	});
+
+export const getAlbums: SpotifyEndpoints['artistsGetAlbums'] = (
+	ctx,
+	{ id, ...query },
+) =>
+	call<ArtistsGetAlbumsResponse>(
+		ctx,
+		'artists.getAlbums',
+		{ id, ...query },
+		`artists/${idOf(id)}/albums`,
+		{ query },
+	);
+
+export const getRelatedArtists: SpotifyEndpoints['artistsGetRelatedArtists'] = (
 	ctx,
 	input,
-) => {
-	const query: Record<string, string | undefined> = { ...input };
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['artistsGetTopTracks']
-	>(`artists/${input.id}/top-tracks`, ctx, {
-		method: 'GET',
-		query,
-	});
-
-	await logEventFromContext(
+) =>
+	call<ArtistsGetRelatedArtistsResponse>(
 		ctx,
-		'spotify.artists.getTopTracks',
-		{ ...input },
-		'completed',
+		'artists.getRelatedArtists',
+		input,
+		`artists/${idOf(input.id)}/related-artists`,
 	);
-	return result;
-};
 
-export const search: SpotifyEndpoints['artistsSearch'] = async (ctx, input) => {
-	const query: Record<string, string | number | undefined> = {
-		...input,
-		// Spotify's search endpoint requires `type`; default it like `albums.search` does.
-		type: input.type || 'artist',
-	};
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['artistsSearch']
-	>('search', ctx, {
-		method: 'GET',
-		query,
-	});
-
-	await logEventFromContext(
+export const getTopTracks: SpotifyEndpoints['artistsGetTopTracks'] = (
+	ctx,
+	{ id, ...query },
+) =>
+	call<ArtistsGetTopTracksResponse>(
 		ctx,
-		'spotify.artists.search',
-		{ ...input },
-		'completed',
+		'artists.getTopTracks',
+		{ id, ...query },
+		`artists/${idOf(id)}/top-tracks`,
+		{ query },
 	);
-	return result;
-};
+
+export const search: SpotifyEndpoints['artistsSearch'] = (ctx, input) =>
+	call<ArtistsSearchResponse>(ctx, 'artists.search', input, 'search', {
+		query: { ...input, type: input.type || 'artist' },
+	});

@@ -5,22 +5,41 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export class SpotifyAPIError extends Error {
+/**
+ * A refusal from Spotify, with everything core's ApiError holds. The words an
+ * agent should read are in `message` and in `body.error.message`.
+ */
+export class SpotifyAPIError extends ApiError {
 	constructor(
 		message: string,
 		public readonly code?: string,
-		public readonly status?: number,
+		status = 400,
+		/** Core's error for the answer Spotify sent. */
+		answer?: ApiError,
 	) {
-		super(message);
+		super(
+			answer?.request ?? { method: 'GET', url: 'spotify' },
+			{
+				url: answer?.url ?? 'spotify',
+				ok: false,
+				status,
+				statusText: answer?.statusText ?? '',
+				body: { error: { status, message, ...(code && { reason: code }) } },
+			},
+			message,
+			answer,
+		);
 		this.name = 'SpotifyAPIError';
 	}
 }
 
 const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
 
+// Spotify can ask for a wait of hours, and core would sleep through all of it.
+// So nothing is sent twice here: error-handlers.ts repeats after a short wait.
 const SPOTIFY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
+	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
@@ -32,15 +51,49 @@ export type SpotifyRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 	// Using 'unknown' because request body structure varies by endpoint and is validated by the Spotify API
 	body?: Record<string, unknown>;
+	/** A JPEG as base64 text, sent in place of a JSON body. */
+	jpeg?: string;
 	query?: Record<string, string | number | boolean | undefined>;
 };
+
+// What a 403 means is in Spotify's docs, seldom in its answer.
+const NOT_ALLOWED =
+	"Spotify refused this. The Spotify app's owner needs Premium, and anyone else must be on its User Management list (5 people).";
+
+function wordsOf(body: unknown): { text?: string; reason?: string } {
+	if (typeof body === 'string') return { text: body.trim() || undefined };
+	if (!body || typeof body !== 'object') return {};
+	const { error } = body as {
+		error?: string | { message?: unknown; reason?: unknown };
+	};
+	if (typeof error === 'string') return { text: error };
+	return {
+		text: typeof error?.message === 'string' ? error.message : undefined,
+		reason: typeof error?.reason === 'string' ? error.reason : undefined,
+	};
+}
+
+function refusal(error: ApiError): SpotifyAPIError {
+	const { text, reason } = wordsOf(error.body);
+	let message = text && text.length <= 200 ? text : error.message;
+	if (reason === 'QUOTA_EXCEEDED') {
+		message =
+			"This Spotify app used up its request quota. Don't repeat the call now.";
+	} else if (
+		error.status === 403 &&
+		(!text || /^forbidden$/i.test(text) || /not be registered/i.test(text))
+	) {
+		message = NOT_ALLOWED;
+	}
+	return new SpotifyAPIError(message, reason, error.status, error);
+}
 
 export async function makeSpotifyRequest<T>(
 	endpoint: string,
 	accessToken: string,
 	options: SpotifyRequestOptions = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, jpeg, query } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: SPOTIFY_API_BASE,
@@ -57,58 +110,20 @@ export async function makeSpotifyRequest<T>(
 	const requestOptions: ApiRequestOptions = {
 		method,
 		url: endpoint,
-		body:
-			method === 'POST' ||
-			method === 'PUT' ||
-			method === 'PATCH' ||
-			method === 'DELETE'
-				? body
-				: undefined,
-		mediaType: 'application/json; charset=utf-8',
+		body: method === 'GET' ? undefined : (jpeg ?? body),
+		mediaType: jpeg ? 'image/jpeg' : 'application/json; charset=utf-8',
 		query,
 	};
 
 	try {
-		const response = await request<T>(config, requestOptions, {
+		return await request<T>(config, requestOptions, {
 			rateLimitConfig: SPOTIFY_RATE_LIMIT_CONFIG,
 		});
-
-		if (
-			response &&
-			typeof response === 'object' &&
-			'error' in response &&
-			response.error
-		) {
-			const error = response.error as { message?: string; status?: number };
-			throw new SpotifyAPIError(
-				error.message || 'Spotify API error',
-				undefined,
-				error.status,
-			);
-		}
-
-		return response;
 	} catch (error) {
-		if (error instanceof ApiError) {
-			throw new SpotifyAPIError(error.message, undefined, error.status);
-		}
-		if (error instanceof SpotifyAPIError) {
-			throw error;
-		}
-		if (error instanceof Error) {
-			throw new SpotifyAPIError(error.message);
-		}
-		throw new SpotifyAPIError('Unknown error');
+		// No answer from Spotify: a change may have been made, so the error
+		// keeps no status, and core doesn't count it as refused.
+		throw error instanceof ApiError ? refusal(error) : error;
 	}
-}
-
-function isUnauthorizedError(error: unknown): boolean {
-	return (
-		(error instanceof Error &&
-			'status' in error &&
-			(error as { status: number }).status === 401) ||
-		(error instanceof SpotifyAPIError && error.status === 401)
-	);
 }
 
 export async function makeAuthenticatedSpotifyRequest<T>(
@@ -119,10 +134,30 @@ export async function makeAuthenticatedSpotifyRequest<T>(
 	try {
 		return await makeSpotifyRequest<T>(endpoint, ctx.key, options);
 	} catch (error) {
-		if (isUnauthorizedError(error) && ctx._refreshAuth) {
+		if (
+			error instanceof SpotifyAPIError &&
+			error.status === 401 &&
+			ctx._refreshAuth
+		) {
 			const freshToken = await ctx._refreshAuth();
 			return await makeSpotifyRequest<T>(endpoint, freshToken, options);
 		}
 		throw error;
 	}
+}
+
+const LINK =
+	/^(?:spotify:|https?:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?)([a-z]+)[:/]([A-Za-z0-9._-]+)/;
+
+/** A Spotify ID for a URL path. Takes the ID, a `spotify:` URI or a share link. */
+export const idOf = (value: string) =>
+	encodeURIComponent(LINK.exec(value.trim())?.[2] ?? value.trim());
+
+/** IDs for an `ids` query parameter. */
+export const idsOf = (values: string[]) => values.map(idOf).join(',');
+
+/** A `spotify:` URI. Takes the URI or a share link. */
+export function uriOf(value: string) {
+	const link = LINK.exec(value.trim());
+	return link ? `spotify:${link[1]}:${link[2]}` : value.trim();
 }

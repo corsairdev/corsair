@@ -1,0 +1,182 @@
+---
+title: "Spotify API: Chapters"
+sidebarTitle: "Chapters"
+description: "Spotify API reference for Chapters: 2 `spotify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spotify API reference](/plugins/spotify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`chapters.get`
+
+Get a chapter of an audiobook
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.chapters.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Spotify ID of the chapter. Its URI or link works too |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `chapter_number` | `number` | No | — |
+| `description` | `string` | No | — |
+| `duration_ms` | `number` | No | — |
+| `release_date` | `string` | No | — |
+| `is_playable` | `boolean` | No | — |
+| `resume_point` | `object` | No | — |
+| `external_urls` | `object` | No | — |
+| `href` | `string` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `uri` | `string` | No | — |
+| `audiobook` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resume_point full type">
+
+```text
+{
+  fully_played?: boolean,
+  resume_position_ms?: number
+}
+```
+</Accordion>
+
+<Accordion title="external_urls full type">
+
+```text
+{
+  spotify?: string
+}
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  url: string,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="audiobook full type">
+
+```text
+{
+  id: string,
+  name: string,
+  authors?: {
+    name?: string
+  }[],
+  narrators?: {
+    name?: string
+  }[],
+  description?: string,
+  publisher?: string,
+  edition?: string,
+  total_chapters?: number | null,
+  languages?: string[],
+  explicit?: boolean,
+  external_urls?: {
+    spotify?: string
+  },
+  href?: string,
+  images?: {
+    url: string,
+    height?: number | null,
+    width?: number | null
+  }[] | null,
+  uri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`chapters.getMany`
+
+Get up to 50 chapters at once
+
+**Risk:** `read`
+
+```ts
+await corsair.spotify.api.chapters.getMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Spotify IDs, URIs or links of the chapters. At most 50 |
+| `market` | `string` | No | Two-letter country code, like "US" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chapters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chapters full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    chapter_number?: number,
+    description?: string,
+    duration_ms?: number,
+    release_date?: string,
+    is_playable?: boolean,
+    resume_point?: {
+      fully_played?: boolean,
+      resume_position_ms?: number
+    },
+    external_urls?: {
+      spotify?: string
+    },
+    href?: string,
+    images?: {
+      url: string,
+      height?: number | null,
+      width?: number | null
+    }[] | null,
+    uri?: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

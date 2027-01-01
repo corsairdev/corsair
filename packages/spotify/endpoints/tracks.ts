@@ -1,73 +1,42 @@
-import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSpotifyRequest } from '../client';
+import { idOf, idsOf } from '../client';
 import type { SpotifyEndpoints } from '../index';
-import type { SpotifyEndpointOutputs } from './types';
+import { call, keep } from './call';
+import type {
+	TracksGetAudioFeaturesResponse,
+	TracksGetManyResponse,
+	TracksGetResponse,
+	TracksSearchResponse,
+} from './types';
 
-export const get: SpotifyEndpoints['tracksGet'] = async (ctx, input) => {
-	const query: Record<string, string | undefined> = { ...input };
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['tracksGet']
-	>(`tracks/${input.id}`, ctx, {
-		method: 'GET',
-		query,
-	});
-
-	if (result && ctx.db.tracks) {
-		try {
-			await ctx.db.tracks.upsertByEntityId(result.id, {
-				...result,
-			});
-		} catch (error) {
-			console.warn('Failed to save track to database:', error);
-		}
-	}
-
-	await logEventFromContext(
-		ctx,
-		'spotify.tracks.get',
-		{ ...input },
-		'completed',
-	);
-	return result;
-};
-
-export const getAudioFeatures: SpotifyEndpoints['tracksGetAudioFeatures'] =
-	async (ctx, input) => {
-		const result = await makeAuthenticatedSpotifyRequest<
-			SpotifyEndpointOutputs['tracksGetAudioFeatures']
-		>(`audio-features/${input.id}`, ctx, {
-			method: 'GET',
-		});
-
-		await logEventFromContext(
+export const get: SpotifyEndpoints['tracksGet'] = async (ctx, input) =>
+	keep(
+		ctx.db.tracks,
+		await call<TracksGetResponse>(
 			ctx,
-			'spotify.tracks.getAudioFeatures',
-			{ ...input },
-			'completed',
-		);
-		return result;
-	};
+			'tracks.get',
+			input,
+			`tracks/${idOf(input.id)}`,
+			{ query: { market: input.market } },
+		),
+	);
 
-export const search: SpotifyEndpoints['tracksSearch'] = async (ctx, input) => {
-	const query: Record<string, string | number | undefined> = {
-		...input,
-		// Spotify's search endpoint requires `type`; default it like `albums.search` does.
-		type: input.type || 'track',
-	};
-
-	const result = await makeAuthenticatedSpotifyRequest<
-		SpotifyEndpointOutputs['tracksSearch']
-	>('search', ctx, {
-		method: 'GET',
-		query,
+export const getMany: SpotifyEndpoints['tracksGetMany'] = (ctx, input) =>
+	call<TracksGetManyResponse>(ctx, 'tracks.getMany', input, 'tracks', {
+		query: { ids: idsOf(input.ids), market: input.market },
 	});
 
-	await logEventFromContext(
+export const getAudioFeatures: SpotifyEndpoints['tracksGetAudioFeatures'] = (
+	ctx,
+	input,
+) =>
+	call<TracksGetAudioFeaturesResponse>(
 		ctx,
-		'spotify.tracks.search',
-		{ ...input },
-		'completed',
+		'tracks.getAudioFeatures',
+		input,
+		`audio-features/${idOf(input.id)}`,
 	);
-	return result;
-};
+
+export const search: SpotifyEndpoints['tracksSearch'] = (ctx, input) =>
+	call<TracksSearchResponse>(ctx, 'tracks.search', input, 'search', {
+		query: { ...input, type: input.type || 'track' },
+	});
