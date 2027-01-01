@@ -4,7 +4,11 @@ import { slite } from './index';
 // Compile-time checks: `pnpm typecheck` fails when a client offers operations
 // its connection can't run.
 export const typeChecks = () => {
-	const keyed = createCorsair({ plugins: [slite()] });
+	const keyed = createCorsair({
+		plugins: [
+			slite({ hooks: { notes: { create: { after: async () => {} } } } }),
+		],
+	});
 	const signedIn = createCorsair({
 		plugins: [
 			slite({
@@ -13,6 +17,7 @@ export const typeChecks = () => {
 					mode: 'cautious',
 					overrides: { 'mcp.createNote': 'require_approval' },
 				},
+				hooks: { mcp: { createNote: { after: async () => {} } } },
 			}),
 		],
 	});

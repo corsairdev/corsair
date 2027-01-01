@@ -357,7 +357,8 @@ export type SlitePluginOptions = {
 	authType?: PickAuth<'api_key' | 'managed'>;
 	/** A Slite personal API key (Settings > API), sent in the x-slite-api-key header. It acts as the user who made it. */
 	key?: string;
-	hooks?: InternalSlitePlugin['hooks'];
+	hooks?: InternalSlitePlugin['hooks'] &
+		BaseSlitePlugin<{ authType: 'managed' }>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<
 		typeof sliteEndpointsNested & typeof sliteSignIn.endpoints
@@ -417,7 +418,7 @@ export function slite<const T extends SlitePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: SliteKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (options.key && options.authType !== 'managed') return options.key;
 			if (ctx.authType === 'api_key') {
 				const key = await ctx.keys.get_api_key();
 				if (!key) throw new AuthMissingError('slite', 'api_key');
