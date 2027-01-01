@@ -112,6 +112,23 @@ describe('Shotstack error handlers', () => {
 		expect(await strategy(error)).toEqual({ maxRetries: 0 });
 	});
 
+	it('still knows the quota when the prompt repeats its words', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(JSON.stringify(generationQuotaError), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		const error = await makeShotstackRequest('k', {
+			method: 'POST',
+			service: 'edit',
+			path: '/generate',
+			body: { asset: { prompt: 'generation quota' } },
+		}).catch((refused: Error) => refused);
+		fetchMock.mockRestore();
+		expect(classify(error as Error)).toBe('QUOTA_ERROR');
+	});
+
 	it('does not retry a 402, the account running out of generation credits', async () => {
 		const error = await apiError(402);
 		expect(classify(error)).toBe('INSUFFICIENT_BALANCE_ERROR');

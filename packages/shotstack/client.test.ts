@@ -276,7 +276,122 @@ describe('error messages', () => {
 	});
 });
 
+describe('a reason that repeats the request', () => {
+	const src = 'https://files.example.com/a.mp4?token=private-token';
+	const refused = (message: string) => {
+		respond(
+			{ message: 'Bad Request', response: { errors: [{ message }] } },
+			400,
+		);
+		return failure(
+			makeShotstackRequest(API_KEY, {
+				method: 'POST',
+				service: 'edit',
+				path: '/render',
+				body: {
+					timeline: {
+						tracks: [{ clips: [{ asset: { type: 'video', src } }] }],
+					},
+					merge: [
+						{ find: 'NAME', replace: ' Ana Lopez ' },
+						{ find: 'GAP', replace: ' '.repeat(30) },
+					],
+					output: { format: 'avi' },
+				},
+			}),
+		);
+	};
+
+	it('keeps the reason and drops the text and links that were sent', async () => {
+		const error = await refused(`Cannot read ${src} for "Ana Lopez"`);
+		expect(error.message).toBe(
+			'Shotstack 400: Cannot read [redacted] for "[redacted]"',
+		);
+		expect(JSON.stringify(error.body)).not.toMatch(/private-token|Ana/);
+	});
+
+	it('keeps an option that was sent, which the reason is about', async () => {
+		const error = await refused('"avi" is not one of "mp4"|"video"');
+		expect(error.message).toBe(
+			'Shotstack 400: "avi" is not one of "mp4"|"video"',
+		);
+	});
+});
+
 describe('describeShotstackError', () => {
+	// Shotstack's own answers, live on 2027-01-01.
+	it.each([
+		[
+			'an invalid timeline, with the place and what fits there',
+			400,
+			{
+				success: false,
+				message: 'Bad Request',
+				response: {
+					request_id: 'req_1',
+					message: 'Validation failed for timeline: Found 1 validation error',
+					errors: [
+						{
+							type: 'validation_error',
+							code: 'invalid_config',
+							message:
+								'Invalid option: expected one of "minimal"|"subtitle" at timeline.tracks[0].clips[0].asset.style',
+							field: 'timeline.tracks[0].clips[0].asset.style',
+						},
+					],
+				},
+			},
+			'Shotstack 400: timeline.tracks[0].clips[0].asset.style: Invalid option: expected one of "minimal"|"subtitle"',
+		],
+		[
+			'an asset that is not a link',
+			400,
+			{
+				success: true,
+				message: 'Bad Request',
+				response:
+					'Invalid asset URL: Only http:// and https:// URLs are allowed',
+			},
+			'Shotstack 400: Invalid asset URL: Only http:// and https:// URLs are allowed',
+		],
+		[
+			'an account with no credits left',
+			403,
+			{
+				success: false,
+				message: 'Forbidden',
+				response: {
+					error:
+						"At least 1 credit is required to use the sandbox environment. You have '0.00' credits.",
+				},
+			},
+			"Shotstack 403: At least 1 credit is required to use the sandbox environment. You have '0.00' credits.",
+		],
+		[
+			'an unknown render, which comes with no reason',
+			404,
+			{
+				success: false,
+				message: 'Not Found',
+				response: { cause: { statusCode: 404 }, statusCode: 404 },
+			},
+			'Shotstack 404: Not Found',
+		],
+	])('says why for %s', (_name, status, body, expected) => {
+		expect(describeShotstackError(status, body, 'x').message).toBe(expected);
+	});
+
+	it('names the first three places of a timeline that is wrong in many', () => {
+		const errors = ['a', 'b', 'c', 'd'].map((message) => ({ message }));
+		expect(
+			describeShotstackError(
+				400,
+				{ message: 'Bad Request', response: { errors } },
+				'x',
+			).message,
+		).toBe('Shotstack 400: a; b; c');
+	});
+
 	it('falls back when the body has no error text', () => {
 		expect(
 			describeShotstackError(503, '<html>down</html>', 'Unavailable'),
