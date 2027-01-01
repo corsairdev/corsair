@@ -10,6 +10,12 @@ import {
 	submitPath,
 } from '../client';
 import type { HiggsfieldContext, HiggsfieldEndpoints } from '../index';
+import {
+	asManagedRun,
+	checkManagedRun,
+	isManaged,
+	managedPrice,
+} from '../managed';
 import type {
 	GenerationsSubmitInput,
 	GenerationsSubmitResponse,
@@ -61,10 +67,15 @@ function releaseKey(holder: object, key: string): void {
 /**
  * Tells the caller the key a failed submit used. Only the failures that leave
  * it unclear whether the request was accepted say so in the message: a 4xx was
- * rejected before acceptance and doesn't use the key up.
+ * rejected before acceptance and doesn't use the key up. On Corsair's key a
+ * caller can't pass one, so only the error carries it.
  */
 // unknown: whatever the transport or the response check threw.
-function withIdempotencyKey(error: unknown, idempotencyKey: string): unknown {
+function withIdempotencyKey(
+	error: unknown,
+	idempotencyKey: string,
+	canRepeat: boolean,
+): unknown {
 	const maybeAccepted =
 		(error instanceof HiggsfieldAPIError && error.status >= 500) ||
 		(error instanceof HiggsfieldError &&
@@ -73,7 +84,7 @@ function withIdempotencyKey(error: unknown, idempotencyKey: string): unknown {
 				error.code === 'bad_response'));
 	if (error instanceof HiggsfieldAPIError || error instanceof HiggsfieldError) {
 		error.idempotencyKey = idempotencyKey;
-		if (maybeAccepted) {
+		if (maybeAccepted && canRepeat) {
 			error.message += ` Higgsfield may have accepted the request: repeat the call with idempotencyKey ${idempotencyKey} and no second charge is made.`;
 		}
 	}
@@ -85,7 +96,7 @@ function withIdempotencyKey(error: unknown, idempotencyKey: string): unknown {
  * accepted, and puts a generated key back for the retry of that attempt.
  */
 async function submitGeneration(
-	apiKey: string,
+	ctx: HiggsfieldContext & { key: string },
 	// unknown: the caller's arguments object, used only for its identity.
 	rawInput: unknown,
 	input: GenerationsSubmitInput,
@@ -96,7 +107,7 @@ async function submitGeneration(
 		// unknown: checked by the schema just below.
 		const raw = await makeHiggsfieldRequest<
 			Record<string, unknown> | undefined
-		>(apiKey, submitPath(input.modelPath), {
+		>(ctx.key, submitPath(input.modelPath), {
 			method: 'POST',
 			body: input.input,
 			query: { hf_webhook: input.webhookUrl },
@@ -133,7 +144,7 @@ async function submitGeneration(
 		return parsed.success ? parsed.data : minimal;
 	} catch (error) {
 		if (!input.idempotencyKey) releaseKey(holder, idempotencyKey);
-		throw withIdempotencyKey(error, idempotencyKey);
+		throw withIdempotencyKey(error, idempotencyKey, !isManaged(ctx));
 	}
 }
 
@@ -161,7 +172,12 @@ export const submit: HiggsfieldEndpoints['generationsSubmit'] = async (
 ) => {
 	const input =
 		HiggsfieldEndpointInputSchemas.generationsSubmit.parse(rawInput);
-	const response = await submitGeneration(ctx.key, rawInput, input);
+	const price = await checkManagedRun(ctx, input);
+	const accepted = await submitGeneration(ctx, rawInput, {
+		...input,
+		input: price?.input ?? input.input,
+	});
+	const response = price ? asManagedRun(accepted, price.usd) : accepted;
 	await logQuietly(ctx, 'higgsfield.generations.submit', {
 		modelPath: input.modelPath,
 		requestId: response.request_id,
@@ -236,7 +252,11 @@ export const run: HiggsfieldEndpoints['generationsRun'] = async (
 	const startedAt = Date.now();
 	const { waitSeconds = RUN_DEFAULT_WAIT_S, ...input } =
 		HiggsfieldEndpointInputSchemas.generationsRun.parse(rawInput);
-	const accepted = await submitGeneration(ctx.key, rawInput, input);
+	const price = await checkManagedRun(ctx, input);
+	const accepted = await submitGeneration(ctx, rawInput, {
+		...input,
+		input: price?.input ?? input.input,
+	});
 
 	const latest = await waitForEnd(
 		ctx.key,
@@ -256,9 +276,10 @@ export const run: HiggsfieldEndpoints['generationsRun'] = async (
 		...latest,
 		...fromReceipt,
 	});
-	const response = merged.success
+	const answer = merged.success
 		? merged.data
 		: { ...(latest ?? accepted), ...fromReceipt };
+	const response = price ? asManagedRun(answer, price.usd) : answer;
 	await logQuietly(ctx, 'higgsfield.generations.run', {
 		modelPath: input.modelPath,
 		requestId: response.request_id,
@@ -274,10 +295,17 @@ export const estimate: HiggsfieldEndpoints['generationsEstimate'] = async (
 	const input =
 		HiggsfieldEndpointInputSchemas.generationsEstimate.parse(rawInput);
 	const response = HiggsfieldEndpointOutputSchemas.generationsEstimate.parse(
-		await makeHiggsfieldRequest(ctx.key, estimatePath(input.modelPath), {
-			method: 'POST',
-			body: input.input,
-		}),
+		isManaged(ctx)
+			? {
+					type: 'estimate',
+					usd: String(
+						(await managedPrice(ctx.key, input.modelPath, input.input)).usd,
+					),
+				}
+			: await makeHiggsfieldRequest(ctx.key, estimatePath(input.modelPath), {
+					method: 'POST',
+					body: input.input,
+				}),
 	);
 	await logEventFromContext(
 		ctx,

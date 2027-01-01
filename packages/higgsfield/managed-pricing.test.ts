@@ -1,0 +1,385 @@
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { higgsfield } from './index';
+import { MAX_COST_CENTS } from './limits';
+import { parseManagedRunId } from './managed';
+import { MANAGED_FIELDS, MANAGED_MODELS } from './managed-models';
+import { REQUEST_ID } from './test-fixtures';
+
+// Calls on Corsair's key, through createCorsair with Hub configured: what Hub is
+// asked, what reaches Higgsfield, and what is refused because the account is shared.
+
+const HUB = 'https://hub.test';
+const KLING = 'kling-video/v4.0/text-to-video';
+const KLING_RATES =
+	'Standard self-serve rates in USD per video second: 720p: $0.1257; 1080p: $0.1879; 4K: $0.549. Total price = selected rate × output duration in seconds.';
+const IMAGE = 'higgsfield-ai/soul/v2/standard';
+// unknown: request bodies are parsed JSON, read with matchers.
+type Json = Record<string, unknown>;
+type Sent = { url: string; body: Json; headers: Headers };
+
+const start = {
+	plugin: 'higgsfield',
+	role: 'start',
+	id_path: 'request_id',
+	status_operation: 'requests.status',
+	cap_path: 'maxCostCents',
+	cap_max: MAX_COST_CENTS,
+};
+const read = { plugin: 'higgsfield', id_arg: 'requestId' };
+
+async function managed(
+	answers: { quote?: Json; status?: Json; submit?: number } = {},
+) {
+	const sent: Sent[] = [];
+	jest.spyOn(console, 'log').mockImplementation(() => undefined);
+	jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const url = String(input instanceof Request ? input.url : input);
+		const raw = init?.body;
+		sent.push({
+			url,
+			body: typeof raw === 'string' && raw ? JSON.parse(raw) : {},
+			headers: new Headers(init?.headers),
+		});
+		if (url.endsWith('/managed-pricing/credentials'))
+			return Response.json({ api_key: 'our-id:our-secret', expires_in: 300 });
+		if (url.endsWith('/managed-pricing/job-kinds'))
+			return Response.json({
+				kinds: [
+					{ ...start, operation: 'generations.run' },
+					{ ...start, operation: 'generations.submit' },
+					{
+						...read,
+						operation: 'requests.status',
+						role: 'status',
+						status_path: 'status',
+						usage_path: 'cost_usd',
+					},
+					{ ...read, operation: 'requests.cancel', role: 'scoped' },
+				],
+			});
+		if (url.includes('/estimate/'))
+			return Response.json(
+				answers.quote ?? { type: 'estimate', credits: '0.050', usd: '0.004' },
+			);
+		if (url.includes('api.higgsfield.ai/models'))
+			return Response.json({
+				total: 2,
+				items: [
+					{
+						slug: KLING,
+						base_credits: '0.0000',
+						input_schema: {
+							type: 'object',
+							properties: {
+								prompt: { type: 'string' },
+								dynamic_range: { type: 'string' },
+							},
+						},
+					},
+					{ slug: 'kling-video/v4.0/video-edit', base_credits: '0.0000' },
+				],
+			});
+		if (answers.submit && url.includes('api.higgsfield.ai'))
+			return Response.json({ detail: 'boom' }, { status: answers.submit });
+		if (url.includes('api.higgsfield.ai'))
+			return Response.json({
+				status: 'queued',
+				request_id: REQUEST_ID,
+				status_url: `https://api.higgsfield.ai/requests/${REQUEST_ID}/status`,
+				cancel_url: `https://api.higgsfield.ai/requests/${REQUEST_ID}/cancel`,
+				...(url.endsWith('/status') && answers.status),
+			});
+		return Response.json({});
+	});
+	const testDb = createTestDatabase();
+	await createIntegrationAndAccount(testDb.db, 'higgsfield', 'default');
+	const corsair = createCorsair({
+		plugins: [higgsfield({ authType: 'managed_pricing' })],
+		database: testDb.db,
+		kek: '0123456789abcdef0123456789abcdef',
+		// A dev key would otherwise start the dev tunnel, which outlives the test.
+		hub: {
+			projectApiKey: 'ck_dev_test',
+			signingSecret: 's',
+			apiUrl: HUB,
+			tunnel: false,
+		},
+	});
+	open.push(testDb.cleanup);
+	const to = (part: string) => sent.filter((s) => s.url.includes(part));
+	return {
+		api: corsair.higgsfield.api,
+		toHiggsfield: () => to('api.higgsfield.ai'),
+		ran: () =>
+			to('api.higgsfield.ai').filter(
+				(s) => !/\/(estimate|models|requests)\b/.test(s.url),
+			),
+		toHub: (path: string) => to(`${HUB}/managed-pricing/${path}`),
+	};
+}
+
+const open: (() => void)[] = [];
+afterEach(() => {
+	for (const close of open.splice(0)) close();
+	jest.restoreAllMocks();
+});
+
+const kling = (input: Json = {}, maxCostCents?: number) => ({
+	modelPath: KLING,
+	input: { prompt: 'waves', ...input },
+	...(maxCostCents && { maxCostCents }),
+});
+
+describe("higgsfield on Corsair's key", () => {
+	it('runs a model at the price it was quoted, and names the run with it', async () => {
+		const { api, ran, toHiggsfield, toHub } = await managed({
+			quote: { type: 'description', pricing_description: KLING_RATES },
+			status: { status: 'completed', video: { url: 'https://cdn/x.mp4' } },
+		});
+		const run = await api.generations.submit(
+			kling({ duration: 3, resolution: '720p' }, 38),
+		);
+		expect(run.request_id).toBe(`${REQUEST_ID}~0.3771`);
+		// They answer to Corsair's key alone.
+		expect(run.status_url ?? run.cancel_url).toBeUndefined();
+
+		const done = await api.requests.status({ requestId: run.request_id });
+		expect(done).toMatchObject({
+			status: 'completed',
+			request_id: run.request_id,
+			cost_usd: 0.3771,
+		});
+		expect(toHub('credentials').map((s) => s.body)).toMatchObject([
+			{ operation: 'generations.submit', cap: 38 },
+			{ operation: 'requests.status', jobId: run.request_id },
+		]);
+		expect(toHub('jobs').map((s) => s.body)).toMatchObject([
+			{ providerJobId: run.request_id },
+			{
+				providerJobId: run.request_id,
+				providerStatus: 'completed',
+				units: 0.3771,
+			},
+		]);
+		expect(ran().map((s) => s.body)).toEqual([
+			{ prompt: 'waves', duration: 3, resolution: '720p' },
+		]);
+		expect(toHiggsfield().at(-1)?.url).toBe(
+			`https://api.higgsfield.ai/requests/${REQUEST_ID}/status`,
+		);
+		for (const call of toHiggsfield())
+			expect(call.headers.get('authorization')).toBe('Key our-id:our-secret');
+	});
+
+	it.each(['failed', 'nsfw', 'canceled'])(
+		'reports a run that ended %s as free',
+		async (status) => {
+			const { api, toHub } = await managed({ status: { status } });
+			const requestId = `${REQUEST_ID}~0.3771`;
+			expect(await api.requests.status({ requestId })).toMatchObject({
+				status,
+				cost_usd: 0,
+			});
+			expect(toHub('jobs/report')[0]?.body).toMatchObject({ units: 0 });
+		},
+	);
+
+	it('says nothing of the cost while a run goes on', async () => {
+		const { api } = await managed({ status: { status: 'in_progress' } });
+		const requestId = `${REQUEST_ID}~0.3771`;
+		expect(await api.requests.status({ requestId })).not.toHaveProperty(
+			'cost_usd',
+		);
+	});
+
+	it('answers a run that ends within the wait with its cost', async () => {
+		const { api } = await managed({
+			status: { status: 'completed', images: [{ url: 'https://cdn/x.png' }] },
+		});
+		expect(
+			await api.generations.run({
+				modelPath: IMAGE,
+				input: { prompt: 'a boat' },
+				waitSeconds: 4,
+			}),
+		).toMatchObject({
+			status: 'completed',
+			request_id: `${REQUEST_ID}~0.004`,
+			cost_usd: 0.004,
+		});
+	});
+
+	it('sends the fields that set the price even when the caller left them out', async () => {
+		const { api, ran } = await managed({
+			quote: { type: 'description', pricing_description: KLING_RATES },
+		});
+		await api.generations.submit(kling({}, 188));
+		expect(ran()[0]?.body).toEqual({
+			prompt: 'waves',
+			duration: 10,
+			resolution: '1080p',
+		});
+	});
+
+	it('refuses a run over its limit, before it starts, and says what to pass', async () => {
+		const { api, ran } = await managed({
+			quote: { type: 'description', pricing_description: KLING_RATES },
+		});
+		await expect(api.generations.submit(kling())).rejects.toMatchObject({
+			status: 400,
+			message:
+				'higgsfield: this run costs $1.879 (duration 10, resolution 1080p) and maxCostCents is 20. Pass maxCostCents: 188 to run it. Nothing ran.',
+		});
+		await expect(
+			api.generations.submit(kling({ resolution: '4k' }, 400)),
+		).rejects.toThrow("Corsair's key runs up to $4");
+		expect(ran()).toEqual([]);
+	});
+
+	it("takes Higgsfield's own price over the rate", async () => {
+		const { api } = await managed({
+			quote: { type: 'estimate', usd: '0.100' },
+		});
+		const run = await api.generations.submit(kling());
+		expect(run.request_id).toBe(`${REQUEST_ID}~0.1`);
+	});
+
+	it.each([
+		['a rate that changed', KLING_RATES.replace('0.1879', '0.2879')],
+		['a price it does not know', 'Pricing on request.'],
+	])('does not run at %s', async (_what, pricing_description) => {
+		const { api, ran } = await managed({
+			quote: { type: 'description', pricing_description },
+		});
+		await expect(api.generations.submit(kling({}, 400))).rejects.toThrow(
+			"Higgsfield's price for this changed",
+		);
+		expect(ran()).toEqual([]);
+	});
+
+	it.each<[Json, string]>([
+		[{ modelPath: 'kling-video/v4.0/video-edit' }, 'this model needs your own'],
+		[{ modelPath: 'soul-id' }, 'this model needs your own'],
+		[{ modelPath: 'constructor' }, 'this model needs your own'],
+		[{ input: { video_urls: ['https://x/v.mp4'] } }, 'video_urls needs your'],
+		[{ input: { dynamic_range: 'hdr' } }, 'dynamic_range needs your own'],
+		[{ input: { multi_shots: true } }, 'multi_shots needs your own'],
+		[{ input: { duration: null } }, 'leave out duration'],
+		[{ input: { duration: '5' } }, 'whole number of seconds'],
+		[{ input: { duration: -1 } }, 'whole number of seconds'],
+		[{ input: { duration: 2.5 } }, 'whole number of seconds'],
+		[{ input: { resolution: '8k' } }, 'resolution 720p, 1080p, 4k'],
+		[{ input: { resolution: 'constructor' } }, 'resolution 720p, 1080p, 4k'],
+		[{ webhookUrl: 'https://example.com/hook' }, 'webhookUrl needs your own'],
+		[{ idempotencyKey: 'mine' }, 'idempotencyKey needs your own'],
+	])('refuses %j without asking Higgsfield', async (change, why) => {
+		const { api, toHiggsfield } = await managed();
+		const failed = api.generations.submit({ ...kling({}, 400), ...change });
+		await expect(failed).rejects.toThrow(why);
+		// Corsair's cloud cuts an app's words at 200 characters.
+		await failed.catch((error) => {
+			expect(error.status).toBe(400);
+			expect(error.message.length).toBeLessThan(200);
+		});
+		expect(toHiggsfield()).toEqual([]);
+	});
+
+	it('keeps what belongs to the whole account for your own key', async () => {
+		const { api, toHiggsfield } = await managed();
+		const requestId = `${REQUEST_ID}~0.3771`;
+		for (const call of [
+			() => api.usage.get({}),
+			() => api.requests.delete({ requestId }),
+			() => api.files.createUploadUrl({ contentType: 'image/png' }),
+			() => api.files.upload({ file: 'https://example.com/a.png' }),
+			() => api.models.get({ modelPath: 'kling-video/v4.0/video-edit' }),
+		])
+			await expect(call()).rejects.toThrow('needs your own Higgsfield key');
+		expect(toHiggsfield()).toEqual([]);
+	});
+
+	it('reads and cancels a run only by its whole name', async () => {
+		const { api, toHiggsfield } = await managed();
+		for (const call of [api.requests.status, api.requests.cancel])
+			await expect(call({ requestId: REQUEST_ID })).rejects.toThrow(
+				'pass the whole request_id',
+			);
+		expect(toHiggsfield()).toEqual([]);
+		const requestId = `${REQUEST_ID}~0.3771`;
+		expect(await api.requests.cancel({ requestId })).toEqual({
+			request_id: requestId,
+			status: 'canceled',
+		});
+		expect(toHiggsfield()[0]?.url).toBe(
+			`https://api.higgsfield.ai/requests/${REQUEST_ID}/cancel`,
+		);
+	});
+
+	it('lists the models it runs, with a price and the fields it takes', async () => {
+		const { api } = await managed();
+		const { total, items } = await api.models.list({ includeSchema: true });
+		expect(total).toBe(1);
+		expect(items[0]).toMatchObject({
+			slug: KLING,
+			price:
+				'US dollars a second of video: $0.1257 at 720p; $0.1879 at 1080p; $0.549 at 4k.',
+		});
+		expect(items[0]).not.toHaveProperty('base_credits');
+		expect(Object.keys(items[0]?.input_schema?.properties ?? {})).toEqual([
+			'prompt',
+		]);
+		expect(await api.models.get({ modelPath: KLING })).toEqual(items[0]);
+	});
+
+	it('prices a run without starting it', async () => {
+		const { api, ran } = await managed({
+			quote: { type: 'description', pricing_description: KLING_RATES },
+		});
+		expect(
+			await api.generations.estimate(kling({ duration: 5 })),
+		).toMatchObject({ usd: '0.9395' });
+		expect(ran()).toEqual([]);
+	});
+
+	it('does not tell a caller to repeat with a key they cannot pass', async () => {
+		const { api } = await managed({ submit: 503 });
+		const failed = api.generations.submit({
+			modelPath: IMAGE,
+			input: { prompt: 'a boat' },
+		});
+		await expect(failed).rejects.toThrow('503');
+		await expect(failed).rejects.not.toThrow('idempotencyKey');
+	});
+
+	it('has a price for every model and a rate for each default', () => {
+		expect(Object.keys(MANAGED_MODELS)).toHaveLength(96);
+		for (const { price, perSecond } of Object.values(MANAGED_MODELS)) {
+			expect(price).toMatch(/\$0\.\d/);
+			if (!perSecond) continue;
+			const { by, rates, defaults } = perSecond;
+			expect(rates).toHaveProperty([by.map((f) => defaults[f]).join('/')]);
+			for (const rate of Object.values(rates)) expect(rate).toMatch(/^0\.\d+$/);
+			for (const field of by) expect(MANAGED_FIELDS).toContain(field);
+		}
+	});
+
+	it.each([
+		REQUEST_ID,
+		`${REQUEST_ID}~`,
+		`${REQUEST_ID}~-1`,
+		`${REQUEST_ID}~1e5`,
+		`${REQUEST_ID}/x~1`,
+		`../models~1`,
+		`${REQUEST_ID}~1~2`,
+	])('reads no run from %s', (value) => {
+		expect(parseManagedRunId(value)).toBeNull();
+	});
+
+	it('refuses a key beside managed pricing', () => {
+		expect(() =>
+			higgsfield({ authType: 'managed_pricing', key: 'a:b' }),
+		).toThrow("`key` can't be used");
+	});
+});

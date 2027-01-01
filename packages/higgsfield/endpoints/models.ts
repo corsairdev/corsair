@@ -6,6 +6,8 @@ import {
 	normalizeModelPath,
 } from '../client';
 import type { HiggsfieldEndpoints } from '../index';
+import { isManaged, ownKeyOnly } from '../managed';
+import { MANAGED_FIELDS, managedModel } from '../managed-models';
 import type { ModelsListInput, ModelsListResponse } from './types';
 import {
 	HiggsfieldEndpointInputSchemas,
@@ -54,12 +56,32 @@ async function readModels(
 	return parsed.data;
 }
 
+/** The models Corsair's key runs, each with its price and only the input fields taken there. */
+function offered({ items }: ModelsListResponse): ModelsListResponse {
+	const found = items.flatMap(({ base_credits, ...model }) => {
+		const price = managedModel(model.slug)?.price;
+		if (!price) return [];
+		const schema = model.input_schema;
+		if (!schema) return { ...model, price };
+		const properties = Object.entries(schema.properties ?? {}).filter(
+			([field]) => MANAGED_FIELDS.includes(field),
+		);
+		return {
+			...model,
+			price,
+			input_schema: { ...schema, properties: Object.fromEntries(properties) },
+		};
+	});
+	return { total: found.length, items: found };
+}
+
 export const list: HiggsfieldEndpoints['modelsList'] = async (
 	ctx,
 	rawInput,
 ) => {
 	const input = HiggsfieldEndpointInputSchemas.modelsList.parse(rawInput);
-	const response = await readModels(ctx.key, input);
+	const models = await readModels(ctx.key, input);
+	const response = isManaged(ctx) ? offered(models) : models;
 	await logEventFromContext(
 		ctx,
 		'higgsfield.models.list',
@@ -72,9 +94,11 @@ export const list: HiggsfieldEndpoints['modelsList'] = async (
 export const get: HiggsfieldEndpoints['modelsGet'] = async (ctx, rawInput) => {
 	const input = HiggsfieldEndpointInputSchemas.modelsGet.parse(rawInput);
 	const slug = normalizeModelPath(input.modelPath);
+	if (!managedModel(slug)) ownKeyOnly(ctx, 'this model');
 	// The route has no single-model form, and its `search` is free text, so the
 	// exact path is picked out of the whole list.
-	const { items } = await readModels(ctx.key, { includeSchema: true });
+	const models = await readModels(ctx.key, { includeSchema: true });
+	const { items } = isManaged(ctx) ? offered(models) : models;
 	const model = items.find((item) => item.slug === slug);
 	if (!model) {
 		throw new HiggsfieldError(
