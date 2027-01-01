@@ -276,6 +276,48 @@ describe('error messages', () => {
 	});
 });
 
+describe('a reason that repeats the request', () => {
+	const src = 'https://files.example.com/a.mp4?token=private-token';
+	const refused = (message: string) => {
+		respond(
+			{ message: 'Bad Request', response: { errors: [{ message }] } },
+			400,
+		);
+		return failure(
+			makeShotstackRequest(API_KEY, {
+				method: 'POST',
+				service: 'edit',
+				path: '/render',
+				body: {
+					timeline: {
+						tracks: [{ clips: [{ asset: { type: 'video', src } }] }],
+					},
+					merge: [
+						{ find: 'NAME', replace: ' Ana Lopez ' },
+						{ find: 'GAP', replace: ' '.repeat(30) },
+					],
+					output: { format: 'avi' },
+				},
+			}),
+		);
+	};
+
+	it('keeps the reason and drops the text and links that were sent', async () => {
+		const error = await refused(`Cannot read ${src} for "Ana Lopez"`);
+		expect(error.message).toBe(
+			'Shotstack 400: Cannot read [redacted] for "[redacted]"',
+		);
+		expect(JSON.stringify(error.body)).not.toMatch(/private-token|Ana/);
+	});
+
+	it('keeps an option that was sent, which the reason is about', async () => {
+		const error = await refused('"avi" is not one of "mp4"|"video"');
+		expect(error.message).toBe(
+			'Shotstack 400: "avi" is not one of "mp4"|"video"',
+		);
+	});
+});
+
 describe('describeShotstackError', () => {
 	// Shotstack's own answers, live on 2027-01-01.
 	it.each([

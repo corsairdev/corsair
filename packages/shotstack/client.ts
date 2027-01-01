@@ -186,10 +186,28 @@ export function segment(value: string): string {
 	return encodeURIComponent(value);
 }
 
+/** The free text in a request body: what a person wrote or a link, not an option such as `mp4`. */
+// unknown: the request body, walked as plain JSON.
+function freeText(value: unknown): string[] {
+	if (typeof value === 'string') {
+		const text = value.trim();
+		return /[^\w-]/.test(text) || text.length > 20 ? [text] : [];
+	}
+	if (!value || typeof value !== 'object') return [];
+	return Object.values(value).flatMap(freeText);
+}
+
+/** Shotstack's reason can repeat what was sent, a link with its token included. */
+function withoutRequestText(message: string, body: unknown): string {
+	return freeText(body)
+		.sort((a, b) => b.length - a.length)
+		.reduce((said, text) => said.replaceAll(text, '[redacted]'), message);
+}
+
 /**
  * Rebuilds core's ApiError without the provider's error body: Shotstack
  * echoes request content (timeline text, merge values, URLs) in some
- * validation errors. The message and code stay; status and retryAfter are
+ * validation errors. The message stays without it, and the code; status and retryAfter are
  * unchanged, so the 429 handler and core still read them (R8).
  */
 function sanitizedApiError(
@@ -199,11 +217,13 @@ function sanitizedApiError(
 ): ApiError {
 	// Core's message for an unmapped status is the whole serialized body, so
 	// the fallback is the status text, never error.message.
-	const { message, code } = describeShotstackError(
+	const described = describeShotstackError(
 		error.status,
 		error.body,
 		error.statusText || 'request failed',
 	);
+	const { code } = described;
+	const message = withoutRequestText(described.message, req.body);
 	const path = `/${req.service}/${environment}${req.errorPath ?? req.path}`;
 	return new ApiError(
 		{ method: req.method, url: path },
