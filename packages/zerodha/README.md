@@ -1,6 +1,6 @@
 # @corsair-dev/zerodha
 
-Read holdings, positions, funds, orders and market data from Zerodha Kite, and place orders, GTT triggers and alerts after the account owner approves them.
+Read holdings, positions, funds, orders and market data from Zerodha Kite, place orders that the account owner approves on Kite, and set GTT triggers and price alerts.
 
 ## Install
 
@@ -14,14 +14,14 @@ pnpm add @corsair-dev/zerodha
 |-----------|--------------|------|-------------|
 | `account.margins` | `zerodha.api.account.margins` | `read` | Cash and margin that can be used for trading, for shares and for commodities. |
 | `account.profile` | `zerodha.api.account.profile` | `read` | Who is signed in: name, email, client ID, and the exchanges and products the account may use. |
-| `account.session` | `zerodha.api.account.session` | `read` | Whether the Kite sign-in still works, and when it ends. Kite signs out every morning around 6:00 IST. |
+| `account.session` | `zerodha.api.account.session` | `read` | Whether the Kite sign-in still works, and when it ends. It lasts 7 days at most. |
 | `alerts.create` | `zerodha.api.alerts.create` | `write` | Create an alert that notifies the owner when a price or another value is reached. It places no order. |
-| `alerts.createWithOrders` | `zerodha.api.alerts.createWithOrders` | `destructive` | Create an alert that places up to 20 orders when its condition is met. Kite does not ask the owner again before it sends an order. Refused while the condition is already true or cannot be checked. |
+| `alerts.createWithOrders` | `zerodha.api.alerts.createWithOrders` | `destructive` | Create an alert that places up to 20 orders when its condition is met. Kite does not ask the owner again before it sends an order. Refused when the condition is already true just before Kite saves it, or cannot be checked. |
 | `alerts.delete` | `zerodha.api.alerts.delete` | `destructive` | Delete alerts for good. Orders that they would have placed are no longer placed. |
 | `alerts.get` | `zerodha.api.alerts.get` | `read` | One alert, and when it was triggered if asked for. |
 | `alerts.list` | `zerodha.api.alerts.list` | `read` | Price alerts, also the ones that place orders (ato). |
 | `alerts.modify` | `zerodha.api.alerts.modify` | `write` | Replace the condition of an alert that places no orders. Send all of it. A disabled alert may be on again afterwards. |
-| `alerts.modifyWithOrders` | `zerodha.api.alerts.modifyWithOrders` | `destructive` | Replace the condition and all orders of an alert. An alert without orders gets them. Kite does not ask the owner again before it sends an order. A disabled alert may be on again afterwards. Refused while the condition is already true or cannot be checked. |
+| `alerts.modifyWithOrders` | `zerodha.api.alerts.modifyWithOrders` | `destructive` | Replace the condition and all orders of an alert. An alert without orders gets them. Kite does not ask the owner again before it sends an order. A disabled alert may be on again afterwards. Refused when the condition is already true just before Kite saves it, or cannot be checked. |
 | `gtt.delete` | `zerodha.api.gtt.delete` | `destructive` | Delete a GTT trigger, such as a stop-loss. The position is then no longer protected by it. |
 | `gtt.list` | `zerodha.api.gtt.list` | `read` | GTT triggers: orders that Kite sends when a price is reached, within a year. |
 | `gtt.modify` | `zerodha.api.gtt.modify` | `destructive` | Replace a single GTT trigger with the values given here. Kite does not ask the owner again before it sends an order. |

@@ -10,6 +10,12 @@ const fields = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
 
 const count = (max = 2_147_483_647) => z.number().int().min(1).max(max);
 const amount = z.number().positive();
+const disclosed = z
+	.number()
+	.int()
+	.min(0)
+	.max(2_147_483_647)
+	.describe('How much of the quantity the market sees.');
 
 const page = {
 	from: z
@@ -93,15 +99,9 @@ function checkOrder(
 		say('market_protection', 'Only MARKET and SL-M orders take it');
 	if ((order.validity === 'TTL') !== (order.validity_ttl !== undefined))
 		say('validity_ttl', 'Give it with validity TTL, and only then');
-	if (
-		isNew &&
-		(order.variety === 'iceberg') !==
-			(order.iceberg_legs !== undefined && order.iceberg_quantity !== undefined)
-	)
-		say(
-			'iceberg_legs',
-			'Give iceberg_legs and iceberg_quantity with variety iceberg, and only then',
-		);
+	for (const part of ['iceberg_legs', 'iceberg_quantity'] as const)
+		if (isNew && (order.variety === 'iceberg') !== (order[part] !== undefined))
+			say(part, 'Give it with variety iceberg, and only then');
 }
 
 const PlaceOrderInput = fields({
@@ -126,9 +126,7 @@ const PlaceOrderInput = fields({
 		),
 	validity_ttl: count(1440).optional().describe('Minutes, with TTL.'),
 	market_protection: marketProtection.optional(),
-	disclosed_quantity: count()
-		.optional()
-		.describe('How much of the quantity the market sees.'),
+	disclosed_quantity: disclosed.optional(),
 	iceberg_legs: count(50).optional(),
 	iceberg_quantity: count().optional().describe('Quantity of each leg.'),
 	autoslice: z
@@ -157,7 +155,7 @@ const ModifyOrderInput = fields({
 	trigger_price: amount.optional(),
 	validity: z.enum(['DAY', 'IOC', 'TTL']).optional(),
 	validity_ttl: count(1440).optional(),
-	disclosed_quantity: count().optional(),
+	disclosed_quantity: disclosed.optional(),
 }).superRefine((order, ctx) => checkOrder(order, ctx, false));
 
 const gttOrder = {

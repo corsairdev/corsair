@@ -411,7 +411,7 @@ const condition = (input: SimpleAlert) => ({
 			}),
 });
 
-/** Refuses an alert whose orders would go out as soon as it is saved. */
+/** Refuses an alert that is true already. The price can still move until Kite saves it. */
 async function notTrueYet(call: Call, input: OrderAlert): Promise<void> {
 	const attribute: AlertAttribute = input.lhs_attribute ?? 'LastTradedPrice';
 	const operator: AlertOperator = input.operator;

@@ -315,6 +315,12 @@ describe('orders', () => {
 		['TTL without minutes', { validity: 'TTL' }],
 		['minutes without TTL', { validity_ttl: 5 }],
 		['an iceberg without legs', { variety: 'iceberg' }],
+		[
+			'an iceberg without the size of a leg',
+			{ variety: 'iceberg', iceberg_legs: 2 },
+		],
+		['legs on a regular order', { iceberg_legs: 2 }],
+		['a leg size on a regular order', { iceberg_quantity: 1 }],
 		['protection on a limit order', { market_protection: 3 }],
 		[
 			'protection of -2',
@@ -326,6 +332,23 @@ describe('orders', () => {
 			run('orders.place', { ...order, ...change } as never),
 		).rejects.toThrow();
 		expect(sent).toEqual([]);
+	});
+
+	it('takes a whole iceberg, and a disclosed quantity of 0', async () => {
+		const iceberg = {
+			variety: 'iceberg',
+			iceberg_legs: 2,
+			iceberg_quantity: 1,
+			disclosed_quantity: 0,
+		} as const;
+		await run('orders.place', { ...order, quantity: 2, ...iceberg });
+		await run('orders.modify', {
+			order_id: '1',
+			order_type: 'LIMIT',
+			disclosed_quantity: 0,
+		});
+		expect(sent[0]!.args).toMatchObject(iceberg);
+		expect(sent[1]!.args).toMatchObject({ disclosed_quantity: 0 });
 	});
 
 	it('refuses an order ID that is a path', async () => {

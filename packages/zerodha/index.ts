@@ -116,6 +116,9 @@ const ON_KITE =
 	'Nothing is sent by this call: it returns approval_url, and the owner approves on Kite within 5 minutes, unless they told Kite to stop asking this connection.';
 const NO_SECOND_CHECK =
 	'Kite does not ask the owner again before it sends an order.';
+// The price is read just before the change, so it can still move in between.
+const NOT_TRUE_YET =
+	'Refused when the condition is already true just before Kite saves it, or cannot be checked.';
 
 export const zerodhaEndpointMeta = {
 	'account.profile': read(
@@ -182,13 +185,13 @@ export const zerodhaEndpointMeta = {
 		'Create an alert that notifies the owner when a price or another value is reached. It places no order.',
 	),
 	'alerts.createWithOrders': trade(
-		`Create an alert that places up to 20 orders when its condition is met. ${NO_SECOND_CHECK} Refused while the condition is already true or cannot be checked.`,
+		`Create an alert that places up to 20 orders when its condition is met. ${NO_SECOND_CHECK} ${NOT_TRUE_YET}`,
 	),
 	'alerts.modify': write(
 		'Replace the condition of an alert that places no orders. Send all of it. A disabled alert may be on again afterwards.',
 	),
 	'alerts.modifyWithOrders': trade(
-		`Replace the condition and all orders of an alert. An alert without orders gets them. ${NO_SECOND_CHECK} A disabled alert may be on again afterwards. Refused while the condition is already true or cannot be checked.`,
+		`Replace the condition and all orders of an alert. An alert without orders gets them. ${NO_SECOND_CHECK} A disabled alert may be on again afterwards. ${NOT_TRUE_YET}`,
 	),
 	'alerts.delete': trade(
 		'Delete alerts for good. Orders that they would have placed are no longer placed.',
