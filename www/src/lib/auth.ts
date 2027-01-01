@@ -60,6 +60,8 @@ export const auth = betterAuth({
 	}),
 	plugins: [
 		magicLink({
+			// Keep only a hash of each link's token.
+			storeToken: 'hashed',
 			sendMagicLink: async ({ email, url }) => {
 				if (!resend) {
 					console.warn('[auth] RESEND_API_KEY not set — magic link URL:', url);
