@@ -221,6 +221,7 @@ await corsair.fal.api.models.run({ endpointId: 'fal-ai/flux/schnell', input: { p
 | `hint` | `string` | No | Routing hint: requests with the same hint go to the same runner. |
 | `noRetry` | `boolean` | No | true turns off fal’s automatic retries for this request. |
 | `maxQueueLength` | `number` | No | Reject with 429 if this many requests are already queued. |
+| `maxCostCents` | `number` | No | Only on Corsair's key: the most this run may cost, in US cents (default 20, at most 200). A run that could cost more is refused before it starts, and the refusal says how much to pass. Most videos need more than the default. |
 | `waitSeconds` | `number` | No | How long models.run waits after submitting, default 10 and at most 15 seconds. |
 
 Goes through fal's queue, so a run that outlasts `waitSeconds` is not lost. It answers with the same fields as `queue.status`. SUCCEEDED and FAILED are final; only IN_QUEUE or IN_PROGRESS need following, with `queue.status({ responseUrl })`.
@@ -275,7 +276,7 @@ Goes through fal's queue, so a run that outlasts `waitSeconds` is not lost. It a
 
 `models.search`
 
-Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields
+Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields. On Corsair's key it lists the models that key runs, with what each costs.
 
 **Risk:** `read`
 
@@ -325,6 +326,7 @@ await corsair.fal.api.models.search({ query: 'upscale', category: 'image-to-imag
     kind?: string,
     duration_estimate?: number | null
   },
+  price?: string,
   retires_at?: string | null,
   replacement?: string | null,
   openapi?: Record<string, any>
@@ -495,6 +497,7 @@ await corsair.fal.api.queue.submit({ endpointId: 'fal-ai/kling-video/v2.1/master
 | `hint` | `string` | No | Routing hint: requests with the same hint go to the same runner. |
 | `noRetry` | `boolean` | No | true turns off fal’s automatic retries for this request. |
 | `maxQueueLength` | `number` | No | Reject with 429 if this many requests are already queued. |
+| `maxCostCents` | `number` | No | Only on Corsair's key: the most this run may cost, in US cents (default 20, at most 200). A run that could cost more is refused before it starts, and the refusal says how much to pass. Most videos need more than the default. |
 
 
 
