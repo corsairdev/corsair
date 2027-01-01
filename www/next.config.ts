@@ -13,8 +13,9 @@ const nextConfig: NextConfig = {
 			'../explorer/data/icon-manifest.json',
 		],
 		// The vendor links in each page's header: the icon manifest's domains and
-		// the catalog's docsUrl.
+		// the catalog's docsUrl. And which of its tools need a sign-in.
 		'/integrations/[slug]': [
+			'../explorer/data/sign-in-tools.json',
 			'../explorer/data/icon-manifest.json',
 			'../explorer/data/catalog.json',
 			'../explorer/data/categories.json',
