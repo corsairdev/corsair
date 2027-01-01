@@ -28,7 +28,7 @@ export type KiteReply = Record<string, unknown>;
 export type Change = { lookAt: string };
 
 const RECONNECT =
-	'The Kite sign-in has ended, as it does every morning around 6:00 IST. Connect Zerodha again, then repeat the call.';
+	'The Kite sign-in has ended. It lasts 7 days at most. Connect Zerodha again, then repeat the call.';
 
 /**
  * Nothing was changed: Kite or this plugin turned the call down before it ran.

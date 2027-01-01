@@ -125,7 +125,7 @@ export const zerodhaEndpointMeta = {
 		'Cash and margin that can be used for trading, for shares and for commodities.',
 	),
 	'account.session': read(
-		'Whether the Kite sign-in still works, and when it ends. Kite signs out every morning around 6:00 IST.',
+		'Whether the Kite sign-in still works, and when it ends. It lasts 7 days at most.',
 	),
 	'portfolio.holdings': read(
 		'Shares and ETFs in the demat account, with average price, current price and profit or loss. The owned quantity is quantity + t1_quantity + collateral_quantity.',
@@ -248,7 +248,8 @@ export function zerodha<const T extends ZerodhaPluginOptions>(
 		id: 'zerodha',
 		authConfig: zerodhaAuthConfig,
 		// Clients register themselves at https://mcp.kite.trade/register with their
-		// redirect addresses and get no secret. Kite gives no refresh token.
+		// redirect addresses and get no secret. Kite's server renews the sign-in itself
+		// for up to 7 days and gives us no refresh token.
 		oauthConfig: {
 			providerName: 'Zerodha Kite',
 			authUrl: AUTHORIZE_URL,

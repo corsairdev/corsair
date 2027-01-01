@@ -641,7 +641,7 @@ export const ZerodhaEndpointOutputSchemas = {
 		created_at: text,
 		expires_at: text.describe('When this connection ends, 7 days at most.'),
 		kite_session_expires_at: text.describe(
-			'When Kite signs the account out, usually the next morning.',
+			'When the access behind it runs out, the next morning. With refresh_available Kite renews it by itself.',
 		),
 		kite_session_expired: flag,
 		refresh_available: flag,

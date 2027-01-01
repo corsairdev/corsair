@@ -8,7 +8,7 @@ Use **Zerodha Kite** through Corsair: one client, typed API calls.
 
 This plugin talks to [Zerodha's own MCP server](https://mcp.kite.trade) and needs a Zerodha account. A Kite Connect developer account isn't needed.
 
-**The sign-in ends every morning around 6:00 IST.** That is Kite's rule for every app. Calls then fail with "Connect Zerodha again", and signing in once more brings everything back. `account.session` says when that will be.
+**A sign-in lasts 7 days at most.** Then calls fail with "Connect Zerodha again", and signing in once more brings everything back. Kite's own access ends every morning around 6:00 IST. Its server renews that by itself when `account.session` shows `refresh_available: true`. Otherwise the sign-in ends that morning.
 
 **An order needs the owner twice.** `orders.place`, `orders.modify` and `orders.cancel` are `destructive`, so your Corsair permissions decide whether an agent may call them. Kite then sends nothing to the exchange yet: the call returns `submitted: false` and an `approval_url`. The owner opens it, signs in to Kite and approves within 5 minutes. `orders.approvalStatus` says what came of it. On that page the owner can also let the connection trade without asking until the sign-in ends. `orders.permissions` shows whether they did.
 
@@ -18,7 +18,7 @@ Nothing that changes the account is sent twice. When Kite doesn't confirm a chan
 
 Prices are in rupees and times in IST. Quantities are units, not lots: `market.search` gives the `lot_size` of futures and options. Kite allows about one quote request a second, so ask for up to 500 instruments in one call.
 
-Left out: applying for IPOs, buying mutual funds, and live price streams, which Zerodha's server doesn't offer, and its log-out. After a disconnect Corsair has no token any more, and the sign-in at Kite ends by itself the next morning.
+Left out: applying for IPOs, buying mutual funds, and live price streams, which Zerodha's server doesn't offer, and its log-out. After a disconnect Corsair has no token any more, and the sign-in at Kite runs out by itself within 7 days.
 
 **Bring your own client.** Register it once, with your own redirect URL:
 ```bash
