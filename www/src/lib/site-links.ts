@@ -64,6 +64,17 @@ export function hubMcpConnectUrl(pluginId: string): string {
 	return `${APP_URL}/login?${params.toString()}`;
 }
 
+/** The same for several apps: setup opens with all of them picked. */
+export function hubMcpConnectAppsUrl(pluginIds: readonly string[]): string {
+	const plugins = normalizePluginIds(pluginIds);
+	const params = new URLSearchParams({
+		mode: 'lug',
+		plugins,
+		redirect: `/me?${new URLSearchParams({ plugins })}`,
+	});
+	return `${APP_URL}/login?${params.toString()}`;
+}
+
 /** The agents an integration page opens straight away (hub apps/app/src/app/start/[client]). */
 export type StartAgent = 'claude' | 'chatgpt';
 
