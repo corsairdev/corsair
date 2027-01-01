@@ -66,7 +66,7 @@
     {
       "path": "fal.api.files.upload",
       "shortPath": "files.upload",
-      "description": "Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input",
+      "description": "Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input. Not needed for a file that has a link or a Corsair fileId (fil_…): pass that in the model input. Needs your own fal key",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -236,7 +236,7 @@
             "key": "input",
             "optional": false,
             "type": "Record<string, any>",
-            "description": "The model's input fields, for example { prompt: 'a lighthouse at dawn' }. Each model has its own; read them with models.search({ endpointIds: [id], includeOpenApi: true })."
+            "description": "The model's input fields, for example { prompt: 'a lighthouse at dawn' }. Each model has its own; read them with models.search({ endpointIds: [id], includeOpenApi: true }). Where a field takes a file (image_urls, a list; image_url or start_image_url, one; by model), pass a public link. On Corsair, the fileId (fil_…) of the user's own file works there too."
           },
           {
             "key": "webhookUrl",
@@ -273,6 +273,12 @@
             "optional": true,
             "type": "number",
             "description": "Reject with 429 if this many requests are already queued."
+          },
+          {
+            "key": "maxCostCents",
+            "optional": true,
+            "type": "number",
+            "description": "Only on Corsair's key: the most this run may cost, in US cents (default 20, at most 200). A run that could cost more is refused before it starts, and the refusal says how much to pass. Most videos need more than the default."
           },
           {
             "key": "waitSeconds",
@@ -355,7 +361,7 @@
     {
       "path": "fal.api.models.search",
       "shortPath": "models.search",
-      "description": "Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields",
+      "description": "Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields. On Corsair's key it lists the models that key runs, with what each costs.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -413,7 +419,7 @@
           {
             "key": "models",
             "optional": false,
-            "type": "{ endpoint_id: string, metadata?: { display_name?: string, category?: string, description?: string, status?: string, tags?: string[], updated_at?: string, thumbnail_url?: string, model_url?: string, license_type?: string, kind?: string, duration_estimate?: number | null }, retires_at?: string | null, replacement?: string | null, openapi?: Record<string, any> }[]"
+            "type": "{ endpoint_id: string, metadata?: { display_name?: string, category?: string, description?: string, status?: string, tags?: string[], updated_at?: string, thumbnail_url?: string, model_url?: string, license_type?: string, kind?: string, duration_estimate?: number | null }, price?: string, retires_at?: string | null, replacement?: string | null, openapi?: Record<string, any> }[]"
           },
           {
             "key": "next_cursor",
@@ -636,7 +642,7 @@
             "key": "input",
             "optional": false,
             "type": "Record<string, any>",
-            "description": "The model's input fields, for example { prompt: 'a lighthouse at dawn' }. Each model has its own; read them with models.search({ endpointIds: [id], includeOpenApi: true })."
+            "description": "The model's input fields, for example { prompt: 'a lighthouse at dawn' }. Each model has its own; read them with models.search({ endpointIds: [id], includeOpenApi: true }). Where a field takes a file (image_urls, a list; image_url or start_image_url, one; by model), pass a public link. On Corsair, the fileId (fil_…) of the user's own file works there too."
           },
           {
             "key": "webhookUrl",
@@ -673,6 +679,12 @@
             "optional": true,
             "type": "number",
             "description": "Reject with 429 if this many requests are already queued."
+          },
+          {
+            "key": "maxCostCents",
+            "optional": true,
+            "type": "number",
+            "description": "Only on Corsair's key: the most this run may cost, in US cents (default 20, at most 200). A run that could cost more is refused before it starts, and the refusal says how much to pass. Most videos need more than the default."
           }
         ]
       },

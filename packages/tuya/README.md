@@ -27,17 +27,17 @@ pnpm add @corsair-dev/tuya
 | `devices.firmware` | `tuya.api.devices.firmware` | `read` | Check firmware versions and available updates. |
 | `devices.firmwareProgress` | `tuya.api.devices.firmwareProgress` | `read` | Read firmware update progress on a channel. |
 | `devices.functions` | `tuya.api.devices.functions` | `read` | List standard commands supported by one device. |
-| `devices.get` | `tuya.api.devices.get` | `read` | Get a device, its product, space and online state. |
-| `devices.inSpaces` | `tuya.api.devices.inSpaces` | `read` | List devices in up to five project spaces, optionally including their child spaces. |
-| `devices.list` | `tuya.api.devices.list` | `read` | List project devices. On a full page pass the final ID as last_id to continue. |
+| `devices.get` | `tuya.api.devices.get` | `read` | Get a device, its product, space and online state. `name` is the name from the Tuya app. |
+| `devices.inSpaces` | `tuya.api.devices.inSpaces` | `read` | List every device in up to five project spaces, optionally including their child spaces. With page_size or last_id, return one page of up to 20. |
+| `devices.list` | `tuya.api.devices.list` | `read` | List every project device. `name` is the name from the Tuya app. With page_size or last_id, return one page of up to 20. |
 | `devices.logs` | `tuya.api.devices.logs` | `read` | Read device events. Types include online (1), offline (2), commands (5) and reports (7). Use query_type 1 for the free edition or 2 for paid. |
 | `devices.model` | `tuya.api.devices.model` | `read` | Read device-specific properties, access modes, actions and events. |
 | `devices.properties` | `tuya.api.devices.properties` | `read` | Read the latest reported property values, optionally filtered by code. |
 | `devices.rename` | `tuya.api.devices.rename` | `write` | Change the device name. |
-| `devices.reportLogs` | `tuya.api.devices.reportLogs` | `read` | Read historical values for property codes. Pass last_row_key for the next page. |
+| `devices.reportLogs` | `tuya.api.devices.reportLogs` | `read` | Read historical values for property codes. Pass last_row_key for the next page. An empty list means nothing was reported in the period. |
 | `devices.revealLocalKey` | `tuya.api.devices.revealLocalKey` | `destructive` | Reveal one device’s local key if available. It can grant control on the local network. Keep it private. |
 | `devices.revealNetworkAndLocation` | `tuya.api.devices.revealNetworkAndLocation` | `destructive` | Reveal one device’s IP address, hardware UUID and precise location if available. Excludes the local key. |
-| `devices.runAction` | `tuya.api.devices.runAction` | `destructive` | Run an action from devices.model on a physical device. |
+| `devices.runAction` | `tuya.api.devices.runAction` | `destructive` | Run an action from devices.model on a physical device. Refuses an action the device does not have. Switches, lights and gates mostly use devices.sendCommands. |
 | `devices.sendCommands` | `tuya.api.devices.sendCommands` | `destructive` | Control a physical device using codes from devices.specification. Confirm the target and action first. Read devices.status afterward. |
 | `devices.setDesiredProperties` | `tuya.api.devices.setDesiredProperties` | `destructive` | Queue property changes for when a device reconnects. Duration is in seconds. |
 | `devices.setProperties` | `tuya.api.devices.setProperties` | `destructive` | Change writable properties on an online device. Confirm the target and action first. Check devices.properties afterward. |

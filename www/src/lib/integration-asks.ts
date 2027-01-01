@@ -18,6 +18,12 @@ const ASKS: Record<string, string[]> = {
 		'Search for short videos of city traffic at night.',
 		'List the featured collections and show the media in the first one.',
 	],
+	fal: [
+		'Make a wide picture of a paper boat on a pond at dawn with fal.',
+		'Remove the background from the photo I attached.',
+		'Turn this photo into a 5-second video where the camera slowly moves in. Tell me what it costs first.',
+		'Make a short, upbeat jingle for a coffee shop called Harbor.',
+	],
 	fitbit: [
 		'How many steps did I take each day last week?',
 		'Show my sleep records for the last 3 nights.',

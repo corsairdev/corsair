@@ -1,7 +1,7 @@
 import type { PixabayEndpoints } from '..';
 import { call } from './call';
 import { downloadFirst } from './file';
-import { only, paging, searchQuery, toPhoto } from './shape';
+import { namedQuery, only, paging, searchQuery, toPhoto } from './shape';
 import type { Photo, PhotoSize } from './types';
 import {
 	ImagePageSchema,
@@ -26,7 +26,7 @@ export const search: PixabayEndpoints['photosSearch'] = (ctx, input) =>
 			wire: ImagePageSchema,
 			output: Outputs.photosSearch,
 		},
-		input,
+		namedQuery(input),
 		{
 			request: (parsed) => ({
 				path: '/api/',

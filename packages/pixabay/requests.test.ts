@@ -170,3 +170,38 @@ describe('what is logged', () => {
 		]);
 	});
 });
+
+describe("the words under Pixabay's own name, q", () => {
+	// never: an input the types refuse on purpose, as an agent's script is not
+	// type checked.
+	const untyped = (input: Record<string, unknown>) => input as never;
+
+	it.each([
+		['photos', Photos.search, imagePage],
+		['videos', Videos.search, videoPage],
+	] as const)(
+		'sends the same %s request as query does',
+		async (_, search, page) => {
+			const asked = [];
+			for (const words of [{ query: 'ocean waves' }, { q: 'ocean waves' }]) {
+				fetchMock.mockClear();
+				respond(page);
+				await search(ctx, untyped({ ...words, per_page: 5 }));
+				asked.push(sent());
+			}
+			expect(asked[1]).toEqual(asked[0]);
+			expect(asked[1]?.query).toMatchObject({
+				q: 'ocean waves',
+				per_page: '5',
+			});
+		},
+	);
+
+	it('still refuses both at once, and a name it does not know', async () => {
+		for (const input of [{ q: 'a', query: 'b' }, { search: 'a' }])
+			await expect(Photos.search(ctx, untyped(input))).rejects.toThrow(
+				/Unrecognized key/,
+			);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});

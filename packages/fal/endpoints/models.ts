@@ -1,8 +1,19 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeFalRequest, requestBasePath, waitOnStatusStream } from '../client';
+import {
+	FalAPIError,
+	makeFalRequest,
+	requestBasePath,
+	waitOnStatusStream,
+} from '../client';
 import type { FalEndpoints } from '../index';
+import { checkManagedRun, isManaged } from '../managed';
+import { MANAGED_MODEL_IDS, MANAGED_MODELS } from '../managed-models';
 import { readQueueStatus, submitToQueue } from './queue';
-import type { QueueStatusResponse } from './types';
+import type {
+	ModelsSearchInput,
+	ModelsSearchResponse,
+	QueueStatusResponse,
+} from './types';
 import {
 	FalEndpointInputSchemas,
 	FalEndpointOutputSchemas,
@@ -51,6 +62,7 @@ async function readBy(
 export const run: FalEndpoints['modelsRun'] = async (ctx, rawInput) => {
 	const { waitSeconds = MODELS_RUN_DEFAULT_WAIT_S, ...input } =
 		FalEndpointInputSchemas.modelsRun.parse(rawInput);
+	checkManagedRun(ctx, input);
 	const submitted = await submitToQueue(ctx.key, input);
 	const { basePath } = requestBasePath({ responseUrl: submitted.response_url });
 
@@ -101,10 +113,77 @@ export const run: FalEndpoints['modelsRun'] = async (ctx, rawInput) => {
 	return response;
 };
 
-export const search: FalEndpoints['modelsSearch'] = async (ctx, rawInput) => {
-	const input = FalEndpointInputSchemas.modelsSearch.parse(rawInput);
-	const response = FalEndpointOutputSchemas.modelsSearch.parse(
-		await makeFalRequest('api', '/models', ctx.key, {
+/**
+ * The models Corsair's key runs, with their prices. fal ignores the text and
+ * the category when it is given endpoint ids, so both are matched here. Text
+ * that matches nothing gets the whole list, which is short enough to choose from.
+ */
+async function searchManaged(
+	key: string,
+	input: ModelsSearchInput,
+): Promise<ModelsSearchResponse> {
+	const ids = MANAGED_MODEL_IDS.filter(
+		(id) => !input.endpointIds || input.endpointIds.includes(id),
+	);
+	if (input.includeOpenApi && (!input.endpointIds || ids.length > 10)) {
+		throw new FalAPIError(
+			"fal: on Corsair's key, includeOpenApi needs endpointIds, up to 10 of them.",
+			400,
+		);
+	}
+	if (input.cursor !== undefined && !/^\d{1,4}$/.test(input.cursor)) {
+		throw new FalAPIError(
+			'fal: cursor must be the next_cursor of the page before.',
+			400,
+		);
+	}
+	if (ids.length === 0) return { models: [], has_more: false };
+	const { models } = FalEndpointOutputSchemas.modelsSearch.parse(
+		await makeFalRequest('api', '/models', key, {
+			method: 'GET',
+			query: {
+				endpoint_id: ids,
+				expand: input.includeOpenApi ? 'openapi-3.0' : undefined,
+				limit: input.includeOpenApi ? 10 : 50,
+			},
+		}),
+	);
+	const offered = models
+		.filter(
+			(model) =>
+				(!input.category || model.metadata?.category === input.category) &&
+				(!input.status || model.metadata?.status === input.status),
+		)
+		.map((model) => ({
+			...model,
+			price: MANAGED_MODELS[model.endpoint_id]?.price,
+		}))
+		// One order for every page.
+		.sort((a, b) => ids.indexOf(a.endpoint_id) - ids.indexOf(b.endpoint_id));
+	const words = (input.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+	const matching = offered.filter((model) => {
+		const { display_name, description, category, tags } = model.metadata ?? {};
+		const text = [model.endpoint_id, display_name, description, category, tags]
+			.join(' ')
+			.toLowerCase();
+		return words.every((word) => text.includes(word));
+	});
+	const found = matching.length ? matching : offered;
+	const from = Number(input.cursor ?? 0);
+	const to = from + (input.limit ?? found.length);
+	return {
+		models: found.slice(from, to),
+		next_cursor: to < found.length ? String(to) : null,
+		has_more: to < found.length,
+	};
+}
+
+async function searchAll(
+	key: string,
+	input: ModelsSearchInput,
+): Promise<ModelsSearchResponse> {
+	return FalEndpointOutputSchemas.modelsSearch.parse(
+		await makeFalRequest('api', '/models', key, {
 			method: 'GET',
 			query: {
 				q: input.query,
@@ -117,6 +196,14 @@ export const search: FalEndpoints['modelsSearch'] = async (ctx, rawInput) => {
 				cursor: input.cursor,
 			},
 		}),
+	);
+}
+
+export const search: FalEndpoints['modelsSearch'] = async (ctx, rawInput) => {
+	const input = FalEndpointInputSchemas.modelsSearch.parse(rawInput);
+	const response = await (isManaged(ctx) ? searchManaged : searchAll)(
+		ctx.key,
+		input,
 	);
 	await logEventFromContext(
 		ctx,

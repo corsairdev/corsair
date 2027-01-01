@@ -10,6 +10,7 @@ const NOTES: Record<string, string> = {
 		"Kling's API is billed separately from a klingai.com subscription: you need a developer account on Kling's API platform with prepaid API credit, and app credits don't carry over.",
 	dribbble:
 		"Dribbble's API covers your own account: post, edit and organize your shots and projects. It can't show stats, likes, followers, trends or other designers' work.",
+	fal: 'Without a fal account you get more than 40 models, such as Nano Banana 3, GPT Image 2.6, Kling 4, Veo 3.1 and Lyria 4. Any other fal model needs your own fal API key.',
 	fitbit:
 		'One-click sign-in reads your activity, sleep and health metrics. The operations that log or change data need your own Google OAuth app.',
 	lookerstudio:

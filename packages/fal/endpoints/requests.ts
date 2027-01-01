@@ -1,10 +1,12 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeFalRequest } from '../client';
 import type { FalEndpoints } from '../index';
+import { ownKeyOnly } from '../managed';
 import { FalEndpointInputSchemas, FalEndpointOutputSchemas } from './types';
 
 export const list: FalEndpoints['requestsList'] = async (ctx, rawInput) => {
 	const input = FalEndpointInputSchemas.requestsList.parse(rawInput);
+	ownKeyOnly(ctx, 'past requests');
 	const response = FalEndpointOutputSchemas.requestsList.parse(
 		await makeFalRequest('api', '/models/requests/by-endpoint', ctx.key, {
 			method: 'GET',
@@ -35,6 +37,7 @@ export const deletePayloads: FalEndpoints['requestsDeletePayloads'] = async (
 	rawInput,
 ) => {
 	const input = FalEndpointInputSchemas.requestsDeletePayloads.parse(rawInput);
+	ownKeyOnly(ctx, 'deleting payloads');
 	const response = FalEndpointOutputSchemas.requestsDeletePayloads.parse(
 		await makeFalRequest(
 			'api',

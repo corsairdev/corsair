@@ -16,7 +16,11 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { resolveManagedAccessToken } from 'corsair/hub';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedAccessToken,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import type { OperationSet, WayOf } from 'corsair/mcp-tools';
 import { mcpOperations, pickWay } from 'corsair/mcp-tools';
 import { Account, Files, Models, Queue, Requests, Usage } from './endpoints';
@@ -37,8 +41,12 @@ import type {
 import { isFalWebhook, RequestCompletedEventSchema } from './webhooks/types';
 
 export type FalPluginOptions = {
-	/** `managed` signs in with fal through Corsair Hub; see `falSignIn`. */
-	authType?: PickAuth<'api_key' | 'managed'>;
+	/**
+	 * `api_key` (the default) runs on your own fal key. `managed_pricing` runs a
+	 * set list of models (managed.ts) on Corsair's key, billed in Corsair credits.
+	 * `managed` signs in with fal through Corsair Hub; see `falSignIn`.
+	 */
+	authType?: PickAuth<'api_key' | 'managed' | 'managed_pricing'>;
 	/** A fal API key (fal.ai/dashboard/keys). Overrides the stored key. */
 	key?: string;
 	hooks?: InternalFalPlugin['hooks'];
@@ -207,6 +215,8 @@ export const falSignIn = mcpOperations(
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
+const falManagedPricingCache = createManagedPricingCredentialCache();
+
 // A queued request runs on fal after submit returns. Status values are the
 // derived `state` (endpoints/types.ts QUEUE_STATES); jobs.test.ts keeps them
 // in step. responseUrl is the one id that both reads and cancels it.
@@ -252,7 +262,7 @@ const falEndpointMeta = {
 	'models.search': {
 		riskLevel: 'read',
 		description:
-			'Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields',
+			"Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields. On Corsair's key it lists the models that key runs, with what each costs.",
 	},
 	'models.pricing': {
 		riskLevel: 'read',
@@ -289,7 +299,7 @@ const falEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			'Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input',
+			'Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input. Not needed for a file that has a link or a Corsair fileId (fil_…): pass that in the model input. Needs your own fal key',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof falEndpointsNested>;
 
@@ -320,6 +330,11 @@ export function fal<const T extends FalPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"fal: `key` can't be used with authType 'managed_pricing', which runs on Corsair's fal key. Drop `key`, or use authType 'api_key' to call fal with your own key.",
+		);
+	}
 	const signedIn = options.authType === 'managed';
 	const plugin = {
 		id: 'fal',
@@ -352,6 +367,14 @@ export function fal<const T extends FalPluginOptions>(
 			if (source === 'webhook') return '';
 
 			if (options.key) return options.key;
+
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'fal',
+					cache: falManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 
 			if (ctx.authType === 'api_key') {
 				const key = await ctx.keys.get_api_key();

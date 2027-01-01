@@ -26,11 +26,6 @@ import {
 import { hubMeSkillUrl } from '@/lib/site-links';
 import { socialMetadata } from '@/lib/social-metadata';
 
-/** "Every Monday at 10:00" → "every Monday at 10:00": day names keep their capital. */
-function lowerFirst(text: string): string {
-	return text.charAt(0).toLowerCase() + text.slice(1);
-}
-
 type Params = { params: Promise<{ slug: string }> };
 
 // Skills Hub adds after this build render on first visit; notFound() still rejects unknown slugs.
@@ -69,20 +64,19 @@ function setupSteps(
 					: ''
 			}`
 		: `Connect the apps you use: ${listNames(names, optional)}.`;
+	// The same three steps the setup after "Set this up" walks through (hub's welcome flow, a skill's run).
 	return [
 		{
-			title: 'Sign in to Corsair',
-			body: "You get one MCP URL for all your agents. It's free.",
-		},
-		{
 			title: 'Connect its apps',
-			body: `${connect} You sign in to each app once.`,
+			body: `Sign in to Corsair, free. ${connect} You sign in to each app once.`,
 		},
 		{
-			title: 'Paste the prompt into your agent',
-			body: skill.schedule
-				? `Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent runs it once. With a Corsair repo it also saves the skill and schedules it: ${lowerFirst(skill.schedule)}.`
-				: 'Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent runs it once, and saves the skill if you have a Corsair repo. Ask for it again any time.',
+			title: 'Add Corsair to your agent',
+			body: 'One URL for Claude, ChatGPT, Cursor, Codex or any agent that takes MCP. Corsair shows you where it goes.',
+		},
+		{
+			title: 'Start it with one prompt',
+			body: 'Copy the prompt into Claude, ChatGPT or any other agent. It runs once and shows you the result, and saves the skill if you have a Corsair repo.',
 		},
 	];
 }
@@ -235,12 +229,16 @@ export default async function SkillPage({ params }: Params) {
 				}
 				title={skill.name}
 				lede={skill.summary}
-				ctas={[{ label: `Set up ${skill.name}`, href: setup }]}
+				ctas={[
+					{
+						label: 'Set this up',
+						href: setup,
+						track: { surface: 'skill_hero', skill: skill.slug },
+					},
+				]}
 			>
 				<p className="mt-5 font-[family-name:var(--font-code)] text-[13px] text-muted-foreground">
-					{skill.schedule
-						? `Runs ${lowerFirst(skill.schedule)}`
-						: 'Runs when you ask'}
+					Runs when you ask
 				</p>
 			</PageHero>
 
@@ -294,7 +292,11 @@ export default async function SkillPage({ params }: Params) {
 			<EndCta
 				title={`Put ${skill.name.toLowerCase()} to work.`}
 				ctas={[
-					{ label: `Set up ${skill.name}`, href: setup },
+					{
+						label: 'Set this up',
+						href: setup,
+						track: { surface: 'skill_end', skill: skill.slug },
+					},
 					{ label: 'All skills', href: '/skills' },
 				]}
 			/>
