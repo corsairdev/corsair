@@ -1,13 +1,13 @@
 {
   "id": "spotify",
   "displayName": "Spotify",
-  "description": "Music streaming platform for playlists, tracks, albums, artists, and listening data APIs.",
+  "description": "Playlists, library, playback, search and podcasts of a Spotify account, through the person's own Spotify app.",
   "npmPackageName": "@corsair-dev/spotify",
   "authTypes": ["oauth_2", "api_key"],
   "defaultAuthType": "oauth_2",
   "recommendedAuth": "oauth_2",
   "counts": {
-    "api": 30,
+    "api": 69,
     "webhooks": 0,
     "db": 6
   },
@@ -37,7 +37,7 @@
       "label": "Make your own app in Spotify's dashboard",
       "steps": "Spotify has no API keys. This box takes an access token, which stops working after an hour. To stay connected, make your own Spotify app and sign in with it instead."
     },
-    "sign_in_note": "The owner of the Spotify app you sign in with needs Spotify Premium. If Spotify says the redirect URI is invalid, add the one Corsair shows you to that app, exactly as it is, and sign in again.",
+    "sign_in_note": "The owner of the Spotify app needs Spotify Premium. Anyone else who signs in must be on its User Management list (5 people at most). If Spotify says the redirect URI is invalid, add the one Corsair shows you to that app, exactly as it is, and sign in again.",
     "fields": {
       "api_key": {
         "label": "Access token"
@@ -51,7 +51,7 @@
     {
       "path": "spotify.api.albums.get",
       "shortPath": "albums.get",
-      "description": "Get info about an album",
+      "description": "Get an album",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -59,12 +59,14 @@
           {
             "key": "id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the album. Its URI or link works too"
           },
           {
             "key": "market",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           }
         ]
       },
@@ -109,7 +111,7 @@
           {
             "key": "images",
             "optional": true,
-            "type": "{ url: string, height?: number | null, width?: number | null }[]"
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
           },
           {
             "key": "release_date",
@@ -125,32 +127,39 @@
             "key": "artists",
             "optional": true,
             "type": "{ id: string, name: string, external_urls?: { spotify?: string } }[]"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tracks",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string }[] }"
           }
         ]
       }
     },
     {
-      "path": "spotify.api.albums.getNewReleases",
-      "shortPath": "albums.getNewReleases",
-      "description": "Get new album releases",
+      "path": "spotify.api.albums.getMany",
+      "shortPath": "albums.getMany",
+      "description": "Get up to 20 albums at once",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Spotify IDs, URIs or links of the albums. At most 20"
           },
           {
-            "key": "offset",
+            "key": "market",
             "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "country",
-            "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           }
         ]
       },
@@ -160,7 +169,46 @@
           {
             "key": "albums",
             "optional": false,
-            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }[] }"
+            "type": "({ id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.albums.getNewReleases",
+      "shortPath": "albums.getNewReleases",
+      "description": "Get new album releases. Only for a Spotify app with Business access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "albums",
+            "optional": false,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }[] }"
           }
         ]
       }
@@ -168,7 +216,7 @@
     {
       "path": "spotify.api.albums.getTracks",
       "shortPath": "albums.getTracks",
-      "description": "Get tracks from an album",
+      "description": "Get the tracks of an album",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -176,22 +224,26 @@
           {
             "key": "id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the album. Its URI or link works too"
           },
           {
             "key": "limit",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
           },
           {
             "key": "offset",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to skip, to read the next page"
           },
           {
             "key": "market",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           }
         ]
       },
@@ -230,8 +282,8 @@
           },
           {
             "key": "items",
-            "optional": true,
-            "type": "{ id: string, name: string, artists?: { id: string, name: string }[], album?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string, is_local?: boolean, popularity?: number, preview_url?: string | null, track_number?: number }[]"
+            "optional": false,
+            "type": "{ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string }[]"
           }
         ]
       }
@@ -247,27 +299,31 @@
           {
             "key": "q",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Words to look for. Filters work too, like \"artist:Nirvana year:1991\""
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5). Apps with Business access: up to 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
           },
           {
             "key": "type",
             "optional": true,
             "type": "album"
-          },
-          {
-            "key": "market",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
           }
         ]
       },
@@ -277,7 +333,7 @@
           {
             "key": "albums",
             "optional": false,
-            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }[] }"
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string } | null)[] }"
           }
         ]
       }
@@ -285,7 +341,7 @@
     {
       "path": "spotify.api.artists.get",
       "shortPath": "artists.get",
-      "description": "Get info about an artist",
+      "description": "Get an artist",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -293,7 +349,8 @@
           {
             "key": "id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the artist. Its URI or link works too"
           }
         ]
       },
@@ -333,12 +390,17 @@
           {
             "key": "images",
             "optional": true,
-            "type": "{ url: string, height?: number | null, width?: number | null }[]"
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
           },
           {
             "key": "popularity",
             "optional": true,
             "type": "number"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
           }
         ]
       }
@@ -346,7 +408,7 @@
     {
       "path": "spotify.api.artists.getAlbums",
       "shortPath": "artists.getAlbums",
-      "description": "Get albums by an artist",
+      "description": "Get the albums of an artist",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -354,27 +416,32 @@
           {
             "key": "id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the artist. Its URI or link works too"
           },
           {
             "key": "include_groups",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Any of album, single, appears_on, compilation, with commas"
           },
           {
             "key": "market",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           },
           {
             "key": "limit",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5)"
           },
           {
             "key": "offset",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to skip, to read the next page"
           }
         ]
       },
@@ -413,24 +480,25 @@
           },
           {
             "key": "items",
-            "optional": true,
-            "type": "{ id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }[]"
+            "optional": false,
+            "type": "{ id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string, album_group?: string }[]"
           }
         ]
       }
     },
     {
-      "path": "spotify.api.artists.getRelatedArtists",
-      "shortPath": "artists.getRelatedArtists",
-      "description": "Get artists related to an artist",
+      "path": "spotify.api.artists.getMany",
+      "shortPath": "artists.getMany",
+      "description": "Get up to 50 artists at once",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "ids",
             "optional": false,
-            "type": "string"
+            "type": "string[]",
+            "description": "Spotify IDs, URIs or links of the artists. At most 50"
           }
         ]
       },
@@ -439,16 +507,16 @@
         "fields": [
           {
             "key": "artists",
-            "optional": true,
-            "type": "{ id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[], popularity?: number }[]"
+            "optional": false,
+            "type": "({ id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, popularity?: number, uri?: string } | null)[]"
           }
         ]
       }
     },
     {
-      "path": "spotify.api.artists.getTopTracks",
-      "shortPath": "artists.getTopTracks",
-      "description": "Get top tracks for an artist",
+      "path": "spotify.api.artists.getRelatedArtists",
+      "shortPath": "artists.getRelatedArtists",
+      "description": "Get artists like this one. Only for a Spotify app with Business access.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -456,12 +524,41 @@
           {
             "key": "id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the artist. Its URI or link works too"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "artists",
+            "optional": false,
+            "type": "{ id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, popularity?: number, uri?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.artists.getTopTracks",
+      "shortPath": "artists.getTopTracks",
+      "description": "Get an artist's most popular tracks. Only for a Spotify app with Business access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the artist. Its URI or link works too"
           },
           {
             "key": "market",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           }
         ]
       },
@@ -470,8 +567,8 @@
         "fields": [
           {
             "key": "tracks",
-            "optional": true,
-            "type": "{ id: string, name: string, artists?: { id: string, name: string }[], album?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string, is_local?: boolean, popularity?: number, preview_url?: string | null, track_number?: number }[]"
+            "optional": false,
+            "type": "{ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string }[]"
           }
         ]
       }
@@ -487,27 +584,31 @@
           {
             "key": "q",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Words to look for. Filters work too, like \"artist:Nirvana year:1991\""
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5). Apps with Business access: up to 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
           },
           {
             "key": "type",
             "optional": true,
             "type": "artist"
-          },
-          {
-            "key": "market",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
           }
         ]
       },
@@ -517,33 +618,145 @@
           {
             "key": "artists",
             "optional": false,
-            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items?: { id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[], popularity?: number }[] }"
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, popularity?: number, uri?: string } | null)[] }"
           }
         ]
       }
     },
     {
-      "path": "spotify.api.library.getLikedTracks",
-      "shortPath": "library.getLikedTracks",
-      "description": "Get the current user's liked tracks",
+      "path": "spotify.api.audiobooks.get",
+      "shortPath": "audiobooks.get",
+      "description": "Get an audiobook",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the audiobook. Its URI or link works too"
           },
           {
             "key": "market",
             "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
             "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "{ name?: string }[]"
+          },
+          {
+            "key": "narrators",
+            "optional": true,
+            "type": "{ name?: string }[]"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "edition",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total_chapters",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "external_urls",
+            "optional": true,
+            "type": "{ spotify?: string }"
+          },
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "chapters",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, chapter_number?: number, description?: string, duration_ms?: number, release_date?: string, is_playable?: boolean, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.audiobooks.getChapters",
+      "shortPath": "audiobooks.getChapters",
+      "description": "Get the chapters of an audiobook",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the audiobook. Its URI or link works too"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           }
         ]
       },
@@ -582,8 +795,807 @@
           },
           {
             "key": "items",
+            "optional": false,
+            "type": "({ id: string, name: string, chapter_number?: number, description?: string, duration_ms?: number, release_date?: string, is_playable?: boolean, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.audiobooks.getMany",
+      "shortPath": "audiobooks.getMany",
+      "description": "Get up to 50 audiobooks at once",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Spotify IDs, URIs or links of the audiobooks. At most 50"
+          },
+          {
+            "key": "market",
             "optional": true,
-            "type": "{ added_at?: string, track?: { id: string, name: string, artists?: { id: string, name: string }[], album?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string, is_local?: boolean, popularity?: number, preview_url?: string | null, track_number?: number } }[]"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audiobooks",
+            "optional": false,
+            "type": "({ id: string, name: string, authors?: { name?: string }[], narrators?: { name?: string }[], description?: string, publisher?: string, edition?: string, total_chapters?: number | null, languages?: string[], explicit?: boolean, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.audiobooks.search",
+      "shortPath": "audiobooks.search",
+      "description": "Search for audiobooks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Words to look for. Filters work too, like \"artist:Nirvana year:1991\""
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5). Apps with Business access: up to 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audiobooks",
+            "optional": false,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, authors?: { name?: string }[], narrators?: { name?: string }[], description?: string, publisher?: string, edition?: string, total_chapters?: number | null, languages?: string[], explicit?: boolean, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.chapters.get",
+      "shortPath": "chapters.get",
+      "description": "Get a chapter of an audiobook",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the chapter. Its URI or link works too"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chapter_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "release_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_playable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "resume_point",
+            "optional": true,
+            "type": "{ fully_played?: boolean, resume_position_ms?: number }"
+          },
+          {
+            "key": "external_urls",
+            "optional": true,
+            "type": "{ spotify?: string }"
+          },
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "audiobook",
+            "optional": true,
+            "type": "{ id: string, name: string, authors?: { name?: string }[], narrators?: { name?: string }[], description?: string, publisher?: string, edition?: string, total_chapters?: number | null, languages?: string[], explicit?: boolean, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.chapters.getMany",
+      "shortPath": "chapters.getMany",
+      "description": "Get up to 50 chapters at once",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Spotify IDs, URIs or links of the chapters. At most 50"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chapters",
+            "optional": false,
+            "type": "({ id: string, name: string, chapter_number?: number, description?: string, duration_ms?: number, release_date?: string, is_playable?: boolean, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.episodes.get",
+      "shortPath": "episodes.get",
+      "description": "Get a podcast episode",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the episode. Its URI or link works too"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "release_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_playable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "resume_point",
+            "optional": true,
+            "type": "{ fully_played?: boolean, resume_position_ms?: number }"
+          },
+          {
+            "key": "external_urls",
+            "optional": true,
+            "type": "{ spotify?: string }"
+          },
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "show",
+            "optional": true,
+            "type": "{ id: string, name: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.episodes.getMany",
+      "shortPath": "episodes.getMany",
+      "description": "Get up to 50 podcast episodes at once",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Spotify IDs, URIs or links of the episodes. At most 50"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodes",
+            "optional": false,
+            "type": "({ id: string, name: string, description?: string, duration_ms?: number, release_date?: string, explicit?: boolean, is_playable?: boolean, languages?: string[], resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, type?: string, uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.episodes.search",
+      "shortPath": "episodes.search",
+      "description": "Search for podcast episodes",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Words to look for. Filters work too, like \"artist:Nirvana year:1991\""
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5). Apps with Business access: up to 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodes",
+            "optional": false,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, description?: string, duration_ms?: number, release_date?: string, explicit?: boolean, is_playable?: boolean, languages?: string[], resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, type?: string, uri?: string } | null)[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.library.check",
+      "shortPath": "library.check",
+      "description": "Check which items you saved or follow",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uris",
+            "optional": false,
+            "type": "string[]",
+            "description": "Tracks, albums, episodes, shows, audiobooks, artists, users or playlists, as Spotify URIs or links. At most 40"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ uri: string, saved: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.library.getLikedTracks",
+      "shortPath": "library.getLikedTracks",
+      "description": "Get your liked songs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ added_at?: string, track: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.library.getSavedAlbums",
+      "shortPath": "library.getSavedAlbums",
+      "description": "Get your saved albums",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ added_at?: string, album: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.library.getSavedAudiobooks",
+      "shortPath": "library.getSavedAudiobooks",
+      "description": "Get your saved audiobooks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "({ id: string, name: string, authors?: { name?: string }[], narrators?: { name?: string }[], description?: string, publisher?: string, edition?: string, total_chapters?: number | null, languages?: string[], explicit?: boolean, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.library.getSavedEpisodes",
+      "shortPath": "library.getSavedEpisodes",
+      "description": "Get your saved podcast episodes",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ added_at?: string, episode: { id: string, name: string, description?: string, duration_ms?: number, release_date?: string, explicit?: boolean, is_playable?: boolean, languages?: string[], resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, type?: string, uri?: string } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.library.getSavedShows",
+      "shortPath": "library.getSavedShows",
+      "description": "Get the podcasts you follow",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ added_at?: string, show: { id: string, name: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.library.remove",
+      "shortPath": "library.remove",
+      "description": "Unlike or unfollow up to 40 items. A playlist of your own is removed from your library",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uris",
+            "optional": false,
+            "type": "string[]",
+            "description": "Tracks, albums, episodes, shows, audiobooks, artists, users or playlists, as Spotify URIs or links. At most 40"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.library.save",
+      "shortPath": "library.save",
+      "description": "Like or follow up to 40 tracks, albums, podcasts, episodes, audiobooks, artists or playlists",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uris",
+            "optional": false,
+            "type": "string[]",
+            "description": "Tracks, albums, episodes, shows, audiobooks, artists, users or playlists, as Spotify URIs or links. At most 40"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
           }
         ]
       }
@@ -591,7 +1603,7 @@
     {
       "path": "spotify.api.myData.getFollowedArtists",
       "shortPath": "myData.getFollowedArtists",
-      "description": "Get artists followed by the current user",
+      "description": "Get the artists you follow",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -604,12 +1616,14 @@
           {
             "key": "limit",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
           },
           {
             "key": "after",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "ID of the last artist of the page before"
           }
         ]
       },
@@ -619,7 +1633,200 @@
           {
             "key": "artists",
             "optional": false,
-            "type": "{ href?: string, limit?: number, next?: string | null, cursors?: { after?: string | null }, total?: number, items?: { id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[], popularity?: number }[] }"
+            "type": "{ href?: string, limit?: number, next?: string | null, cursors?: { after?: string | null } | null, total?: number, items: { id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, popularity?: number, uri?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.myData.getProfile",
+      "shortPath": "myData.getProfile",
+      "description": "Get the name and ID of the signed-in account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_urls",
+            "optional": true,
+            "type": "{ spotify?: string }"
+          },
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.myData.getTopArtists",
+      "shortPath": "myData.getTopArtists",
+      "description": "Get the artists you play most",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_range",
+            "optional": true,
+            "type": "short_term | medium_term | long_term",
+            "description": "short_term: about 4 weeks. medium_term: about 6 months (used when left out). long_term: about a year"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, popularity?: number, uri?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.myData.getTopTracks",
+      "shortPath": "myData.getTopTracks",
+      "description": "Get the songs you play most",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_range",
+            "optional": true,
+            "type": "short_term | medium_term | long_term",
+            "description": "short_term: about 4 weeks. medium_term: about 6 months (used when left out). long_term: about a year"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string }[]"
           }
         ]
       }
@@ -627,7 +1834,7 @@
     {
       "path": "spotify.api.player.addToQueue",
       "shortPath": "player.addToQueue",
-      "description": "Add a track to the playback queue",
+      "description": "Add a track or episode to the queue",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -635,24 +1842,32 @@
           {
             "key": "uri",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "URI or link of a track or episode"
           },
           {
             "key": "device_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
       }
     },
     {
       "path": "spotify.api.player.getCurrentlyPlaying",
       "shortPath": "player.getCurrentlyPlaying",
-      "description": "Get the currently playing track",
+      "description": "Get what is playing now, or null",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -660,12 +1875,14 @@
           {
             "key": "market",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           },
           {
             "key": "additional_types",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "\"track,episode\" to get podcast episodes as episodes"
           }
         ]
       },
@@ -680,12 +1897,12 @@
           {
             "key": "context",
             "optional": true,
-            "type": "{ external_urls?: { spotify?: string }, href?: string, type?: string, uri?: string }"
+            "type": "{ external_urls?: { spotify?: string }, href?: string, type?: string, uri?: string } | null"
           },
           {
             "key": "progress_ms",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "is_playing",
@@ -695,7 +1912,7 @@
           {
             "key": "item",
             "optional": true,
-            "type": "{ id: string, name: string, artists?: { id: string, name: string }[], album?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string, is_local?: boolean, popularity?: number, preview_url?: string | null, track_number?: number }"
+            "type": "{ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null"
           },
           {
             "key": "currently_playing_type",
@@ -711,6 +1928,51 @@
       }
     },
     {
+      "path": "spotify.api.player.getDevices",
+      "shortPath": "player.getDevices",
+      "description": "Get the devices you can play on",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "devices",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string, type?: string, is_active?: boolean, is_private_session?: boolean, is_restricted?: boolean, volume_percent?: number | null, supports_volume?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.player.getQueue",
+      "shortPath": "player.getQueue",
+      "description": "Get what plays next",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currently_playing",
+            "optional": true,
+            "type": "{ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null"
+          },
+          {
+            "key": "queue",
+            "optional": false,
+            "type": "{ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "spotify.api.player.getRecentlyPlayed",
       "shortPath": "player.getRecentlyPlayed",
       "description": "Get recently played tracks",
@@ -721,17 +1983,20 @@
           {
             "key": "limit",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
           },
           {
             "key": "after",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Unix time in milliseconds. Not together with `before`"
           },
           {
             "key": "before",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Unix time in milliseconds. Not together with `after`"
           }
         ]
       },
@@ -740,8 +2005,8 @@
         "fields": [
           {
             "key": "items",
-            "optional": true,
-            "type": "{ track?: { id: string, name: string, artists?: { id: string, name: string }[], album?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string, is_local?: boolean, popularity?: number, preview_url?: string | null, track_number?: number }, played_at?: string, context?: { type?: string, href?: string, external_urls?: { spotify?: string }, uri?: string } | null }[]"
+            "optional": false,
+            "type": "{ track: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string }, played_at?: string, context?: { external_urls?: { spotify?: string }, href?: string, type?: string, uri?: string } | null }[]"
           },
           {
             "key": "next",
@@ -751,12 +2016,95 @@
           {
             "key": "cursors",
             "optional": true,
-            "type": "{ after?: string, before?: string }"
+            "type": "{ after?: string, before?: string } | null"
           },
           {
             "key": "limit",
             "optional": true,
             "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.player.getState",
+      "shortPath": "player.getState",
+      "description": "Get the device, volume, shuffle, repeat and what is playing, or null",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "additional_types",
+            "optional": true,
+            "type": "string",
+            "description": "\"track,episode\" to get podcast episodes as episodes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ external_urls?: { spotify?: string }, href?: string, type?: string, uri?: string } | null"
+          },
+          {
+            "key": "progress_ms",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_playing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null"
+          },
+          {
+            "key": "currently_playing_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ disallows?: { resuming?: boolean } }"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string, type?: string, is_active?: boolean, is_private_session?: boolean, is_restricted?: boolean, volume_percent?: number | null, supports_volume?: boolean }"
+          },
+          {
+            "key": "repeat_state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shuffle_state",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "smart_shuffle",
+            "optional": true,
+            "type": "boolean"
           }
         ]
       }
@@ -772,13 +2120,20 @@
           {
             "key": "device_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
       }
     },
     {
@@ -792,19 +2147,124 @@
           {
             "key": "device_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.player.seek",
+      "shortPath": "player.seek",
+      "description": "Go to a position in what is playing",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "position_ms",
+            "optional": false,
+            "type": "number",
+            "description": "Where to go, in milliseconds"
+          },
+          {
+            "key": "device_id",
+            "optional": true,
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.player.setRepeat",
+      "shortPath": "player.setRepeat",
+      "description": "Repeat the song, the album or playlist, or nothing",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": false,
+            "type": "track | context | off",
+            "description": "track: this song. context: the whole album or playlist"
+          },
+          {
+            "key": "device_id",
+            "optional": true,
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.player.setShuffle",
+      "shortPath": "player.setShuffle",
+      "description": "Turn shuffle on or off",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "device_id",
+            "optional": true,
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
       }
     },
     {
       "path": "spotify.api.player.setVolume",
       "shortPath": "player.setVolume",
-      "description": "Set the playback volume",
+      "description": "Set the volume, 0 to 100",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -817,13 +2277,20 @@
           {
             "key": "device_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
       }
     },
     {
@@ -837,19 +2304,26 @@
           {
             "key": "device_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
       }
     },
     {
       "path": "spotify.api.player.skipToPrevious",
       "shortPath": "player.skipToPrevious",
-      "description": "Skip to the previous track",
+      "description": "Go back to the previous track",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -857,19 +2331,26 @@
           {
             "key": "device_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
       }
     },
     {
       "path": "spotify.api.player.startPlayback",
       "shortPath": "player.startPlayback",
-      "description": "Start playback of specified content",
+      "description": "Play an album, artist, playlist or list of tracks",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -877,22 +2358,26 @@
           {
             "key": "device_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Device to use, from player.getDevices. The active one when left out"
           },
           {
             "key": "context_uri",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "URI or link of an album, artist or playlist to play"
           },
           {
             "key": "uris",
             "optional": true,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "URIs or links of tracks to play, in place of context_uri"
           },
           {
             "key": "offset",
             "optional": true,
-            "type": "{ position?: number, uri?: string }"
+            "type": "{ position?: number, uri?: string }",
+            "description": "Where in the album or playlist to start, the first is 0"
           },
           {
             "key": "position_ms",
@@ -903,13 +2388,52 @@
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.player.transfer",
+      "shortPath": "player.transfer",
+      "description": "Move playback to another device",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string",
+            "description": "The device to move to, from getDevices"
+          },
+          {
+            "key": "play",
+            "optional": true,
+            "type": "boolean",
+            "description": "true starts playing there. Otherwise it stays as it is"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
       }
     },
     {
       "path": "spotify.api.playlists.addItem",
       "shortPath": "playlists.addItem",
-      "description": "Add a track to a playlist",
+      "description": "Add up to 100 tracks or episodes to a playlist",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -917,17 +2441,20 @@
           {
             "key": "playlist_id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
           },
           {
             "key": "uris",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "Tracks or episodes, as Spotify URIs or links. At most 100"
           },
           {
             "key": "position",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Where to put them, the top is 0. The end when left out"
           }
         ]
       },
@@ -937,7 +2464,8 @@
           {
             "key": "snapshot_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "The version of the playlist after this change"
           }
         ]
       }
@@ -945,35 +2473,38 @@
     {
       "path": "spotify.api.playlists.create",
       "shortPath": "playlists.create",
-      "description": "Create a new playlist",
+      "description": "Create a playlist",
       "riskLevel": "write",
       "input": {
         "kind": "object",
         "fields": [
-          {
-            "key": "user_id",
-            "optional": false,
-            "type": "string"
-          },
           {
             "key": "name",
             "optional": false,
             "type": "string"
           },
           {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
             "key": "public",
             "optional": true,
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether it shows on the profile. Spotify takes true"
           },
           {
             "key": "collaborative",
             "optional": true,
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Lets others change it. It is then not public"
           },
           {
-            "key": "description",
+            "key": "user_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Not used: a playlist is always made for the signed-in user"
           }
         ]
       },
@@ -998,7 +2529,7 @@
           {
             "key": "public",
             "optional": true,
-            "type": "boolean"
+            "type": "boolean | null"
           },
           {
             "key": "collaborative",
@@ -1008,7 +2539,7 @@
           {
             "key": "owner",
             "optional": true,
-            "type": "{ id: string, display_name?: string, external_urls?: { spotify?: string } }"
+            "type": "{ id: string, display_name?: string | null, external_urls?: { spotify?: string } }"
           },
           {
             "key": "followers",
@@ -1018,12 +2549,24 @@
           {
             "key": "images",
             "optional": true,
-            "type": "{ url: string, height?: number | null, width?: number | null }[]"
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
+          },
+          {
+            "key": "snapshot_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ href?: string, total?: number, next?: string | null, items?: { added_at?: string | null, added_by?: { id?: string } | null, is_local?: boolean, item: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null, track?: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null }[] }",
+            "description": "How many items it has. playlists.get also gives the first 100"
           },
           {
             "key": "tracks",
             "optional": true,
-            "type": "{ href?: string, total?: number }"
+            "type": "{ href?: string, total?: number }",
+            "description": "The old name of `items`. Use `items`"
           },
           {
             "key": "external_urls",
@@ -1032,6 +2575,11 @@
           },
           {
             "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uri",
             "optional": true,
             "type": "string"
           }
@@ -1041,7 +2589,7 @@
     {
       "path": "spotify.api.playlists.get",
       "shortPath": "playlists.get",
-      "description": "Get info about a playlist",
+      "description": "Get a playlist",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1049,22 +2597,26 @@
           {
             "key": "playlist_id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
           },
           {
             "key": "market",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           },
           {
             "key": "fields",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Only these fields, like \"name,owner(display_name)\""
           },
           {
             "key": "additional_types",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "\"track,episode\" to get podcast episodes as episodes"
           }
         ]
       },
@@ -1089,7 +2641,7 @@
           {
             "key": "public",
             "optional": true,
-            "type": "boolean"
+            "type": "boolean | null"
           },
           {
             "key": "collaborative",
@@ -1099,7 +2651,7 @@
           {
             "key": "owner",
             "optional": true,
-            "type": "{ id: string, display_name?: string, external_urls?: { spotify?: string } }"
+            "type": "{ id: string, display_name?: string | null, external_urls?: { spotify?: string } }"
           },
           {
             "key": "followers",
@@ -1109,12 +2661,24 @@
           {
             "key": "images",
             "optional": true,
-            "type": "{ url: string, height?: number | null, width?: number | null }[]"
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
+          },
+          {
+            "key": "snapshot_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ href?: string, total?: number, next?: string | null, items?: { added_at?: string | null, added_by?: { id?: string } | null, is_local?: boolean, item: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null, track?: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null }[] }",
+            "description": "How many items it has. playlists.get also gives the first 100"
           },
           {
             "key": "tracks",
             "optional": true,
-            "type": "{ href?: string, total?: number }"
+            "type": "{ href?: string, total?: number }",
+            "description": "The old name of `items`. Use `items`"
           },
           {
             "key": "external_urls",
@@ -1125,6 +2689,38 @@
             "key": "href",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.playlists.getCoverImage",
+      "shortPath": "playlists.getCoverImage",
+      "description": "Get the cover image of a playlist",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
           }
         ]
       }
@@ -1132,7 +2728,7 @@
     {
       "path": "spotify.api.playlists.getTracks",
       "shortPath": "playlists.getTracks",
-      "description": "Get tracks in a playlist",
+      "description": "Get the tracks and episodes in a playlist",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1140,32 +2736,38 @@
           {
             "key": "playlist_id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
           },
           {
             "key": "market",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           },
           {
             "key": "fields",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Only these fields, like \"total,items(item(name,uri))\""
           },
           {
             "key": "limit",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to return, 1 to 100 (100)"
           },
           {
             "key": "offset",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to skip, to read the next page"
           },
           {
             "key": "additional_types",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "\"track,episode\" to get podcast episodes as episodes"
           }
         ]
       },
@@ -1204,8 +2806,8 @@
           },
           {
             "key": "items",
-            "optional": true,
-            "type": "{ added_at?: string, added_by?: { id?: string }, is_local?: boolean, track?: { id: string, name: string, artists?: { id: string, name: string }[], album?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string, is_local?: boolean, popularity?: number, preview_url?: string | null, track_number?: number } }[]"
+            "optional": false,
+            "type": "{ added_at?: string | null, added_by?: { id?: string } | null, is_local?: boolean, item: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null, track?: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null }[]"
           }
         ]
       }
@@ -1213,7 +2815,7 @@
     {
       "path": "spotify.api.playlists.getUserPlaylists",
       "shortPath": "playlists.getUserPlaylists",
-      "description": "Get the current user's playlists",
+      "description": "Get your playlists",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1221,17 +2823,20 @@
           {
             "key": "user_id",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Leave out for your own. Another person needs an app with Business access"
           },
           {
             "key": "limit",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
           },
           {
             "key": "offset",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "How many to skip, to read the next page"
           }
         ]
       },
@@ -1270,8 +2875,8 @@
           },
           {
             "key": "items",
-            "optional": true,
-            "type": "({ id: string, name: string, description?: string | null, public?: boolean, collaborative?: boolean, owner?: { id: string, display_name?: string, external_urls?: { spotify?: string } }, followers?: { total?: number }, images?: { url: string, height?: number | null, width?: number | null }[], tracks?: { href?: string, total?: number }, external_urls?: { spotify?: string }, href?: string } | null)[]"
+            "optional": false,
+            "type": "({ id: string, name: string, description?: string | null, public?: boolean | null, collaborative?: boolean, owner?: { id: string, display_name?: string | null, external_urls?: { spotify?: string } }, followers?: { total?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null, snapshot_id?: string, items?: { href?: string, total?: number, next?: string | null, items?: { added_at?: string | null, added_by?: { id?: string } | null, is_local?: boolean, item: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null, track?: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null }[] }, tracks?: { href?: string, total?: number }, external_urls?: { spotify?: string }, href?: string, uri?: string } | null)[]"
           }
         ]
       }
@@ -1279,7 +2884,7 @@
     {
       "path": "spotify.api.playlists.removeItem",
       "shortPath": "playlists.removeItem",
-      "description": "Remove a track from a playlist",
+      "description": "Remove tracks or episodes from a playlist",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -1287,12 +2892,14 @@
           {
             "key": "playlist_id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
           },
           {
             "key": "tracks",
             "optional": false,
-            "type": "{ uri: string }[]"
+            "type": "{ uri: string }[]",
+            "description": "Every copy of these tracks or episodes goes. At most 100"
           },
           {
             "key": "snapshot_id",
@@ -1307,7 +2914,93 @@
           {
             "key": "snapshot_id",
             "optional": true,
+            "type": "string",
+            "description": "The version of the playlist after this change"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.playlists.reorderItems",
+      "shortPath": "playlists.reorderItems",
+      "description": "Move items to another place in a playlist",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
+          },
+          {
+            "key": "range_start",
+            "optional": false,
+            "type": "number",
+            "description": "Position of the first item to move, the top is 0"
+          },
+          {
+            "key": "insert_before",
+            "optional": false,
+            "type": "number",
+            "description": "Position to move it in front of"
+          },
+          {
+            "key": "range_length",
+            "optional": true,
+            "type": "number",
+            "description": "How many items to move. One when left out"
+          },
+          {
+            "key": "snapshot_id",
+            "optional": true,
             "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot_id",
+            "optional": true,
+            "type": "string",
+            "description": "The version of the playlist after this change"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.playlists.replaceItems",
+      "shortPath": "playlists.replaceItems",
+      "description": "Replace everything in a playlist",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
+          },
+          {
+            "key": "uris",
+            "optional": false,
+            "type": "string[]",
+            "description": "What the playlist holds from now on, as URIs or links. An empty list empties it. At most 100"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot_id",
+            "optional": true,
+            "type": "string",
+            "description": "The version of the playlist after this change"
           }
         ]
       }
@@ -1323,27 +3016,31 @@
           {
             "key": "q",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Words to look for. Filters work too, like \"artist:Nirvana year:1991\""
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5). Apps with Business access: up to 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
           },
           {
             "key": "type",
             "optional": true,
             "type": "playlist"
-          },
-          {
-            "key": "market",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
           }
         ]
       },
@@ -1353,17 +3050,212 @@
           {
             "key": "playlists",
             "optional": false,
-            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items?: ({ id: string, name: string, description?: string | null, public?: boolean, collaborative?: boolean, owner?: { id: string, display_name?: string, external_urls?: { spotify?: string } }, followers?: { total?: number }, images?: { url: string, height?: number | null, width?: number | null }[], tracks?: { href?: string, total?: number }, external_urls?: { spotify?: string }, href?: string } | null)[] }"
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, description?: string | null, public?: boolean | null, collaborative?: boolean, owner?: { id: string, display_name?: string | null, external_urls?: { spotify?: string } }, followers?: { total?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null, snapshot_id?: string, items?: { href?: string, total?: number, next?: string | null, items?: { added_at?: string | null, added_by?: { id?: string } | null, is_local?: boolean, item: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null, track?: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null }[] }, tracks?: { href?: string, total?: number }, external_urls?: { spotify?: string }, href?: string, uri?: string } | null)[] }"
           }
         ]
       }
     },
     {
-      "path": "spotify.api.tracks.get",
-      "shortPath": "tracks.get",
-      "description": "Get info about a track",
+      "path": "spotify.api.playlists.setCoverImage",
+      "shortPath": "playlists.setCoverImage",
+      "description": "Set the cover image of a playlist. Spotify can answer 502 just after its songs changed: send it again",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
+          },
+          {
+            "key": "image_base64",
+            "optional": false,
+            "type": "string",
+            "description": "A JPEG as base64 text, at most 256 KB of text"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.playlists.update",
+      "shortPath": "playlists.update",
+      "description": "Change the name, description or visibility of a playlist",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the playlist. Its URI or link works too"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "collaborative",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only a playlist that is not public can be collaborative"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.search.all",
+      "shortPath": "search.all",
+      "description": "Search songs, albums, artists, playlists, podcasts, episodes and audiobooks at once",
       "riskLevel": "read",
       "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Words to look for. Filters work too, like \"artist:Nirvana year:1991\""
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5). Apps with Business access: up to 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          },
+          {
+            "key": "types",
+            "optional": false,
+            "type": "(album | artist | playlist | track | show | episode | audiobook)[]",
+            "description": "Kinds to look in. Each gives its own list"
+          },
+          {
+            "key": "best_match",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also give the one best match over all kinds"
+          },
+          {
+            "key": "include_external",
+            "optional": true,
+            "type": "audio"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "albums",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string } | null)[] }"
+          },
+          {
+            "key": "artists",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, external_urls?: { spotify?: string }, followers?: { total?: number }, genres?: string[], href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, popularity?: number, uri?: string } | null)[] }"
+          },
+          {
+            "key": "tracks",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string } | null)[] }"
+          },
+          {
+            "key": "playlists",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, description?: string | null, public?: boolean | null, collaborative?: boolean, owner?: { id: string, display_name?: string | null, external_urls?: { spotify?: string } }, followers?: { total?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null, snapshot_id?: string, items?: { href?: string, total?: number, next?: string | null, items?: { added_at?: string | null, added_by?: { id?: string } | null, is_local?: boolean, item: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null, track?: { id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string, show?: { id?: string, name?: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string }, description?: string, release_date?: string, resume_point?: { fully_played?: boolean, resume_position_ms?: number }, images?: { url: string, height?: number | null, width?: number | null }[] | null } | null }[] }, tracks?: { href?: string, total?: number }, external_urls?: { spotify?: string }, href?: string, uri?: string } | null)[] }"
+          },
+          {
+            "key": "shows",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[] }"
+          },
+          {
+            "key": "episodes",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, description?: string, duration_ms?: number, release_date?: string, explicit?: boolean, is_playable?: boolean, languages?: string[], resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, type?: string, uri?: string } | null)[] }"
+          },
+          {
+            "key": "audiobooks",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, authors?: { name?: string }[], narrators?: { name?: string }[], description?: string, publisher?: string, edition?: string, total_chapters?: number | null, languages?: string[], explicit?: boolean, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[] }"
+          },
+          {
+            "key": "best_match",
+            "optional": true,
+            "type": "{ items?: { id?: string, name?: string, type?: string, uri?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.shows.get",
+      "shortPath": "shows.get",
+      "description": "Get a podcast",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the podcast. Its URI or link works too"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
         "kind": "object",
         "fields": [
           {
@@ -1372,9 +3264,240 @@
             "type": "string"
           },
           {
-            "key": "market",
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total_episodes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_urls",
+            "optional": true,
+            "type": "{ spotify?: string }"
+          },
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ url: string, height?: number | null, width?: number | null }[] | null"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "episodes",
+            "optional": true,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, description?: string, duration_ms?: number, release_date?: string, explicit?: boolean, is_playable?: boolean, languages?: string[], resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, type?: string, uri?: string } | null)[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.shows.getEpisodes",
+      "shortPath": "shows.getEpisodes",
+      "description": "Get the episodes of a podcast",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the podcast. Its URI or link works too"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 50 (20)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "({ id: string, name: string, description?: string, duration_ms?: number, release_date?: string, explicit?: boolean, is_playable?: boolean, languages?: string[], resume_point?: { fully_played?: boolean, resume_position_ms?: number }, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, type?: string, uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.shows.getMany",
+      "shortPath": "shows.getMany",
+      "description": "Get up to 50 podcasts at once",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Spotify IDs, URIs or links of the podcasts. At most 50"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shows",
+            "optional": false,
+            "type": "({ id: string, name: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.shows.search",
+      "shortPath": "shows.search",
+      "description": "Search for podcasts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Words to look for. Filters work too, like \"artist:Nirvana year:1991\""
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5). Apps with Business access: up to 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shows",
+            "optional": false,
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string, name: string, description?: string, publisher?: string, total_episodes?: number | null, languages?: string[], explicit?: boolean, media_type?: string, external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, uri?: string } | null)[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "spotify.api.tracks.get",
+      "shortPath": "tracks.get",
+      "description": "Get a track",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Spotify ID of the track. Its URI or link works too"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
           }
         ]
       },
@@ -1394,12 +3517,12 @@
           {
             "key": "artists",
             "optional": true,
-            "type": "{ id: string, name: string }[]"
+            "type": "{ id: string | null, name: string }[]"
           },
           {
             "key": "album",
             "optional": true,
-            "type": "{ id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }"
+            "type": "{ id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }"
           },
           {
             "key": "duration_ms",
@@ -1419,10 +3542,15 @@
           {
             "key": "href",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "is_local",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_playable",
             "optional": true,
             "type": "boolean"
           },
@@ -1440,6 +3568,16 @@
             "key": "track_number",
             "optional": true,
             "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
           }
         ]
       }
@@ -1447,7 +3585,7 @@
     {
       "path": "spotify.api.tracks.getAudioFeatures",
       "shortPath": "tracks.getAudioFeatures",
-      "description": "Get audio features for a track",
+      "description": "Get the tempo, key and mood of a track. Only for a Spotify app with Business access.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1455,7 +3593,8 @@
           {
             "key": "id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Spotify ID of the track. Its URI or link works too"
           }
         ]
       },
@@ -1536,6 +3675,39 @@
       }
     },
     {
+      "path": "spotify.api.tracks.getMany",
+      "shortPath": "tracks.getMany",
+      "description": "Get up to 50 tracks at once",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Spotify IDs, URIs or links of the tracks. At most 50"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tracks",
+            "optional": false,
+            "type": "({ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string } | null)[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "spotify.api.tracks.search",
       "shortPath": "tracks.search",
       "description": "Search for tracks",
@@ -1546,27 +3718,31 @@
           {
             "key": "q",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Words to look for. Filters work too, like \"artist:Nirvana year:1991\""
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, like \"US\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 1 to 10 (5). Apps with Business access: up to 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip, to read the next page"
           },
           {
             "key": "type",
             "optional": true,
             "type": "track"
-          },
-          {
-            "key": "market",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
           }
         ]
       },
@@ -1576,7 +3752,7 @@
           {
             "key": "tracks",
             "optional": false,
-            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items?: { id: string, name: string, artists?: { id: string, name: string }[], album?: { id: string, name: string, album_type: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[], release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[] }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string, is_local?: boolean, popularity?: number, preview_url?: string | null, track_number?: number }[] }"
+            "type": "{ href?: string, limit?: number, next?: string | null, offset?: number, previous?: string | null, total?: number, items: ({ id: string | null, name: string, artists?: { id: string | null, name: string }[], album?: { id?: string, name?: string, album_type?: string, total_tracks?: number, available_markets?: string[], external_urls?: { spotify?: string }, href?: string, images?: { url: string, height?: number | null, width?: number | null }[] | null, release_date?: string, release_date_precision?: string, artists?: { id: string, name: string, external_urls?: { spotify?: string } }[], uri?: string }, duration_ms?: number, explicit?: boolean, external_urls?: { spotify?: string }, href?: string | null, is_local?: boolean, is_playable?: boolean, popularity?: number, preview_url?: string | null, track_number?: number, type?: string, uri?: string } | null)[] }"
           }
         ]
       }
@@ -1629,6 +3805,11 @@
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
+          "field": "uri",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
           "field": "createdAt",
           "type": "date",
           "operators": ["equals", "before", "after", "between"]
@@ -1663,6 +3844,11 @@
           "field": "popularity",
           "type": "number",
           "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "uri",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
           "field": "createdAt",
@@ -1752,7 +3938,17 @@
           "operators": ["equals"]
         },
         {
+          "field": "snapshot_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
           "field": "href",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "uri",
           "type": "string",
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
@@ -1803,6 +3999,11 @@
           "operators": ["equals"]
         },
         {
+          "field": "is_playable",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
           "field": "popularity",
           "type": "number",
           "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
@@ -1816,6 +4017,16 @@
           "field": "track_number",
           "type": "number",
           "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "type",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "uri",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
           "field": "createdAt",
@@ -1839,6 +4050,11 @@
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
+          "field": "account_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
           "field": "display_name",
           "type": "string",
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
@@ -1849,17 +4065,17 @@
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
-          "field": "product",
-          "type": "string",
-          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
-        },
-        {
           "field": "type",
           "type": "string",
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
           "field": "uri",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "product",
           "type": "string",
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
