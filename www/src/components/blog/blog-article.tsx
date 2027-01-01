@@ -10,7 +10,7 @@ import {
 import { TrackedLink } from '@/components/site/tracked-link';
 import type { BlogPost } from '@/lib/blog';
 import { formatPostDate, getRelatedPosts } from '@/lib/blog';
-import { appOfPostSlug, appSetOfPostSlug } from '@/lib/blog-app';
+import { appOfPostSlug } from '@/lib/blog-app';
 import { postImages } from '@/lib/blog-blocks';
 import { blockText, blogOutline, readingMinutes } from '@/lib/blog-outline';
 import {
@@ -22,7 +22,6 @@ import {
 import {
 	CHATGPT_LISTING_URL,
 	CLAIM_HREF,
-	hubMcpConnectAppsUrl,
 	hubMcpConnectUrl,
 	MCP_URL,
 } from '@/lib/site-links';
@@ -61,12 +60,7 @@ export async function BlogArticle({ post }: { post: BlogPost }) {
 		getCatalogIntegrationsList().catch(() => []),
 	]);
 	const app = appOfPostSlug(post.slug, apps);
-	const appSet = appSetOfPostSlug(post.slug);
-	const connectHref = appSet
-		? hubMcpConnectAppsUrl(appSet.ids)
-		: app
-			? hubMcpConnectUrl(app.id)
-			: CLAIM_HREF;
+	const connectHref = app ? hubMcpConnectUrl(app.id) : CLAIM_HREF;
 
 	return (
 		<main>
@@ -113,7 +107,7 @@ export async function BlogArticle({ post }: { post: BlogPost }) {
 									{app ? (
 										<span translate="no">{app.displayName}</span>
 									) : (
-										<span>{appSet?.label ?? 'your apps'}</span>
+										<span>your apps</span>
 									)}{' '}
 									<span>free</span>
 								</span>
@@ -157,11 +151,7 @@ export async function BlogArticle({ post }: { post: BlogPost }) {
 							className="reading-button"
 							data-variant="primary"
 						>
-							{app
-								? `Connect ${app.displayName}`
-								: appSet
-									? `Connect ${appSet.label}`
-									: 'Get started'}
+							{app ? `Connect ${app.displayName}` : 'Get started'}
 						</TrackedLink>
 					</div>
 				</aside>

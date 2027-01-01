@@ -7,21 +7,9 @@ const POST_APPS = new Map<string, App>([
 		'apollo-alternatives',
 		{ id: 'corsairpeople', displayName: 'Corsair People' },
 	],
+	// Photos and video with no sign-in, so a new account has it at once.
+	['free-stock-photos-in-claude', { id: 'pexels', displayName: 'Pexels' }],
 ]);
-
-/**
- * Posts whose button sets up several apps. The three here need no sign-in, so
- * a new account can ask for a photo as soon as its agent is connected.
- */
-const POST_APP_SETS = new Map<string, { ids: string[]; label: string }>([
-	[
-		'free-stock-photos-in-claude',
-		{ ids: ['pexels', 'pixabay', 'openverse'], label: 'photo and video apps' },
-	],
-]);
-
-/** The apps a post's button sets up together, and what the button calls them. */
-export const appSetOfPostSlug = (slug: string) => POST_APP_SETS.get(slug);
 
 /**
  * The app a post's button connects, from its slug: "gmail-mcp" is Gmail,
