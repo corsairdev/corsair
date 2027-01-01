@@ -91,9 +91,10 @@ export const getCatalogIntegrationById = cache(
 			const tools = signInTools(id);
 			if (!integration || !tools) return integration;
 			const methods = await getConnectMethods();
+			if (!methods) return integration;
 			return markSignInTools(integration, tools, {
-				signInOn: methods?.oneClick.has(id) ?? true,
-				needsKey: !methods?.corsairAccount.has(id),
+				signInOn: methods.oneClick.has(id),
+				needsKey: !methods.corsairAccount.has(id),
 			});
 		} catch (err) {
 			if (noDB) return null;
