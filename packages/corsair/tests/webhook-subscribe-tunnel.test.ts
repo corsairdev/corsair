@@ -256,6 +256,51 @@ describe('webhook.subscribe tunnel', () => {
 		expect(seen.map((s) => s.key)).toEqual(['key-of-acct-b']);
 	});
 
+	it.each(['webhook.subscribe', 'webhook.unsubscribe'])(
+		'%s gets the renewal its key was built with, on the first call too',
+		async (type) => {
+			const used: string[] = [];
+			const useKey = async (ctx: {
+				key: string;
+				_refreshAuth?: () => Promise<string>;
+			}) => {
+				used.push(ctx.key, (await ctx._refreshAuth?.()) ?? 'no renewal');
+			};
+			const client = createCorsair({
+				...base(),
+				plugins: [
+					{
+						...vendor,
+						keyBuilder: async (ctx: {
+							_refreshAuth?: () => Promise<string>;
+						}) => {
+							ctx._refreshAuth = async () => 'renewed';
+							return 'refused';
+						},
+						webhookContract: {
+							verify: () => true,
+							eventName: () => null,
+							subscribe: async (ctx) => {
+								await useKey(ctx);
+								return { vendorId: 'v1' };
+							},
+							unsubscribe: useKey,
+						},
+					},
+				],
+				multiTenancy: true,
+				multiAccount: true,
+			});
+			getCorsairInternal(client).database!.isPg = false;
+			const ack = await run(client, type, {
+				...sub('acct-a'),
+				subscription: { vendorId: 'v1', resource: '' },
+			});
+			expect(ack).toMatchObject({ status: 'ok' });
+			expect(used).toEqual(['refused', 'renewed']);
+		},
+	);
+
 	it('carries code and scope on a typed refusal', async () => {
 		mode = 'scope';
 		const ack = await run(corsair, 'webhook.subscribe', sub('acct-a'));

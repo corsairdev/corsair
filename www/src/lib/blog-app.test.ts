@@ -21,6 +21,13 @@ describe('appOfPostSlug', () => {
 		assert.equal(appOfPostSlug('grafana-mcp', apps)?.id, 'grafana');
 	});
 
+	it('offers Pexels on the free stock photos post', () => {
+		assert.equal(
+			appOfPostSlug('free-stock-photos-in-claude', apps)?.id,
+			'pexels',
+		);
+	});
+
 	it('names no app for a general post', () => {
 		assert.equal(appOfPostSlug('best-mcp-servers', apps), null);
 		assert.equal(appOfPostSlug('mcp-vs-api', apps), null);

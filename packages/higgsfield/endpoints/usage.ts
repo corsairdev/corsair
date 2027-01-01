@@ -1,6 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeHiggsfieldRequest } from '../client';
 import type { HiggsfieldEndpoints } from '../index';
+import { ownKeyOnly } from '../managed';
 import {
 	HiggsfieldEndpointInputSchemas,
 	HiggsfieldEndpointOutputSchemas,
@@ -8,6 +9,7 @@ import {
 
 export const get: HiggsfieldEndpoints['usageGet'] = async (ctx, rawInput) => {
 	const input = HiggsfieldEndpointInputSchemas.usageGet.parse(rawInput);
+	ownKeyOnly(ctx, 'usage');
 	const response = HiggsfieldEndpointOutputSchemas.usageGet.parse(
 		await makeHiggsfieldRequest(ctx.key, '/models/usage', {
 			query: {

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { ChevronIcon, PlusCorner } from '@/components/landing/icons';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
+import type { CtaProperties } from '@/components/site/tracked-link';
+import { TrackedLink } from '@/components/site/tracked-link';
 import '@/components/landing/theme.css';
 import { escapeJsonLd } from '@/lib/integration-seo';
 
@@ -47,7 +49,13 @@ function Container({
 	);
 }
 
-export type Cta = { label: string; href: string; external?: boolean };
+export type Cta = {
+	label: string;
+	href: string;
+	external?: boolean;
+	/** Sends www_cta_clicked when pressed. */
+	track?: CtaProperties;
+};
 
 const primaryButton =
 	'inline-flex touch-manipulation items-center justify-center rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground no-underline transition-colors hover:bg-primary/85';
@@ -57,19 +65,25 @@ export const textLink =
 	'font-medium text-primary underline-offset-4 hover:underline';
 
 function CtaLink({ cta, primary }: { cta: Cta; primary: boolean }) {
-	return (
-		<a
-			href={cta.href}
-			className={primary ? primaryButton : secondaryButton}
-			{...(cta.external
-				? { target: '_blank', rel: 'noopener noreferrer' }
-				: {})}
-		>
+	const props = {
+		href: cta.href,
+		className: primary ? primaryButton : secondaryButton,
+		...(cta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+	};
+	const children = (
+		<>
 			{cta.label}
 			{cta.external ? (
 				<span className="sr-only"> (opens in a new tab)</span>
 			) : null}
-		</a>
+		</>
+	);
+	return cta.track ? (
+		<TrackedLink {...props} cta={cta.track}>
+			{children}
+		</TrackedLink>
+	) : (
+		<a {...props}>{children}</a>
 	);
 }
 

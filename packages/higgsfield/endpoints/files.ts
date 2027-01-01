@@ -6,6 +6,7 @@ import {
 	putToPresignedUrl,
 } from '../client';
 import type { HiggsfieldEndpoints } from '../index';
+import { ownKeyOnly } from '../managed';
 import type { FilesCreateUploadUrlResponse, FilesUploadInput } from './types';
 import {
 	HiggsfieldEndpointInputSchemas,
@@ -14,6 +15,7 @@ import {
 } from './types';
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+const UPLOADING = 'uploading a file (pass its link to the model instead)';
 
 /**
  * Decodes standard or URL-safe base64, padded or not, after checking the
@@ -71,6 +73,7 @@ export const createUploadUrl: HiggsfieldEndpoints['filesCreateUploadUrl'] =
 	async (ctx, rawInput) => {
 		const input =
 			HiggsfieldEndpointInputSchemas.filesCreateUploadUrl.parse(rawInput);
+		ownKeyOnly(ctx, UPLOADING);
 		const response = await createUploadUrlFor(ctx.key, input.contentType);
 		await logEventFromContext(
 			ctx,
@@ -131,9 +134,9 @@ export const upload: HiggsfieldEndpoints['filesUpload'] = async (
 	ctx,
 	rawInput,
 ) => {
-	const { bytes, contentType } = await contentOf(
-		HiggsfieldEndpointInputSchemas.filesUpload.parse(rawInput),
-	);
+	const input = HiggsfieldEndpointInputSchemas.filesUpload.parse(rawInput);
+	ownKeyOnly(ctx, UPLOADING);
+	const { bytes, contentType } = await contentOf(input);
 
 	const created = await createUploadUrlFor(ctx.key, contentType);
 	await putToPresignedUrl(created.upload_url, bytes, {

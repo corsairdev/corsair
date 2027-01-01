@@ -8,7 +8,6 @@ import {
 	skillApps,
 	skillBySlug,
 	skillMeta,
-	skillWhen,
 } from './gateway-skills';
 
 // A small answer in the shape Hub's /api/public/gateway sends.
@@ -100,13 +99,11 @@ describe('skill helpers', () => {
 		assert.deepEqual(builtInNames(content.builtIns, skill), ['Issues']);
 	});
 
-	it('writes the page title and when it runs', () => {
+	it('writes the page title', () => {
 		assert.ok(skill);
 		assert.equal(
 			skillMeta(skill).title,
 			'Morning brief: a skill for your AI agent',
 		);
-		assert.equal(skillWhen(skill), 'Every weekday at 8:00');
-		assert.equal(skillWhen({ ...skill, schedule: undefined }), 'When you ask');
 	});
 });

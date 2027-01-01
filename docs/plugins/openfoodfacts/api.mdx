@@ -655,8 +655,8 @@ await corsair.openfoodfacts.api.products.search({ categories_tags: 'en:chocolate
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `text` | `string` | No | Words to look for in the name, brand, category and origin. Every word has to match. |
-| `barcodes` | `string[]` | No | Up to 100 barcodes, to read several products in one call. Those that are not found are missing from the reply without an error, so compare. |
+| `text` | `string` | No | Words to look for in the name, brand, category and label. Every word has to match. |
+| `barcodes` | `string[]` | No | Up to 100 barcodes, to read several products in one call. Those that are not found are missing from the reply without an error, so compare. A barcode of 12 digits comes back with a zero in front. |
 | `categories_tags` | `string` | No | Filter by a category, such as en:chocolates. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it. |
 | `brands_tags` | `string` | No | Filter by a brand, such as ferrero. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it. |
 | `labels_tags` | `string` | No | Filter by a label, such as en:organic. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it. |
@@ -675,8 +675,8 @@ await corsair.openfoodfacts.api.products.search({ categories_tags: 'en:chocolate
 | `emb_codes_tags` | `string` | No | Filter by a packager code printed on the pack. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it. |
 | `states_tags` | `string` | No | Filter by the state of the record, such as en:complete. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it. |
 | `nutrients` | `Record<string, string>` | No | Amounts for 100 g or 100 ml by nutrient ID, such as &#123; "sugars": "&lt;5", "proteins": "&gt;=10" &#125;. Weights are in grams, also for salt and vitamins, energy-kj in kJ and energy-kcal in kcal. A nutrient ID that does not exist finds nothing. |
-| `fields` | `string[]` | No | Fields to return for each product. A short set without it. Open Food Facts asks to keep this small. This reads version 2 of the API, where nutrition is in nutriments: use the values that end in _100g (for 100 g or 100 ml) or _serving, in grams, kJ or kcal. A name with _unit is the unit that was typed in, not that of these values. |
-| `sort_by` | `popularity_key \| product_name \| last_modified_t \| created_t \| completeness \| scans_n \| unique_scans_n \| nutriscore_score \| nova_score \| nothing` | No | Order. The most popular first without it. The scores put the best first, dates the newest. Dates in replies are in seconds since 1970. |
+| `fields` | `string[]` | No | Fields to return for each product. A short set without it. Open Food Facts asks to keep this small. Nutrition is in nutriments: the main amounts for 100 g or 100 ml, in grams, kJ or kcal. products.get has the others and those for a serving. |
+| `sort_by` | `popularity_key \| product_name \| last_modified_t \| created_t \| completeness \| scans_n \| unique_scans_n \| nutriscore_score \| nova_score \| nothing` | No | Order. The most popular first without it, and the best match first with nothing and a text. The scores put the best first, dates the newest. Dates in replies are in seconds since 1970. |
 | `page` | `number` | No | Page, from 1. Without an account Open Food Facts stops at page 10. |
 | `page_size` | `number` | No | Products on a page, up to 100. 20 without it. |
 | `lc` | `string` | No | Two-letter language of names and texts, such as fr. English without it. |

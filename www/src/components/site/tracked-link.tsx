@@ -9,8 +9,16 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react';
  * never a handle, an address or the page's text.
  */
 export type CtaProperties = {
-	surface: 'integration_hero' | 'integration_setup' | 'blog_top' | 'blog_end';
+	surface:
+		| 'integration_hero'
+		| 'integration_setup'
+		| 'blog_top'
+		| 'blog_end'
+		| 'skill_hero'
+		| 'skill_end';
 	plugin?: string;
+	/** The skill's slug, on /skills/<slug>. */
+	skill?: string;
 	/** lib/connect-method.ts, or "unknown" when Hub couldn't be asked. */
 	connect_method?: string;
 	/** The hero's agent shortcut pressed: claude, chatgpt or prompt. None for the main button. */

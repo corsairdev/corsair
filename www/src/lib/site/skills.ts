@@ -18,11 +18,6 @@ export function skillBySlug(
 	return skills.find((s) => s.slug === slug);
 }
 
-/** "Every weekday at 8:00", or how a skill without a schedule runs. */
-export function skillWhen(skill: Skill): string {
-	return skill.schedule ?? 'When you ask';
-}
-
 /** Issues, CRM, Files, Postgres: apps every URL has. */
 export function builtInNames(
 	skill: Skill,

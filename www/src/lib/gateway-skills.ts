@@ -35,11 +35,6 @@ export function skillMeta(skill: GatewaySkill): {
 	};
 }
 
-/** "Every weekday at 8:00", or how a skill without a schedule runs. */
-export function skillWhen(skill: GatewaySkill): string {
-	return skill.schedule ?? 'When you ask';
-}
-
 export function builtInNames(
 	builtIns: GatewayContent['builtIns'],
 	skill: GatewaySkill,

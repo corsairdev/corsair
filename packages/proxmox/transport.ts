@@ -252,6 +252,10 @@ function certificate(error: unknown) {
 		: undefined;
 }
 
+/** The usual reason at a first connection: the address works only inside the network of the server. */
+const UNREACHED =
+	' Check the address, and that Corsair can reach it. Corsair Cloud needs an address that is open to the internet, not one that works only inside your own network.';
+
 /** Sends one operation. The arguments have passed that operation's input schema. */
 export async function run(
 	id: string,
@@ -310,7 +314,8 @@ export async function run(
 				`the certificate of the server ${why}.${reads ? '' : ' Nothing was changed.'}`,
 			);
 		// The cause can hold the address and headers, so it is not passed on.
-		const words = `no answer from the server.${warning}`;
+		const late = (error as { name?: unknown })?.name === 'TimeoutError';
+		const words = `no answer from the server.${late ? '' : UNREACHED}${warning}`;
 		throw reads
 			? fault(id, route.method, 504, words)
 			: new ProxmoxAPIError(id, words);
