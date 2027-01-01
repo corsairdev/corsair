@@ -21,7 +21,7 @@ const EndpointIdsSchema = z
 const ModelInputSchema = z
 	.record(z.string(), z.unknown())
 	.describe(
-		"The model's input fields, for example { prompt: 'a lighthouse at dawn' }. Each model has its own; read them with models.search({ endpointIds: [id], includeOpenApi: true }). Where a field takes a file (image_urls, image_url or start_image_url, by model), pass a public link. On Corsair, the fileId (fil_…) of the user's own file works there too.",
+		"The model's input fields, for example { prompt: 'a lighthouse at dawn' }. Each model has its own; read them with models.search({ endpointIds: [id], includeOpenApi: true }). Where a field takes a file (image_urls, a list; image_url or start_image_url, one; by model), pass a public link. On Corsair, the fileId (fil_…) of the user's own file works there too.",
 	);
 
 // unknown: every fal model defines its own output fields.
