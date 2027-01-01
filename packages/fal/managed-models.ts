@@ -587,6 +587,24 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		maxCost: (input) =>
 			(Buffer.byteLength(String(input.text ?? '')) / 1000) * 0.015,
 	},
+	'xai/tts/v1': {
+		price:
+			'$0.015 for 1,000 characters. Speaks 16 languages: Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Spanish, Turkish and Vietnamese',
+		fields: [
+			'text',
+			'voice',
+			'language',
+			'output_format',
+			'enable_safety_checker',
+		],
+		maxCost: (input) => characters(input, 'text') * 0.000015,
+	},
+	'google/gemini-3.8-flash-lite-tts': {
+		price:
+			'$0.03 for 1,000 characters. Takes the language from the text, and style_instructions for the delivery',
+		fields: ['prompt', 'voice', 'style_instructions', 'enable_safety_checker'],
+		maxCost: (input) => characters(input, 'prompt') * 0.00003,
+	},
 	'google/lyria-4': {
 		price: '$0.10 a track',
 		fields: ['prompt', 'output_format', 'enable_safety_checker'],

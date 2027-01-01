@@ -206,6 +206,8 @@ describe("fal on Corsair's key", () => {
 			expect(veo.models.map((m) => m.endpoint_id)).toEqual([
 				'fal-ai/veo3.1/fast/image-to-video',
 			]);
+			const voice = await api.models.search({ query: 'bengali' });
+			expect(voice.models.map((m) => m.endpoint_id)).toEqual(['xai/tts/v1']);
 			const none = await api.models.search({ query: 'hologram', limit: 3 });
 			expect(none.models).toHaveLength(3);
 			expect([none.has_more, all.has_more]).toEqual([true, false]);
@@ -249,6 +251,8 @@ describe("fal on Corsair's key", () => {
 		['openai/gpt-image-2.6/sunburst/text-to-image', {}, 5.29],
 		['openai/gpt-image-2.6/sunburst/text-to-image', { quality: 'low' }, 2.49],
 		['meta/muse-image-2', {}, 1],
+		['xai/tts/v1', { prompt: undefined, text: 'ক'.repeat(464) }, 0.696],
+		['google/gemini-3.8-flash-lite-tts', { prompt: 'ক'.repeat(464) }, 1.392],
 		[
 			'alibaba/qwen-image-3.5/edit',
 			{ image_urls: ['a', 'b'], num_images: 2 },
@@ -312,6 +316,13 @@ describe("fal on Corsair's key", () => {
 		[
 			'microsoft/mai-voice-2.1/flash/text-to-speech',
 			{ prompt: undefined, text: 'é'.repeat(5_000) },
+			15,
+		],
+		// fal counts a Bengali letter as one character, and no style instructions.
+		['xai/tts/v1', { prompt: undefined, text: 'ক'.repeat(5_000) }, 8],
+		[
+			'google/gemini-3.8-flash-lite-tts',
+			{ prompt: 'ক'.repeat(5_000), style_instructions: 'x'.repeat(5_000) },
 			15,
 		],
 	])('prices %s %j at %i cents', (id, input, cents) => {

@@ -163,7 +163,14 @@ async function searchManaged(
 	const words = (input.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
 	const matching = offered.filter((model) => {
 		const { display_name, description, category, tags } = model.metadata ?? {};
-		const text = [model.endpoint_id, display_name, description, category, tags]
+		const text = [
+			model.endpoint_id,
+			display_name,
+			description,
+			category,
+			tags,
+			model.price,
+		]
 			.join(' ')
 			.toLowerCase();
 		return words.every((word) => text.includes(word));
