@@ -125,8 +125,11 @@ export async function managedPrice(
 		return refuse(
 			"this model needs your own Higgsfield key. models.list shows the ones Corsair's key runs, with what each costs.",
 		);
+	// A copy, so that what is sent is what was priced even if the caller changes a list in between.
 	const given = Object.fromEntries(
-		Object.entries(rawInput).filter(([, value]) => value !== undefined),
+		Object.entries(structuredClone(rawInput)).filter(
+			([, value]) => value !== undefined,
+		),
 	);
 	// null can mean "you choose", which has no price.
 	const empty = Object.keys(given).filter((field) => given[field] === null);
@@ -152,8 +155,9 @@ export async function managedPrice(
 		body: input,
 		timeoutMs: PRICE_TIMEOUT_MS,
 	});
-	const usd = Number(quote?.usd ?? Number.NaN);
-	if (usd > 0) return { usd: Number(usd.toFixed(6)), input };
+	const usd = quote?.usd;
+	if (typeof usd === 'string' && /^\d+(\.\d+)?$/.test(usd) && Number(usd) > 0)
+		return { usd: Number(Number(usd).toFixed(6)), input };
 	const quoted = quotedRates(String(quote?.pricing_description ?? ''));
 	if (video && quoted === model.perSecond?.quoted)
 		return {

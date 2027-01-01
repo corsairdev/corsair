@@ -34,6 +34,7 @@ async function managed(
 		status?: Json;
 		submit?: number;
 		unanswered?: number;
+		whilePricing?: () => void;
 	} = {},
 ) {
 	const sent: Sent[] = [];
@@ -65,10 +66,12 @@ async function managed(
 					{ ...read, operation: 'requests.cancel', role: 'scoped' },
 				],
 			});
-		if (url.includes('/estimate/'))
+		if (url.includes('/estimate/')) {
+			answers.whilePricing?.();
 			return Response.json(
 				answers.quote ?? { type: 'estimate', credits: '0.050', usd: '0.004' },
 			);
+		}
 		if (url.includes('api.higgsfield.ai/models'))
 			return Response.json({
 				total: 2,
@@ -269,6 +272,32 @@ describe("higgsfield on Corsair's key", () => {
 			first?.headers.get('idempotency-key'),
 		);
 	});
+
+	it('sends the input it priced, whatever the caller does to it meanwhile', async () => {
+		const image_urls = ['https://example.com/a.png'];
+		const { api, toHiggsfield, ran } = await managed({
+			whilePricing: () => image_urls.push('https://example.com/b.png'),
+		});
+		await api.generations.submit({
+			modelPath: 'xai/grok-imagine-image-2.0',
+			input: { prompt: 'a boat', image_urls },
+		});
+		expect(image_urls).toHaveLength(2);
+		const sent = { prompt: 'a boat', image_urls: image_urls.slice(0, 1) };
+		expect(toHiggsfield().map((s) => s.body)).toEqual([sent, sent]);
+		expect(ran()).toHaveLength(1);
+	});
+
+	it.each([[['0.1']], [true], [0.1], ['free'], ['0'], ['1e1'], ['']])(
+		'takes %j for no price',
+		async (usd) => {
+			const { api, ran } = await managed({ quote: { type: 'estimate', usd } });
+			await expect(api.generations.submit(kling({}, 400))).rejects.toThrow(
+				"couldn't be read",
+			);
+			expect(ran()).toEqual([]);
+		},
+	);
 
 	it("takes Higgsfield's own price over the rate", async () => {
 		const { api } = await managed({

@@ -141,7 +141,7 @@ const GenerationsSubmitInputSchema = z.object({
 		.max(MAX_COST_CENTS)
 		.optional()
 		.describe(
-			`Only on Corsair's key: the most this run may cost, in US cents (default 20, at most ${MAX_COST_CENTS}). One that costs more is refused before it starts, and the refusal says how much to pass. Most videos need more than the default.`,
+			`Only on Corsair's key: the most this run may cost, in US cents (default 20, at most ${MAX_COST_CENTS}). One that costs more is refused before it starts, and the refusal says how much to pass, or that it is over the most. Most videos need more than the default.`,
 		),
 });
 
