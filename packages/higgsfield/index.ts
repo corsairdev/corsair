@@ -16,6 +16,10 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { Files, Generations, Models, Requests, Usage } from './endpoints';
 import type {
 	HiggsfieldEndpointInputs,
@@ -39,7 +43,12 @@ import {
 } from './webhooks/types';
 
 export type HiggsfieldPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key` (the default) runs on your own Higgsfield key. `managed_pricing`
+	 * runs a set list of models (managed-models.ts) on Corsair's key, billed in
+	 * Corsair credits.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** A Higgsfield API key as `<key id>:<key secret>`. Overrides the stored key. */
 	key?: string;
 	/** The account's `whsec_` webhook signing secret. Overrides the stored one. */
@@ -191,6 +200,8 @@ const higgsfieldWebhookSchemas = {
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
+const higgsfieldManagedPricingCache = createManagedPricingCredentialCache();
+
 // A request runs at Higgsfield after the submit returns. Status values are the
 // ones the API documents (endpoints/types.ts REQUEST_STATUSES); jobs.test.ts
 // keeps them in step. nsfw and canceled are told apart from failed in `status`,
@@ -254,7 +265,7 @@ const higgsfieldEndpointMeta = {
 	'models.list': {
 		riskLevel: 'read',
 		description:
-			'Find Higgsfield models by text, output type or operation; includeSchema adds their input fields',
+			"Find Higgsfield models by text, output type or operation; includeSchema adds their input fields. On Corsair's key it lists the models that key runs, with what each costs.",
 	},
 	'models.get': {
 		riskLevel: 'read',
@@ -309,6 +320,11 @@ export function higgsfield<const T extends HiggsfieldPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"higgsfield: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Higgsfield key. Drop `key`, or use authType 'api_key' to call Higgsfield with your own key.",
+		);
+	}
 	// No tenant matcher: nothing in a delivery names the account (the envelope and
 	// headers carry no account id; checked on a real delivery), so a multi-tenant
 	// app routes by passing `?tenantId=` on the webhookUrl it submits.
@@ -329,10 +345,20 @@ export function higgsfield<const T extends HiggsfieldPluginOptions>(
 		keyBuilder: async (ctx: HiggsfieldKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				if (options.webhookSecret) return options.webhookSecret;
+				// Corsair's key takes no webhookUrl, so no delivery is expected there.
+				if (ctx.authType !== 'api_key') return '';
 				return (await ctx.keys.get_webhook_signature()) ?? '';
 			}
 
 			if (options.key) return options.key;
+
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'higgsfield',
+					cache: higgsfieldManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 
 			if (ctx.authType === 'api_key') {
 				const key = await ctx.keys.get_api_key();
