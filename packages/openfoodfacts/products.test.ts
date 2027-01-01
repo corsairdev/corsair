@@ -28,11 +28,25 @@ const tags: Record<string, object[]> = {
 	'categories chocolate': [{ id: 'en:chocolates', text: 'Chocolates' }],
 	'categories spreads': [{ id: 'en:spreads', text: 'Spreads' }],
 };
+/** The spellings of brands and shops in the index, next to others that look alike. */
+const spelled = {
+	brands: ["xx:Côte d'Or", 'xx:cote-d-or', 'xx:Cadbury', '--other--'],
+	stores: ["Trader Joe's", 'trader-joe-s', 'Trader Vics'],
+};
 /** The search index: those names, and this reply to a search. */
 const index = (hits: object[], more = {}) =>
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (sent) => {
 		const { pathname, searchParams } = new URL(String(sent));
 		const name = `${searchParams.get('taxonomy_names')} ${searchParams.get('q')}`;
+		if (searchParams.has('facets'))
+			return Response.json({
+				facets: Object.fromEntries(
+					Object.entries(spelled).map(([field, keys]) => [
+						field,
+						{ items: keys.map((key) => ({ key, count: 1 })) },
+					]),
+				),
+			});
 		return Response.json(
 			pathname === '/autocomplete'
 				? { options: tags[name] ?? [] }
@@ -43,7 +57,10 @@ const index = (hits: object[], more = {}) =>
 const searched = (sent: jest.SpyInstance) =>
 	sent.mock.calls
 		.map(([url]) => new URL(String(url)))
-		.filter(({ pathname }) => pathname !== '/autocomplete');
+		.filter(
+			({ pathname, searchParams }) =>
+				pathname !== '/autocomplete' && !searchParams.has('facets'),
+		);
 const address = (sent: jest.SpyInstance, call = 0) =>
 	new URL(String(sent.mock.calls[call]?.[0]));
 afterEach(() => jest.restoreAllMocks());
@@ -163,13 +180,12 @@ describe('products.search', () => {
 		expect(sent).toHaveBeenCalledTimes(1);
 	});
 	it.each([
-		[{ stores_tags: 'lidl' }, 'stores:("lidl" OR "Lidl" OR "LIDL")'],
-		[
-			{ brands_tags: 'chobani|xx:oatly' },
-			'brands:("xx:chobani" OR "xx:Chobani" OR "xx:CHOBANI" OR "xx:oatly" OR "xx:Oatly" OR "xx:OATLY")',
-		],
 		[{ nova_groups_tags: '-4' }, 'NOT nova_group:("4")'],
-		[{ barcodes: ['12345678', '23456789'] }, 'code:("12345678" OR "23456789")'],
+		// The index has 13 digits, or 8 for a short one, and finds nothing for other lengths.
+		[
+			{ barcodes: ['3017620422003', '049000028911', '0000020000004', '1234'] },
+			'code:("3017620422003" OR "0049000028911" OR "20000004" OR "00001234")',
+		],
 		[
 			{ nutrients: { sugars: '>8,<=10', 'energy-kcal': '100' } },
 			'nutriments.sugars_100g:{8 TO *} nutriments.sugars_100g:[* TO 10] nutriments.energy-kcal_100g:[100 TO 100]',
@@ -184,16 +200,35 @@ describe('products.search', () => {
 		expect(searched(sent)).toHaveLength(1);
 		expect(searched(sent)[0]?.searchParams.get('q')).toBe(q);
 	});
-	it.each([
-		['coca-cola', ['coca-cola', 'Coca-Cola', 'Coca Cola', 'Coca cola']],
-		['hershey-s', ['hershey-s', "Hershey's", 'Hershey’s', "HERSHEY'S"]],
-		['marks-spencer', ['marks-spencer', 'Marks & Spencer', 'Marks & spencer']],
-		['Häagen-Dazs', ['haagen-dazs', 'Häagen-Dazs', 'Haagen Dazs']],
-	])('looks for every usual spelling of %s', async (brand, spellings) => {
+	it('looks for every spelling of a brand that the index has', async () => {
 		const sent = index([{ code: '1' }]);
-		await api.products.search({ brands_tags: brand });
+		await api.products.search({ brands_tags: 'cote-d-or' });
+		expect(address(sent).searchParams.get('q')).toBe(
+			'brands:(xx\\:c?t?*d*?r OR xx\\:C?t?*d*?r OR xx\\:C?t?*D*?r OR xx\\:C?T?*D*?R)',
+		);
 		const q = searched(sent)[0]?.searchParams.get('q');
-		for (const spelling of spellings) expect(q).toContain(`"xx:${spelling}"`);
+		for (const spelling of ["Côte d'Or", 'cote-d-or', 'Cote D Or', 'COTE-D-OR'])
+			expect(q).toContain(`"xx:${spelling}"`);
+		expect(q).not.toMatch(/Cadbury|other/);
+	});
+	it('looks for the spellings of several shops', async () => {
+		const sent = index([{ code: '1' }]);
+		await api.products.search({ stores_tags: 'Lidl|trader-joe-s' });
+		expect(searched(sent)).toHaveLength(1);
+		expect(searched(sent)[0]?.searchParams.get('q')).toBe(
+			'stores:("Lidl" OR "lidl" OR "LIDL" OR "trader-joe-s" OR "Trader-joe-s" OR "Trader-Joe-s" OR "TRADER-JOE-S" OR "trader joe s" OR "Trader joe s" OR "Trader Joe s" OR "TRADER JOE S" OR "Trader Joe\'s")',
+		);
+	});
+	it('leaves a brand to the server when the index does not say how it is spelled', async () => {
+		const sent = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response('', { status: 503 }))
+			.mockResolvedValueOnce(Response.json(page));
+		await api.products.search({ brands_tags: 'oats' });
+		expect(address(sent, 1).href).toContain(
+			'world.openfoodfacts.org/api/v2/search?brands_tags=oats',
+		);
+		expect(sent).toHaveBeenCalledTimes(2);
 	});
 	it('gives names in English unless asked, then in the language of the product', async () => {
 		index([
@@ -276,11 +311,6 @@ describe('products.search', () => {
 					hits: [{ code: '1', product_name: 42 }],
 				}),
 		],
-		[
-			'finds no such brand',
-			{ brands_tags: 'oats' },
-			() => Response.json({ count: 0, hits: [] }),
-		],
 	])('asks the server when the index %s', async (_name, input, first) => {
 		const sent = jest
 			.spyOn(globalThis, 'fetch')
@@ -294,14 +324,18 @@ describe('products.search', () => {
 		expect(address(sent, 1).origin).toBe('https://world.openfoodfacts.org');
 		expect(sent).toHaveBeenCalledTimes(2);
 	});
-	it('never says that there is none when only the server could know', async () => {
-		jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(Response.json({ count: 0, hits: [] }))
-			.mockResolvedValueOnce(new Response('', { status: 500 }));
+	it('never says that there is no such brand when only the server could know', async () => {
+		const sent = index([]);
+		const indexed = sent.getMockImplementation();
+		sent.mockImplementation(async (url, init) =>
+			indexed && !String(url).includes('//world.')
+				? indexed(url, init)
+				: new Response('', { status: 500 }),
+		);
 		await expect(api.products.search({ brands_tags: 'oats' })).rejects.toThrow(
 			'answered 500',
 		);
+		expect(searched(sent)).toHaveLength(2);
 	});
 	it.each([{ text: 'no such food' }, { categories_tags: 'en:spreads' }])(
 		'takes the word of the index that there is no %j',
@@ -323,7 +357,7 @@ describe('products.search', () => {
 			count: 3,
 			note: expect.stringContaining('after the last product'),
 		});
-		expect(sent).toHaveBeenCalledTimes(1);
+		expect(searched(sent)).toHaveLength(1);
 	});
 	it('says what to check when nothing matches', async () => {
 		// The reply to a tag that does not exist, as recorded by the server's own tests.

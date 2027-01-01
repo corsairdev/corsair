@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { Ask, Request } from '../client';
-import { found, page, tagOptions } from './schemas';
+import { facets, found, page, tagOptions } from './schemas';
 
 export const tagFilters = [
 	'categories_tags',
@@ -166,32 +166,51 @@ const slug = (name: string) =>
 		.replace(/^-|-$/g, '');
 
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+/** The ways to write a name with capitals: super u, Super u, Super U and SUPER U. */
+const cases = (words: string[], between: string) => [
+	words.join(between),
+	capital(words.join(between)),
+	// Trader Joe's, not Trader Joe'S.
+	words
+		.map((word) => (word === 's' ? word : capital(word)))
+		.join(between),
+	words.join(between).toUpperCase(),
+];
 /**
- * The usual spellings of a name. The index keeps them apart: on 2027-01-01 it
- * had 596 products of ferrero and 1,313 of Ferrero.
+ * Every spelling of a brand or shop, or undefined when the index does not say.
+ * It finds only the exact one and keeps them apart: on 2027-01-01 it had 596
+ * products of ferrero and 1,313 of Ferrero. So this asks which ones it has,
+ * with signs and letters that can have an accent left open, as in C?t?*d*?r.
+ * It lists only the 12 with the most products, so the usual ones are added.
  */
-function spellings(name: string) {
-	const words = slug(name).split('-');
-	// A tag has lost its signs: hershey-s is Hershey's, marks-spencer is Marks & Spencer.
-	const signed = words.join(' ').replace(/ s$/, "'s");
-	const plain = [
-		name,
-		words.join('-'),
-		words.join(' '),
-		signed,
-		signed.replace(' ', ' & '),
-	];
-	return [
-		...new Set(
-			plain.flatMap((text) => {
-				const lower = text.toLowerCase();
-				const each = lower.replace(/(?<![\p{L}\p{N}'’])\p{L}/gu, capital);
-				return [text, lower, capital(lower), each, text.toUpperCase()].flatMap(
-					(spelling) => [spelling, spelling.replace(/'/g, '’')],
-				);
-			}),
-		),
-	];
+async function spellings(
+	[field, prefix]: [field: string, prefix: string],
+	name: string,
+	ask: Ask,
+) {
+	const tag = slug(name);
+	const words = tag.split('-');
+	const open = words.map((word) => word.replace(/(?!^c)[aceinouy]/g, '?'));
+	const reply = facets.safeParse(
+		await ask({
+			origin: indexOrigin,
+			path: '/search',
+			query: {
+				q: `${field}:(${cases(open, '*')
+					.map((text) => prefix.replace(':', '\\:') + text)
+					.join(' OR ')})`,
+				facets: field,
+				fields: 'code',
+				page_size: 1,
+			},
+		}).catch(() => undefined),
+	);
+	if (!tag || !reply.success) return undefined;
+	const listed = (reply.data.facets[field]?.items ?? [])
+		.map(({ key }) => key)
+		.filter((key) => slug(key.slice(prefix.length)) === tag);
+	const usual = [name, ...cases(words, '-'), ...cases(words, ' ')];
+	return [...new Set([...usual.map((text) => prefix + text), ...listed])];
 }
 
 /**
@@ -245,15 +264,15 @@ async function tagClause(name: TagFilter, a: Search, ask: Ask) {
 					),
 				);
 			}
-			// A spelling that is not among the usual ones would stay in, so leaving one out is for the server.
+			// A spelling that it does not list would stay in, so leaving one out is for the server.
 			const named = indexNames[name];
 			if (!named || without) return undefined;
-			const [field, prefix] = named;
+			const found = await Promise.all(
+				values.map((v) => spellings(named, v.replace(/^xx:/, ''), ask)),
+			);
 			return clause(
-				field,
-				values.flatMap((v) =>
-					spellings(v.replace(/^xx:/, '')).map((text) => prefix + text),
-				),
+				named[0],
+				found.flatMap((all) => all ?? [undefined]),
 			);
 		}),
 	);
@@ -289,6 +308,12 @@ const textClause = (text: string) =>
 		)
 		.join(' ') || undefined;
 
+/** A barcode as the index has it: the 12 digits of an American one are 13 there. */
+function stored(barcode: string) {
+	const digits = barcode.replace(/^0+/, '');
+	return digits.padStart(digits.length > 8 ? 13 : 8, '0');
+}
+
 /** The same search for the index, or undefined when it can't answer all of it. */
 async function inIndex(a: Search, ask: Ask): Promise<Request | undefined> {
 	const best = a.sort_by === 'nothing' && a.text !== undefined;
@@ -300,7 +325,9 @@ async function inIndex(a: Search, ask: Ask): Promise<Request | undefined> {
 		return undefined;
 	const clauses = [
 		...(a.text ? [textClause(a.text)] : []),
-		...(a.barcodes ? [`code:(${a.barcodes.map(quoted).join(' OR ')})`] : []),
+		...(a.barcodes
+			? [`code:(${a.barcodes.map(stored).map(quoted).join(' OR ')})`]
+			: []),
 		...Object.entries(a.nutrients ?? {}).map(nutrientClause),
 	];
 	if (clauses.includes(undefined)) return undefined;

@@ -186,6 +186,13 @@ export const found = z.looseObject({
 	page_size: amount,
 	hits: z.looseObject({ code: z.string() }).array(),
 });
+/** The values of a field among the products of a search, from the search index. */
+export const facets = z.looseObject({
+	facets: z.record(
+		z.string(),
+		z.looseObject({ items: z.looseObject({ key: z.string() }).array() }),
+	),
+});
 /** Tags and their synonyms that start with a text, from the search index. */
 export const tagOptions = z.looseObject({
 	options: z.looseObject({ id: z.string(), text: z.string() }).array(),

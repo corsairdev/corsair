@@ -159,7 +159,7 @@ const operations = {
 				.max(100)
 				.optional()
 				.describe(
-					'Up to 100 barcodes, to read several products in one call. Those that are not found are missing from the reply without an error, so compare.',
+					'Up to 100 barcodes, to read several products in one call. Those that are not found are missing from the reply without an error, so compare. A barcode of 12 digits comes back with a zero in front.',
 				),
 			categories_tags: filter
 				.optional()
