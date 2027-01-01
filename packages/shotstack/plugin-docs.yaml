@@ -4,13 +4,20 @@ description: 'Cloud video editing and rendering: build a timeline as JSON, rende
 domain: 'shotstack.io'
 recommendedAuth: 'api_key'
 connect:
+  key_help:
+    url: https://app.shotstack.io
+    label: 'Open your Shotstack dashboard'
+    steps: 'Open API Keys and copy the Production or the Sandbox key. Sandbox renders are free and have a watermark, but the account still needs 1 credit.'
+  fields:
+    api_key: { label: API key, placeholder: Copy the Production or the Sandbox key }
+    environment: { optional: true, label: Environment, placeholder: Leave empty and Corsair finds it, example: sandbox }
   check:
     op: sources.list
     refused: { status: 403, says: invalid or disabled api key }
 overviewNote: |
   Shotstack renders a video, image, GIF or audio file from a JSON timeline. `renders.create` queues the render and returns a render id at once; `renders.get` reports progress until status is `done` or `failed`. Templates store an edit with placeholders, AI generation and file ingestion poll the same way, and the Serve API returns the durable CDN URLs.
 
-  - **Keys.** Create an account at [app.shotstack.io](https://app.shotstack.io/register) and open API Keys. Each account gets a Production key (the `/edit/v1`, `/ingest/v1`, `/serve/v1` paths) and a free Sandbox key (the `/stage` paths, watermarked output). Store either one. Set the account's `environment` to `v1` or `stage` (or the `environment` plugin option); left unset, the plugin tries production first, switches to the sandbox when production refuses the key, and remembers the answer.
+  - **Keys.** Create an account at [app.shotstack.io](https://app.shotstack.io/register) and open API Keys. Each account gets a Production key (the `/edit/v1`, `/ingest/v1`, `/serve/v1` paths) and a free Sandbox key (the `/stage` paths, watermarked output). Store either one. Set the account's `environment` to `v1` or `stage` (or the `environment` plugin option); left unset, or set to another word on the account, the plugin tries production first, switches to the sandbox when production refuses the key, and remembers the answer.
   - **Credits.** Production renders spend credits: new accounts get 10 free credits (about 10 minutes of video). Sandbox renders are free but watermarked and still need a credit balance on the account. AI generation is charged on the sandbox too: quote it first with `generations.quote`.
   - **Callbacks.** Pass `callback` on `renders.create` or `sources.fetch`, or put it in the saved edit of a template (`template.callback` on `templates.create` / `templates.update`) for `templates.render`, and Shotstack POSTs the result there: the `render`, `source` and `serve` (hosted copy ready) webhooks. Shotstack does not sign callbacks, so the plugin looks each one up with the account's key and answers with the API's own status and URL; a callback for an id the account doesn't have is refused. `verifyWebhooks: false` turns the lookup off.
   - **The render URL expires.** `renders.get` returns `response.url`, a temporary download link that dies 24 hours after the render. For a permanent link, read the CDN URL from `assets.getByRenderId` (or `https://cdn.shotstack.io/...`).

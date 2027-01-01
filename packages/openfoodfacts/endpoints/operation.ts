@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
-import type { Request } from '../client';
+import type { Ask, Request } from '../client';
 import { request } from '../client';
 import type { OpenFoodFactsContext } from '../index';
 
@@ -17,7 +17,8 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	description: string,
 	input: I,
 	output: O,
-	route: (args: z.output<I>) => Request,
+	/** `ask` is for a question that has to come first. */
+	route: (args: z.output<I>, ask: Ask) => Request | Promise<Request>,
 	/** Says what to check when a reply is empty, because a mistake in the request can look the same. */
 	emptyNote?: (reply: z.output<O>) => string | undefined,
 ) {
@@ -32,7 +33,8 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 				`Invalid Open Food Facts input at ${problem(parsed.error)}`,
 			);
 		}
-		const result = output.safeParse(await request(route(parsed.data), ctx.key));
+		const ask = (call: Request) => request(call, ctx.key);
+		const result = output.safeParse(await ask(await route(parsed.data, ask)));
 		if (!result.success)
 			throw new Error(
 				`Open Food Facts sent an unexpected reply at ${result.error.issues[0]?.path.join('.') || 'response'}.`,

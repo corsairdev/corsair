@@ -1,0 +1,2179 @@
+---
+title: "Zerodha Kite API reference"
+sidebarTitle: "API"
+description: "API reference for the Zerodha Kite plugin in Corsair: every `zerodha.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### margins
+
+`account.margins`
+
+Cash and margin that can be used for trading, for shares and for commodities.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.account.margins({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `equity` | `object \| null` | No | — |
+| `commodity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="equity full type">
+
+```text
+{
+  enabled?: boolean | null,
+  net?: number | null,
+  available?: {
+    cash?: number | null,
+    live_balance?: number | null,
+    opening_balance?: number | null,
+    intraday_payin?: number | null,
+    adhoc_margin?: number | null,
+    collateral?: number | null
+  } | null,
+  utilised?: {
+    debits?: number | null,
+    span?: number | null,
+    exposure?: number | null,
+    option_premium?: number | null,
+    holding_sales?: number | null,
+    m2m_realised?: number | null,
+    m2m_unrealised?: number | null,
+    delivery?: number | null,
+    payout?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commodity full type">
+
+```text
+{
+  enabled?: boolean | null,
+  net?: number | null,
+  available?: {
+    cash?: number | null,
+    live_balance?: number | null,
+    opening_balance?: number | null,
+    intraday_payin?: number | null,
+    adhoc_margin?: number | null,
+    collateral?: number | null
+  } | null,
+  utilised?: {
+    debits?: number | null,
+    span?: number | null,
+    exposure?: number | null,
+    option_premium?: number | null,
+    holding_sales?: number | null,
+    m2m_realised?: number | null,
+    m2m_unrealised?: number | null,
+    delivery?: number | null,
+    payout?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### profile
+
+`account.profile`
+
+Who is signed in: name, email, client ID, and the exchanges and products the account may use.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.account.profile({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `user_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `broker` | `string \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `exchanges` | `string[] \| null` | No | — |
+| `products` | `string[] \| null` | No | — |
+| `order_types` | `string[] \| null` | No | — |
+
+
+
+---
+
+### session
+
+`account.session`
+
+Whether the Kite sign-in still works, and when it ends. It lasts 7 days at most.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.account.session({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `authenticated` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | When this connection ends, 7 days at most. |
+| `kite_session_expires_at` | `string \| null` | No | When the access behind it runs out, the next morning. With refresh_available Kite renews it by itself. |
+| `kite_session_expired` | `boolean \| null` | No | — |
+| `refresh_available` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Alerts
+
+### create
+
+`alerts.create`
+
+Create an alert that notifies the owner when a price or another value is reached. It places no order.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerodha.api.alerts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `lhs_exchange` | `string` | Yes | Exchange of the watched instrument. INDICES for an index. |
+| `lhs_tradingsymbol` | `string` | Yes | The watched instrument, such as INFY or NIFTY 50. |
+| `lhs_attribute` | `LastTradedPrice \| HighPrice \| LowPrice \| OpenPrice \| ClosePrice \| DayChange \| DayChangePercent \| IntraDayChange \| IntraDayChangePercent \| LastTradedQuantity \| AverageTradePrice \| VolumeTraded \| TotalBuyQuantity \| TotalSellQuantity \| OpenInterest \| OpenInterestDayHigh \| OpenInterestDayLow` | No | What to watch. Default LastTradedPrice. |
+| `operator` | `<= \| >= \| < \| > \| ==` | Yes | — |
+| `rhs_constant` | `number` | No | Compare with this value. Give this or the rhs_ instrument. |
+| `rhs_exchange` | `string` | No | — |
+| `rhs_tradingsymbol` | `string` | No | Compare with another instrument instead. |
+| `rhs_attribute` | `LastTradedPrice \| HighPrice \| LowPrice \| OpenPrice \| ClosePrice \| DayChange \| DayChangePercent \| IntraDayChange \| IntraDayChangePercent \| LastTradedQuantity \| AverageTradePrice \| VolumeTraded \| TotalBuyQuantity \| TotalSellQuantity \| OpenInterest \| OpenInterestDayHigh \| OpenInterestDayLow` | No | Default LastTradedPrice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object` | Yes | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  disabled_reason?: string | null,
+  lhs_exchange?: string | null,
+  lhs_tradingsymbol?: string | null,
+  lhs_attribute?: string | null,
+  operator?: string | null,
+  rhs_type?: string | null,
+  rhs_constant?: number | null,
+  rhs_exchange?: string | null,
+  rhs_tradingsymbol?: string | null,
+  rhs_attribute?: string | null,
+  alert_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  created_at?: string | null,
+  condition?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createWithOrders
+
+`alerts.createWithOrders`
+
+Create an alert that places up to 20 orders when its condition is met. Kite does not ask the owner again before it sends an order. Refused when the condition is already true just before Kite saves it, or cannot be checked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.alerts.createWithOrders({
+	name: 'Buy the dip',
+	lhs_exchange: 'NSE',
+	lhs_tradingsymbol: 'INFY',
+	operator: '<=',
+	rhs_constant: 1400,
+	orders: [{
+		exchange: 'NSE',
+		tradingsymbol: 'INFY',
+		transaction_type: 'BUY',
+		quantity: 1,
+		product: 'CNC',
+		order_type: 'LIMIT',
+		price: 1395,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `lhs_exchange` | `NSE \| BSE \| NFO \| BFO \| INDICES` | Yes | Exchange of the watched instrument. INDICES for an index. |
+| `lhs_tradingsymbol` | `string` | Yes | The watched instrument, such as INFY or NIFTY 50. |
+| `lhs_attribute` | `LastTradedPrice \| HighPrice \| LowPrice \| OpenPrice \| ClosePrice \| DayChange \| DayChangePercent \| IntraDayChange \| IntraDayChangePercent \| LastTradedQuantity \| AverageTradePrice \| VolumeTraded \| TotalBuyQuantity \| TotalSellQuantity \| OpenInterest \| OpenInterestDayHigh \| OpenInterestDayLow` | No | What to watch. Default LastTradedPrice. |
+| `operator` | `<= \| >= \| < \| > \| ==` | Yes | — |
+| `rhs_constant` | `number` | Yes | The value to compare with. |
+| `orders` | `object[]` | Yes | Kite sends these, in this order, when the condition is met. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  exchange: NSE | BSE | NFO | BFO,
+  tradingsymbol: string,
+  transaction_type: BUY | SELL,
+  quantity: number,
+  product: CNC | MIS | NRML,
+  order_type: MARKET | LIMIT | SL,
+  price?: number,
+  trigger_price?: number,
+  validity?: DAY | IOC | TTL,
+  validity_ttl?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object` | Yes | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  disabled_reason?: string | null,
+  lhs_exchange?: string | null,
+  lhs_tradingsymbol?: string | null,
+  lhs_attribute?: string | null,
+  operator?: string | null,
+  rhs_type?: string | null,
+  rhs_constant?: number | null,
+  rhs_exchange?: string | null,
+  rhs_tradingsymbol?: string | null,
+  rhs_attribute?: string | null,
+  alert_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  created_at?: string | null,
+  condition?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`alerts.delete`
+
+Delete alerts for good. Orders that they would have placed are no longer placed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.alerts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `deleted_uuids` | `string[] \| null` | No | — |
+| `deleted_count` | `number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`alerts.get`
+
+One alert, and when it was triggered if asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.alerts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | From alerts.list. |
+| `history` | `boolean` | No | Also return when it was triggered. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object` | Yes | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  disabled_reason?: string | null,
+  lhs_exchange?: string | null,
+  lhs_tradingsymbol?: string | null,
+  lhs_attribute?: string | null,
+  operator?: string | null,
+  rhs_type?: string | null,
+  rhs_constant?: number | null,
+  rhs_exchange?: string | null,
+  rhs_tradingsymbol?: string | null,
+  rhs_attribute?: string | null,
+  alert_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  created_at?: string | null,
+  condition?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`alerts.list`
+
+Price alerts, also the ones that place orders (ato).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.alerts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `enabled \| disabled \| deleted` | No | — |
+| `type` | `simple \| ato` | No | ato: alerts that place orders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  disabled_reason?: string | null,
+  lhs_exchange?: string | null,
+  lhs_tradingsymbol?: string | null,
+  lhs_attribute?: string | null,
+  operator?: string | null,
+  rhs_type?: string | null,
+  rhs_constant?: number | null,
+  rhs_exchange?: string | null,
+  rhs_tradingsymbol?: string | null,
+  rhs_attribute?: string | null,
+  alert_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### modify
+
+`alerts.modify`
+
+Replace the condition of an alert that places no orders. Send all of it. A disabled alert may be on again afterwards.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerodha.api.alerts.modify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `lhs_exchange` | `string` | Yes | Exchange of the watched instrument. INDICES for an index. |
+| `lhs_tradingsymbol` | `string` | Yes | The watched instrument, such as INFY or NIFTY 50. |
+| `lhs_attribute` | `LastTradedPrice \| HighPrice \| LowPrice \| OpenPrice \| ClosePrice \| DayChange \| DayChangePercent \| IntraDayChange \| IntraDayChangePercent \| LastTradedQuantity \| AverageTradePrice \| VolumeTraded \| TotalBuyQuantity \| TotalSellQuantity \| OpenInterest \| OpenInterestDayHigh \| OpenInterestDayLow` | No | What to watch. Default LastTradedPrice. |
+| `operator` | `<= \| >= \| < \| > \| ==` | Yes | — |
+| `rhs_constant` | `number` | No | Compare with this value. Give this or the rhs_ instrument. |
+| `rhs_exchange` | `string` | No | — |
+| `rhs_tradingsymbol` | `string` | No | Compare with another instrument instead. |
+| `rhs_attribute` | `LastTradedPrice \| HighPrice \| LowPrice \| OpenPrice \| ClosePrice \| DayChange \| DayChangePercent \| IntraDayChange \| IntraDayChangePercent \| LastTradedQuantity \| AverageTradePrice \| VolumeTraded \| TotalBuyQuantity \| TotalSellQuantity \| OpenInterest \| OpenInterestDayHigh \| OpenInterestDayLow` | No | Default LastTradedPrice. |
+| `uuid` | `string` | Yes | From alerts.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object` | Yes | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  disabled_reason?: string | null,
+  lhs_exchange?: string | null,
+  lhs_tradingsymbol?: string | null,
+  lhs_attribute?: string | null,
+  operator?: string | null,
+  rhs_type?: string | null,
+  rhs_constant?: number | null,
+  rhs_exchange?: string | null,
+  rhs_tradingsymbol?: string | null,
+  rhs_attribute?: string | null,
+  alert_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  created_at?: string | null,
+  condition?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### modifyWithOrders
+
+`alerts.modifyWithOrders`
+
+Replace the condition and all orders of an alert. An alert without orders gets them. Kite does not ask the owner again before it sends an order. A disabled alert may be on again afterwards. Refused when the condition is already true just before Kite saves it, or cannot be checked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.alerts.modifyWithOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | From alerts.list. |
+| `name` | `string` | Yes | — |
+| `lhs_exchange` | `NSE \| BSE \| NFO \| BFO \| INDICES` | Yes | Exchange of the watched instrument. INDICES for an index. |
+| `lhs_tradingsymbol` | `string` | Yes | The watched instrument, such as INFY or NIFTY 50. |
+| `lhs_attribute` | `LastTradedPrice \| HighPrice \| LowPrice \| OpenPrice \| ClosePrice \| DayChange \| DayChangePercent \| IntraDayChange \| IntraDayChangePercent \| LastTradedQuantity \| AverageTradePrice \| VolumeTraded \| TotalBuyQuantity \| TotalSellQuantity \| OpenInterest \| OpenInterestDayHigh \| OpenInterestDayLow` | No | What to watch. Default LastTradedPrice. |
+| `operator` | `<= \| >= \| < \| > \| ==` | Yes | — |
+| `rhs_constant` | `number` | Yes | The value to compare with. |
+| `orders` | `object[]` | Yes | Kite sends these, in this order, when the condition is met. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  exchange: NSE | BSE | NFO | BFO,
+  tradingsymbol: string,
+  transaction_type: BUY | SELL,
+  quantity: number,
+  product: CNC | MIS | NRML,
+  order_type: MARKET | LIMIT | SL,
+  price?: number,
+  trigger_price?: number,
+  validity?: DAY | IOC | TTL,
+  validity_ttl?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object` | Yes | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  disabled_reason?: string | null,
+  lhs_exchange?: string | null,
+  lhs_tradingsymbol?: string | null,
+  lhs_attribute?: string | null,
+  operator?: string | null,
+  rhs_type?: string | null,
+  rhs_constant?: number | null,
+  rhs_exchange?: string | null,
+  rhs_tradingsymbol?: string | null,
+  rhs_attribute?: string | null,
+  alert_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  created_at?: string | null,
+  condition?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Gtt
+
+### delete
+
+`gtt.delete`
+
+Delete a GTT trigger, such as a stop-loss. The position is then no longer protected by it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.gtt.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `number` | Yes | From gtt.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `number` | Yes | — |
+
+
+
+---
+
+### list
+
+`gtt.list`
+
+GTT triggers: orders that Kite sends when a price is reached, within a year.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.gtt.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `number` | No | How many rows to skip. Default 0. |
+| `limit` | `number` | No | Rows to return. Default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null,
+  condition?: {
+    exchange?: string | null,
+    tradingsymbol?: string | null,
+    last_price?: number | null,
+    trigger_values?: number[] | null
+  } | null,
+  orders?: {
+    order_id?: string | null,
+    exchange_order_id?: string | null,
+    parent_order_id?: string | null,
+    status?: string | null,
+    status_message?: string | null,
+    order_timestamp?: string | null,
+    exchange_timestamp?: string | null,
+    variety?: string | null,
+    exchange?: string | null,
+    tradingsymbol?: string | null,
+    transaction_type?: string | null,
+    order_type?: string | null,
+    product?: string | null,
+    validity?: string | null,
+    quantity?: number | null,
+    filled_quantity?: number | null,
+    pending_quantity?: number | null,
+    cancelled_quantity?: number | null,
+    price?: number | null,
+    trigger_price?: number | null,
+    average_price?: number | null,
+    tag?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### modify
+
+`gtt.modify`
+
+Replace a single GTT trigger with the values given here. Kite does not ask the owner again before it sends an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.gtt.modify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `number` | Yes | From gtt.list. |
+| `exchange` | `NSE \| BSE \| NFO \| BFO \| MCX` | Yes | NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities. |
+| `tradingsymbol` | `string` | Yes | Kite trading symbol, such as INFY. Find it with market.search. |
+| `transaction_type` | `BUY \| SELL` | Yes | — |
+| `product` | `CNC \| MIS \| NRML \| MTF` | Yes | CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest. |
+| `trigger_value` | `number` | Yes | Kite sends the order when the price reaches this. Above or below the current price. |
+| `limit_price` | `number` | Yes | Limit price of the order it sends. |
+| `quantity` | `number` | Yes | Units, not lots. For futures and options multiply lots by lot_size from market.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `number` | Yes | — |
+
+
+
+---
+
+### modifyTwoLeg
+
+`gtt.modifyTwoLeg`
+
+Replace a two-leg GTT trigger with the values given here. Kite does not ask the owner again before it sends an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.gtt.modifyTwoLeg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `number` | Yes | From gtt.list. |
+| `exchange` | `NSE \| BSE \| NFO \| BFO \| MCX` | Yes | NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities. |
+| `tradingsymbol` | `string` | Yes | Kite trading symbol, such as INFY. Find it with market.search. |
+| `transaction_type` | `BUY \| SELL` | Yes | — |
+| `product` | `CNC \| MIS \| NRML \| MTF` | Yes | CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest. |
+| `upper` | `object` | Yes | — |
+| `lower` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="upper full type">
+
+```text
+{
+  trigger_value: number,
+  limit_price: number,
+  quantity: number
+}
+```
+</Accordion>
+
+<Accordion title="lower full type">
+
+```text
+{
+  trigger_value: number,
+  limit_price: number,
+  quantity: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `number` | Yes | — |
+
+
+
+---
+
+### place
+
+`gtt.place`
+
+Have Kite send one limit order when the price reaches a trigger, on any day within a year. Kite does not ask the owner again before it sends an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.gtt.place({
+	exchange: 'NSE',
+	tradingsymbol: 'INFY',
+	transaction_type: 'SELL',
+	product: 'CNC',
+	trigger_value: 1300,
+	limit_price: 1295,
+	quantity: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange` | `NSE \| BSE \| NFO \| BFO \| MCX` | Yes | NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities. |
+| `tradingsymbol` | `string` | Yes | Kite trading symbol, such as INFY. Find it with market.search. |
+| `transaction_type` | `BUY \| SELL` | Yes | — |
+| `product` | `CNC \| MIS \| NRML \| MTF` | Yes | CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest. |
+| `trigger_value` | `number` | Yes | Kite sends the order when the price reaches this. Above or below the current price. |
+| `limit_price` | `number` | Yes | Limit price of the order it sends. |
+| `quantity` | `number` | Yes | Units, not lots. For futures and options multiply lots by lot_size from market.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `number` | Yes | — |
+
+
+
+---
+
+### placeTwoLeg
+
+`gtt.placeTwoLeg`
+
+Have Kite send one of two limit orders, a target above the price or a stop-loss below it, whichever is reached first. Kite does not ask the owner again before it sends an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.gtt.placeTwoLeg({
+	exchange: 'NSE',
+	tradingsymbol: 'INFY',
+	transaction_type: 'SELL',
+	product: 'CNC',
+	upper: { trigger_value: 1700, limit_price: 1695, quantity: 1 },
+	lower: { trigger_value: 1300, limit_price: 1295, quantity: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange` | `NSE \| BSE \| NFO \| BFO \| MCX` | Yes | NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities. |
+| `tradingsymbol` | `string` | Yes | Kite trading symbol, such as INFY. Find it with market.search. |
+| `transaction_type` | `BUY \| SELL` | Yes | — |
+| `product` | `CNC \| MIS \| NRML \| MTF` | Yes | CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest. |
+| `upper` | `object` | Yes | — |
+| `lower` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="upper full type">
+
+```text
+{
+  trigger_value: number,
+  limit_price: number,
+  quantity: number
+}
+```
+</Accordion>
+
+<Accordion title="lower full type">
+
+```text
+{
+  trigger_value: number,
+  limit_price: number,
+  quantity: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `number` | Yes | — |
+
+
+
+---
+
+## Market
+
+### historical
+
+`market.historical`
+
+Past candles from one minute to one day, for one instrument_token.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.market.historical({
+	instrument_token: 408065,
+	interval: 'day',
+	from_date: '2026-12-01',
+	to_date: '2026-12-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_token` | `number` | Yes | From market.search. |
+| `interval` | `minute \| 3minute \| 5minute \| 10minute \| 15minute \| 30minute \| 60minute \| day` | Yes | — |
+| `from_date` | `string` | Yes | In India time. A date alone is its start. |
+| `to_date` | `string` | Yes | In India time. A date alone is its end. |
+| `continuous` | `boolean` | No | Join the contracts of a future into one series. |
+| `oi` | `boolean` | No | Add open interest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  close?: number | null,
+  volume?: number | null,
+  oi?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lastPrice
+
+`market.lastPrice`
+
+Only the last traded price, for up to 500 instruments.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.market.lastPrice({
+	instruments: ['NSE:INFY'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instruments` | `string[]` | Yes | As EXCHANGE:SYMBOL, such as NSE:INFY or NSE:NIFTY 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  instrument_token?: number | null,
+  last_price?: number | null
+}>
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  missing_instruments?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ohlc
+
+`market.ohlc`
+
+Last price with today's open, high, low and the previous close, for up to 500 instruments.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.market.ohlc({
+	instruments: ['NSE:INFY'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instruments` | `string[]` | Yes | As EXCHANGE:SYMBOL, such as NSE:INFY or NSE:NIFTY 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  instrument_token?: number | null,
+  last_price?: number | null,
+  ohlc?: {
+    open?: number | null,
+    high?: number | null,
+    low?: number | null,
+    close?: number | null
+  } | null
+}>
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  missing_instruments?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### optionChain
+
+`market.optionChain`
+
+All strikes of an option chain for one expiry, with the call and put at each. Prices come from market.quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.market.optionChain({ underlying: 'NIFTY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `underlying` | `string` | Yes | Such as NIFTY, BANKNIFTY, SENSEX or RELIANCE. |
+| `exchange` | `NFO \| BFO` | No | Default NFO. |
+| `expiry` | `string` | No | YYYY-MM-DD. Default: the next expiry. |
+| `snapshot` | `string` | No | meta.catalog_revision of the first page, for the next pages. |
+| `from` | `number` | No | How many rows to skip. Default 0. |
+| `limit` | `number` | No | Rows to return. Default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  underlying_name?: string | null,
+  expiry?: string | null,
+  expiries?: string[] | null,
+  underlying?: {
+    id?: string | null,
+    instrument_token?: number | null,
+    tradingsymbol?: string | null,
+    exchange?: string | null,
+    name?: string | null,
+    instrument_type?: string | null,
+    segment?: string | null,
+    lot_size?: number | null,
+    active?: boolean | null
+  } | null,
+  future?: {
+    id?: string | null,
+    instrument_token?: number | null,
+    tradingsymbol?: string | null,
+    exchange?: string | null,
+    name?: string | null,
+    instrument_type?: string | null,
+    segment?: string | null,
+    lot_size?: number | null,
+    active?: boolean | null
+  } | null,
+  strikes: {
+    strike?: number | null,
+    call?: {
+      id?: string | null,
+      instrument_token?: number | null,
+      tradingsymbol?: string | null,
+      exchange?: string | null,
+      name?: string | null,
+      instrument_type?: string | null,
+      segment?: string | null,
+      lot_size?: number | null,
+      active?: boolean | null
+    } | null,
+    put?: {
+      id?: string | null,
+      instrument_token?: number | null,
+      tradingsymbol?: string | null,
+      exchange?: string | null,
+      name?: string | null,
+      instrument_type?: string | null,
+      segment?: string | null,
+      lot_size?: number | null,
+      active?: boolean | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  catalog_revision?: string | null,
+  total_strikes?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### quote
+
+`market.quote`
+
+Live price, volume, day range, circuit limits, open interest and the five best bids and offers, for up to 500 instruments.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.market.quote({
+	instruments: ['NSE:INFY', 'NSE:NIFTY 50'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instruments` | `string[]` | Yes | As EXCHANGE:SYMBOL, such as NSE:INFY or NSE:NIFTY 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  instrument_token?: number | null,
+  timestamp?: string | null,
+  last_trade_time?: string | null,
+  last_price?: number | null,
+  last_quantity?: number | null,
+  average_price?: number | null,
+  volume?: number | null,
+  buy_quantity?: number | null,
+  sell_quantity?: number | null,
+  net_change?: number | null,
+  lower_circuit_limit?: number | null,
+  upper_circuit_limit?: number | null,
+  oi?: number | null,
+  ohlc?: {
+    open?: number | null,
+    high?: number | null,
+    low?: number | null,
+    close?: number | null
+  } | null
+}>
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  missing_instruments?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`market.search`
+
+Find shares, indices, futures and options by symbol, name or ISIN. Gives the instrument_token and lot_size that other operations need.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.market.search({ query: 'Infosys', filter_on: 'name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Such as INFY or Infosys. |
+| `filter_on` | `id \| name \| isin \| tradingsymbol \| underlying` | No | Where to look. Default id, which is EXCHANGE:SYMBOL. Use name for a company name, underlying for its futures and options. |
+| `full` | `boolean` | No | All details, such as tick size, strike and expiry. |
+| `include_live_quote` | `boolean` | No | — |
+| `from` | `number` | No | How many rows to skip. Default 0. |
+| `limit` | `number` | No | Rows to return. Default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  instrument_token?: number | null,
+  tradingsymbol?: string | null,
+  exchange?: string | null,
+  name?: string | null,
+  instrument_type?: string | null,
+  segment?: string | null,
+  lot_size?: number | null,
+  active?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Orders
+
+### allTrades
+
+`orders.allTrades`
+
+All of today's trades.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.orders.allTrades({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `number` | No | How many rows to skip. Default 0. |
+| `limit` | `number` | No | Rows to return. Default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trade_id?: string | null,
+  order_id?: string | null,
+  exchange_order_id?: string | null,
+  exchange?: string | null,
+  tradingsymbol?: string | null,
+  transaction_type?: string | null,
+  product?: string | null,
+  quantity?: number | null,
+  average_price?: number | null,
+  fill_timestamp?: string | null,
+  exchange_timestamp?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### approvalStatus
+
+`orders.approvalStatus`
+
+What became of an order that waited for approval on Kite: still waiting, declined, expired, or sent, with its order ID. Look once after the owner says they are done, not in a loop.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.orders.approvalStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | Yes | From orders.place, orders.modify or orders.cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string \| null` | No | — |
+| `status` | `string` | Yes | approval_required: waiting for the owner. approved_for_later: saved, nothing was sent. submitting, submitted, declined, expired. failed: look at orders.list first. |
+| `submitted` | `boolean` | Yes | — |
+| `order_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `future_orders_allowed` | `boolean \| null` | No | — |
+
+
+
+---
+
+### cancel
+
+`orders.cancel`
+
+Cancel an open order. What is filled already stays. Nothing is sent by this call: it returns approval_url, and the owner approves on Kite within 5 minutes, unless they told Kite to stop asking this connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.orders.cancel({ order_id: '171229000724687' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | From orders.list. |
+| `variety` | `regular \| amo \| co \| iceberg \| auction` | No | The order's own variety, from orders.list. Default regular. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submitted` | `boolean` | Yes | true: Kite took the request. It may still be rejected or stay open, so read orders.history. false: nothing was sent. |
+| `order_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `approval_url` | `string \| null` | No | Give this link to the owner. They sign in to Kite there and approve or decline within 5 minutes. Never open it for them. |
+| `approval_id` | `string \| null` | No | For orders.approvalStatus. |
+| `expires_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### history
+
+`orders.history`
+
+Each step one order went through, the newest last, with the reason if it was rejected.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.orders.history({ order_id: '171229000724687' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | From orders.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order_id?: string | null,
+  exchange_order_id?: string | null,
+  parent_order_id?: string | null,
+  status?: string | null,
+  status_message?: string | null,
+  order_timestamp?: string | null,
+  exchange_timestamp?: string | null,
+  variety?: string | null,
+  exchange?: string | null,
+  tradingsymbol?: string | null,
+  transaction_type?: string | null,
+  order_type?: string | null,
+  product?: string | null,
+  validity?: string | null,
+  quantity?: number | null,
+  filled_quantity?: number | null,
+  pending_quantity?: number | null,
+  cancelled_quantity?: number | null,
+  price?: number | null,
+  trigger_price?: number | null,
+  average_price?: number | null,
+  tag?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`orders.list`
+
+Today's orders, also the rejected and cancelled ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `number` | No | How many rows to skip. Default 0. |
+| `limit` | `number` | No | Rows to return. Default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order_id?: string | null,
+  exchange_order_id?: string | null,
+  parent_order_id?: string | null,
+  status?: string | null,
+  status_message?: string | null,
+  order_timestamp?: string | null,
+  exchange_timestamp?: string | null,
+  variety?: string | null,
+  exchange?: string | null,
+  tradingsymbol?: string | null,
+  transaction_type?: string | null,
+  order_type?: string | null,
+  product?: string | null,
+  validity?: string | null,
+  quantity?: number | null,
+  filled_quantity?: number | null,
+  pending_quantity?: number | null,
+  cancelled_quantity?: number | null,
+  price?: number | null,
+  trigger_price?: number | null,
+  average_price?: number | null,
+  tag?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### modify
+
+`orders.modify`
+
+Change the price, quantity or type of an open order. Nothing is sent by this call: it returns approval_url, and the owner approves on Kite within 5 minutes, unless they told Kite to stop asking this connection. Kite may refuse a change to MARKET or SL-M, since its server takes no market protection here: cancel and place a new order then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.orders.modify({ order_id: '171229000724687', order_type: 'LIMIT', price: 1395 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | From orders.list. |
+| `variety` | `regular \| amo \| co \| iceberg \| auction` | No | The order's own variety, from orders.list. Default regular. |
+| `order_type` | `MARKET \| LIMIT \| SL \| SL-M` | Yes | The type it has after the change. Kite always needs it. |
+| `quantity` | `number` | No | Units, not lots. For futures and options multiply lots by lot_size from market.search. |
+| `price` | `number` | No | — |
+| `trigger_price` | `number` | No | — |
+| `validity` | `DAY \| IOC \| TTL` | No | — |
+| `validity_ttl` | `number` | No | — |
+| `disclosed_quantity` | `number` | No | How much of the quantity the market sees. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submitted` | `boolean` | Yes | true: Kite took the request. It may still be rejected or stay open, so read orders.history. false: nothing was sent. |
+| `order_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `approval_url` | `string \| null` | No | Give this link to the owner. They sign in to Kite there and approve or decline within 5 minutes. Never open it for them. |
+| `approval_id` | `string \| null` | No | For orders.approvalStatus. |
+| `expires_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### permissions
+
+`orders.permissions`
+
+Whether the owner let this connection trade without asking on Kite each time, and the page where they can take that back.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.orders.permissions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `future_orders_allowed` | `boolean` | Yes | true: Kite no longer asks the owner about each order. |
+| `saved_order_approvals` | `number \| null` | No | — |
+| `permissions_url` | `string \| null` | No | Where the owner can take this back. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### place
+
+`orders.place`
+
+Buy or sell on the exchange with real money. Nothing is sent by this call: it returns approval_url, and the owner approves on Kite within 5 minutes, unless they told Kite to stop asking this connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerodha.api.orders.place({
+	exchange: 'NSE',
+	tradingsymbol: 'INFY',
+	transaction_type: 'BUY',
+	quantity: 1,
+	product: 'CNC',
+	order_type: 'LIMIT',
+	price: 1400,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange` | `NSE \| BSE \| NFO \| BFO \| MCX` | Yes | NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities. |
+| `tradingsymbol` | `string` | Yes | Kite trading symbol, such as INFY. Find it with market.search. |
+| `transaction_type` | `BUY \| SELL` | Yes | — |
+| `quantity` | `number` | Yes | Units, not lots. For futures and options multiply lots by lot_size from market.search. |
+| `product` | `CNC \| MIS \| NRML \| MTF` | Yes | CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest. |
+| `order_type` | `MARKET \| LIMIT \| SL \| SL-M` | Yes | LIMIT fills at price or better. SL becomes a LIMIT order at trigger_price, SL-M a MARKET order. |
+| `price` | `number` | No | Limit price, for LIMIT and SL. |
+| `trigger_price` | `number` | No | For SL and SL-M. |
+| `variety` | `regular \| amo \| co \| iceberg \| auction` | No | Default regular. |
+| `validity` | `DAY \| IOC \| TTL` | No | DAY (default), IOC: fill at once or cancel, TTL: for validity_ttl minutes. |
+| `validity_ttl` | `number` | No | Minutes, with TTL. |
+| `market_protection` | `number` | No | For MARKET and SL-M: how far from the last price it may fill, in percent. -1 lets Kite choose. 0 means no limit, which exchanges mostly refuse. Default -1. |
+| `disclosed_quantity` | `number` | No | How much of the quantity the market sees. |
+| `iceberg_legs` | `number` | No | — |
+| `iceberg_quantity` | `number` | No | Quantity of each leg. |
+| `autoslice` | `boolean` | No | Split a quantity above the exchange freeze limit into several orders. |
+| `tag` | `string` | No | Your own label. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submitted` | `boolean` | Yes | true: Kite took the request. It may still be rejected or stay open, so read orders.history. false: nothing was sent. |
+| `order_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `approval_url` | `string \| null` | No | Give this link to the owner. They sign in to Kite there and approve or decline within 5 minutes. Never open it for them. |
+| `approval_id` | `string \| null` | No | For orders.approvalStatus. |
+| `expires_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### trades
+
+`orders.trades`
+
+The trades that filled one order.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.orders.trades({ order_id: '171229000724687' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | From orders.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trade_id?: string | null,
+  order_id?: string | null,
+  exchange_order_id?: string | null,
+  exchange?: string | null,
+  tradingsymbol?: string | null,
+  transaction_type?: string | null,
+  product?: string | null,
+  quantity?: number | null,
+  average_price?: number | null,
+  fill_timestamp?: string | null,
+  exchange_timestamp?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Portfolio
+
+### holdings
+
+`portfolio.holdings`
+
+Shares and ETFs in the demat account, with average price, current price and profit or loss. The owned quantity is quantity + t1_quantity + collateral_quantity.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.portfolio.holdings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `number` | No | How many rows to skip. Default 0. |
+| `limit` | `number` | No | Rows to return. Default 100. |
+| `compact` | `boolean` | No | Only symbols and quantities, for a long list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tradingsymbol?: string | null,
+  exchange?: string | null,
+  instrument_token?: number | null,
+  isin?: string | null,
+  product?: string | null,
+  quantity?: number | null,
+  t1_quantity?: number | null,
+  used_quantity?: number | null,
+  collateral_quantity?: number | null,
+  average_price?: number | null,
+  last_price?: number | null,
+  close_price?: number | null,
+  pnl?: number | null,
+  day_change?: number | null,
+  day_change_percentage?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### holdingsSummary
+
+`portfolio.holdingsSummary`
+
+Totals of the holdings: amount invested, value now, profit or loss in all and today.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.portfolio.holdingsSummary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invested_amount` | `number \| null` | No | — |
+| `current_value` | `number` | Yes | — |
+| `total_pnl` | `number \| null` | No | — |
+| `total_pnl_percent` | `number \| null` | No | — |
+| `today_pnl` | `number \| null` | No | — |
+| `today_pnl_percent` | `number \| null` | No | — |
+
+
+
+---
+
+### mutualFunds
+
+`portfolio.mutualFunds`
+
+Mutual fund units held on Coin by Zerodha.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.portfolio.mutualFunds({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  folio?: string | null,
+  fund?: string | null,
+  tradingsymbol?: string | null,
+  quantity?: number | null,
+  average_price?: number | null,
+  last_price?: number | null,
+  last_price_date?: string | null,
+  pnl?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### positions
+
+`portfolio.positions`
+
+Open intraday, futures and options positions. Each can appear twice: view "net" is what is open now, "day" is what was traded today.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerodha.api.portfolio.positions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `number` | No | How many rows to skip. Default 0. |
+| `limit` | `number` | No | Rows to return. Default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  view?: string | null,
+  tradingsymbol?: string | null,
+  exchange?: string | null,
+  instrument_token?: number | null,
+  product?: string | null,
+  quantity?: number | null,
+  overnight_quantity?: number | null,
+  multiplier?: number | null,
+  average_price?: number | null,
+  last_price?: number | null,
+  close_price?: number | null,
+  value?: number | null,
+  pnl?: number | null,
+  m2m?: number | null,
+  realised?: number | null,
+  unrealised?: number | null,
+  buy_quantity?: number | null,
+  sell_quantity?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  from?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  returned?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

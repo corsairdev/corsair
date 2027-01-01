@@ -849,12 +849,12 @@ export function buildCorsairClient<
 		const contract = plugin.webhookContract;
 		if (contract?.subscribe || contract?.unsubscribe) {
 			const keyBuilder = plugin.keyBuilder as CorsairKeyBuilderBase | undefined;
-			const withKey = async () => ({
-				...ctxForPlugin,
-				key: keyBuilder
-					? await keyBuilder(ctxForPlugin, 'endpoint')
-					: undefined,
-			});
+			// The keyBuilder adds `_refreshAuth` to the ctx it gets, so the contract must get that same ctx.
+			const withKey = async () => {
+				const ctx = { ...ctxForPlugin };
+				const key = keyBuilder ? await keyBuilder(ctx, 'endpoint') : undefined;
+				return { ...ctx, key };
+			};
 			setWebhookSubscription(apiUnsafe[plugin.id]!, {
 				subscribe: contract.subscribe
 					? async (request: WebhookSubscribeRequest) =>

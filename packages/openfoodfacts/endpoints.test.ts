@@ -11,6 +11,8 @@ type Operation = keyof typeof openfoodfactsEndpointSchemas;
 type Wire = {
 	args: object;
 	url: string;
+	/** Replies to what the plugin asks before that address. */
+	first?: object[];
 	accept?: string;
 	/** Sent as JSON. Such a call is a POST that only reads. */
 	body?: object;
@@ -60,11 +62,13 @@ it('has a recorded reply and a documented example for every operation', () => {
 describe.each(operations)('%s', (id) => {
 	it('calls the documented address and returns the whole reply', async () => {
 		const sent = reply(wire[id].reply, { headers: wire[id].headers });
+		const { first = [] } = wire[id];
+		for (const body of first) sent.mockResolvedValueOnce(Response.json(body));
 		await expect(call(id, wire[id].args)).resolves.toEqual(
 			wire[id].result ?? wire[id].reply,
 		);
-		expect(sent).toHaveBeenCalledTimes(1);
-		const [url, init] = sent.mock.calls[0] ?? [];
+		expect(sent).toHaveBeenCalledTimes(first.length + 1);
+		const [url, init] = sent.mock.calls[first.length] ?? [];
 		expect(String(url)).toBe(wire[id].url);
 		const { body } = wire[id];
 		expect(init).toMatchObject({
@@ -98,13 +102,33 @@ describe.each(operations)('%s', (id) => {
 describe('failures', () => {
 	const id: Operation = 'products.get';
 	const { args } = wire[id];
-	it.each([400, 401, 403, 404, 500, 503])('explains a %s', async (status) => {
+	it.each([400, 401, 403, 404, 500])('explains a %s', async (status) => {
 		const sent = reply('{}', { status });
 		const error = await call(id, args).catch((e: Error) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status });
 		expect(String(error)).toMatch(new RegExp(`answered ${status}\\. [A-Z].+`));
 		expect(sent).toHaveBeenCalledTimes(1);
+	});
+	it('asks again when the server is too busy, which passes', async () => {
+		jest.useFakeTimers();
+		const sent = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response('<html>', { status: 503 }))
+			.mockResolvedValueOnce(Response.json(wire[id].reply));
+		const answer = call(id, args);
+		await jest.advanceTimersByTimeAsync(1_000);
+		await expect(answer).resolves.toEqual(wire[id].reply);
+		expect(sent).toHaveBeenCalledTimes(2);
+
+		sent.mockImplementation(
+			async () => new Response('<html>', { status: 503 }),
+		);
+		const refused = call(id, args).catch((e: Error) => e);
+		await jest.advanceTimersByTimeAsync(3_000);
+		expect(String(await refused)).toContain('too busy, for everyone');
+		expect(sent).toHaveBeenCalledTimes(5);
+		jest.useRealTimers();
 	});
 	it('keeps the wait time of a 429 and retries only short waits', async () => {
 		const error = (seconds: string) => {

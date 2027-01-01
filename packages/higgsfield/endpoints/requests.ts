@@ -5,6 +5,7 @@ import {
 	requestPath,
 } from '../client';
 import type { HiggsfieldEndpoints } from '../index';
+import { asManagedRun, ownKeyOnly, readRunId } from '../managed';
 import {
 	HiggsfieldEndpointInputSchemas,
 	HiggsfieldEndpointOutputSchemas,
@@ -15,12 +16,11 @@ export const status: HiggsfieldEndpoints['requestsStatus'] = async (
 	rawInput,
 ) => {
 	const input = HiggsfieldEndpointInputSchemas.requestsStatus.parse(rawInput);
-	const response = HiggsfieldEndpointOutputSchemas.requestsStatus.parse(
-		await makeHiggsfieldRequest(
-			ctx.key,
-			requestPath(input.requestId, 'status'),
-		),
+	const { requestId, usd } = readRunId(ctx, input.requestId);
+	const answer = HiggsfieldEndpointOutputSchemas.requestsStatus.parse(
+		await makeHiggsfieldRequest(ctx.key, requestPath(requestId, 'status')),
 	);
+	const response = usd === undefined ? answer : asManagedRun(answer, usd);
 	await logEventFromContext(
 		ctx,
 		'higgsfield.requests.status',
@@ -36,12 +36,11 @@ export const cancel: HiggsfieldEndpoints['requestsCancel'] = async (
 	rawInput,
 ) => {
 	const input = HiggsfieldEndpointInputSchemas.requestsCancel.parse(rawInput);
+	const { requestId } = readRunId(ctx, input.requestId);
 	try {
-		await makeHiggsfieldRequest(
-			ctx.key,
-			requestPath(input.requestId, 'cancel'),
-			{ method: 'POST' },
-		);
+		await makeHiggsfieldRequest(ctx.key, requestPath(requestId, 'cancel'), {
+			method: 'POST',
+		});
 	} catch (error) {
 		if (error instanceof HiggsfieldAPIError && error.status === 400) {
 			error.message +=
@@ -67,6 +66,8 @@ export const deleteRequest: HiggsfieldEndpoints['requestsDelete'] = async (
 	rawInput,
 ) => {
 	const input = HiggsfieldEndpointInputSchemas.requestsDelete.parse(rawInput);
+	// A deleted request can't be read again, and the read is what settles its charge.
+	ownKeyOnly(ctx, 'deleting a request');
 	const response = HiggsfieldEndpointOutputSchemas.requestsDelete.parse(
 		await makeHiggsfieldRequest(ctx.key, requestPath(input.requestId), {
 			method: 'DELETE',

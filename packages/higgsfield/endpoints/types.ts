@@ -1,6 +1,7 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { isValidRequestId, normalizeModelPath } from '../client';
+import { MAX_COST_CENTS } from '../limits';
 
 // ── Shared ──────────────────────────────────────────────────────────────────
 
@@ -25,10 +26,13 @@ const ModelInputSchema = z
 
 const RequestIdSchema = z
 	.string()
-	.refine(isValidRequestId, {
+	// On Corsair's key it ends in the run's price (managed.ts): `<id>~0.3771`.
+	.refine((value) => isValidRequestId(value.replace(/~[\d.]+$/, '')), {
 		message: 'Must be the request_id a submit returned.',
 	})
-	.describe('The request_id generations.submit or generations.run returned.');
+	.describe(
+		'The whole request_id generations.submit or generations.run returned.',
+	);
 
 const HttpsUrlSchema = z.string().refine((value) => {
 	if (!URL.canParse(value)) return false;
@@ -88,6 +92,12 @@ const RequestFields = {
 	video: MediaSchema.nullish(),
 	audio: MediaSchema.nullish(),
 	audios: z.array(MediaSchema).nullish(),
+	cost_usd: z
+		.number()
+		.optional()
+		.describe(
+			"Only on Corsair's key, once the request has ended: what it cost in US dollars. 0 unless it completed.",
+		),
 };
 
 const RequestStatusResponseSchema = z
@@ -123,6 +133,15 @@ const GenerationsSubmitInputSchema = z.object({
 		.optional()
 		.describe(
 			'Seconds to keep the outputs after the request finishes, at least 3600. Default and most accounts’ maximum: 604800 (7 days).',
+		),
+	maxCostCents: z
+		.number()
+		.int()
+		.min(1)
+		.max(MAX_COST_CENTS)
+		.optional()
+		.describe(
+			`Only on Corsair's key: the most this run may cost, in US cents (default 20, at most ${MAX_COST_CENTS}). One that costs more is refused before it starts, and the refusal says how much to pass, or that it is over the most. Most videos need more than the default.`,
 		),
 });
 
@@ -361,6 +380,10 @@ const ModelSchema = z
 			.nullish()
 			.describe('For example text2image, image2video, text2video.'),
 		output_type: z.string().nullish().describe('For example image or video.'),
+		price: z
+			.string()
+			.optional()
+			.describe("What a run costs, in words. Only on Corsair's key."),
 		base_credits: z
 			.string()
 			.nullish()
