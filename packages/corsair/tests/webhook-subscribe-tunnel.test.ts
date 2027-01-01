@@ -260,28 +260,32 @@ describe('webhook.subscribe tunnel', () => {
 		'%s gets the renewal its key was built with, on the first call too',
 		async (type) => {
 			const used: string[] = [];
-			const refusedOnce = async (ctx: {
+			const useKey = async (ctx: {
 				key: string;
 				_refreshAuth?: () => Promise<string>;
 			}) => {
 				used.push(ctx.key, (await ctx._refreshAuth?.()) ?? 'no renewal');
-				return { vendorId: 'v1' };
 			};
 			const client = createCorsair({
 				...base(),
 				plugins: [
 					{
 						...vendor,
-						keyBuilder: async (ctx: Record<string, unknown>) => {
+						keyBuilder: async (ctx: {
+							_refreshAuth?: () => Promise<string>;
+						}) => {
 							ctx._refreshAuth = async () => 'renewed';
 							return 'refused';
 						},
 						webhookContract: {
 							...vendor.webhookContract,
-							subscribe: refusedOnce,
-							unsubscribe: refusedOnce,
+							subscribe: async (ctx) => {
+								await useKey(ctx);
+								return { vendorId: 'v1' };
+							},
+							unsubscribe: useKey,
 						},
-					} as unknown as CorsairPlugin,
+					},
 				],
 				multiTenancy: true,
 				multiAccount: true,
