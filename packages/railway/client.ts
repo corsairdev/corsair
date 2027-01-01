@@ -5,6 +5,8 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { RailwayCaller } from './signin';
+import { isSignedIn, signInQuery, withRenewal } from './signin';
 
 /**
  * Railway's public GraphQL API: one endpoint,
@@ -44,8 +46,7 @@ export async function tryGetStoredKey(
 }
 
 /** What a call needs from the endpoint context. */
-export type RailwayCallContext = {
-	key: string;
+export type RailwayCallContext = RailwayCaller & {
 	options: { tokenKind?: RailwayTokenKind };
 };
 
@@ -119,9 +120,13 @@ export class RailwayGraphQLError extends Error {
 	/** The response path of each error (`["project"]`). */
 	readonly paths: string[];
 
-	constructor(messages: string[], codes: string[], paths: string[]) {
+	constructor(
+		messages: string[],
+		codes: string[],
+		paths: string[],
+		status = graphqlStatus(messages),
+	) {
 		const text = messages.join('; ') || 'request failed';
-		const status = graphqlStatus(messages);
 		super(
 			`Railway ${status}: ${text.length > 480 ? `${text.slice(0, 477)}...` : text}`,
 		);
@@ -153,12 +158,76 @@ export function graphqlStatus(messages: readonly string[]): number {
 	return 400;
 }
 
+const SIGN_IN_ACCESS =
+	'This connection signed in with Railway, which gives member access to the workspaces chosen at sign-in. Lists across workspaces are refused: pass a workspaceId from me.get. To delete a project, and for account, token, billing and workspace admin operations, connect with a Railway API token instead.';
+
+/**
+ * Railway answers a sign-in token it no longer accepts with HTTP 200 and "Not
+ * Authorized", the same words as a missing permission. Its user endpoint tells
+ * them apart: it answers 401 only when the token itself is refused.
+ */
+async function isTokenRefused(key: string): Promise<boolean> {
+	const config = {
+		BASE: RAILWAY_API_BASE,
+		VERSION: '2',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TIMEOUT: RAILWAY_DEFAULT_TIMEOUT_MS,
+		HEADERS: { Accept: 'application/json', ...railwayAuthHeaders(key) },
+	} satisfies OpenAPIConfig;
+	try {
+		await request(config, { method: 'GET', url: '/oauth/me' });
+		return false;
+	} catch (error) {
+		// Anything but a 401 says nothing about the token: the refusal stands.
+		return error instanceof ApiError && error.status === 401;
+	}
+}
+
+/**
+ * Sends one GraphQL request, renewing an expired sign-in token once, and
+ * returns `data`. A refusal says what a sign-in can't reach.
+ */
+export async function makeRailwayRequest(
+	ctx: RailwayCallContext,
+	call: RailwayGraphQLRequest,
+	// `unknown` because `data` is parsed by the operation's output schema.
+): Promise<Record<string, unknown>> {
+	try {
+		return await withRenewal(ctx, async (key) => {
+			try {
+				return await sendRailwayRequest({ ...ctx, key }, call);
+			} catch (error) {
+				if (
+					isSignedIn(ctx) &&
+					error instanceof RailwayGraphQLError &&
+					error.status === 403 &&
+					(await isTokenRefused(key))
+				) {
+					const { messages, codes, paths } = error;
+					throw new RailwayGraphQLError(messages, codes, paths, 401);
+				}
+				throw error;
+			}
+		});
+	} catch (error) {
+		if (
+			isSignedIn(ctx) &&
+			(error instanceof RailwayGraphQLError || error instanceof ApiError) &&
+			error.status === 403
+		) {
+			error.message = `${error.message}. ${SIGN_IN_ACCESS}`;
+		}
+		throw error;
+	}
+}
+
 /**
  * Sends one GraphQL request through core's transport (which retries a 429
  * three times and raises `ApiError` for an HTTP error) and returns `data`.
  * A 200 with `errors` throws RailwayGraphQLError.
  */
-export async function makeRailwayRequest(
+async function sendRailwayRequest(
 	ctx: RailwayCallContext,
 	call: RailwayGraphQLRequest,
 	// `unknown` because `data` is parsed by the operation's output schema.
@@ -174,13 +243,20 @@ export async function makeRailwayRequest(
 		TIMEOUT: Math.ceil(call.timeoutMs ?? RAILWAY_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
-			...railwayAuthHeaders(ctx.key, ctx.options?.tokenKind),
+			// `tokenKind` describes a pasted token; a sign-in token is a Bearer token.
+			...railwayAuthHeaders(
+				ctx.key,
+				isSignedIn(ctx) ? undefined : ctx.options?.tokenKind,
+			),
 		},
 	} satisfies OpenAPIConfig;
 	const requestOptions: ApiRequestOptions = {
 		method: 'POST',
 		url: RAILWAY_GRAPHQL_PATH,
-		body: { query: call.query, variables: call.variables },
+		body: {
+			query: isSignedIn(ctx) ? signInQuery(call.query) : call.query,
+			variables: call.variables,
+		},
 		mediaType: 'application/json',
 	};
 	// `unknown` because the body is untrusted JSON until checked below.

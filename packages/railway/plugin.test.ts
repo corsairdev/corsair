@@ -16,10 +16,15 @@ function replyOnce(body: unknown) {
 }
 
 describe('railway plugin', () => {
-	it('declares api_key auth and every operation', () => {
+	it('declares its three ways to connect and every operation', () => {
 		const plugin = railway();
 		expect(plugin.id).toBe('railway');
-		expect(plugin.authConfig).toEqual({ api_key: {} });
+		expect(plugin.options?.authType).toBe('api_key');
+		expect(plugin.authConfig).toEqual({
+			api_key: {},
+			oauth_2: {},
+			managed: {},
+		});
 		expect(Object.keys(plugin.endpointMeta as object)).toHaveLength(394);
 		expect(plugin.webhooks).toEqual({});
 	});
