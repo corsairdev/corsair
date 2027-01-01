@@ -301,11 +301,11 @@ describe("higgsfield on Corsair's key", () => {
 		async (_what, change) => {
 			const answers: Parameters<typeof managed>[0] = {
 				quote: { type: 'estimate', usd: '0.100' },
-				submit: 422,
+				submit: 503,
 			};
 			const { api, ran } = await managed(answers);
 			const args = kling({ duration: 3 });
-			await expect(api.generations.submit(args)).rejects.toThrow('422');
+			await expect(api.generations.submit(args)).rejects.toThrow('503');
 
 			answers.submit = undefined;
 			answers.quote = { type: 'estimate', usd: '3.000' };
@@ -317,10 +317,26 @@ describe("higgsfield on Corsair's key", () => {
 		},
 	);
 
+	it('prices again after a clear rejection, when nothing can have run', async () => {
+		const answers: Parameters<typeof managed>[0] = {
+			quote: { type: 'estimate', usd: '0.100' },
+			submit: 423,
+		};
+		const { api, ran } = await managed(answers);
+		const args = kling({ duration: 3 });
+		await expect(api.generations.submit(args)).rejects.toThrow('423');
+		answers.submit = undefined;
+		answers.quote = { type: 'estimate', usd: '3.000' };
+		await expect(api.generations.submit(args)).rejects.toThrow(
+			'this run costs $3',
+		);
+		expect(ran()).toHaveLength(1);
+	});
+
 	it("does not take a call on your own key for an approval on Corsair's", async () => {
 		const answers: Parameters<typeof managed>[0] = {
 			quote: { type: 'estimate', usd: '3.000' },
-			submit: 422,
+			submit: 503,
 		};
 		const { ran } = await managed(answers);
 		const args = kling();
@@ -329,7 +345,7 @@ describe("higgsfield on Corsair's key", () => {
 			({ key: 'id:secret', options: { authType } }) as unknown as Parameters<
 				typeof submit
 			>[0];
-		await expect(submit(on('api_key'), args)).rejects.toThrow('422');
+		await expect(submit(on('api_key'), args)).rejects.toThrow('503');
 		answers.submit = undefined;
 		await expect(submit(on('managed_pricing'), args)).rejects.toThrow(
 			'this run costs $3',

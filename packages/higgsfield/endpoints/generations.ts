@@ -57,7 +57,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * first try may have been accepted without an answer, so its retry must not be
  * priced, or refused, again. The price holds for that exact request: once
  * anything in the arguments differs, it is another generation, with its own
- * price and key.
+ * price and key. After a clear rejection nothing ran, so the next try is priced
+ * afresh.
  */
 type Attempt = {
 	key: string;
@@ -76,6 +77,18 @@ function releaseAttempt(holder: object, attempt: Attempt): void {
 }
 
 /**
+ * Whether Higgsfield may be running the request a submit failed on: no answer, an unusable one, or a 5xx. A 4xx was
+ * rejected before acceptance.
+ */
+// unknown: whatever the transport or the response check threw.
+const mayHaveRun = (error: unknown): boolean =>
+	(error instanceof HiggsfieldAPIError && error.status >= 500) ||
+	(error instanceof HiggsfieldError &&
+		(error.code === 'network' ||
+			error.code === 'timeout' ||
+			error.code === 'bad_response'));
+
+/**
  * Tells the caller the key a failed submit used. Only the failures that leave
  * it unclear whether the request was accepted say so in the message: a 4xx was
  * rejected before acceptance and doesn't use the key up. On Corsair's key a
@@ -87,15 +100,9 @@ function withIdempotencyKey(
 	idempotencyKey: string,
 	canRepeat: boolean,
 ): unknown {
-	const maybeAccepted =
-		(error instanceof HiggsfieldAPIError && error.status >= 500) ||
-		(error instanceof HiggsfieldError &&
-			(error.code === 'network' ||
-				error.code === 'timeout' ||
-				error.code === 'bad_response'));
 	if (error instanceof HiggsfieldAPIError || error instanceof HiggsfieldError) {
 		error.idempotencyKey = idempotencyKey;
-		if (maybeAccepted && canRepeat) {
+		if (canRepeat && mayHaveRun(error)) {
 			error.message += ` Higgsfield may have accepted the request: repeat the call with idempotencyKey ${idempotencyKey} and no second charge is made.`;
 		}
 	}
@@ -167,6 +174,7 @@ async function submitGeneration(
 		});
 		return { accepted: parsed.success ? parsed.data : minimal, price };
 	} catch (error) {
+		if (!mayHaveRun(error)) attempt.approved = undefined;
 		if (!input.idempotencyKey) releaseAttempt(holder, attempt);
 		throw withIdempotencyKey(error, idempotencyKey, !isManaged(ctx));
 	}
