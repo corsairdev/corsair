@@ -3,7 +3,8 @@ import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { FalEndpointInputSchemas } from './endpoints/types';
 import type { FalPluginOptions } from './index';
 import { fal } from './index';
-import { checkManagedRun, MANAGED_MODEL_IDS } from './managed';
+import { checkManagedRun } from './managed';
+import { MANAGED_MODEL_IDS } from './managed-models';
 
 // Calls on Corsair's key, through createCorsair with Hub configured: what Hub is
 // asked, what reaches fal, and what is refused because the account is shared.
@@ -241,10 +242,36 @@ describe("fal on Corsair's key", () => {
 			11.5,
 		],
 		['google/nano-banana-3', { resolution: '4K' }, 15.2892501],
-		['fal-ai/flux/schnell', { image_size: 'square' }, 0.3],
-		['fal-ai/flux-2-pro', { image_size: 'landscape_16_9' }, 3],
 		['bytedance/seedream/v5.5/text-to-image', {}, 5.25],
 		['fal-ai/seedvr/upscale/image', { upscale_mode: 'target' }, 0.3],
+		['blackforestlabs/flux-3.1/edit-image', { image_urls: ['a', 'b'] }, 3],
+		['blackforestlabs/flux-3.1/fast/text-to-image', { resolution: '2k' }, 4],
+		['openai/gpt-image-2.6/sunburst/text-to-image', {}, 5.29],
+		['openai/gpt-image-2.6/sunburst/text-to-image', { quality: 'low' }, 2.49],
+		['meta/muse-image-2', {}, 1],
+		[
+			'alibaba/qwen-image-3.5/edit',
+			{ image_urls: ['a', 'b'], num_images: 2 },
+			6.4,
+		],
+		['meta/muse-video-2/image-to-video', { duration: 4 }, 32],
+		[
+			'google/gemini-omni-flash/v1.2/image-to-video',
+			{ duration: 3, resolution: '360p' },
+			9.3422511,
+		],
+		[
+			'google/gemini-omni-flash/v1.2/image-to-video',
+			{ duration: 5, resolution: '360p' },
+			14.631607,
+		],
+		[
+			'bytedance/seedance-2.6/flash/text-to-video',
+			{ duration: '4', aspect_ratio: '21:9' },
+			82.462,
+		],
+		['google/lyria-4', {}, 10],
+		['fal-ai/stable-audio-3/medium/text-to-audio', { duration: 200 }, 3.76],
 		[
 			'minimax/h3-max-turbo/text-to-video',
 			{ duration: 5, resolution: '480P' },
@@ -265,7 +292,11 @@ describe("fal on Corsair's key", () => {
 		['fal-ai/veo3.1/fast', { duration: '8s' }, 120],
 		['google/nano-banana-3', { system_prompt: 'x'.repeat(50_000) }, 21],
 		['fal-ai/veo3.1/fast', { duration: '4s', generate_audio: false }, 40],
-		['fal-ai/kling-video/v3/standard/text-to-video', { duration: '5' }, 63],
+		['kling/v4/text-to-video', { resolution: '720p' }, 79],
+		['kling/v4.5-preview/text-to-video', { resolution: '480p' }, 66],
+		['openai/gpt-image-2.6/flare/text-to-image', { num_images: 2 }, 17],
+		['alibaba/qwen-image-3.5/edit', { image_urls: ['a'] }, 4],
+		['minimax/music-3', {}, 12],
 		['alibaba/happy-wan/text-to-video', {}, 100],
 		['fal-ai/nano-banana-2', { num_images: 4, resolution: '4K' }, 71],
 		[
@@ -278,7 +309,11 @@ describe("fal on Corsair's key", () => {
 			{ image_size: { width: 3000, height: 2000 }, num_images: 2 },
 			24,
 		],
-		['fal-ai/minimax/speech-2.8-turbo', { prompt: 'x'.repeat(10_000) }, 60],
+		[
+			'microsoft/mai-voice-2.1/flash/text-to-speech',
+			{ prompt: undefined, text: 'é'.repeat(5_000) },
+			15,
+		],
 	])('prices %s %j at %i cents', (id, input, cents) => {
 		const run = { prompt: 'x', ...input };
 		expect(() => check(id, run, { maxCostCents: cents })).not.toThrow();
@@ -289,15 +324,50 @@ describe("fal on Corsair's key", () => {
 
 	it.each([
 		['fal-ai/sora-2', {}, 'needs your own fal key'],
+		['openai/gpt-image-2.6/sunburst/edit', {}, 'pass image_size'],
+		[
+			'openai/gpt-image-2.6/flare/text-to-image',
+			{ image_size: { width: 3840, height: 2160 } },
+			'image_size is one of',
+		],
+		[
+			'openai/gpt-image-2.6/flare/text-to-image',
+			{ output_format: 'svg' },
+			'output_format is one of',
+		],
+		['openai/gpt-image-2.6/flare/text-to-image', { quality: 'max' }, 'quality'],
+		[
+			'kling/v4/text-to-video',
+			{ multi_prompt: [] },
+			"doesn't take multi_prompt",
+		],
+		['kling/v4/text-to-video', { hdr: true }, "doesn't take hdr"],
+		[
+			'bytedance/seedance-2.6/flash/text-to-video',
+			{},
+			'duration is a number from 1 to 30',
+		],
 		['constructor', {}, 'needs your own fal key'],
 		[
 			'fal-ai/veo3.1/fast',
 			{ resolution: '4k' },
 			"up to $2.80, and Corsair's key",
 		],
-		['fal-ai/flux/schnell', { num_images: 500 }, 'num_images'],
-		['fal-ai/flux/schnell', { num_images: Number.NaN }, 'num_images'],
-		['fal-ai/flux/schnell', { image_size: { width: 1e9 } }, 'image_size'],
+		[
+			'blackforestlabs/flux-3/klein/text-to-image',
+			{ num_images: 500 },
+			'num_images',
+		],
+		[
+			'blackforestlabs/flux-3/klein/text-to-image',
+			{ num_images: Number.NaN },
+			'num_images',
+		],
+		[
+			'blackforestlabs/flux-3/klein/text-to-image',
+			{ image_size: { width: 1e9 } },
+			'image_size',
+		],
 		['google/nano-banana-3', { resolution: '8K' }, 'resolution is one of'],
 		[
 			'google/nano-banana-3',
@@ -317,13 +387,21 @@ describe("fal on Corsair's key", () => {
 			{ limit_generations: false },
 			"doesn't take limit_generations",
 		],
-		['fal-ai/flux/schnell', { enable_safety_checker: false }, 'safety checker'],
 		[
-			'fal-ai/flux/schnell',
+			'blackforestlabs/flux-3/klein/text-to-image',
+			{ enable_safety_checker: false },
+			'safety checker',
+		],
+		[
+			'blackforestlabs/flux-3/klein/text-to-image',
 			{ enable_safety_checker: 'false' },
 			'safety checker',
 		],
-		['fal-ai/flux/schnell', { enable_safety_checker: 0 }, 'safety checker'],
+		[
+			'blackforestlabs/flux-3/klein/text-to-image',
+			{ enable_safety_checker: 0 },
+			'safety checker',
+		],
 		['fal-ai/veo3.1/lite', { safety_tolerance: ['6'] }, 'safety_tolerance'],
 		['fal-ai/veo3.1/lite', { safety_tolerance: '6' }, 'safety_tolerance'],
 	])('refuses %s %j', (id, input, why) => {
@@ -333,7 +411,11 @@ describe("fal on Corsair's key", () => {
 	it('takes no webhook, which fal would sign for our account', () => {
 		const webhookUrl = 'https://example.com/hook';
 		expect(() =>
-			check('fal-ai/flux/schnell', { prompt: 'x' }, { webhookUrl }),
+			check(
+				'blackforestlabs/flux-3/klein/text-to-image',
+				{ prompt: 'x' },
+				{ webhookUrl },
+			),
 		).toThrow('webhookUrl needs your own fal key');
 	});
 
