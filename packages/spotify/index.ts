@@ -693,7 +693,8 @@ const spotifyEndpointMeta = {
 	},
 	'playlists.setCoverImage': {
 		riskLevel: 'write',
-		description: 'Set the cover image of a playlist',
+		description:
+			'Set the cover image of a playlist. Spotify can answer 502 just after its songs changed: send it again',
 	},
 	'playlists.update': {
 		riskLevel: 'write',

@@ -7,8 +7,9 @@ import { spotify } from './index';
 // Runs every action against Spotify itself, on the account behind
 // SPOTIFY_ACCESS_TOKEN. It needs a token with all the plugin's scopes, from a
 // Personal app whose owner has Premium.
-// It makes one private playlist and removes it. SPOTIFY_LIVE_PLAYER=1 also
-// runs the player's controls, which change what the account is playing.
+// It makes one private playlist and removes it. SPOTIFY_LIVE_PLAYER also runs
+// the player's controls, which play music: it is the name or the type of the
+// device to play on, like "Computer", so no other speaker starts.
 
 const token = process.env.SPOTIFY_ACCESS_TOKEN;
 if (!token) {
@@ -329,9 +330,12 @@ describeLive('changes', () => {
 			api.playlists.get({ playlist_id }),
 		);
 		expect(playlist.name).toBe(`${name} 2`);
+		// Spotify answers some uploads with 502 just after the songs changed.
+		const upload = () =>
+			api.playlists.setCoverImage({ playlist_id, image_base64: JPEG });
 		await checked(
 			'playlistsSetCoverImage',
-			api.playlists.setCoverImage({ playlist_id, image_base64: JPEG }),
+			upload().catch(upload).catch(upload),
 		);
 		await checked(
 			'playlistsGetCoverImage',
@@ -364,11 +368,13 @@ describePlayer('the player controls', () => {
 
 	it('plays, skips, pauses and puts the volume back', async () => {
 		const { devices } = await api.player.getDevices({});
-		const device_id = devices.find(
-			(device) => device.id && !device.is_restricted,
-		)?.id;
-		if (!device_id) throw new Error('Open Spotify on a device first');
-		const before = devices.find((device) => device.id === device_id);
+		const wanted = process.env.SPOTIFY_LIVE_PLAYER;
+		const before = devices.find(
+			({ id, name, type, is_restricted }) =>
+				id && !is_restricted && (name === wanted || type === wanted),
+		);
+		const device_id = before?.id;
+		if (!device_id) throw new Error(`Open Spotify on "${wanted}" first`);
 		const { tracks } = await api.tracks.search({
 			q: 'artist:nirvana',
 			limit: 2,

@@ -70,7 +70,7 @@ pnpm add @corsair-dev/spotify
 | `playlists.reorderItems` | `spotify.api.playlists.reorderItems` | `write` | Move items to another place in a playlist |
 | `playlists.replaceItems` | `spotify.api.playlists.replaceItems` | `destructive` | Replace everything in a playlist |
 | `playlists.search` | `spotify.api.playlists.search` | `read` | Search for playlists |
-| `playlists.setCoverImage` | `spotify.api.playlists.setCoverImage` | `write` | Set the cover image of a playlist |
+| `playlists.setCoverImage` | `spotify.api.playlists.setCoverImage` | `write` | Set the cover image of a playlist. Spotify can answer 502 just after its songs changed: send it again |
 | `playlists.update` | `spotify.api.playlists.update` | `write` | Change the name, description or visibility of a playlist |
 | `search.all` | `spotify.api.search.all` | `read` | Search songs, albums, artists, playlists, podcasts, episodes and audiobooks at once |
 | `shows.get` | `spotify.api.shows.get` | `read` | Get a podcast |
