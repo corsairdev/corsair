@@ -92,6 +92,20 @@ describe('connected with a sign-in', () => {
 		);
 	});
 
+	it('never uses a key from the options in place of the signed-in account', async () => {
+		await expect(
+			fal({ authType: 'managed', key: 'k' }).keyBuilder!(
+				{ authType: 'managed', keys: {}, tenantId: 't' } as never,
+				'endpoint',
+			),
+		).rejects.toThrow('auth-missing:fal:managed');
+	});
+
+	it('takes hooks on a sign-in action', () => {
+		const hooks = { mcp: { searchModels: { after: async () => {} } } };
+		expect(fal({ authType: 'managed', hooks }).hooks).toBe(hooks);
+	});
+
 	it('asks Corsair Hub for the token', async () => {
 		await expect(
 			plugin.keyBuilder!(

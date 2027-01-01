@@ -49,7 +49,8 @@ export type FalPluginOptions = {
 	authType?: PickAuth<'api_key' | 'managed' | 'managed_pricing'>;
 	/** A fal API key (fal.ai/dashboard/keys). Overrides the stored key. */
 	key?: string;
-	hooks?: InternalFalPlugin['hooks'];
+	hooks?: InternalFalPlugin['hooks'] &
+		BaseFalPlugin<{ authType: 'managed' }>['hooks'];
 	webhookHooks?: InternalFalPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<
@@ -366,7 +367,7 @@ export function fal<const T extends FalPluginOptions>(
 			// Webhooks are checked against fal's public keys, not a secret.
 			if (source === 'webhook') return '';
 
-			if (options.key) return options.key;
+			if (options.key && options.authType !== 'managed') return options.key;
 
 			if (ctx.authType === 'managed_pricing') {
 				return resolveManagedPricingApiKey(ctx, {
