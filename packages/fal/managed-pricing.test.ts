@@ -298,6 +298,13 @@ describe("fal on Corsair's key", () => {
 			"doesn't take limit_generations",
 		],
 		['fal-ai/flux/schnell', { enable_safety_checker: false }, 'safety checker'],
+		[
+			'fal-ai/flux/schnell',
+			{ enable_safety_checker: 'false' },
+			'safety checker',
+		],
+		['fal-ai/flux/schnell', { enable_safety_checker: 0 }, 'safety checker'],
+		['fal-ai/veo3.1/lite', { safety_tolerance: ['6'] }, 'safety_tolerance'],
 		['fal-ai/veo3.1/lite', { safety_tolerance: '6' }, 'safety_tolerance'],
 	])('refuses %s %j', (id, input, why) => {
 		expect(() => check(id, input, { maxCostCents: 200 })).toThrow(why);

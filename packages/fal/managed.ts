@@ -469,7 +469,8 @@ export function checkManagedRun(
 		refuse(
 			`on Corsair's key, this model doesn't take ${extra.join(', ')}. It takes ${model.fields.join(', ')}.`,
 		);
-	if (input.enable_safety_checker === false)
+	// fal reads "false" and 0 as false too, so only true passes.
+	if ((input.enable_safety_checker ?? true) !== true)
 		refuse("the safety checker stays on with Corsair's key.");
 	if (input.safety_tolerance != null && !(Number(input.safety_tolerance) <= 4))
 		refuse("safety_tolerance is at most 4 on Corsair's key.");
