@@ -176,6 +176,27 @@ export const page = z.looseObject({
 	skip: amount,
 	products: record.array(),
 });
+/** The reply of the search index. Its products have other field names (search.ts). */
+export const found = z.looseObject({
+	count: z.number(),
+	is_count_exact: z.boolean().nullish(),
+	/** A search that ran out of time has only some of the products. */
+	timed_out: z.literal(false).nullish(),
+	page: amount,
+	page_size: amount,
+	hits: z.looseObject({ code: z.string() }).array(),
+});
+/** The values of a field among the products of a search, from the search index. */
+export const facets = z.looseObject({
+	facets: z.record(
+		z.string(),
+		z.looseObject({ items: z.looseObject({ key: z.string() }).array() }),
+	),
+});
+/** Tags and their synonyms that start with a text, from the search index. */
+export const tagOptions = z.looseObject({
+	options: z.looseObject({ id: z.string(), text: z.string() }).array(),
+});
 export const tag = z.looseObject({
 	...answer,
 	tagtype: text,
