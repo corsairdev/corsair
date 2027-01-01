@@ -278,7 +278,8 @@ describe('webhook.subscribe tunnel', () => {
 							return 'refused';
 						},
 						webhookContract: {
-							...vendor.webhookContract,
+							verify: () => true,
+							eventName: () => null,
 							subscribe: async (ctx) => {
 								await useKey(ctx);
 								return { vendorId: 'v1' };
