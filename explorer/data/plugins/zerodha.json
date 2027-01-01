@@ -1,0 +1,1876 @@
+{
+  "id": "zerodha",
+  "displayName": "Zerodha Kite",
+  "description": "Ask about holdings, positions, funds, orders, mutual funds and live or past Indian market data in Zerodha Kite. Place orders, which the account owner approves on Kite, and set GTT triggers and price alerts.",
+  "npmPackageName": "@corsair-dev/zerodha",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "managed",
+  "counts": {
+    "api": 35,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "sign_in_note": "Sign in with your usual Kite login. You don't need a developer account. Zerodha ends the connection after 7 days at most, and then you connect again."
+  },
+  "api": [
+    {
+      "path": "zerodha.api.account.margins",
+      "shortPath": "account.margins",
+      "description": "Cash and margin that can be used for trading, for shares and for commodities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "equity",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, net?: number | null, available?: { cash?: number | null, live_balance?: number | null, opening_balance?: number | null, intraday_payin?: number | null, adhoc_margin?: number | null, collateral?: number | null } | null, utilised?: { debits?: number | null, span?: number | null, exposure?: number | null, option_premium?: number | null, holding_sales?: number | null, m2m_realised?: number | null, m2m_unrealised?: number | null, delivery?: number | null, payout?: number | null } | null } | null"
+          },
+          {
+            "key": "commodity",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, net?: number | null, available?: { cash?: number | null, live_balance?: number | null, opening_balance?: number | null, intraday_payin?: number | null, adhoc_margin?: number | null, collateral?: number | null } | null, utilised?: { debits?: number | null, span?: number | null, exposure?: number | null, option_premium?: number | null, holding_sales?: number | null, m2m_realised?: number | null, m2m_unrealised?: number | null, delivery?: number | null, payout?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.account.profile",
+      "shortPath": "account.profile",
+      "description": "Who is signed in: name, email, client ID, and the exchanges and products the account may use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "broker",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "exchanges",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "order_types",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.account.session",
+      "shortPath": "account.session",
+      "description": "Whether the Kite sign-in still works, and when it ends. It lasts 7 days at most.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "authenticated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When this connection ends, 7 days at most."
+          },
+          {
+            "key": "kite_session_expires_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the access behind it runs out, the next morning. With refresh_available Kite renews it by itself."
+          },
+          {
+            "key": "kite_session_expired",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "refresh_available",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.alerts.create",
+      "shortPath": "alerts.create",
+      "description": "Create an alert that notifies the owner when a price or another value is reached. It places no order.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lhs_exchange",
+            "optional": false,
+            "type": "string",
+            "description": "Exchange of the watched instrument. INDICES for an index."
+          },
+          {
+            "key": "lhs_tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "The watched instrument, such as INFY or NIFTY 50."
+          },
+          {
+            "key": "lhs_attribute",
+            "optional": true,
+            "type": "LastTradedPrice | HighPrice | LowPrice | OpenPrice | ClosePrice | DayChange | DayChangePercent | IntraDayChange | IntraDayChangePercent | LastTradedQuantity | AverageTradePrice | VolumeTraded | TotalBuyQuantity | TotalSellQuantity | OpenInterest | OpenInterestDayHigh | OpenInterestDayLow",
+            "description": "What to watch. Default LastTradedPrice."
+          },
+          {
+            "key": "operator",
+            "optional": false,
+            "type": "<= | >= | < | > | =="
+          },
+          {
+            "key": "rhs_constant",
+            "optional": true,
+            "type": "number",
+            "description": "Compare with this value. Give this or the rhs_ instrument."
+          },
+          {
+            "key": "rhs_exchange",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rhs_tradingsymbol",
+            "optional": true,
+            "type": "string",
+            "description": "Compare with another instrument instead."
+          },
+          {
+            "key": "rhs_attribute",
+            "optional": true,
+            "type": "LastTradedPrice | HighPrice | LowPrice | OpenPrice | ClosePrice | DayChange | DayChangePercent | IntraDayChange | IntraDayChangePercent | LastTradedQuantity | AverageTradePrice | VolumeTraded | TotalBuyQuantity | TotalSellQuantity | OpenInterest | OpenInterestDayHigh | OpenInterestDayLow",
+            "description": "Default LastTradedPrice."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert",
+            "optional": false,
+            "type": "{ uuid?: string | null, name?: string | null, type?: string | null, status?: string | null, disabled_reason?: string | null, lhs_exchange?: string | null, lhs_tradingsymbol?: string | null, lhs_attribute?: string | null, operator?: string | null, rhs_type?: string | null, rhs_constant?: number | null, rhs_exchange?: string | null, rhs_tradingsymbol?: string | null, rhs_attribute?: string | null, alert_count?: number | null, created_at?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ created_at?: string | null, condition?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.alerts.createWithOrders",
+      "shortPath": "alerts.createWithOrders",
+      "description": "Create an alert that places up to 20 orders when its condition is met. Kite does not ask the owner again before it sends an order. Refused when the condition is already true just before Kite saves it, or cannot be checked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lhs_exchange",
+            "optional": false,
+            "type": "NSE | BSE | NFO | BFO | INDICES",
+            "description": "Exchange of the watched instrument. INDICES for an index."
+          },
+          {
+            "key": "lhs_tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "The watched instrument, such as INFY or NIFTY 50."
+          },
+          {
+            "key": "lhs_attribute",
+            "optional": true,
+            "type": "LastTradedPrice | HighPrice | LowPrice | OpenPrice | ClosePrice | DayChange | DayChangePercent | IntraDayChange | IntraDayChangePercent | LastTradedQuantity | AverageTradePrice | VolumeTraded | TotalBuyQuantity | TotalSellQuantity | OpenInterest | OpenInterestDayHigh | OpenInterestDayLow",
+            "description": "What to watch. Default LastTradedPrice."
+          },
+          {
+            "key": "operator",
+            "optional": false,
+            "type": "<= | >= | < | > | =="
+          },
+          {
+            "key": "rhs_constant",
+            "optional": false,
+            "type": "number",
+            "description": "The value to compare with."
+          },
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ exchange: NSE | BSE | NFO | BFO, tradingsymbol: string, transaction_type: BUY | SELL, quantity: number, product: CNC | MIS | NRML, order_type: MARKET | LIMIT | SL, price?: number, trigger_price?: number, validity?: DAY | IOC | TTL, validity_ttl?: number }[]",
+            "description": "Kite sends these, in this order, when the condition is met."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert",
+            "optional": false,
+            "type": "{ uuid?: string | null, name?: string | null, type?: string | null, status?: string | null, disabled_reason?: string | null, lhs_exchange?: string | null, lhs_tradingsymbol?: string | null, lhs_attribute?: string | null, operator?: string | null, rhs_type?: string | null, rhs_constant?: number | null, rhs_exchange?: string | null, rhs_tradingsymbol?: string | null, rhs_attribute?: string | null, alert_count?: number | null, created_at?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ created_at?: string | null, condition?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.alerts.delete",
+      "shortPath": "alerts.delete",
+      "description": "Delete alerts for good. Orders that they would have placed are no longer placed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "deleted_uuids",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "deleted_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "One alert, and when it was triggered if asked for.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "From alerts.list."
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also return when it was triggered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert",
+            "optional": false,
+            "type": "{ uuid?: string | null, name?: string | null, type?: string | null, status?: string | null, disabled_reason?: string | null, lhs_exchange?: string | null, lhs_tradingsymbol?: string | null, lhs_attribute?: string | null, operator?: string | null, rhs_type?: string | null, rhs_constant?: number | null, rhs_exchange?: string | null, rhs_tradingsymbol?: string | null, rhs_attribute?: string | null, alert_count?: number | null, created_at?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ created_at?: string | null, condition?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "Price alerts, also the ones that place orders (ato).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "enabled | disabled | deleted"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "simple | ato",
+            "description": "ato: alerts that place orders."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alerts",
+            "optional": false,
+            "type": "{ uuid?: string | null, name?: string | null, type?: string | null, status?: string | null, disabled_reason?: string | null, lhs_exchange?: string | null, lhs_tradingsymbol?: string | null, lhs_attribute?: string | null, operator?: string | null, rhs_type?: string | null, rhs_constant?: number | null, rhs_exchange?: string | null, rhs_tradingsymbol?: string | null, rhs_attribute?: string | null, alert_count?: number | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.alerts.modify",
+      "shortPath": "alerts.modify",
+      "description": "Replace the condition of an alert that places no orders. Send all of it. A disabled alert may be on again afterwards.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lhs_exchange",
+            "optional": false,
+            "type": "string",
+            "description": "Exchange of the watched instrument. INDICES for an index."
+          },
+          {
+            "key": "lhs_tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "The watched instrument, such as INFY or NIFTY 50."
+          },
+          {
+            "key": "lhs_attribute",
+            "optional": true,
+            "type": "LastTradedPrice | HighPrice | LowPrice | OpenPrice | ClosePrice | DayChange | DayChangePercent | IntraDayChange | IntraDayChangePercent | LastTradedQuantity | AverageTradePrice | VolumeTraded | TotalBuyQuantity | TotalSellQuantity | OpenInterest | OpenInterestDayHigh | OpenInterestDayLow",
+            "description": "What to watch. Default LastTradedPrice."
+          },
+          {
+            "key": "operator",
+            "optional": false,
+            "type": "<= | >= | < | > | =="
+          },
+          {
+            "key": "rhs_constant",
+            "optional": true,
+            "type": "number",
+            "description": "Compare with this value. Give this or the rhs_ instrument."
+          },
+          {
+            "key": "rhs_exchange",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rhs_tradingsymbol",
+            "optional": true,
+            "type": "string",
+            "description": "Compare with another instrument instead."
+          },
+          {
+            "key": "rhs_attribute",
+            "optional": true,
+            "type": "LastTradedPrice | HighPrice | LowPrice | OpenPrice | ClosePrice | DayChange | DayChangePercent | IntraDayChange | IntraDayChangePercent | LastTradedQuantity | AverageTradePrice | VolumeTraded | TotalBuyQuantity | TotalSellQuantity | OpenInterest | OpenInterestDayHigh | OpenInterestDayLow",
+            "description": "Default LastTradedPrice."
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "From alerts.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert",
+            "optional": false,
+            "type": "{ uuid?: string | null, name?: string | null, type?: string | null, status?: string | null, disabled_reason?: string | null, lhs_exchange?: string | null, lhs_tradingsymbol?: string | null, lhs_attribute?: string | null, operator?: string | null, rhs_type?: string | null, rhs_constant?: number | null, rhs_exchange?: string | null, rhs_tradingsymbol?: string | null, rhs_attribute?: string | null, alert_count?: number | null, created_at?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ created_at?: string | null, condition?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.alerts.modifyWithOrders",
+      "shortPath": "alerts.modifyWithOrders",
+      "description": "Replace the condition and all orders of an alert. An alert without orders gets them. Kite does not ask the owner again before it sends an order. A disabled alert may be on again afterwards. Refused when the condition is already true just before Kite saves it, or cannot be checked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "From alerts.list."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lhs_exchange",
+            "optional": false,
+            "type": "NSE | BSE | NFO | BFO | INDICES",
+            "description": "Exchange of the watched instrument. INDICES for an index."
+          },
+          {
+            "key": "lhs_tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "The watched instrument, such as INFY or NIFTY 50."
+          },
+          {
+            "key": "lhs_attribute",
+            "optional": true,
+            "type": "LastTradedPrice | HighPrice | LowPrice | OpenPrice | ClosePrice | DayChange | DayChangePercent | IntraDayChange | IntraDayChangePercent | LastTradedQuantity | AverageTradePrice | VolumeTraded | TotalBuyQuantity | TotalSellQuantity | OpenInterest | OpenInterestDayHigh | OpenInterestDayLow",
+            "description": "What to watch. Default LastTradedPrice."
+          },
+          {
+            "key": "operator",
+            "optional": false,
+            "type": "<= | >= | < | > | =="
+          },
+          {
+            "key": "rhs_constant",
+            "optional": false,
+            "type": "number",
+            "description": "The value to compare with."
+          },
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ exchange: NSE | BSE | NFO | BFO, tradingsymbol: string, transaction_type: BUY | SELL, quantity: number, product: CNC | MIS | NRML, order_type: MARKET | LIMIT | SL, price?: number, trigger_price?: number, validity?: DAY | IOC | TTL, validity_ttl?: number }[]",
+            "description": "Kite sends these, in this order, when the condition is met."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert",
+            "optional": false,
+            "type": "{ uuid?: string | null, name?: string | null, type?: string | null, status?: string | null, disabled_reason?: string | null, lhs_exchange?: string | null, lhs_tradingsymbol?: string | null, lhs_attribute?: string | null, operator?: string | null, rhs_type?: string | null, rhs_constant?: number | null, rhs_exchange?: string | null, rhs_tradingsymbol?: string | null, rhs_attribute?: string | null, alert_count?: number | null, created_at?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ created_at?: string | null, condition?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.gtt.delete",
+      "shortPath": "gtt.delete",
+      "description": "Delete a GTT trigger, such as a stop-loss. The position is then no longer protected by it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "number",
+            "description": "From gtt.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.gtt.list",
+      "shortPath": "gtt.list",
+      "description": "GTT triggers: orders that Kite sends when a price is reached, within a year.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip. Default 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to return. Default 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, type?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, expires_at?: string | null, condition?: { exchange?: string | null, tradingsymbol?: string | null, last_price?: number | null, trigger_values?: number[] | null } | null, orders?: { order_id?: string | null, exchange_order_id?: string | null, parent_order_id?: string | null, status?: string | null, status_message?: string | null, order_timestamp?: string | null, exchange_timestamp?: string | null, variety?: string | null, exchange?: string | null, tradingsymbol?: string | null, transaction_type?: string | null, order_type?: string | null, product?: string | null, validity?: string | null, quantity?: number | null, filled_quantity?: number | null, pending_quantity?: number | null, cancelled_quantity?: number | null, price?: number | null, trigger_price?: number | null, average_price?: number | null, tag?: string | null }[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.gtt.modify",
+      "shortPath": "gtt.modify",
+      "description": "Replace a single GTT trigger with the values given here. Kite does not ask the owner again before it sends an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "number",
+            "description": "From gtt.list."
+          },
+          {
+            "key": "exchange",
+            "optional": false,
+            "type": "NSE | BSE | NFO | BFO | MCX",
+            "description": "NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities."
+          },
+          {
+            "key": "tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "Kite trading symbol, such as INFY. Find it with market.search."
+          },
+          {
+            "key": "transaction_type",
+            "optional": false,
+            "type": "BUY | SELL"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "CNC | MIS | NRML | MTF",
+            "description": "CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest."
+          },
+          {
+            "key": "trigger_value",
+            "optional": false,
+            "type": "number",
+            "description": "Kite sends the order when the price reaches this. Above or below the current price."
+          },
+          {
+            "key": "limit_price",
+            "optional": false,
+            "type": "number",
+            "description": "Limit price of the order it sends."
+          },
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "number",
+            "description": "Units, not lots. For futures and options multiply lots by lot_size from market.search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.gtt.modifyTwoLeg",
+      "shortPath": "gtt.modifyTwoLeg",
+      "description": "Replace a two-leg GTT trigger with the values given here. Kite does not ask the owner again before it sends an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "number",
+            "description": "From gtt.list."
+          },
+          {
+            "key": "exchange",
+            "optional": false,
+            "type": "NSE | BSE | NFO | BFO | MCX",
+            "description": "NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities."
+          },
+          {
+            "key": "tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "Kite trading symbol, such as INFY. Find it with market.search."
+          },
+          {
+            "key": "transaction_type",
+            "optional": false,
+            "type": "BUY | SELL"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "CNC | MIS | NRML | MTF",
+            "description": "CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest."
+          },
+          {
+            "key": "upper",
+            "optional": false,
+            "type": "{ trigger_value: number, limit_price: number, quantity: number }"
+          },
+          {
+            "key": "lower",
+            "optional": false,
+            "type": "{ trigger_value: number, limit_price: number, quantity: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.gtt.place",
+      "shortPath": "gtt.place",
+      "description": "Have Kite send one limit order when the price reaches a trigger, on any day within a year. Kite does not ask the owner again before it sends an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exchange",
+            "optional": false,
+            "type": "NSE | BSE | NFO | BFO | MCX",
+            "description": "NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities."
+          },
+          {
+            "key": "tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "Kite trading symbol, such as INFY. Find it with market.search."
+          },
+          {
+            "key": "transaction_type",
+            "optional": false,
+            "type": "BUY | SELL"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "CNC | MIS | NRML | MTF",
+            "description": "CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest."
+          },
+          {
+            "key": "trigger_value",
+            "optional": false,
+            "type": "number",
+            "description": "Kite sends the order when the price reaches this. Above or below the current price."
+          },
+          {
+            "key": "limit_price",
+            "optional": false,
+            "type": "number",
+            "description": "Limit price of the order it sends."
+          },
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "number",
+            "description": "Units, not lots. For futures and options multiply lots by lot_size from market.search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.gtt.placeTwoLeg",
+      "shortPath": "gtt.placeTwoLeg",
+      "description": "Have Kite send one of two limit orders, a target above the price or a stop-loss below it, whichever is reached first. Kite does not ask the owner again before it sends an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exchange",
+            "optional": false,
+            "type": "NSE | BSE | NFO | BFO | MCX",
+            "description": "NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities."
+          },
+          {
+            "key": "tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "Kite trading symbol, such as INFY. Find it with market.search."
+          },
+          {
+            "key": "transaction_type",
+            "optional": false,
+            "type": "BUY | SELL"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "CNC | MIS | NRML | MTF",
+            "description": "CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest."
+          },
+          {
+            "key": "upper",
+            "optional": false,
+            "type": "{ trigger_value: number, limit_price: number, quantity: number }"
+          },
+          {
+            "key": "lower",
+            "optional": false,
+            "type": "{ trigger_value: number, limit_price: number, quantity: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.market.historical",
+      "shortPath": "market.historical",
+      "description": "Past candles from one minute to one day, for one instrument_token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instrument_token",
+            "optional": false,
+            "type": "number",
+            "description": "From market.search."
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "minute | 3minute | 5minute | 10minute | 15minute | 30minute | 60minute | day"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "In India time. A date alone is its start."
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "In India time. A date alone is its end."
+          },
+          {
+            "key": "continuous",
+            "optional": true,
+            "type": "boolean",
+            "description": "Join the contracts of a future into one series."
+          },
+          {
+            "key": "oi",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add open interest."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ date?: string | null, open?: number | null, high?: number | null, low?: number | null, close?: number | null, volume?: number | null, oi?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.market.lastPrice",
+      "shortPath": "market.lastPrice",
+      "description": "Only the last traded price, for up to 500 instruments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instruments",
+            "optional": false,
+            "type": "string[]",
+            "description": "As EXCHANGE:SYMBOL, such as NSE:INFY or NSE:NIFTY 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, { instrument_token?: number | null, last_price?: number | null }>"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ missing_instruments?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.market.ohlc",
+      "shortPath": "market.ohlc",
+      "description": "Last price with today's open, high, low and the previous close, for up to 500 instruments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instruments",
+            "optional": false,
+            "type": "string[]",
+            "description": "As EXCHANGE:SYMBOL, such as NSE:INFY or NSE:NIFTY 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, { instrument_token?: number | null, last_price?: number | null, ohlc?: { open?: number | null, high?: number | null, low?: number | null, close?: number | null } | null }>"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ missing_instruments?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.market.optionChain",
+      "shortPath": "market.optionChain",
+      "description": "All strikes of an option chain for one expiry, with the call and put at each. Prices come from market.quote.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "underlying",
+            "optional": false,
+            "type": "string",
+            "description": "Such as NIFTY, BANKNIFTY, SENSEX or RELIANCE."
+          },
+          {
+            "key": "exchange",
+            "optional": true,
+            "type": "NFO | BFO",
+            "description": "Default NFO."
+          },
+          {
+            "key": "expiry",
+            "optional": true,
+            "type": "string",
+            "description": "YYYY-MM-DD. Default: the next expiry."
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "string",
+            "description": "meta.catalog_revision of the first page, for the next pages."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip. Default 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to return. Default 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ underlying_name?: string | null, expiry?: string | null, expiries?: string[] | null, underlying?: { id?: string | null, instrument_token?: number | null, tradingsymbol?: string | null, exchange?: string | null, name?: string | null, instrument_type?: string | null, segment?: string | null, lot_size?: number | null, active?: boolean | null } | null, future?: { id?: string | null, instrument_token?: number | null, tradingsymbol?: string | null, exchange?: string | null, name?: string | null, instrument_type?: string | null, segment?: string | null, lot_size?: number | null, active?: boolean | null } | null, strikes: { strike?: number | null, call?: { id?: string | null, instrument_token?: number | null, tradingsymbol?: string | null, exchange?: string | null, name?: string | null, instrument_type?: string | null, segment?: string | null, lot_size?: number | null, active?: boolean | null } | null, put?: { id?: string | null, instrument_token?: number | null, tradingsymbol?: string | null, exchange?: string | null, name?: string | null, instrument_type?: string | null, segment?: string | null, lot_size?: number | null, active?: boolean | null } | null }[] }"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ catalog_revision?: string | null, total_strikes?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.market.quote",
+      "shortPath": "market.quote",
+      "description": "Live price, volume, day range, circuit limits, open interest and the five best bids and offers, for up to 500 instruments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instruments",
+            "optional": false,
+            "type": "string[]",
+            "description": "As EXCHANGE:SYMBOL, such as NSE:INFY or NSE:NIFTY 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, { instrument_token?: number | null, timestamp?: string | null, last_trade_time?: string | null, last_price?: number | null, last_quantity?: number | null, average_price?: number | null, volume?: number | null, buy_quantity?: number | null, sell_quantity?: number | null, net_change?: number | null, lower_circuit_limit?: number | null, upper_circuit_limit?: number | null, oi?: number | null, ohlc?: { open?: number | null, high?: number | null, low?: number | null, close?: number | null } | null }>"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ missing_instruments?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.market.search",
+      "shortPath": "market.search",
+      "description": "Find shares, indices, futures and options by symbol, name or ISIN. Gives the instrument_token and lot_size that other operations need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Such as INFY or Infosys."
+          },
+          {
+            "key": "filter_on",
+            "optional": true,
+            "type": "id | name | isin | tradingsymbol | underlying",
+            "description": "Where to look. Default id, which is EXCHANGE:SYMBOL. Use name for a company name, underlying for its futures and options."
+          },
+          {
+            "key": "full",
+            "optional": true,
+            "type": "boolean",
+            "description": "All details, such as tick size, strike and expiry."
+          },
+          {
+            "key": "include_live_quote",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip. Default 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to return. Default 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, instrument_token?: number | null, tradingsymbol?: string | null, exchange?: string | null, name?: string | null, instrument_type?: string | null, segment?: string | null, lot_size?: number | null, active?: boolean | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.allTrades",
+      "shortPath": "orders.allTrades",
+      "description": "All of today's trades.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip. Default 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to return. Default 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ trade_id?: string | null, order_id?: string | null, exchange_order_id?: string | null, exchange?: string | null, tradingsymbol?: string | null, transaction_type?: string | null, product?: string | null, quantity?: number | null, average_price?: number | null, fill_timestamp?: string | null, exchange_timestamp?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.approvalStatus",
+      "shortPath": "orders.approvalStatus",
+      "description": "What became of an order that waited for approval on Kite: still waiting, declined, expired, or sent, with its order ID. Look once after the owner says they are done, not in a loop.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "approval_id",
+            "optional": false,
+            "type": "string",
+            "description": "From orders.place, orders.modify or orders.cancel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "approval_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "approval_required: waiting for the owner. approved_for_later: saved, nothing was sent. submitting, submitted, declined, expired. failed: look at orders.list first."
+          },
+          {
+            "key": "submitted",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "future_orders_allowed",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.cancel",
+      "shortPath": "orders.cancel",
+      "description": "Cancel an open order. What is filled already stays. Nothing is sent by this call: it returns approval_url, and the owner approves on Kite within 5 minutes, unless they told Kite to stop asking this connection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string",
+            "description": "From orders.list."
+          },
+          {
+            "key": "variety",
+            "optional": true,
+            "type": "regular | amo | co | iceberg | auction",
+            "description": "The order's own variety, from orders.list. Default regular."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submitted",
+            "optional": false,
+            "type": "boolean",
+            "description": "true: Kite took the request. It may still be rejected or stay open, so read orders.history. false: nothing was sent."
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "approval_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Give this link to the owner. They sign in to Kite there and approve or decline within 5 minutes. Never open it for them."
+          },
+          {
+            "key": "approval_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "For orders.approvalStatus."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.history",
+      "shortPath": "orders.history",
+      "description": "Each step one order went through, the newest last, with the reason if it was rejected.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string",
+            "description": "From orders.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ order_id?: string | null, exchange_order_id?: string | null, parent_order_id?: string | null, status?: string | null, status_message?: string | null, order_timestamp?: string | null, exchange_timestamp?: string | null, variety?: string | null, exchange?: string | null, tradingsymbol?: string | null, transaction_type?: string | null, order_type?: string | null, product?: string | null, validity?: string | null, quantity?: number | null, filled_quantity?: number | null, pending_quantity?: number | null, cancelled_quantity?: number | null, price?: number | null, trigger_price?: number | null, average_price?: number | null, tag?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "Today's orders, also the rejected and cancelled ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip. Default 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to return. Default 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ order_id?: string | null, exchange_order_id?: string | null, parent_order_id?: string | null, status?: string | null, status_message?: string | null, order_timestamp?: string | null, exchange_timestamp?: string | null, variety?: string | null, exchange?: string | null, tradingsymbol?: string | null, transaction_type?: string | null, order_type?: string | null, product?: string | null, validity?: string | null, quantity?: number | null, filled_quantity?: number | null, pending_quantity?: number | null, cancelled_quantity?: number | null, price?: number | null, trigger_price?: number | null, average_price?: number | null, tag?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.modify",
+      "shortPath": "orders.modify",
+      "description": "Change the price, quantity or type of an open order. Nothing is sent by this call: it returns approval_url, and the owner approves on Kite within 5 minutes, unless they told Kite to stop asking this connection. Kite may refuse a change to MARKET or SL-M, since its server takes no market protection here: cancel and place a new order then.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string",
+            "description": "From orders.list."
+          },
+          {
+            "key": "variety",
+            "optional": true,
+            "type": "regular | amo | co | iceberg | auction",
+            "description": "The order's own variety, from orders.list. Default regular."
+          },
+          {
+            "key": "order_type",
+            "optional": false,
+            "type": "MARKET | LIMIT | SL | SL-M",
+            "description": "The type it has after the change. Kite always needs it."
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number",
+            "description": "Units, not lots. For futures and options multiply lots by lot_size from market.search."
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "trigger_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "validity",
+            "optional": true,
+            "type": "DAY | IOC | TTL"
+          },
+          {
+            "key": "validity_ttl",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "disclosed_quantity",
+            "optional": true,
+            "type": "number",
+            "description": "How much of the quantity the market sees."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submitted",
+            "optional": false,
+            "type": "boolean",
+            "description": "true: Kite took the request. It may still be rejected or stay open, so read orders.history. false: nothing was sent."
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "approval_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Give this link to the owner. They sign in to Kite there and approve or decline within 5 minutes. Never open it for them."
+          },
+          {
+            "key": "approval_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "For orders.approvalStatus."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.permissions",
+      "shortPath": "orders.permissions",
+      "description": "Whether the owner let this connection trade without asking on Kite each time, and the page where they can take that back.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "future_orders_allowed",
+            "optional": false,
+            "type": "boolean",
+            "description": "true: Kite no longer asks the owner about each order."
+          },
+          {
+            "key": "saved_order_approvals",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "permissions_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where the owner can take this back."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.place",
+      "shortPath": "orders.place",
+      "description": "Buy or sell on the exchange with real money. Nothing is sent by this call: it returns approval_url, and the owner approves on Kite within 5 minutes, unless they told Kite to stop asking this connection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exchange",
+            "optional": false,
+            "type": "NSE | BSE | NFO | BFO | MCX",
+            "description": "NSE or BSE for shares, NFO or BFO for futures and options, MCX for commodities."
+          },
+          {
+            "key": "tradingsymbol",
+            "optional": false,
+            "type": "string",
+            "description": "Kite trading symbol, such as INFY. Find it with market.search."
+          },
+          {
+            "key": "transaction_type",
+            "optional": false,
+            "type": "BUY | SELL"
+          },
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "number",
+            "description": "Units, not lots. For futures and options multiply lots by lot_size from market.search."
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "CNC | MIS | NRML | MTF",
+            "description": "CNC: shares to keep. MIS: intraday, squared off the same day. NRML: futures and options held overnight. MTF: shares bought on margin funding, which costs interest."
+          },
+          {
+            "key": "order_type",
+            "optional": false,
+            "type": "MARKET | LIMIT | SL | SL-M",
+            "description": "LIMIT fills at price or better. SL becomes a LIMIT order at trigger_price, SL-M a MARKET order."
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number",
+            "description": "Limit price, for LIMIT and SL."
+          },
+          {
+            "key": "trigger_price",
+            "optional": true,
+            "type": "number",
+            "description": "For SL and SL-M."
+          },
+          {
+            "key": "variety",
+            "optional": true,
+            "type": "regular | amo | co | iceberg | auction",
+            "description": "Default regular."
+          },
+          {
+            "key": "validity",
+            "optional": true,
+            "type": "DAY | IOC | TTL",
+            "description": "DAY (default), IOC: fill at once or cancel, TTL: for validity_ttl minutes."
+          },
+          {
+            "key": "validity_ttl",
+            "optional": true,
+            "type": "number",
+            "description": "Minutes, with TTL."
+          },
+          {
+            "key": "market_protection",
+            "optional": true,
+            "type": "number",
+            "description": "For MARKET and SL-M: how far from the last price it may fill, in percent. -1 lets Kite choose. 0 means no limit, which exchanges mostly refuse. Default -1."
+          },
+          {
+            "key": "disclosed_quantity",
+            "optional": true,
+            "type": "number",
+            "description": "How much of the quantity the market sees."
+          },
+          {
+            "key": "iceberg_legs",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "iceberg_quantity",
+            "optional": true,
+            "type": "number",
+            "description": "Quantity of each leg."
+          },
+          {
+            "key": "autoslice",
+            "optional": true,
+            "type": "boolean",
+            "description": "Split a quantity above the exchange freeze limit into several orders."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Your own label."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submitted",
+            "optional": false,
+            "type": "boolean",
+            "description": "true: Kite took the request. It may still be rejected or stay open, so read orders.history. false: nothing was sent."
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "approval_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Give this link to the owner. They sign in to Kite there and approve or decline within 5 minutes. Never open it for them."
+          },
+          {
+            "key": "approval_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "For orders.approvalStatus."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.orders.trades",
+      "shortPath": "orders.trades",
+      "description": "The trades that filled one order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string",
+            "description": "From orders.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ trade_id?: string | null, order_id?: string | null, exchange_order_id?: string | null, exchange?: string | null, tradingsymbol?: string | null, transaction_type?: string | null, product?: string | null, quantity?: number | null, average_price?: number | null, fill_timestamp?: string | null, exchange_timestamp?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.portfolio.holdings",
+      "shortPath": "portfolio.holdings",
+      "description": "Shares and ETFs in the demat account, with average price, current price and profit or loss. The owned quantity is quantity + t1_quantity + collateral_quantity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip. Default 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to return. Default 100."
+          },
+          {
+            "key": "compact",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only symbols and quantities, for a long list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ tradingsymbol?: string | null, exchange?: string | null, instrument_token?: number | null, isin?: string | null, product?: string | null, quantity?: number | null, t1_quantity?: number | null, used_quantity?: number | null, collateral_quantity?: number | null, average_price?: number | null, last_price?: number | null, close_price?: number | null, pnl?: number | null, day_change?: number | null, day_change_percentage?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.portfolio.holdingsSummary",
+      "shortPath": "portfolio.holdingsSummary",
+      "description": "Totals of the holdings: amount invested, value now, profit or loss in all and today.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invested_amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current_value",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total_pnl",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pnl_percent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "today_pnl",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "today_pnl_percent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.portfolio.mutualFunds",
+      "shortPath": "portfolio.mutualFunds",
+      "description": "Mutual fund units held on Coin by Zerodha.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ folio?: string | null, fund?: string | null, tradingsymbol?: string | null, quantity?: number | null, average_price?: number | null, last_price?: number | null, last_price_date?: string | null, pnl?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerodha.api.portfolio.positions",
+      "shortPath": "portfolio.positions",
+      "description": "Open intraday, futures and options positions. Each can appear twice: view \"net\" is what is open now, \"day\" is what was traded today.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip. Default 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to return. Default 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ view?: string | null, tradingsymbol?: string | null, exchange?: string | null, instrument_token?: number | null, product?: string | null, quantity?: number | null, overnight_quantity?: number | null, multiplier?: number | null, average_price?: number | null, last_price?: number | null, close_price?: number | null, value?: number | null, pnl?: number | null, m2m?: number | null, realised?: number | null, unrealised?: number | null, buy_quantity?: number | null, sell_quantity?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, limit?: number | null, total?: number | null, has_more?: boolean | null, returned?: number | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
