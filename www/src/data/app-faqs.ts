@@ -366,7 +366,7 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			id: 'image-video-cost',
 			question: 'How much does an image or a video cost?',
 			answer:
-				"One Corsair credit for every $0.001 fal charges. Most images cost about 10 to 80 credits at standard size. A 5-second video costs about 125 credits with Hailuo at 480p, 410 with Gemini Omni Flash at 720p and 785 with Kling 4 at 720p. Your agent can look up the price before it runs a model. A run that could cost more than 20 cents doesn't start until the agent sets a higher limit, up to $2. If a run fails, the credits come back.",
+				"One Corsair credit for every $0.001 fal charges. Most images cost about 10 to 80 credits at standard size. A 5-second video costs about 125 credits with Hailuo at 480p, 410 with Gemini Omni Flash at 720p and 785 with Kling 4 at 720p. Your agent can look up the price before it runs a model. A run that could cost more than 20 cents doesn't start until the agent sets a higher limit, up to $2. A run that fal doesn't charge for, which covers most failures, costs nothing. A video you stop after it has started is still charged if fal charges for it.",
 		},
 		{
 			id: 'own-photo',
