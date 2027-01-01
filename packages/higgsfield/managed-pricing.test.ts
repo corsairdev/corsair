@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { submit } from './endpoints/generations';
 import { higgsfield } from './index';
 import { MAX_COST_CENTS } from './limits';
 import { parseManagedRunId } from './managed';
@@ -271,6 +272,48 @@ describe("higgsfield on Corsair's key", () => {
 		expect(second?.headers.get('idempotency-key')).toBe(
 			first?.headers.get('idempotency-key'),
 		);
+	});
+
+	it('prices again when the arguments of a failed submit are used for something else', async () => {
+		const answers: Parameters<typeof managed>[0] = {
+			quote: { type: 'estimate', usd: '0.100' },
+			submit: 422,
+		};
+		const { api, ran } = await managed(answers);
+		const args = kling({ duration: 3 });
+		await expect(api.generations.submit(args)).rejects.toThrow('422');
+
+		answers.submit = undefined;
+		answers.quote = { type: 'estimate', usd: '3.000' };
+		for (const change of [
+			{ modelPath: 'kling-video/v3.0/4k/text-to-video' },
+			{ input: { ...args.input, duration: 15 } },
+			{ maxCostCents: 30 },
+		])
+			await expect(
+				api.generations.submit(Object.assign(args, kling(), change)),
+			).rejects.toThrow('this run costs $3');
+		expect(ran()).toHaveLength(1);
+	});
+
+	it("does not take a call on your own key for an approval on Corsair's", async () => {
+		const answers: Parameters<typeof managed>[0] = {
+			quote: { type: 'estimate', usd: '3.000' },
+			submit: 422,
+		};
+		const { ran } = await managed(answers);
+		const args = kling();
+		// Only what submit reads; the event log it can't write is a warning.
+		const on = (authType: 'api_key' | 'managed_pricing') =>
+			({ key: 'id:secret', options: { authType } }) as unknown as Parameters<
+				typeof submit
+			>[0];
+		await expect(submit(on('api_key'), args)).rejects.toThrow('422');
+		answers.submit = undefined;
+		await expect(submit(on('managed_pricing'), args)).rejects.toThrow(
+			'this run costs $3',
+		);
+		expect(ran()).toHaveLength(1);
 	});
 
 	it('sends the input it priced, whatever the caller does to it meanwhile', async () => {

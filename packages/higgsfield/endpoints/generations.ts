@@ -55,9 +55,14 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  *
  * On Corsair's key the price approved for the attempt stays with its key. The
  * first try may have been accepted without an answer, so its retry must not be
- * priced, or refused, again.
+ * priced, or refused, again. The price holds for that exact request: once
+ * anything in the arguments differs, it is another generation, with its own
+ * price and key.
  */
-type Attempt = { key: string; price?: ManagedPrice | null };
+type Attempt = {
+	key: string;
+	approved?: { request: string; price: ManagedPrice | null };
+};
 const idleAttempts = new WeakMap<object, Attempt[]>();
 
 function takeAttempt(holder: object): Attempt {
@@ -112,14 +117,17 @@ async function submitGeneration(
 	price: ManagedPrice | null;
 }> {
 	const holder = rawInput as object;
-	const attempt: Attempt = input.idempotencyKey
+	let attempt: Attempt = input.idempotencyKey
 		? { key: input.idempotencyKey }
 		: takeAttempt(holder);
+	const request = isManaged(ctx) ? JSON.stringify(input) : undefined;
+	if (request && attempt.approved?.request !== request)
+		attempt = { key: randomUUID() };
 	const idempotencyKey = attempt.key;
 	try {
-		if (attempt.price === undefined)
-			attempt.price = await checkManagedRun(ctx, input);
-		const { price } = attempt;
+		if (request && !attempt.approved)
+			attempt.approved = { request, price: await checkManagedRun(ctx, input) };
+		const price = (request && attempt.approved?.price) || null;
 		// unknown: checked by the schema just below.
 		const raw = await makeHiggsfieldRequest<
 			Record<string, unknown> | undefined
