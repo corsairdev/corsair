@@ -68,6 +68,11 @@ function ToolRow({
 			</p>
 			<div className="sm:pt-0.5 sm:text-right">
 				{card.riskLevel ? <AccessLevel level={card.riskLevel} /> : null}
+				{card.needs ? (
+					<p className="mt-0.5 text-[13px] text-[var(--read-muted)]">
+						{card.needs === 'sign_in' ? 'Needs sign-in' : 'Needs API key'}
+					</p>
+				) : null}
 			</div>
 		</li>
 	);
@@ -100,6 +105,10 @@ export function IntegrationToolsSection({
 		[groups, kind],
 	);
 	const toolsShown = countActions(operations);
+	const needs = operations.flatMap((group) =>
+		group.actions.map((action) => action.needs),
+	);
+	const signIns = needs.filter((need) => need === 'sign_in').length;
 	const triggerCount = countActions(triggers);
 
 	const visible = cards.filter(
@@ -135,6 +144,9 @@ export function IntegrationToolsSection({
 				<>
 					Tools are what your agent can do in {displayName} through
 					Corsair&apos;s MCP server.
+					{signIns > 0
+						? ` A ${displayName} sign-in runs ${signIns} of them${needs.includes('key') ? `, and your own ${displayName} API key runs the other ${toolTotal - signIns}` : ''}.`
+						: null}
 					{triggerCount > 0
 						? ` Triggers are the ${displayName} events a routine can start from.`
 						: null}
