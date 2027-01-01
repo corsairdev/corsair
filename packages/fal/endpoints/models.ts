@@ -148,7 +148,9 @@ async function searchManaged(
 	);
 	const offered = models
 		.filter(
-			(model) => !input.category || model.metadata?.category === input.category,
+			(model) =>
+				(!input.category || model.metadata?.category === input.category) &&
+				(!input.status || model.metadata?.status === input.status),
 		)
 		.map((model) => ({
 			...model,
@@ -162,9 +164,10 @@ async function searchManaged(
 			.toLowerCase();
 		return words.every((word) => text.includes(word));
 	});
+	const found = matching.length ? matching : offered;
 	return {
-		models: (matching.length ? matching : offered).slice(0, input.limit),
-		has_more: false,
+		models: found.slice(0, input.limit),
+		has_more: found.length > (input.limit ?? found.length),
 	};
 }
 

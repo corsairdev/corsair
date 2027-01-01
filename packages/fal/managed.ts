@@ -140,7 +140,9 @@ function seedreamTier(input: Input): number {
 const nanoBanana3 = (input: Input) =>
 	images(input) *
 		choice(input, 'resolution', { '1K': 0.1, '2K': 0.15, '4K': 0.22 }, '1K') +
-	String(input.prompt ?? '').length * 0.000002 +
+	(String(input.prompt ?? '').length +
+		String(input.system_prompt ?? '').length) *
+		0.000002 +
 	links(input, 'image_urls') * 0.01;
 
 // The $0.017 is a web search and high thinking, which the image may not use.
@@ -218,7 +220,6 @@ const BANANA = [
 	'system_prompt',
 	'thinking_level',
 	'safety_tolerance',
-	'limit_generations',
 ];
 const BANANA_2 = [...BANANA, 'enable_web_search', 'enable_image_search'];
 const VIDEO = [
@@ -343,9 +344,10 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 			'sync_mode',
 			'enable_safety_checker',
 		],
-		// By factor, the cost depends on the size of an image nobody has read yet.
+		// By factor, which fal takes when not told, the cost depends on the size of
+		// an image nobody has read yet.
 		maxCost: (input) =>
-			choice(input, 'upscale_mode', { target: 0.05 }, 'target'),
+			choice(input, 'upscale_mode', { target: 0.05 }, 'factor'),
 	},
 	'minimax/h3-max-turbo/text-to-video': {
 		price: HAILUO_PRICE,
@@ -454,8 +456,14 @@ export function checkManagedRun(
 
 	// unknown: each model has its own fields.
 	const input: Input = run.input;
+	// null can mean "you choose", which for a video's length has no price.
+	const empty = Object.keys(input).filter((field) => input[field] === null);
+	if (empty.length)
+		refuse(
+			`on Corsair's key, leave out ${empty.join(', ')} instead of passing null.`,
+		);
 	const extra = Object.keys(input).filter(
-		(field) => input[field] != null && !model.fields.includes(field),
+		(field) => input[field] !== undefined && !model.fields.includes(field),
 	);
 	if (extra.length)
 		refuse(

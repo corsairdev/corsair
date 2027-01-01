@@ -62,6 +62,7 @@ async function managedFal() {
 					.map((endpoint_id) => ({
 						endpoint_id,
 						metadata: {
+							status: 'active',
 							category: endpoint_id.includes('video')
 								? 'text-to-video'
 								: 'text-to-image',
@@ -198,6 +199,9 @@ describe("fal on Corsair's key", () => {
 			]);
 			const none = await api.models.search({ query: 'hologram', limit: 3 });
 			expect(none.models).toHaveLength(3);
+			expect([none.has_more, all.has_more]).toEqual([true, false]);
+			const gone = await api.models.search({ status: 'deprecated' });
+			expect(gone.models).toEqual([]);
 			const other = await api.models.search({ endpointIds: ['fal-ai/sora'] });
 			expect(other.models).toEqual([]);
 			await expect(api.models.search({ includeOpenApi: true })).rejects.toThrow(
@@ -239,6 +243,7 @@ describe("fal on Corsair's key", () => {
 
 	it.each([
 		['fal-ai/veo3.1/fast', { duration: '8s' }, 120],
+		['google/nano-banana-3', { system_prompt: 'x'.repeat(50_000) }, 21],
 		['fal-ai/veo3.1/fast', { duration: '4s', generate_audio: false }, 40],
 		['fal-ai/kling-video/v3/standard/text-to-video', { duration: '5' }, 63],
 		['alibaba/happy-wan/text-to-video', {}, 100],
@@ -281,6 +286,17 @@ describe("fal on Corsair's key", () => {
 		],
 		['google/nano-banana-3/edit', { video_url: 'x' }, "doesn't take video_url"],
 		['fal-ai/seedvr/upscale/image', { upscale_mode: 'factor' }, 'upscale_mode'],
+		['fal-ai/seedvr/upscale/image', {}, 'upscale_mode is one of target'],
+		[
+			'alibaba/happy-wan/text-to-video',
+			{ duration: null },
+			'leave out duration',
+		],
+		[
+			'fal-ai/nano-banana-2',
+			{ limit_generations: false },
+			"doesn't take limit_generations",
+		],
 		['fal-ai/flux/schnell', { enable_safety_checker: false }, 'safety checker'],
 		['fal-ai/veo3.1/lite', { safety_tolerance: '6' }, 'safety_tolerance'],
 	])('refuses %s %j', (id, input, why) => {
