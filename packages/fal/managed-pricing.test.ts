@@ -1,0 +1,310 @@
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { FalEndpointInputSchemas } from './endpoints/types';
+import type { FalPluginOptions } from './index';
+import { fal } from './index';
+import { checkManagedRun, MANAGED_MODEL_IDS } from './managed';
+
+// Calls on Corsair's key, through createCorsair with Hub configured: what Hub is
+// asked, what reaches fal, and what is refused because the account is shared.
+
+const HUB = 'https://hub.test';
+const RUN =
+	'https://queue.fal.run/fal-ai/flux/requests/01a2cfb3-0715-7582-a751-79df806c7c7a';
+const OTHER = '01a2cfb3-0714-7bb1-bd9d-776a8ce2d4c7';
+// unknown: request bodies are parsed JSON, read with matchers.
+type Sent = { url: string; body: Record<string, unknown>; key: string | null };
+
+const falJob = {
+	plugin: 'fal',
+	role: 'start',
+	id_path: 'response_url',
+	status_operation: 'queue.status',
+	cap_path: 'maxCostCents',
+	cap_max: 200,
+};
+const falRead = { plugin: 'fal', id_arg: 'responseUrl' };
+
+async function managedFal() {
+	const sent: Sent[] = [];
+	jest.spyOn(console, 'log').mockImplementation(() => undefined);
+	jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const url = String(input instanceof Request ? input.url : input);
+		const raw = init?.body;
+		sent.push({
+			url,
+			body: typeof raw === 'string' && raw ? JSON.parse(raw) : {},
+			key: new Headers(init?.headers).get('authorization'),
+		});
+		if (url.endsWith('/managed-pricing/credentials'))
+			return Response.json({ api_key: 'corsair-key', expires_in: 300 });
+		if (url.endsWith('/managed-pricing/job-kinds'))
+			return Response.json({
+				kinds: [
+					{ ...falJob, operation: 'models.run' },
+					{ ...falJob, operation: 'queue.submit' },
+					{
+						...falRead,
+						operation: 'queue.status',
+						role: 'status',
+						status_path: 'state',
+						usage_path: 'costUsd',
+					},
+					{ ...falRead, operation: 'queue.result', role: 'scoped' },
+					{ ...falRead, operation: 'queue.cancel', role: 'scoped' },
+				],
+			});
+		if (url.startsWith('https://api.fal.ai/v1/models?'))
+			return Response.json({
+				models: new URL(url).searchParams
+					.getAll('endpoint_id')
+					.map((endpoint_id) => ({
+						endpoint_id,
+						metadata: {
+							category: endpoint_id.includes('video')
+								? 'text-to-video'
+								: 'text-to-image',
+						},
+					})),
+				has_more: false,
+			});
+		if (url.endsWith('/status'))
+			return Response.json({ status: 'IN_PROGRESS', request_id: 'r' });
+		if (url.startsWith('https://queue.fal.run/'))
+			return Response.json({
+				status: 'IN_QUEUE',
+				request_id: 'r',
+				response_url: RUN,
+			});
+		return Response.json({});
+	});
+	const testDb = createTestDatabase();
+	await createIntegrationAndAccount(testDb.db, 'fal', 'default');
+	const corsair = createCorsair({
+		plugins: [fal({ authType: 'managed_pricing' })],
+		database: testDb.db,
+		kek: '0123456789abcdef0123456789abcdef',
+		// A dev key would otherwise start the dev tunnel, which outlives the test.
+		hub: {
+			projectApiKey: 'ck_dev_test',
+			signingSecret: 's',
+			apiUrl: HUB,
+			tunnel: false,
+		},
+	});
+	return {
+		api: corsair.fal.api,
+		toFal: () => sent.filter((s) => /fal\.(run|ai)/.test(s.url)),
+		asked: () => sent.filter((s) => s.url.endsWith('/credentials')),
+		cleanup: () => testDb.cleanup(),
+	};
+}
+
+afterEach(() => jest.restoreAllMocks());
+
+// unknown: each model has its own input.
+const check = (
+	endpointId: string,
+	input: Record<string, unknown>,
+	rest: Record<string, unknown> = {},
+	authType: FalPluginOptions['authType'] = 'managed_pricing',
+) =>
+	checkManagedRun(
+		{ options: { authType } },
+		FalEndpointInputSchemas.queueSubmit.parse({ endpointId, input, ...rest }),
+	);
+
+describe("fal on Corsair's key", () => {
+	it('runs a model, telling Hub the most it may cost', async () => {
+		const { api, toFal, asked, cleanup } = await managedFal();
+		try {
+			await api.queue.submit({
+				endpointId: 'fal-ai/veo3.1/lite',
+				input: { prompt: 'waves', duration: '8s' },
+				maxCostCents: 40,
+			});
+			await api.queue.status({ responseUrl: RUN });
+			expect(asked().map((s) => s.body)).toMatchObject([
+				{ operation: 'queue.submit', cap: 40 },
+				{ operation: 'queue.status', jobId: RUN },
+			]);
+			expect(toFal().map((s) => s.key)).toEqual(
+				Array(2).fill('Key corsair-key'),
+			);
+			// fal gets the model's own fields and nothing of ours.
+			expect(toFal()[0]?.body).toEqual({ prompt: 'waves', duration: '8s' });
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('sends fal nothing for a run that could cost more', async () => {
+		const { api, toFal, cleanup } = await managedFal();
+		try {
+			await expect(
+				api.models.run({
+					endpointId: 'fal-ai/veo3.1/lite',
+					input: { prompt: 'waves' },
+				}),
+			).rejects.toThrow('Pass maxCostCents: 40');
+			expect(toFal()).toEqual([]);
+		} finally {
+			cleanup();
+		}
+	});
+
+	it("keeps customers out of each other's runs and of the account", async () => {
+		const { api, toFal, cleanup } = await managedFal();
+		try {
+			// Hub checked responseUrl; the ids beside it would be read instead.
+			const both = {
+				responseUrl: RUN,
+				endpointId: 'fal-ai/flux/schnell',
+				requestId: OTHER,
+			};
+			const calls = [
+				() => api.queue.status(both),
+				() => api.queue.result(both),
+				() => api.queue.cancel(both),
+				() => api.requests.list({ endpointIds: ['fal-ai/flux/schnell'] }),
+				() => api.requests.deletePayloads({ requestId: OTHER }),
+				() => api.usage.get({}),
+				() => api.usage.billingEvents({}),
+				() => api.account.billing({}),
+				() => api.files.upload({ file: 'https://example.com/a.png' }),
+			];
+			for (const call of calls) {
+				await expect(call()).rejects.toThrow(/Corsair's key/);
+			}
+			expect(toFal()).toEqual([]);
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('searches only the models it runs, and says what they cost', async () => {
+		const { api, cleanup } = await managedFal();
+		try {
+			const all = await api.models.search({});
+			expect(all.models.map((m) => m.endpoint_id)).toEqual(MANAGED_MODEL_IDS);
+			expect(all.models.every((m) => m.price)).toBe(true);
+			const veo = await api.models.search({
+				query: 'Veo fast',
+				category: 'text-to-video',
+			});
+			expect(veo.models.map((m) => m.endpoint_id)).toEqual([
+				'fal-ai/veo3.1/fast/image-to-video',
+			]);
+			const none = await api.models.search({ query: 'hologram', limit: 3 });
+			expect(none.models).toHaveLength(3);
+			const other = await api.models.search({ endpointIds: ['fal-ai/sora'] });
+			expect(other.models).toEqual([]);
+			await expect(api.models.search({ includeOpenApi: true })).rejects.toThrow(
+				'needs endpointIds',
+			);
+		} finally {
+			cleanup();
+		}
+	});
+
+	// What fal charged for each, read from its billing events on 2027-01-01.
+	it.each([
+		['google/nano-banana-3', {}, 5.674295],
+		[
+			'google/nano-banana-3',
+			{ resolution: '2K', thinking_level: 'high' },
+			11.5,
+		],
+		['google/nano-banana-3', { resolution: '4K' }, 15.2892501],
+		['fal-ai/flux/schnell', { image_size: 'square' }, 0.3],
+		['fal-ai/flux-2-pro', { image_size: 'landscape_16_9' }, 3],
+		['bytedance/seedream/v5.5/text-to-image', {}, 5.25],
+		['fal-ai/seedvr/upscale/image', { upscale_mode: 'target' }, 0.3],
+		[
+			'minimax/h3-max-turbo/text-to-video',
+			{ duration: 5, resolution: '480P' },
+			12.5,
+		],
+	])('never expects less than fal charges: %s %j', (id, input, charged) => {
+		const limit = (maxCostCents: number) => () =>
+			check(id, { prompt: 'x', ...input }, { maxCostCents });
+		const prompt = id.includes('seedvr') ? { prompt: undefined } : {};
+		expect(() =>
+			check(id, { prompt: 'x', ...input, ...prompt }, { maxCostCents: 200 }),
+		).not.toThrow();
+		if (charged > 1)
+			expect(limit(Math.ceil(charged) - 1)).toThrow('can cost up to');
+	});
+
+	it.each([
+		['fal-ai/veo3.1/fast', { duration: '8s' }, 120],
+		['fal-ai/veo3.1/fast', { duration: '4s', generate_audio: false }, 40],
+		['fal-ai/kling-video/v3/standard/text-to-video', { duration: '5' }, 63],
+		['alibaba/happy-wan/text-to-video', {}, 100],
+		['fal-ai/nano-banana-2', { num_images: 4, resolution: '4K' }, 71],
+		[
+			'bytedance/seedream/v5.5/edit',
+			{ image_urls: ['a', 'b'], num_images: 2 },
+			16,
+		],
+		[
+			'ideogram/v4.6',
+			{ image_size: { width: 3000, height: 2000 }, num_images: 2 },
+			24,
+		],
+		['fal-ai/minimax/speech-2.8-turbo', { prompt: 'x'.repeat(10_000) }, 60],
+	])('prices %s %j at %i cents', (id, input, cents) => {
+		const run = { prompt: 'x', ...input };
+		expect(() => check(id, run, { maxCostCents: cents })).not.toThrow();
+		expect(() => check(id, run, { maxCostCents: cents - 1 })).toThrow(
+			`Pass maxCostCents: ${cents}`,
+		);
+	});
+
+	it.each([
+		['fal-ai/sora-2', {}, 'needs your own fal key'],
+		['constructor', {}, 'needs your own fal key'],
+		[
+			'fal-ai/veo3.1/fast',
+			{ resolution: '4k' },
+			"up to $2.80, and Corsair's key",
+		],
+		['fal-ai/flux/schnell', { num_images: 500 }, 'num_images'],
+		['fal-ai/flux/schnell', { num_images: Number.NaN }, 'num_images'],
+		['fal-ai/flux/schnell', { image_size: { width: 1e9 } }, 'image_size'],
+		['google/nano-banana-3', { resolution: '8K' }, 'resolution is one of'],
+		[
+			'google/nano-banana-3',
+			{ resolution: 'toString' },
+			'resolution is one of',
+		],
+		['google/nano-banana-3/edit', { video_url: 'x' }, "doesn't take video_url"],
+		['fal-ai/seedvr/upscale/image', { upscale_mode: 'factor' }, 'upscale_mode'],
+		['fal-ai/flux/schnell', { enable_safety_checker: false }, 'safety checker'],
+		['fal-ai/veo3.1/lite', { safety_tolerance: '6' }, 'safety_tolerance'],
+	])('refuses %s %j', (id, input, why) => {
+		expect(() => check(id, input, { maxCostCents: 200 })).toThrow(why);
+	});
+
+	it('takes no webhook, which fal would sign for our account', () => {
+		const webhookUrl = 'https://example.com/hook';
+		expect(() =>
+			check('fal-ai/flux/schnell', { prompt: 'x' }, { webhookUrl }),
+		).toThrow('webhookUrl needs your own fal key');
+	});
+
+	it('leaves a run on your own key alone', () => {
+		expect(() =>
+			check(
+				'fal-ai/sora-2',
+				{ enable_safety_checker: false },
+				{ webhookUrl: 'https://example.com/hook' },
+				'api_key',
+			),
+		).not.toThrow();
+		expect(() => fal({ authType: 'managed_pricing', key: 'k' })).toThrow(
+			"`key` can't be used",
+		);
+	});
+});

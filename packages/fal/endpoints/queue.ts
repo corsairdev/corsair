@@ -7,6 +7,7 @@ import {
 	requestBasePath,
 } from '../client';
 import type { FalEndpoints } from '../index';
+import { checkManagedRef, checkManagedRun } from '../managed';
 import type {
 	QueueStatusResponse,
 	QueueSubmitInput,
@@ -46,6 +47,7 @@ export async function submitToQueue(
 
 export const submit: FalEndpoints['queueSubmit'] = async (ctx, rawInput) => {
 	const input = FalEndpointInputSchemas.queueSubmit.parse(rawInput);
+	checkManagedRun(ctx, input);
 	const response = await submitToQueue(ctx.key, input);
 	await logEventFromContext(
 		ctx,
@@ -122,6 +124,7 @@ export async function readQueueStatus(
 
 export const status: FalEndpoints['queueStatus'] = async (ctx, rawInput) => {
 	const input = FalEndpointInputSchemas.queueStatus.parse(rawInput);
+	checkManagedRef(ctx, input);
 	const { basePath, requestId } = requestBasePath(input);
 	const response = await readQueueStatus(ctx.key, basePath, input.logs);
 	await logEventFromContext(
@@ -135,6 +138,7 @@ export const status: FalEndpoints['queueStatus'] = async (ctx, rawInput) => {
 
 export const result: FalEndpoints['queueResult'] = async (ctx, rawInput) => {
 	const input = FalEndpointInputSchemas.queueResult.parse(rawInput);
+	checkManagedRef(ctx, input);
 	const { basePath, requestId } = requestBasePath(input);
 	const response = FalEndpointOutputSchemas.queueResult.parse(
 		await makeFalRequest('queue', basePath, ctx.key, { method: 'GET' }),
@@ -158,6 +162,7 @@ const isCancelStatus = (
 /** fal answers "nothing to cancel" with 400/404 and a status body; both are answers, not errors. */
 export const cancel: FalEndpoints['queueCancel'] = async (ctx, rawInput) => {
 	const input = FalEndpointInputSchemas.queueCancel.parse(rawInput);
+	checkManagedRef(ctx, input);
 	const { basePath, requestId } = requestBasePath(input);
 
 	// unknown: the response or the error body, before the schema parses it.
