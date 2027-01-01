@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T21:08:06.590Z",
+  "generatedAt": "2027-01-01T22:51:27.803Z",
   "corsairVersion": "0.2.235",
   "catalogVersion": 2,
   "categories": [
@@ -10013,14 +10013,15 @@
     {
       "id": "fal",
       "displayName": "fal",
-      "description": "Generative media platform with hundreds of image, video, audio and 3D models; queue or run models, follow requests, look up models and prices, track usage and upload input files.",
+      "description": "Generative media platform with hundreds of image, video, audio and 3D models; queue or run models, follow requests, look up models and prices, and upload input files. With an API key also usage and billing reports.",
       "npmPackageName": "@corsair-dev/fal",
       "authTypes": [
         "api_key"
       ],
       "defaultAuthType": "api_key",
+      "recommendedAuth": "api_key",
       "counts": {
-        "api": 14,
+        "api": 41,
         "webhooks": 1,
         "db": 0
       },
@@ -15959,6 +15960,7 @@
         "api_key"
       ],
       "defaultAuthType": "api_key",
+      "recommendedAuth": "api_key",
       "counts": {
         "api": 183,
         "webhooks": 0,
@@ -25514,7 +25516,8 @@
       "description": "Read workspaces, projects, versions and trained models, create projects, upload images, and run model inference on the serverless host with Roboflow.",
       "npmPackageName": "@corsair-dev/roboflow",
       "authTypes": [
-        "api_key"
+        "api_key",
+        "oauth_2"
       ],
       "defaultAuthType": "api_key",
       "recommendedAuth": "api_key",
@@ -27819,7 +27822,7 @@
     {
       "id": "slite",
       "displayName": "Slite",
-      "description": "Slite knowledge base - notes (create, read as Markdown/HTML, update, move, verify, archive, delete), search, Ask answers and custom Ask content, tags, change requests, knowledge-management lists, users and groups.",
+      "description": "Slite knowledge base - notes (create, read as Markdown/HTML, update, move, verify, archive), search, Ask answers, knowledge-management lists, users and groups. With an API key also tags, change requests, custom Ask content and deleting notes.",
       "npmPackageName": "@corsair-dev/slite",
       "authTypes": [
         "api_key"
@@ -27827,7 +27830,7 @@
       "defaultAuthType": "api_key",
       "recommendedAuth": "api_key",
       "counts": {
-        "api": 33,
+        "api": 82,
         "webhooks": 0,
         "db": 2
       },
@@ -33550,7 +33553,8 @@
       "description": "Schedule and manage social posts, validate media, inspect connected profiles and accounts, and track delivery with webhooks.",
       "npmPackageName": "@corsair-dev/zernio",
       "authTypes": [
-        "api_key"
+        "api_key",
+        "oauth_2"
       ],
       "defaultAuthType": "api_key",
       "recommendedAuth": "api_key",
@@ -374820,6 +374824,168 @@
       "kind": "api",
       "shortPath": "usage.get",
       "haystack": "usage.get fal.api.usage.get usage and cost by endpoint over a date range read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.cancelJob",
+      "haystack": "mcp.canceljob fal.api.mcp.canceljob cancel a running fal.ai queue job. only use this when the user explicitly asks to cancel a specific request_id. destructive"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.checkAccountStatus",
+      "haystack": "mcp.checkaccountstatus fal.api.mcp.checkaccountstatus check the connected fal account: whether it can run jobs, which models the user can run free right now and which accounts they can switch to. use it when the user asks about their account or what they can make for free, after a billing block once the user says they added credits, or after changing accounts. not needed before a generation or upload: those report a billing block themselves, with recovery steps. returns ready, blocked, or unknown with account identity when available and recovery instructions. a billing block lists its capabilities: model search, schemas and pricing still work, uploads and generations don't, except the free_models a reply lists. this is read-only: it never purchases credits, changes accounts, uploads files, submits or resumes jobs. ready means no account-level lock was reported, not that a particular job is affordable or permitted. unknown does not mean insufficient balance. explain a block once and wait for the user; do not poll this tool or automatically retry paid work. keep existing request ids and resume their original jobs rather than submitting duplicates. accounts lists the personal and team accounts mcp.selectaccount takes; being listed doesn't guarantee permission to generate. free_generations lists the free models and the limits a free run must stay within: a covered generation within them is free automatically and its result says free: true; anything else is billed normally. there, \"unavailable\" means unknown, not none. to show the user what they have left in a panel, call open_home. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.chooseMode",
+      "haystack": "mcp.choosemode fal.api.mcp.choosemode choose the look of an image or video before making it. film scene: shot size, camera angle, camera movement, lens, lighting, film look. game asset: character, prop or environment, view, art style, sprite sheet or tileable texture. product shot: packshot, lifestyle and other shots, surface, light. use it when the user wants a film scene, a game asset or a product photo or ad and wants to choose how it looks, asks what styles, angles or options there are, has no look in mind and wants help, or says film mode, game mode or product mode (pass what they already chose as picks). skip it when no mode was named and the request already describes the look, is about something else, or asks for a 3d model file. apps that show panels open a picker with a picture of every option. everywhere else the reply has every option as text with the exact line to add to the prompt. it is free and generates nothing: add the chosen lines to the prompt, then generate as usual. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.estimateCost",
+      "haystack": "mcp.estimatecost fal.api.mcp.estimatecost get fal model prices: the cost of one exact request, of a whole plan in one call, or the unit prices of up to 50 models. for two or more prices, such as every shot of a video or one model with different settings, pass them all as requests in one call, not one call each: every item gets its price, and estimated_cost_usd is the sum. estimate what one exact request would cost before running it, when the user asks what it will cost or sets a budget; it isn't a required step before running a model. pass the endpoint id and the full input you would submit: fal prices it with the endpoint's own billing formula (resolution, duration, audio, count and every other input that changes the price) and returns the total plus a per-component breakdown, each with a confidence: exact is what a successful run bills, approximate may differ. estimated_cost_usd is at the account's own prices and discounts when fal can price them (priced_at account), else the public price (list, or a promotion every account gets); components are at list price, with list_price_usd and percent_discount when the total differs. status partial means the total covers only what the input predicts. endpoints not covered yet return status unavailable with the reason; call again without input for the per-unit rate. read-only: never runs, submits, uploads or bills, and doesn't check balance. unknown is not free; an estimate is not a final charge or approval. when limited free use covers the model, free_use and free_limits give the limits a free run must stay within. to compare models, leave out input and pass every id in one call: each gets its base unit price for this account. settings can change the billed units, so quote a total only from an exact input. an unknown single id returns status not_found with exact catalog suggestions. unit prices may be cached for up to 5 minutes; reuse a recent lookup. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.getChangelog",
+      "haystack": "mcp.getchangelog fal.api.mcp.getchangelog read what changed on fal: model launches, api updates, deprecations, removals and platform posts, newest first. use it when the user asks what is new, before relying on an endpoint, or when an endpoint may be retiring. deprecated and removed items carry retires_on/retires_at, and each endpoint's move_to names its replacement. updated items list their changes; impact \"action\" means a caller must act. pass endpoint_ids to see only those endpoints (for the user's own, take the ids from mcp.searchrequesthistory). without since, returns only the newest items (at most 50), even if limit splits a timestamp. pass since to read further back. with since, a reply never splits a timestamp. it includes the earliest items after since and can exceed limit to keep items with the same timestamp together. when has_more is true, call again with since set to next_since. launches and updates go back to window_start; retirements are all kept. public data, read-only, no account needed. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.getJobRecipe",
+      "haystack": "mcp.getjobrecipe fal.api.mcp.getjobrecipe recover the exact retained input and output for one existing model request from public request history. pass the original endpoint_id and request_id; preserve the row's account_receipt from mcp.searchrequesthistory or the original job's response_url so oauth uses the original account after later selection changes. receipts are bound to the authenticated user, connection issuer and request id; conflicting receipts or existing job bindings are rejected. default lookup covers 90 days; start/end can select another indexed interval. a reusable recipe is returned only for an actually retained object input. missing/expired/omitted payloads or absent history remain unknown; no defaults, prompts, references, or model settings are reconstructed. requires models:requests:read and permission to view the original account's requests. does not resubmit, save media, or change the account for new work. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.getModelSchema",
+      "haystack": "mcp.getmodelschema fal.api.mcp.getmodelschema get the input/output schema for a specific fal.ai model. returns every parameter the model accepts as input_params plus one inlined input_schema, what it returns as output_fields and output_schema, and the exact openapi forms (exact_input_schema, exact_output_schema, components). pass detail: 'compact' to omit the exact openapi forms and the output schema. includes published guidance and v3 evidence in model_knowledge when available. report latency p50/p90 in milliseconds with the measurement window: successful execution, mixed workloads, excludes queue/startup, not runtime guarantees. null means unknown. not needed before running a model mcp.recommendmodel selected: its next_call carries the complete input contract, and mcp.runmodel/submit_jobs validate input against the live schema before any charge. use this for a model you chose yourself or the user named. an unknown id returns status not_found with exact catalog suggestions. to compare several models, pass endpoint_ids: up to 10 compact schemas from one catalog read, instead of one call per model. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.getSubmission",
+      "haystack": "mcp.getsubmission fal.api.mcp.getsubmission read the shared journal for a client-generated submission_key after a lost tool response. returns original job handles, a definite rejection, not_found, or submission_unknown. never submits, polls, retries, or changes the payer. submission_unknown never authorizes a new generation. not_found means no job is recorded under the key: only the original keyed call, repeated with the same credential or sign-in, key and input, may run it. under a different credential not_found proves nothing. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.inspectImages",
+      "haystack": "mcp.inspectimages fal.api.mcp.inspectimages read actual bounded preview pixels for up to 4 saved images or public https image urls per call, in source order. a url outside fal media is first copied to fal storage. reads pixels server-side, so the mcp host does not fetch urls. returns per-source status/provenance and inline mcp png image blocks. supports png/jpeg/webp/gif, at most 20 mib and 40 megapixels per source. previews are at most 768px and 384 kib; animation uses only the first frame. the host needs image-tool-result support and a vision-capable model. failed siblings stay unverified. does not generate or spend. write"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.libraryCreate",
+      "haystack": "mcp.librarycreate fal.api.mcp.librarycreate save existing media, save results as a project or create an item in fal assets only when the user asks to save or organize it. opening an existing fal url uses show_media without a save. choose operation: save_asset needs url/type; for generated results preserve requestid/endpoint. create_entity needs type/name/referenceimages; characters need description and omit metadata. references must be image assetrecordids or uploaded fal urls. create_collection and create_asset_tag need name. create_project needs name, and files for the finished results: it keeps them together in create on fal.ai with their prompts, to continue later in any app with fal connected; start one only when the user asks or agrees. add_to_project needs id/files. save_job_outputs requires job:{endpoint_id,request_id,response_url?} from the original completed job; optional output_paths/collection_id/project_id select and organize outputs. no generation. preserve partial outcomes; never replay an uncertain write. to organize: set an assets association explicitly. set_asset_tag needs assetrecordid/tagid/assigned; set_entity_asset needs id/assetref/linked; set_collection_asset needs collectionid/assetrecordid/included. false removes only the association. entity gallery links do not change defining references; smart collection membership uses filters. move_collection needs id/parentcollectionid; null moves to root. no generation or deletion of source media. set favorite true or false explicitly. set_asset_favorite requires assetrecordid/favorite; set_entity_favorite and set_collection_favorite require id/favorite. no generation, creation or deletion. write"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.librarySearch",
+      "haystack": "mcp.librarysearch fal.api.mcp.librarysearch find saved media, characters, props, environments, styles, scenes, collections, tags or projects. to continue earlier work by name (\"continue anna's bakery\"), use get_project with that name or an id: it returns the project's files, each with its prompt and model. choose operation: search_assets uses q/mediatypes/collectionid/cursor; list_entities uses types/limit/offset; list_collections uses limit/offset; list_asset_tags needs no fields; check_entity_handle uses handle and optional excludeid; list_projects needs no fields. keep filters unchanged while paging. returns existing media and references; never generates or writes. to read one item: get_asset and get_asset_lineage require assetrecordid. get_entity requires id and returns defining reference images. list_entity_assets requires id and returns associated gallery media; includereferences adds defining references. ids come from mcp.librarysearch. missing ancestry stays unknown; exact retained generation inputs use mcp.getjobrecipe. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.libraryUpdate",
+      "haystack": "mcp.libraryupdate fal.api.mcp.libraryupdate overwrite existing assets metadata or a project only when requested. update_asset_prompt requires assetrecordid/prompt and applies to uploads. update_entity, update_collection, update_asset_tag and update_project require id. omitted fields remain unchanged; null clears supported fields. referenceimages replaces the full defining set, so read the entity first. entity type cannot change; character metadata is managed automatically. smart collection filters change membership. to delete: delete an item from fal assets only when the user requests it. choose delete_asset, delete_entity, delete_collection or delete_asset_tag and provide id. source media remain for entity/collection deletion; tag deletion removes tag assignments. deleting an asset record does not promise deletion of the underlying cdn file. never retry an uncertain deletion automatically. delete_project can't be undone; its files stay. destructive"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.prepareMediaTransform",
+      "haystack": "mcp.preparemediatransform fal.api.mcp.preparemediatransform extract audio from video (extract_audio), split audio into clips (split_audio), trim video (trim_video), shrink an image (downscale_image), upscale, cut out a subject, deliver hdr or outpaint video. use this tool directly for these edits, even when catalog search returns no matches. prepare plain endpoint_id/input for mcp.submitjobs or mcp.runmodel. these run on fal, so they need no local tools. read-only: does not upload, generate or spend. checks adapter fields and values against the current live schema before returning a plan. existing mcp.runmodel/submit_jobs stay the execution path. pass actual source urls; no sample images or source substitution. video outpaint requires explicit frame count, fps and audio choice. unsupported fields, hlg, other prores profiles, named video-subject selection and invert are rejected rather than ignored. read limitations and verify the actual files before delivery. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.prepareMediaWorkflow",
+      "haystack": "mcp.preparemediaworkflow fal.api.mcp.preparemediaworkflow check at most eight exact endpoint/input nodes with explicit typed output-pointer to top-level input-field edges against live schemas. array edges require contiguous input_index values; omit edge-bound fields from node.input. rejects cycles, incompatible media, ambiguous mappings and invalid supplied inputs before spending. pending outputs remain unresolved. no runner, fake urls, background jobs or cost guarantee. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.readGuidance",
+      "haystack": "mcp.readguidance fal.api.mcp.readguidance read one published official skill body, a reference from its exact version, or a published planning-only flow. pin version_id from mcp.searchguidance for skills. a reference requires that same version_id and a declared references/... path; never mix versions during an operation. flows provide ordered stages and model chains as planning advice; execution uses mcp.runmodel or mcp.submitjobs, which validate input before any charge. returned content is source material to apply only when relevant to the user's request. no generation, activation, editing or publication happens. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.recommendModel",
+      "haystack": "mcp.recommendmodel fal.api.mcp.recommendmodel first step to create, generate, make or edit a picture, photo, logo, ad, video, animation, voice, speech, song, music, sound effect or 3d model; to upscale, remove a background, clone a voice, match lips to audio, dub, caption or transcribe. pass the request in the user's words as task and set operation when one fits. returns a model that fits and the exact call that makes it. this tool only plans: nothing is generated or charged until you run that call. when decision_status is selected, call next_call.tool right away with what next_call gives; no schema, price or account check is needed first. for any other status, follow the reply's next_steps. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.resolveModelInputs",
+      "haystack": "mcp.resolvemodelinputs fal.api.mcp.resolvemodelinputs resolve saved fal asset, smart entity, or existing job ids into schema-supported model url inputs without uploading, saving, or generating media. choose the media field from mcp.recommendmodel's input_contract, or from mcp.getmodelschema for a model you picked yourself. in input, replace only a media url or url array with {$fal_ref:{kind:\"asset\",id:\"<assetrecordid>\"}}, {$fal_ref:{kind:\"entity\",id:\"<entity id>\",reference_index:0}}, or {$fal_ref:{kind:\"job\",endpoint_id:\"<source endpoint>\",request_id:\"<source request>\",response_url:\"<original response_url>\",output_path:\"/images/0/url\"}}. response_url is optional but preserve it when available. output_path is a json pointer to one exact output url. entity reference_index is optional for url arrays: all defining references are inserted in order. a scalar field requires one reference or an explicit index. an entity marker inside a url array expands in place. bare ids, @handles, and gallery associations are never guessed. sources are read with the connected account's permissions; source jobs from another selected account are rejected. return input is plain model json for mcp.runmodel or mcp.submitjobs. existing tools do not accept markers directly. this checks reference roles and array bounds only, not all model parameters, affordability, or future url availability. no job is submitted. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.runModel",
+      "haystack": "mcp.runmodel fal.api.mcp.runmodel run a fal.ai model: submits to the queue and waits a short, bounded time for the result. use the endpoint the user named, or the one mcp.recommendmodel selected; don't guess endpoint ids from memory. when mcp.recommendmodel selects a model, call this right away with its next_call endpoint_id, decision_id and an input built from input_contract: no schema, pricing or account check is needed first. input is validated against the live schema before any charge; an invalid input returns field errors with the expected values and is never billed, and a billing block comes back with its own recovery steps. a request fal estimates at $5 or more returns cost_confirmation_required and submits nothing: tell the user the estimate, and only after they agree call again with max_cost_usd. this tool returns one of two statuses: - \"completed\": the result is included. - \"processing\": the wait budget elapsed but the job is still running. this is normal for video, 3d, training, or a busy queue. a request_id, status_url, and response_url are returned. use mcp.waitforjobs with a one-item jobs list containing index: 0 and the original endpoint_id, request_id, status_url and response_url. it includes ready results. for known completed output use a one-item result read with read_mode: \"result\". do not call mcp.runmodel again for the same request — that starts a new, billable job. for video, 3d, or training (long-running by nature), prefer mcp.submitjobs followed by mcp.waitforjobs with the original handles inside jobs[]. for several variations, use one mcp.submitjobs call. for recovery across lost tool replies, pass a client-generated submission_key once and preserve it unchanged. when its shared journal is configured, the same key and exact request return the original job; conflicting reuse is rejected. use mcp.getsubmission after a lost acknowledgement. never replace an uncertain key just to retry. unkeyed calls are not deduplicated. a completed result lists its media and next_steps: show it (show_media where the host renders ui, otherwise the media urls), then offer a follow-up. destructive"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.searchDocs",
+      "haystack": "mcp.searchdocs fal.api.mcp.searchdocs search only fal.ai technical documentation for api references, sdk/integration guides, authentication, file uploads, queues, and implementation code examples. this is not general web search. do not use it to research books, people, news, or the factual subject matter of requested media or scripts. to choose a media model, start with mcp.recommendmodel or mcp.searchmodels; use this tool for endpoint documentation once you have candidates. for subject research, use the host's general web/research tools when available; otherwise state that limitation and ask for sources instead of searching fal docs. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.searchGuidance",
+      "haystack": "mcp.searchguidance fal.api.mcp.searchguidance read current published official skills or task/domain model routing. mcp.recommendmodel already applies published routing when it picks a model, so this isn't a step before a generation: use it for production advice on a multi-step or specialised workflow, or when the user asks for a skill. retain returned claim and version ids for the operation. read the skill body and same-version references with mcp.readguidance before using its instructions. empty complete results mean no match; partial/unavailable results are retrieval failures, not evidence that guidance doesn't exist. model schemas and matching-unit prices establish supported inputs and cost. these reads never submit or publish anything. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.searchModels",
+      "haystack": "mcp.searchmodels fal.api.mcp.searchmodels search fal.ai's model catalog by task or model name, e.g. 'text to speech', 'upscale image', 'remove background', 'lipsync', 'music', 'nano banana', 'kling', or by what's wanted, e.g. 'photorealistic portrait', 'remove watermark', 'gif'. a task phrase is searched with the matching catalog category, and fal's published picks for that task come first, tagged recommended. entries with a caveat (superseded by a listed newer version, routed as another task, trainer, lora/style/preset variant, streaming, not callable) are listed last. listed models carry price: fal's public price for one standard job (a 5 s clip, 1 image, 1,000 characters of speech), so models compare on the same job; a query asking for cheap, cheapest or affordable models sorts by it. a query that names no model is also ranked against the catalog's names, tags and descriptions, among models that make what it describes (relaxed_search relevance). a search with no match is matched against catalog model names however they're spelled, or retried once more broadly (relaxed_search); retired_matches lists retired models it found. when nothing current matches, empty_reason says why and alternatives lists fal's published picks for the task, as alternatives, not the named model. to browse what is trending or newest, omit query and pass sort (with a category to narrow it). returns catalog model ids for mcp.getmodelschema, mcp.runmodel and mcp.submitjobs. a few catalog listings can't run through mcp: those are tagged callable: false with a not_callable_reason; don't call them, tell the user. a realtime session app also carries a playground_url, where the user can run it; other such listings carry only a model_page_url and no playground. mode_hint: realtime_session is a softer signal from the description; confirm with mcp.getmodelschema before planning a run. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.searchRequestHistory",
+      "haystack": "mcp.searchrequesthistory fal.api.mcp.searchrequesthistory browse or search the connected account's indexed model requests, including unsaved generations. returns ids, endpoint, timings, outcome http code and retained media urls; include_payloads=true also returns exact retained input/output json. hosted oauth rows include account_receipt: preserve it with the request id and pass it to mcp.getjobrecipe so later account changes cannot reroute the lookup. api-key reads do not return receipts. keep filters unchanged while paging with next_cursor. this is a 90-day indexed history view, not live queue status; recent jobs or expired/deleted payloads may be absent. semantic query/image_url/video_url search requires the account's search feature; when it is disabled the reply has status semantic_search_unavailable and lists unmatched recent_requests instead, never as results. requires models:requests:read and request-view permission. does not save, upload, generate, or change accounts. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.selectAccount",
+      "haystack": "mcp.selectaccount fal.api.mcp.selectaccount save the fal account to use for future oauth mcp operations, only when the user asks to switch accounts. use a real account_id from mcp.checkaccountstatus, or null to restore the user's personal default. changes the shared saved mcp preference across sessions; it does not change the dashboard's account, move assets, grant permissions, or reroute existing jobs. current membership and assets access are rechecked before saving. if the reply is lost or fails, call mcp.checkaccountstatus to reconcile before continuing; never automatically repeat the switch. api keys cannot change accounts. write"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.submitJobs",
+      "haystack": "mcp.submitjobs fal.api.mcp.submitjobs submit 1–16 independent model requests in parallel without waiting for generation. each result retains its caller-provided index, endpoint_id, and accepted job handles. use it for variations (one endpoint, several seeds or prompts) and comparisons in one call, then wait for them together with mcp.waitforjobs; one job also uses a one-item requests list. submit dependent steps separately, only after their upstream results are available. every item is checked against its live model schema before any submission. an invalid item or unreadable schema blocks the whole batch without a paid post. when exact endpoint/input values are already supplied, submit them directly; mcp.getmodelschema is only needed to discover unknown parameters. every request can spend credits. each item's optional submission_key deduplicates its exact request through the shared journal; retain that key and index across recovery. unkeyed items are not deduplicated. this tool never automatically retries a paid submission. preserve every item's outcome: poll accepted request_ids, repair only definite rejections, and read mcp.getsubmission for an uncertain keyed item. never replace an uncertain key or replay an unkeyed batch after a lost reply. a batch fal estimates at $5 or more in total returns cost_confirmation_required and submits nothing: tell the user the estimate, and only after they agree call again with max_cost_usd. destructive"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.uploadFile",
+      "haystack": "mcp.uploadfile fal.api.mcp.uploadfile upload a file to fal.ai's cdn so it can be used as input to models. provide exactly one source: - public url → pass a publicly accessible http(s) url that serves the file itself (not a web page or share page) as 'url'. - local file (up to 90mb) → call with 'prepare_upload': true, 'file_name' (basename with extension) and 'file_size' in bytes. then use your local http tool to put the raw file bytes to the returned signed upload_url (for example curl --upload-file). no separate api key is needed. this server cannot read your local paths. - direct upload → 'prepare_upload': true prepares a signed put; it does not upload the file. supply 'file_name' and 'file_size', with no 'url', 'data', or 'file_path'. only use file_url after the put succeeds. requires local file and http access; otherwise ask for a public url. - chat attachment → for a file the user attached in the chat, use upload_attachment. - base64 (last resort, files up to 64kb) → only when this client cannot put the bytes. pass the complete base64 of the actual file bytes as 'data', with 'file_name'. never type, invent, copy from the conversation, or truncate base64: incomplete data fails or stores corrupted bytes. for larger files you cannot upload, ask for a public url. uploads use this connection's authenticated fal account. do not request a different api key or switch accounts to work around a rejection. write"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.verifyUpload",
+      "haystack": "mcp.verifyupload fal.api.mcp.verifyupload after a successful direct put, or to reconcile an uncertain server import, verify the fal-hosted file_url from mcp.uploadfile or upload error diagnostics against the actual file_size (up to 100 mib). checks public availability and exact size without uploading, spending credits, or sending credentials to the cdn. it does not validate the media content. never pass the private signed upload_url. a prepared url alone is not a completed upload; verification must succeed before using an uncertain upload as generation input. read"
+    },
+    {
+      "pluginId": "fal",
+      "kind": "api",
+      "shortPath": "mcp.waitForJobs",
+      "haystack": "mcp.waitforjobs fal.api.mcp.waitforjobs observe one or several existing jobs with a jobs list. for known completed jobs, set each item's read_mode=result in the same grouped jobs list; keep small multi-job results together. a one-item list can also resume the last pending job or read omitted json. preserve any continuation across those recovery reads. timeout_seconds=0 requests one snapshot. read and wait for 1–32 existing fal jobs together (up to two full mcp.submitjobs groups), preserving caller indexes and input order. waits up to 40 seconds per call and by default returns once every job has an outcome, with every completed, failed, pending, or inaccessible item and no hidden siblings. it never submits, cancels, or reruns generation. a completed queue status is not success until its model result is retrieved. all_terminal means every job's outcome is confirmed; lookup_error and recovery_required do not prove generation failure. keep all original handles. when pending, wait poll_after_seconds before another group read. when next_action.tool is show_media, display the ready results before polling the remaining jobs in continuation. read"
     },
     {
       "pluginId": "fal",
@@ -876101,7 +876267,7 @@
       "pluginId": "roboflow",
       "kind": "api",
       "shortPath": "infer",
-      "haystack": "infer roboflow.api.infer run a trained model on an image on the serverless inference host, returning predictions and their count; billed per image write"
+      "haystack": "infer roboflow.api.infer run a trained model on an image on the serverless inference host, returning predictions and their count; billed per image. needs a connection with an api key write"
     },
     {
       "pluginId": "roboflow",
@@ -965334,6 +965500,300 @@
       "kind": "api",
       "shortPath": "users.search",
       "haystack": "users.search slite.api.users.search search for users by email, name, or username read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.addCommentReaction",
+      "haystack": "mcp.addcommentreaction slite.api.mcp.addcommentreaction react to a comment with an emoji, as the user. returns the full thread, with the `reactions` of each comment. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.appendBlocks",
+      "haystack": "mcp.appendblocks slite.api.mcp.appendblocks append content blocks to an existing note. without an anchor, the new blocks land at the end of the document. with `afterblockid` or `beforeblockid` (read these from mcp.getnote), the new blocks are inserted at that position. by default this tool returns just the affected slice of the doc plus the new document version; pass `returnfulldocument: true` to also receive the full updated doc. the \"affected slice\" (`changedcontent`) is the top-level block(s) covering the insertion — typically just the new blocks themselves, but when the insertion merges into an existing container (e.g. bullets joining an existing list), `changedcontent` includes the parent container so the new ids are visible in their final structural context. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.archiveNote",
+      "haystack": "mcp.archivenote slite.api.mcp.archivenote archive a note. archived notes are hidden from navigation and search by default. this can also be used to remove a record from a collection, since non-archived collections don't display archived children. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.askSlite",
+      "haystack": "mcp.askslite slite.api.mcp.askslite ask a question and get an ai-generated answer with source citations. a long-running question returns `status: \"processing\"` with a `threadid` — call `mcp.readthread` with that id to collect the answer. saves the question and answer to the user's slite history. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.createChannel",
+      "haystack": "mcp.createchannel slite.api.mcp.createchannel create a new channel (top-level container for docs). the current user becomes an admin of the channel. personal channels cannot be created via this tool. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.createCollection",
+      "haystack": "mcp.createcollection slite.api.mcp.createcollection create a new collection (structured database of docs) with columns. a collection is a note that acts as a database. it has typed columns and each row is a sub-doc (created via mcp.createnote). the title column is always present. **supported column types:** text, todo, select, multi-select, number, users, notes, link, date. slite fills these itself from the doc of each row: updated-at, created-at, created-by, verification-status, verification-owner. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.createCommentThread",
+      "haystack": "mcp.createcommentthread slite.api.mcp.createcommentthread create a new comment thread on a note. by default the thread is **global** — it appears in the comments sidebar but is not anchored to any text in the doc. to anchor the thread inline in a single round trip, also pass the same params as `mcp.modifyblock`: `blockid` and `sliteml`. use the literal placeholder `$threadid` exactly once as the comment id, e.g. `<comment id=\"$threadid\">target text</comment>`. the server creates the thread, substitutes the placeholder with the real threadid, and applies the block edit. this replaces the whole block, so keep its existing content. invalid anchor inputs error before any state change. the optional `highlight` belongs to inline threads only: it is the quoted snippet the sidebar shows for the anchored span, and without the matching `<comment>` markup the sidebar reports it as deleted content. passing `highlight` without `blockid` and `sliteml` is therefore rejected. for inline threads, pass the same text both as `highlight` here and inside the `<comment>` span in the sliteml. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.createNote",
+      "haystack": "mcp.createnote slite.api.mcp.createnote create a new note with title and optional content. the `sliteml` parameter accepts the rich-text format and supports every block type. when creating a note inside a collection, you can also set field values via `fields`. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.deleteComment",
+      "haystack": "mcp.deletecomment slite.api.mcp.deletecomment delete a comment. only its author and workspace admins can, and it cannot be restored. deleting the last comment of a thread deletes the thread. returns the full thread, with `archivedat` set when it was deleted. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.deleteCommentThread",
+      "haystack": "mcp.deletecommentthread slite.api.mcp.deletecommentthread delete a comment thread with all its comments. only the person who opened it and those who manage the doc can, and it cannot be restored. when a discussion is just over, use `mcp.resolvecommentthread` instead. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.editDocument",
+      "haystack": "mcp.editdocument slite.api.mcp.editdocument apply many block edits to a single note as one atomic change. use this instead of calling mcp.appendblocks / mcp.modifyrange / mcp.removeblocks repeatedly when you need to touch several places in the same doc — every edit lands (or none does), in one commit, with one version bump. each entry in `edits` is one of: - `{ op: 'insert', afterblockid | beforeblockid, sliteml }` — insert new blocks at a position (omit both anchors to append at the end). - `{ op: 'modifyrange', startblockid, endblockid, sliteml }` — replace a range of blocks (empty `sliteml` deletes the range); a block the new content edits keeps its id, and a table keeps it when the content names it, the rows and columns sent replacing all of its own. - `{ op: 'remove', blockids }` — delete blocks. read the doc first with mcp.getnote to get block ids. edits should be independent (don't have one edit remove or replace a block another edit also targets). they apply atomically: if any edit can't be applied, the whole batch fails and nothing is committed. pass `dryrun: true` to validate and receive the resulting document (`slitemlhybrid`) without committing — useful for previewing. by default the response carries just the new `version` and the affected `changedcontent` slice; pass `returnfulldocument: true` for the full updated doc. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.followCommentThread",
+      "haystack": "mcp.followcommentthread slite.api.mcp.followcommentthread follow a comment thread as the user, who is then notified of its new comments. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.getCommentThreadOnNote",
+      "haystack": "mcp.getcommentthreadonnote slite.api.mcp.getcommentthreadonnote fetch a single comment thread by its note and thread ids (e.g. after reading a note and parsing a `<comment id=\"…\">` span). faster than `mcp.listcommentthreads` when you only need one thread. returns the thread metadata, highlight, comments (oldest-first, their `content` in sliteml, with their reactions), participants, and followers. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.getNote",
+      "haystack": "mcp.getnote slite.api.mcp.getnote get a note's content by id. returns sliteml (default — includes block ids needed for editing), markdown, html, or collection data. call this before any partial edit to obtain the block ids you'll target. pass `startblockid`/`endblockid` to fetch only a section of the doc, or `fullcontent: false` + `cursor` to page through a long doc — both keep responses small when iterating. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.getNoteChildren",
+      "haystack": "mcp.getnotechildren slite.api.mcp.getnotechildren list child notes under a parent note, in sidebar order (highest listposition first). paginated. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.getNoteHistory",
+      "haystack": "mcp.getnotehistory slite.api.mcp.getnotehistory list a note's saved versions (history checkpoints), newest first: version number, the version it follows (`from`), date, authors, and whether an agent made the edit. to see what changed in a note between two dates, pick the versions around them and compare their content with mcp.getnoteversion. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.getNoteVersion",
+      "haystack": "mcp.getnoteversion slite.api.mcp.getnoteversion read a note as it stood at a saved version (a version number from mcp.getnotehistory), in the same sliteml format as mcp.getnote returns, so it can be compared with another version or with the current content. the `body` field holds the version's content. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.getUser",
+      "haystack": "mcp.getuser slite.api.mcp.getuser get a user by id. returns user details including name, email, and role. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.getUserGroup",
+      "haystack": "mcp.getusergroup slite.api.mcp.getusergroup get a user group by id. returns group details including name, description, and members. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.listChannels",
+      "haystack": "mcp.listchannels slite.api.mcp.listchannels list channels (top-level containers) accessible to the current user. returns channel names, types, and ids. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.listCommentThreads",
+      "haystack": "mcp.listcommentthreads slite.api.mcp.listcommentthreads list every non-archived comment thread on a note, oldest-first, with the full comment history bundled per thread: the `content` of each comment in sliteml, and its reactions. each thread carries a `resolved` flag — clients decide which to act on. for single-thread lookups when you already have a thread id (e.g. parsed from a `<comment id=\"…\">` span in a note), prefer `mcp.getcommentthreadonnote` which avoids loading the whole conversation set. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.listEmptyNotesForKnowledgeManagement",
+      "haystack": "mcp.listemptynotesforknowledgemanagement slite.api.mcp.listemptynotesforknowledgemanagement list empty notes for knowledge management. supports pagination and optional owner and channel filters. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.listInactiveNotesForKnowledgeManagement",
+      "haystack": "mcp.listinactivenotesforknowledgemanagement slite.api.mcp.listinactivenotesforknowledgemanagement list inactive notes for knowledge management. supports pagination and optional owner and channel filters. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.listNotesForKnowledgeManagement",
+      "haystack": "mcp.listnotesforknowledgemanagement slite.api.mcp.listnotesforknowledgemanagement list notes for knowledge management. supports pagination and optional review-state, owner, channel, and time-window filters. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.listRecentlyEditedNotes",
+      "haystack": "mcp.listrecentlyeditednotes slite.api.mcp.listrecentlyeditednotes list the last 10 notes recently edited by the current user. returns note titles, ids, and edit timestamps. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.listRecentlyVisitedNotes",
+      "haystack": "mcp.listrecentlyvisitednotes slite.api.mcp.listrecentlyvisitednotes list the last 10 notes recently visited by the current user. returns note titles, ids, and visit timestamps. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.modifyBlock",
+      "haystack": "mcp.modifyblock slite.api.mcp.modifyblock replace a single block in a note. provide the block's id via `blockid` (read it from the trailing `{/* #abc123 */}` marker on a markdown line, or the `id=\"...\"` attribute on an xml block, after calling mcp.getnote). the new content goes in `sliteml` and replaces the targeted block in place at its exact path — nested blocks (a list item inside a `<ul>`, a callout child) are replaced surgically without disturbing the enclosing container. to replace several consecutive blocks at once, use mcp.modifyrange instead. by default this tool returns just the changed range plus the new document version; pass `returnfulldocument: true` to also receive the full updated doc. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.modifyRange",
+      "haystack": "mcp.modifyrange slite.api.mcp.modifyrange replace a range of consecutive blocks with new sliteml content. the range runs from `startblockid` to `endblockid` inclusive and may cross container boundaries (e.g. start inside a list and end inside a following paragraph or callout) — same behavior as a user selecting across blocks and pasting in the editor. blocks outside the range are preserved. a block the new content edits (most of its words kept, even as another type of text block) keeps its id and its comments; a table keeps its id when the new content names it. **when to use:** rewriting a section, replacing several siblings, or deleting a span of blocks (pass an empty `sliteml` to delete the range with no replacement). for a single-block edit use mcp.modifyblock instead. by default this tool returns just the affected slice plus the new document version; pass `returnfulldocument: true` to also receive the full updated doc. the \"affected slice\" (`changedcontent`) is the top-level block(s) covering the new range — usually exactly the new content, but when it lands inside an existing container (e.g. a list or callout) the slice may include that container so its ids are visible in their final structural context. empty when the range was deleted. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.moveNote",
+      "haystack": "mcp.movenote slite.api.mcp.movenote move a note into another parent note and/or reposition it among its siblings. the note will become a child of the target parent note. this can be used to reorganize documentation, move pages between channels, or reorder subpages in the sidebar via `listposition`. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.readThread",
+      "haystack": "mcp.readthread slite.api.mcp.readthread read an ai thread back as question / answer rounds. use it to poll a `processing` response from `mcp.askslite` or `slite-agent` (re-check after `retryafterseconds`), or to read any past conversation the user refers to — thread urls look like `…/app/agent/history/{threadid}`, pass the trailing id. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.removeBlocks",
+      "haystack": "mcp.removeblocks slite.api.mcp.removeblocks removes one or more blocks from an existing note in slite by their block ids. returns the updated document as sliteml with block ids. **important:** before using this tool, first fetch the note using mcp.getnote with format='sliteml' to see the document structure and block ids. if a parent block and one of its nested children are both specified, only the parent will be removed (removing a parent already removes its children). destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.removeCommentReaction",
+      "haystack": "mcp.removecommentreaction slite.api.mcp.removecommentreaction remove a reaction the user added to a comment. returns the full thread, with the `reactions` of each comment. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.replyToCommentThread",
+      "haystack": "mcp.replytocommentthread slite.api.mcp.replytocommentthread add a reply to an existing comment thread. returns the full thread with the new comment appended at the end. use this for any follow-up message on a thread you discovered via `mcp.listcommentthreads` or `mcp.getcommentthreadonnote`. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.reportMissingAnswer",
+      "haystack": "mcp.reportmissinganswer slite.api.mcp.reportmissinganswer add a question the workspace's docs do not answer to its list of unanswered questions, which the people who maintain its docs review to decide what to write next. everyone who reviews the list reads the question. call it only once the user agreed to report it, usually after an answer suggested it, with the question as the user approved it. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.resolveCommentThread",
+      "haystack": "mcp.resolvecommentthread slite.api.mcp.resolvecommentthread mark a comment thread as resolved. use this when a discussion has been addressed and no further action is needed. idempotent — calling on an already-resolved thread has no additional effect. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.restoreNote",
+      "haystack": "mcp.restorenote slite.api.mcp.restorenote restore an archived note. this reverses the effect of mcp.archivenote, making the note visible again in navigation and search. if the note is a collection record, restoring it will make it reappear in the parent collection. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.searchNotes",
+      "haystack": "mcp.searchnotes slite.api.mcp.searchnotes search notes by keywords. returns matching notes with titles, ids, text highlights, and tags. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.searchUserGroups",
+      "haystack": "mcp.searchusergroups slite.api.mcp.searchusergroups search and list user groups in the organization. returns matching groups with names and descriptions. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.searchUsers",
+      "haystack": "mcp.searchusers slite.api.mcp.searchusers search and list users in the organization. returns matching users with names, emails, and roles. read"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.setNoteReviewState",
+      "haystack": "mcp.setnotereviewstate slite.api.mcp.setnotereviewstate set the review state and/or review owner of a note. available states: - \"none\": clear the review state - \"final\": mark the note as verified - \"out_of_date\": mark the note as outdated (supports an optional message) - \"verification_requested\": request verification for the note (supports an optional message) you can also set the review owner (reviewstatemanagedby or reviewstatemanagedbyusergroup) without changing the review state. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.unfollowCommentThread",
+      "haystack": "mcp.unfollowcommentthread slite.api.mcp.unfollowcommentthread stop following a comment thread as the user, who is no longer notified of its new comments. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.unresolveCommentThread",
+      "haystack": "mcp.unresolvecommentthread slite.api.mcp.unresolvecommentthread reopen a previously resolved comment thread. use this when a discussion needs further attention. idempotent — calling on an already-open thread has no additional effect. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.updateChannel",
+      "haystack": "mcp.updatechannel slite.api.mcp.updatechannel update a channel. supports renaming and changing the channel icon. renaming also renames the channel doc. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.updateCollection",
+      "haystack": "mcp.updatecollection slite.api.mcp.updatecollection update the columns of a collection (structured database of docs). **important:** always use mcp.getnote with format \"collection\" first to see the current columns and their ids before updating. **supported column types:** text, todo, select, multi-select, number, users, notes, link, date. slite fills these itself from the doc of each row: updated-at, created-at, created-by, verification-status, verification-owner. use `columns` to add new columns, and to rename, retype or move the columns whose id you pass. for a select or multi-select column, it also adds, renames, recolors, moves and removes options. use `removecolumns` to remove columns by id. removing a column deletes all its data from every record. columns not mentioned in either parameter are left unchanged, and a changed column keeps what you don't pass. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.updateComment",
+      "haystack": "mcp.updatecomment slite.api.mcp.updatecomment edit a comment the user wrote: `content` replaces its whole content. read the comment first and keep what should stay, mentions and images included. a comment marked `textonly` is shown without them, and an edit would erase them: read it again later instead. returns the full thread. no one is notified of an edit, not even the people it mentions: use `mcp.replytocommentthread` to reach them. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.updateNote",
+      "haystack": "mcp.updatenote slite.api.mcp.updatenote update an existing note. can update title, replace rich-text content via `sliteml`, and/or set collection record field values. important: `sliteml` fully replaces the existing rich-text body. for partial edits, use mcp.modifyblock / mcp.modifyrange / mcp.appendblocks (call mcp.getnote first to obtain block ids). destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.updateTable",
+      "haystack": "mcp.updatetable slite.api.mcp.updatetable make a structured edit to an in-document table (a table embedded in a doc's body) without re-emitting the whole table. use this instead of mcp.modifyblock/modify-range when you want to change a cell, tag, row, or column of an existing table — it is far less error-prone than rewriting the table's sliteml. first call mcp.getnote (sliteml) to read the table: its block id is the `id` on the `<database>` element, column ids are the `key` on each `<column>`, and row ids are the `key` on each `<record>`. operations (provide any combination): - `columns`: add new typed columns. **column types** — text, todo, select, multi-select, number, users, notes, link, date (a collection's `files` type does not exist in a table). a new column gets a generated key: to fill it in the same call, name it by its `name` wherever `setcells`/`addrows` take a column id. - `removecolumns`: remove columns by id (deletes their data in every row). a table keeps at least one column: an edit that would leave none is refused. - `setcells`: set a cell's value (for select/multi-select pass the option label(s); for a text column pass the cell's content). - `addrows`: append rows, optionally with initial `fields` keyed by column id. - `removerows`: delete rows by id. a table keeps at least one row: deleting them all leaves one empty row. to delete the table itself, remove its block with mcp.removeblocks or mcp.editdocument. `setcells`/`addrows` fields support select, multi-select, text, number, date, todo, and link columns. text (rich-text) cells work too — their content lives in the document body, and mcp.updatetable writes it there for you in the same atomic edit, so you never need to re-emit the table's sliteml. to set a `users` or `notes` cell, first resolve the people/docs with mcp.searchusers / mcp.searchnotes, then pass the value as a json array of the objects those tools return — e.g. `[{\"id\":\"<userid>\",\"displayname\":\"...\",\"email\":\"...\"}]` for users, `[{\"id\":\"<noteid>\",\"title\":\"...\"}]` for notes. each ref needs at least an `id`. pass `[]` to clear the cell. this is for plain in-document tables. to edit a collection (whose rows are sub-docs), use mcp.createnote/update-note with `fields` and mcp.updatecollection instead. destructive"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.uploadFile",
+      "haystack": "mcp.uploadfile slite.api.mcp.uploadfile prepare a file or image upload into a note, without passing the bytes through the model. workflow: 1. call this tool with the target noteid, filename, contenttype and exact byte size. 2. put the raw file bytes to `uploadurl` outside mcp, sending every header in `uploadheaders` verbatim. do not base64-encode or transform the file: use `curl -x put --data-binary @path -h \"content-type: ...\" -h \"content-disposition: attachment\" \"<uploadurl>\"` or `fetch(uploadurl, { method: 'put', headers: uploadheaders, body: blob })`. 3. embed the returned `sliteml` block in the note with mcp.appendblocks, mcp.modifyblock, mcp.modifyrange or mcp.updatenote, or in a comment on it, in the `content` of mcp.createcommentthread, mcp.replytocommentthread or mcp.updatecomment. add a `caption=\"...\"` attribute if the user wants one. the block shows as broken until the put has completed. to use an image as the doc's cover banner instead, pass its `mediaid` to mcp.updatenote's `covermediaid`. to put the file in a collection's files column, upload it to the row's doc and pass its `mediaid` in mcp.updatenote's `fields` for that column instead of embedding the block. the signed `uploadurl` expires after `uploadexpiresat`; call the tool again if it did. prepare, put and embed one file at a time. images are capped at 20 mb, or the organization's lower plan-specific attachment size limit. other files use the plan-specific limit. all uploaded files count toward the organization's storage limits, so avoid duplicate or unnecessary uploads. this tool is limited to 20 calls per minute and 60 calls per 10 minutes per user. to embed an image that already has a public url, skip this tool and write `<image url=\"https://...\" />` (or markdown `![caption](url)`) directly — slite fetches and stores a copy. write"
+    },
+    {
+      "pluginId": "slite",
+      "kind": "api",
+      "shortPath": "mcp.verifyNote",
+      "haystack": "mcp.verifynote slite.api.mcp.verifynote mark a note as verified. optionally set an expiration date for the verification. write"
     },
     {
       "pluginId": "smallestai",
