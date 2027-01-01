@@ -91,6 +91,24 @@ describe('configuredEnvironment', () => {
 		).resolves.toBe('stage');
 	});
 
+	it.each(['Production key', 'https://api.shotstack.io/v1', 'eu'])(
+		'leaves a stored %p unset, so the key decides',
+		async (stored) => {
+			await expect(
+				configuredEnvironment({
+					key: 'k',
+					keys: { get_environment: async () => stored },
+				}),
+			).resolves.toBeUndefined();
+		},
+	);
+
+	it('still refuses an unknown word in the plugin option', async () => {
+		await expect(
+			configuredEnvironment({ key: 'k', options: { environment: 'eu' } }),
+		).rejects.toThrow('environment must be v1 (production) or stage (sandbox)');
+	});
+
 	it('treats an account with no DEK as unset', async () => {
 		await expect(
 			configuredEnvironment({
@@ -117,6 +135,23 @@ describe('environment routing', () => {
 			{} as never,
 		);
 		expect(urls()).toEqual(['https://api.shotstack.io/edit/stage/templates']);
+	});
+
+	it('finds the sandbox for a sandbox key stored with an unknown environment', async () => {
+		respond(unauthorized, 403);
+		respond(templateList);
+		await Templates.list(
+			{
+				key: 'sandbox-key',
+				options: {},
+				keys: { get_environment: async () => 'Sandbox key' },
+			} as never,
+			{} as never,
+		);
+		expect(urls()).toEqual([
+			'https://api.shotstack.io/edit/v1/templates',
+			'https://api.shotstack.io/edit/stage/templates',
+		]);
 	});
 
 	it('tries production first, then the sandbox when production refuses the key, and remembers the answer', async () => {

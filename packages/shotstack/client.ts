@@ -74,11 +74,43 @@ function readString(
 	return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
+// A timeline can be wrong in many places; the first few are enough to fix it.
+const MAX_REASONS = 3;
+
+/** One entry of `errors`. The place goes first, as a host may cut a long message. */
+// unknown: an entry of the provider's error body.
+function placedReason(entry: unknown): string | undefined {
+	const record = asRecord(entry);
+	const message = readString(record, 'message');
+	const at = ` at ${readString(record, 'field')}`;
+	return message?.endsWith(at)
+		? `${at.slice(4)}: ${message.slice(0, -at.length)}`
+		: message;
+}
+
+/**
+ * Why the Edit API refused a request (checked live 2027-01-01): `response` is
+ * a sentence, holds one in `error` (out of credits, a plan limit), or lists
+ * what is wrong and where in `errors` (an invalid timeline).
+ */
+// unknown: the three shapes above, narrowed here.
+function editReason(response: unknown): string | undefined {
+	if (typeof response === 'string') return response || undefined;
+	const record = asRecord(response);
+	const errors = Array.isArray(record?.errors) ? record.errors : [];
+	const reasons = errors.flatMap((error) => placedReason(error) ?? []);
+	return (
+		readString(record, 'error') ??
+		(reasons.slice(0, MAX_REASONS).join('; ') || readString(record, 'message'))
+	);
+}
+
 /**
  * Message and code from Shotstack's three error bodies:
  *
  * - json:api (all services on auth and ingest/serve errors): `{ errors: [{ status, title, detail }] }`
- * - edit envelope (404 class): `{ success: false, message, response }`
+ * - edit envelope: `{ success, message, response }`, where `message` is only
+ *   the status in words ("Bad Request") and `response` says why
  * - generate bare: `{ error, code?, available? }`
  */
 export function describeShotstackError(
@@ -94,7 +126,8 @@ export function describeShotstackError(
 	const detail = readString(firstError, 'detail');
 	const code =
 		readString(record, 'code') ?? readString(firstError, 'code') ?? undefined;
-	const editMessage = readString(record, 'message');
+	const editMessage =
+		editReason(record?.response) ?? readString(record, 'message');
 	const generateError = readString(record, 'error');
 	const parts = [status].filter((part) => part !== undefined).join(' ');
 	const text =
@@ -279,18 +312,33 @@ export async function tryGetStoredKey(
 	}
 }
 
+const ENVIRONMENT_NAMES = new Map<string, ShotstackEnvironment>([
+	['v1', 'v1'],
+	['production', 'v1'],
+	['prod', 'v1'],
+	['live', 'v1'],
+	['stage', 'stage'],
+	['sandbox', 'stage'],
+	['staging', 'stage'],
+]);
+
+/** The environment a word names; undefined for a blank or any other word. */
+function environmentNamed(
+	raw: string | null | undefined,
+): ShotstackEnvironment | undefined {
+	return ENVIRONMENT_NAMES.get((raw ?? '').trim().toLowerCase());
+}
+
 /**
- * `v1` (also `production`, `prod`, `live`) or `stage` (also `sandbox`,
- * `staging`); undefined when unset or blank. Anything else throws, so a typo
- * never sends a production key's calls to the wrong place silently.
+ * The plugin option: `v1` (also `production`, `prod`, `live`) or `stage` (also
+ * `sandbox`, `staging`); undefined when unset or blank. Anything else throws,
+ * so a typo in code shows up at once.
  */
 export function parseShotstackEnvironment(
 	raw: string | null | undefined,
 ): ShotstackEnvironment | undefined {
-	const value = (raw ?? '').trim().toLowerCase();
-	if (!value) return undefined;
-	if (['v1', 'production', 'prod', 'live'].includes(value)) return 'v1';
-	if (['stage', 'sandbox', 'staging'].includes(value)) return 'stage';
+	const named = environmentNamed(raw);
+	if (named || !raw?.trim()) return named;
 	throw new Error(
 		'[shotstack] environment must be v1 (production) or stage (sandbox)',
 	);
@@ -305,14 +353,19 @@ export type ShotstackCallContext = {
 	};
 };
 
-/** The plugin option first, then the account's stored `environment`. */
+/**
+ * The plugin option first, then the account's stored `environment`. A person
+ * types the stored one into a form, so a word that names neither environment
+ * counts as empty: a key works only on its own environment, and
+ * `shotstackRequest` finds out which one that is.
+ */
 export async function configuredEnvironment(
 	ctx: ShotstackCallContext,
 ): Promise<ShotstackEnvironment | undefined> {
 	const fromOptions = parseShotstackEnvironment(ctx.options?.environment);
 	if (fromOptions) return fromOptions;
 	const getter = ctx.keys?.get_environment;
-	return parseShotstackEnvironment(
+	return environmentNamed(
 		getter ? await tryGetStoredKey(() => getter()) : undefined,
 	);
 }
