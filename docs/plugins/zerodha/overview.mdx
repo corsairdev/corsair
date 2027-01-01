@@ -1,0 +1,168 @@
+---
+title: "Zerodha Kite plugin"
+sidebarTitle: "Overview"
+description: "Ask about holdings, positions, funds, orders, mutual funds and live or past Indian market data in Zerodha Kite. Place orders, which the account owner approves on Kite, and set GTT triggers and price alerts."
+---
+
+Use **Zerodha Kite** through Corsair: one client, typed API calls.
+
+This plugin talks to [Zerodha's own MCP server](https://mcp.kite.trade) and needs a Zerodha account. A Kite Connect developer account isn't needed.
+
+**The sign-in ends every morning around 6:00 IST.** That is Kite's rule for every app. Calls then fail with "Connect Zerodha again", and signing in once more brings everything back. `account.session` says when that will be.
+
+**An order needs the owner twice.** `orders.place`, `orders.modify` and `orders.cancel` are `destructive`, so your Corsair permissions decide whether an agent may call them. Kite then sends nothing to the exchange yet: the call returns `submitted: false` and an `approval_url`. The owner opens it, signs in to Kite and approves within 5 minutes. `orders.approvalStatus` says what came of it. On that page the owner can also let the connection trade without asking until the sign-in ends. `orders.permissions` shows whether they did.
+
+**GTT triggers and alerts with orders don't have that second step.** Kite sends their orders later without asking. So the plugin reads the live price first, and refuses a trigger or a condition that would send an order at once.
+
+Nothing that changes the account is sent twice. When Kite doesn't confirm a change, the error says where to look before you try again.
+
+Prices are in rupees and times in IST. Quantities are units, not lots: `market.search` gives the `lot_size` of futures and options. Kite allows about one quote request a second, so ask for up to 500 instruments in one call.
+
+Left out: applying for IPOs, buying mutual funds, and live price streams, which Zerodha's server doesn't offer, and its log-out. After a disconnect Corsair has no token any more, and the sign-in at Kite ends by itself the next morning.
+
+**Bring your own client.** Register it once, with your own redirect URL:
+```bash
+curl -X POST https://mcp.kite.trade/register -H "Content-Type: application/json" -d '{"client_name": "My app", "redirect_uris": ["https://auth.corsair.dev/oauth/callback"]}'
+```
+Store the returned `client_id`. Kite gives no secret, so store any text, such as `none`, as `client_secret`.
+
+**What you get:**
+
+- 35 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zerodha better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zerodha better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zerodha better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zerodha better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zerodha } from '@corsair-dev/zerodha';
+
+export const corsair = createCorsair({
+	plugins: [
+		zerodha({
+			authType: 'managed',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="Managed OAuth (Recommended)">
+
+People sign in with their Kite ID, password and second factor on Zerodha's own page. There is no developer account, API key or monthly API fee.
+
+```ts
+zerodha({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Register a client once at https://mcp.kite.trade/register with the redirect URL shown here. Kite returns a client ID and no secret.
+
+```ts
+zerodha()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zerodha',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the shares in the account**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zerodha.api.portfolio.holdings({});
+```
+
+
+**Get notified when Infosys falls to 1,400**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zerodha.api.alerts.create({
+	name: 'Infosys at 1400',
+	lhs_exchange: 'NSE',
+	lhs_tradingsymbol: 'INFY',
+	operator: '<=',
+	rhs_constant: 1400,
+});
+```
+
+
+See the full list on the [API](/plugins/zerodha/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zerodha/api">
+    Every `zerodha.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
