@@ -14,6 +14,36 @@ function answer(body: object, init?: ResponseInit) {
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json(body, init));
 }
+/** What the search index says about names, as it answered on 2027-01-01. */
+const tags: Record<string, object[]> = {
+	'allergens peanut': [{ id: 'en:peanuts', text: 'peanut' }],
+	'allergens milk': [{ id: 'en:milk', text: 'Milk' }],
+	'labels organic': [{ id: 'en:organic', text: 'Organic' }],
+	'labels vegan': [{ id: 'en:vegan', text: 'Vegan' }],
+	'labels gluten-free': [
+		{ id: 'en:gluten-free-oats', text: 'Gluten-free oats' },
+		{ id: 'en:no-gluten', text: 'Gluten free' },
+	],
+	'categories chocolates': [{ id: 'en:chocolates', text: 'Chocolates' }],
+	'categories chocolate': [{ id: 'en:chocolates', text: 'Chocolates' }],
+	'categories spreads': [{ id: 'en:spreads', text: 'Spreads' }],
+};
+/** The search index: those names, and this reply to a search. */
+const index = (hits: object[], more = {}) =>
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (sent) => {
+		const { pathname, searchParams } = new URL(String(sent));
+		const name = `${searchParams.get('taxonomy_names')} ${searchParams.get('q')}`;
+		return Response.json(
+			pathname === '/autocomplete'
+				? { options: tags[name] ?? [] }
+				: { count: hits.length, page: 1, page_size: 20, hits, ...more },
+		);
+	});
+/** The search that was sent, after the questions about names. */
+const searched = (sent: jest.SpyInstance) =>
+	sent.mock.calls
+		.map(([url]) => new URL(String(url)))
+		.filter(({ pathname }) => pathname !== '/autocomplete');
 const address = (sent: jest.SpyInstance, call = 0) =>
 	new URL(String(sent.mock.calls[call]?.[0]));
 afterEach(() => jest.restoreAllMocks());
@@ -60,20 +90,20 @@ describe('the contact address', () => {
 });
 
 describe('products.search', () => {
-	it('sends tags and nutrition as filters', async () => {
+	it('sends every filter to the server when the index lacks one', async () => {
 		const sent = answer(page);
 		await api.products.search({
-			categories_tags: 'en:chocolates,-en:dark-chocolates',
+			packaging_tags: 'en:glass,-en:plastic',
 			nutrition_grades_tags: 'a|b',
 			nutrients: { sugars: '>8,<10', 'energy-kcal': '<=200' },
 			sort_by: 'nutriscore_score',
 			page: 2,
 			page_size: 5,
 		});
-		const { pathname, searchParams } = address(sent);
-		expect(pathname).toBe('/api/v2/search');
-		expect(Object.fromEntries(searchParams)).toEqual({
-			categories_tags: 'en:chocolates,-en:dark-chocolates',
+		const [url] = searched(sent);
+		expect(url?.pathname).toBe('/api/v2/search');
+		expect(Object.fromEntries(url?.searchParams ?? [])).toEqual({
+			packaging_tags: 'en:glass,-en:plastic',
 			nutrition_grades_tags: 'a|b',
 			sugars_100g: '>8,<10',
 			'energy-kcal_100g': '<=200',
@@ -84,18 +114,168 @@ describe('products.search', () => {
 			page_size: '5',
 		});
 	});
-	it('looks for words at the address that knows them', async () => {
-		const sent = answer(page);
-		await api.products.search({ text: 'hazelnut spread', fields: ['code'] });
-		const { pathname, searchParams } = address(sent);
-		expect(pathname).toBe('/cgi/search.pl');
+	it("looks for words in the search index, in the language asked for and each product's own", async () => {
+		const sent = index([
+			{
+				code: '1',
+				product_name: 'Hazelnut spread',
+				product_name_fr: 'Pâte à tartiner',
+				brands: ['xx:ferrero', 'xx:Nutella'],
+				categories: ['en:spreads'],
+			},
+			{ code: '2', product_name_en: 'Only in English' },
+		]);
+		const reply = await api.products.search({
+			text: 'hazelnut (spread) AND "nuts": -light',
+			lc: 'fr',
+			fields: [
+				'product_name',
+				'brands',
+				'brands_tags',
+				'categories_tags',
+				'url',
+			],
+		});
+		const { origin, pathname, searchParams } = address(sent);
+		expect(origin + pathname).toBe('https://search.openfoodfacts.org/search');
 		expect(Object.fromEntries(searchParams)).toEqual({
-			search_terms: 'hazelnut spread',
-			action: 'process',
-			json: '1',
-			fields: 'code',
+			// Signs and words that are commands there are only words here.
+			q: 'hazelnut spread and nuts light',
+			langs: 'fr,en,main',
+			fields:
+				'code,product_name,product_name_en,product_name_fr,brands,categories',
+			sort_by: '-popularity_key',
 			page_size: '20',
 		});
+		expect(reply.products).toEqual([
+			{
+				product_name: 'Pâte à tartiner',
+				brands: 'ferrero, Nutella',
+				brands_tags: ['ferrero', 'Nutella'],
+				categories_tags: ['en:spreads'],
+				url: 'https://world.openfoodfacts.org/product/1',
+			},
+			{
+				product_name: 'Only in English',
+				url: 'https://world.openfoodfacts.org/product/2',
+			},
+		]);
+		expect(sent).toHaveBeenCalledTimes(1);
+	});
+	it.each([
+		[{ brands_tags: 'Dr. Oetker' }, 'brands:("xx:dr-oetker")'],
+		[{ stores_tags: 'Lidl' }, 'stores:("lidl")'],
+		[{ nova_groups_tags: '-4' }, 'NOT nova_group:("4")'],
+		[{ barcodes: ['12345678', '23456789'] }, 'code:("12345678" OR "23456789")'],
+		[
+			{ nutrients: { sugars: '>8,<=10', 'energy-kcal': '100' } },
+			'nutriments.sugars_100g:{8 TO *} nutriments.sugars_100g:[* TO 10] nutriments.energy-kcal_100g:[100 TO 100]',
+		],
+		[
+			{ text: 'bar', labels_tags: 'organic|en:vegan,-en:gluten-free' },
+			'bar labels:("en:organic" OR "en:vegan") NOT labels:("en:no-gluten")',
+		],
+	])('writes %j as the index does', async (input, q) => {
+		const sent = index([{ code: '1' }]);
+		await api.products.search(input);
+		expect(searched(sent)).toHaveLength(1);
+		expect(searched(sent)[0]?.searchParams.get('q')).toBe(q);
+	});
+	// The index finds nothing for en:peanut, so it would let every peanut through.
+	it('leaves out the real tag behind a synonym', async () => {
+		const sent = index([{ code: '1' }]);
+		await api.products.search({
+			categories_tags: 'en:chocolates',
+			allergens_tags: '-en:peanut,-milk',
+		});
+		expect(searched(sent)[0]?.searchParams.get('q')).toBe(
+			'categories:("en:chocolates") NOT allergens:("en:peanuts") NOT allergens:("en:milk")',
+		);
+		expect(address(sent).search).toBe(
+			'?q=chocolates&taxonomy_names=categories&langs=en&size=20',
+		);
+	});
+	it('puts the best match first when asked, and says when the count stops', async () => {
+		const sent = index([{ code: '1' }], {
+			count: 10000,
+			is_count_exact: false,
+		});
+		await expect(
+			api.products.search({ text: 'oats', sort_by: 'nothing' }),
+		).resolves.toMatchObject({
+			count: 10000,
+			note: 'More than 10000 products match. It counts no further.',
+		});
+		expect(address(sent).searchParams.has('sort_by')).toBe(false);
+	});
+	it.each([
+		// Neither a tag nor a synonym that the index has, so only the server can tell.
+		[{ allergens_tags: '-en:nutty' }, '/api/v2/search'],
+		[{ categories_tags: 'en:chocolate' }, '/api/v2/search'],
+		// The index has Chobani and chobani as two brands.
+		[{ brands_tags: '-chobani' }, '/api/v2/search'],
+		[{ nutrients: { caffeine: '>0' } }, '/api/v2/search'],
+		[{ text: 'bar', fields: ['knowledge_panels'] }, '/cgi/search.pl'],
+		[{ text: 'bar', sort_by: 'product_name' as const }, '/cgi/search.pl'],
+		[{ text: '"*"' }, '/cgi/search.pl'],
+	])('leaves %j to the server alone', async (input, path) => {
+		const sent = index([], { products: [{ code: '1' }] });
+		await api.products.search(input);
+		expect(searched(sent)).toHaveLength(1);
+		expect(searched(sent)[0]?.origin).toBe('https://world.openfoodfacts.org');
+		expect(searched(sent)[0]?.pathname).toBe(path);
+	});
+	it.each([
+		['fails', { text: 'oats' }, () => new Response('', { status: 400 })],
+		['sends something else', { text: 'oats' }, () => Response.json({})],
+		[
+			'finds no such brand',
+			{ brands_tags: 'oats' },
+			() => Response.json({ count: 0, hits: [] }),
+		],
+	])('asks the server when the index %s', async (_name, input, first) => {
+		const sent = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(first())
+			.mockResolvedValueOnce(
+				Response.json({ count: 1, products: [{ code: '1' }] }),
+			);
+		await expect(
+			api.products.search({ ...input, fields: ['code'] }),
+		).resolves.toEqual({ count: 1, products: [{ code: '1' }] });
+		expect(address(sent, 1).origin).toBe('https://world.openfoodfacts.org');
+		expect(sent).toHaveBeenCalledTimes(2);
+	});
+	it('never says that there is none when only the server could know', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ count: 0, hits: [] }))
+			.mockResolvedValueOnce(new Response('', { status: 500 }));
+		await expect(api.products.search({ brands_tags: 'oats' })).rejects.toThrow(
+			'answered 500',
+		);
+	});
+	it.each([{ text: 'no such food' }, { categories_tags: 'en:spreads' }])(
+		'takes the word of the index that there is no %j',
+		async (input) => {
+			const sent = index([]);
+			await expect(api.products.search(input)).resolves.toMatchObject({
+				count: 0,
+				products: [],
+				note: expect.stringContaining('No food matches every input'),
+			});
+			expect(searched(sent)).toHaveLength(1);
+		},
+	);
+	it('does not ask twice for a page after the last one', async () => {
+		const sent = index([], { count: 3, page: 2 });
+		await expect(
+			api.products.search({ brands_tags: 'oats', page: 2 }),
+		).resolves.toMatchObject({
+			count: 3,
+			note: expect.stringContaining('after the last product'),
+		});
+		expect(sent).toHaveBeenCalledTimes(1);
 	});
 	it('says what to check when nothing matches', async () => {
 		// The reply to a tag that does not exist, as recorded by the server's own tests.

@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import type { Request } from '../client';
 import { segment } from '../client';
 import { operation } from './operation';
 import {
@@ -10,12 +9,12 @@ import {
 	nutrients,
 	page,
 	product,
-	record,
 	sources,
 	suggestions,
 	tag,
 	weights,
 } from './schemas';
+import { search } from './search';
 
 const words = z.string().trim().min(1);
 const names = words
@@ -84,56 +83,6 @@ const noNames = (reply: { suggestions: string[] }) =>
 		? undefined
 		: 'No name in this language contains the text. Set lc to the language of the text, or try a shorter part of it.';
 
-const tagFilters = [
-	'categories_tags',
-	'brands_tags',
-	'labels_tags',
-	'countries_tags',
-	'ingredients_tags',
-	'ingredients_analysis_tags',
-	'additives_tags',
-	'allergens_tags',
-	'traces_tags',
-	'nutrition_grades_tags',
-	'nova_groups_tags',
-	'stores_tags',
-	'origins_tags',
-	'manufacturing_places_tags',
-	'packaging_tags',
-	'emb_codes_tags',
-	'states_tags',
-] as const;
-type Search = Partial<
-	Record<(typeof tagFilters)[number] | 'text' | 'sort_by' | 'lc', string>
-> & {
-	barcodes?: string[];
-	nutrients?: Record<string, string>;
-	fields: string[];
-	page?: number;
-	page_size?: number;
-};
-/** Only the older address looks for words. Both take the same filters and send the same reply. */
-function find(a: Search): Request {
-	const query: Request['query'] = {
-		...(a.text ? { search_terms: a.text, action: 'process', json: 1 } : {}),
-		code: a.barcodes?.join(','),
-	};
-	for (const name of tagFilters) query[name] = a[name];
-	for (const [id, range] of Object.entries(a.nutrients ?? {}))
-		query[`${id}_100g`] = range;
-	return {
-		path: a.text ? '/cgi/search.pl' : '/api/v2/search',
-		query: {
-			...query,
-			fields: a.fields.join(','),
-			sort_by: a.sort_by,
-			page: a.page,
-			page_size: a.page_size ?? 20,
-			lc: a.lc,
-		},
-	};
-}
-
 const operations = {
 	'products.get': operation(
 		'Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. When you ask for allergens_tags, traces_tags or additives_tags, an empty or missing one means that none is recorded, not that there is none. A field you did not ask for is left out too. In nutrition, aggregated_set is for 100 g or 100 ml, with the unit at each amount. The input_sets are what was entered, each for the amount in its own per, which can be a serving. The source estimate means worked out from the ingredients. In nutriscore_score lower is better.',
@@ -200,7 +149,7 @@ const operations = {
 			text: words
 				.optional()
 				.describe(
-					'Words to look for in the name, brand, category and origin. Every word has to match.',
+					'Words to look for in the name, brand, category and label. Every word has to match.',
 				),
 			barcodes: z
 				.string()
@@ -319,7 +268,7 @@ const operations = {
 				.max(100)
 				.default(few)
 				.describe(
-					'Fields to return for each product. A short set without it. Open Food Facts asks to keep this small. This reads version 2 of the API, where nutrition is in nutriments: use the values that end in _100g (for 100 g or 100 ml) or _serving, in grams, kJ or kcal. A name with _unit is the unit that was typed in, not that of these values.',
+					'Fields to return for each product. A short set without it. Open Food Facts asks to keep this small. Nutrition is in nutriments: the main amounts for 100 g or 100 ml, in grams, kJ or kcal. products.get has the others and those for a serving.',
 				),
 			sort_by: z
 				.enum([
@@ -336,7 +285,7 @@ const operations = {
 				])
 				.optional()
 				.describe(
-					'Order. The most popular first without it. The scores put the best first, dates the newest. Dates in replies are in seconds since 1970.',
+					'Order. The most popular first without it, and the best match first with nothing and a text. The scores put the best first, dates the newest. Dates in replies are in seconds since 1970.',
 				),
 			page: z
 				.number()
@@ -361,7 +310,7 @@ const operations = {
 				),
 		}),
 		page,
-		find,
+		search,
 		noProducts,
 	),
 	'tags.getPanels': operation(

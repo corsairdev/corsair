@@ -3,10 +3,17 @@ import { explain } from './errors';
 
 type QueryValue = string | number | boolean | undefined;
 export type Request = {
+	/** Another address of Open Food Facts than its main one. */
+	origin?: string;
 	path: string;
 	query?: Record<string, QueryValue>;
 	/** The caller asked for products that are not food, so a sister database may answer. */
 	sisters?: boolean;
+	/** Puts the reply in the shape that the operation returns. `unknown`: it checks the reply itself. */
+	read?: (reply: unknown) => { count: number };
+	/** Asked when this one fails, or finds nothing and is not `sure` of that. */
+	otherwise?: Request;
+	sure?: boolean;
 };
 
 const base = 'https://world.openfoodfacts.org';
@@ -71,16 +78,32 @@ function sister(url: URL, location: string | null) {
 		: undefined;
 }
 
+/** Sends a request, and the one it names instead when this one has no answer. */
 // The reply can be any JSON. Each operation checks it with its own output schema.
 export async function request(
-	{ path, query = {}, sisters: allowed }: Request,
+	call: Request,
 	contact: string,
 ): Promise<unknown> {
-	const url = new URL(base + path);
+	const { read: reshape, otherwise, sure } = call;
+	if (!reshape) return send(call, contact);
+	const first = await send(call, contact)
+		.then(reshape)
+		.catch((error: Error) => {
+			if (!otherwise) throw error;
+		});
+	if (first && (first.count || sure)) return first;
+	return otherwise ? request(otherwise, contact) : first;
+}
+
+async function send(
+	{ origin = base, path, query = {}, sisters: allowed }: Request,
+	contact: string,
+): Promise<unknown> {
+	const url = new URL(origin + path);
 	for (const [name, value] of Object.entries(query))
 		if (value !== undefined) url.searchParams.set(name, String(value));
 	const method = 'GET';
-	const send = (address: URL) =>
+	const ask = (address: URL) =>
 		fetch(address, {
 			method,
 			headers: {
@@ -95,14 +118,14 @@ export async function request(
 	let response: Response;
 	let text: string;
 	try {
-		response = await send(url);
+		response = await ask(url);
 		const next =
 			allowed && response.status === 302
 				? sister(url, response.headers.get('location'))
 				: undefined;
 		if (next) {
 			await response.body?.cancel();
-			response = await send(next);
+			response = await ask(next);
 		}
 		text = await read(response);
 	} catch (error) {
