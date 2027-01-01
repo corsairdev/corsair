@@ -98,6 +98,14 @@ async function managedFal() {
 		api: corsair.fal.api,
 		toFal: () => sent.filter((s) => /fal\.(run|ai)/.test(s.url)),
 		asked: () => sent.filter((s) => s.url.endsWith('/credentials')),
+		logged: async (eventType: string) =>
+			(
+				await testDb.db
+					.selectFrom('corsair_events')
+					.selectAll()
+					.where('event_type', '=', eventType)
+					.execute()
+			).length,
 		cleanup: () => testDb.cleanup(),
 	};
 }
@@ -185,7 +193,7 @@ describe("fal on Corsair's key", () => {
 	});
 
 	it('searches only the models it runs, and says what they cost', async () => {
-		const { api, cleanup } = await managedFal();
+		const { api, logged, cleanup } = await managedFal();
 		try {
 			const all = await api.models.search({});
 			expect(all.models.map((m) => m.endpoint_id)).toEqual(MANAGED_MODEL_IDS);
@@ -200,6 +208,18 @@ describe("fal on Corsair's key", () => {
 			const none = await api.models.search({ query: 'hologram', limit: 3 });
 			expect(none.models).toHaveLength(3);
 			expect([none.has_more, all.has_more]).toEqual([true, false]);
+			const pages: string[] = [];
+			let cursor: string | undefined;
+			do {
+				const page = await api.models.search({ limit: 10, cursor });
+				pages.push(...page.models.map((m) => m.endpoint_id));
+				cursor = page.next_cursor ?? undefined;
+			} while (cursor);
+			expect(pages).toEqual(MANAGED_MODEL_IDS);
+			await expect(api.models.search({ cursor: 'x' })).rejects.toThrow(
+				'cursor must be',
+			);
+			expect(await logged('fal.models.search')).toBeGreaterThan(0);
 			const gone = await api.models.search({ status: 'deprecated' });
 			expect(gone.models).toEqual([]);
 			const other = await api.models.search({ endpointIds: ['fal-ai/sora'] });

@@ -135,6 +135,12 @@ async function searchManaged(
 			400,
 		);
 	}
+	if (input.cursor !== undefined && !/^\d{1,4}$/.test(input.cursor)) {
+		throw new FalAPIError(
+			'fal: cursor must be the next_cursor of the page before.',
+			400,
+		);
+	}
 	if (ids.length === 0) return { models: [], has_more: false };
 	const { models } = FalEndpointOutputSchemas.modelsSearch.parse(
 		await makeFalRequest('api', '/models', key, {
@@ -155,7 +161,9 @@ async function searchManaged(
 		.map((model) => ({
 			...model,
 			price: MANAGED_MODELS[model.endpoint_id]?.price,
-		}));
+		}))
+		// One order for every page.
+		.sort((a, b) => ids.indexOf(a.endpoint_id) - ids.indexOf(b.endpoint_id));
 	const words = (input.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
 	const matching = offered.filter((model) => {
 		const { display_name, description, category, tags } = model.metadata ?? {};
@@ -165,17 +173,21 @@ async function searchManaged(
 		return words.every((word) => text.includes(word));
 	});
 	const found = matching.length ? matching : offered;
+	const from = Number(input.cursor ?? 0);
+	const to = from + (input.limit ?? found.length);
 	return {
-		models: found.slice(0, input.limit),
-		has_more: found.length > (input.limit ?? found.length),
+		models: found.slice(from, to),
+		next_cursor: to < found.length ? String(to) : null,
+		has_more: to < found.length,
 	};
 }
 
-export const search: FalEndpoints['modelsSearch'] = async (ctx, rawInput) => {
-	const input = FalEndpointInputSchemas.modelsSearch.parse(rawInput);
-	if (isManaged(ctx)) return searchManaged(ctx.key, input);
-	const response = FalEndpointOutputSchemas.modelsSearch.parse(
-		await makeFalRequest('api', '/models', ctx.key, {
+async function searchAll(
+	key: string,
+	input: ModelsSearchInput,
+): Promise<ModelsSearchResponse> {
+	return FalEndpointOutputSchemas.modelsSearch.parse(
+		await makeFalRequest('api', '/models', key, {
 			method: 'GET',
 			query: {
 				q: input.query,
@@ -188,6 +200,14 @@ export const search: FalEndpoints['modelsSearch'] = async (ctx, rawInput) => {
 				cursor: input.cursor,
 			},
 		}),
+	);
+}
+
+export const search: FalEndpoints['modelsSearch'] = async (ctx, rawInput) => {
+	const input = FalEndpointInputSchemas.modelsSearch.parse(rawInput);
+	const response = await (isManaged(ctx) ? searchManaged : searchAll)(
+		ctx.key,
+		input,
 	);
 	await logEventFromContext(
 		ctx,
