@@ -159,7 +159,8 @@ export async function managedPrice(
 	if (typeof usd === 'string' && /^\d+(\.\d+)?$/.test(usd) && Number(usd) > 0)
 		return { usd: Number(Number(usd).toFixed(6)), input };
 	const quoted = quotedRates(String(quote?.pricing_description ?? ''));
-	if (video && quoted === model.perSecond?.quoted)
+	// Only where there is no price at all: one that can't be read is not a reason to work out another.
+	if (usd == null && video && quoted === model.perSecond?.quoted)
 		return {
 			usd: Number((Number(video.rate) * video.seconds).toFixed(6)),
 			input,

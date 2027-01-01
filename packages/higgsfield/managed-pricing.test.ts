@@ -355,7 +355,10 @@ describe("higgsfield on Corsair's key", () => {
 	it.each([[['0.1']], [true], [0.1], ['free'], ['0'], ['1e1'], ['']])(
 		'takes %j for no price',
 		async (usd) => {
-			const { api, ran } = await managed({ quote: { type: 'estimate', usd } });
+			const { api, ran } = await managed({
+				// The rates are right, and still not used in its place.
+				quote: { usd, pricing_description: KLING_RATES },
+			});
 			await expect(api.generations.submit(kling({}, 400))).rejects.toThrow(
 				"couldn't be read",
 			);
