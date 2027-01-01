@@ -55,6 +55,7 @@ import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 import type { PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
+	matchesOperation,
 	offeredAuthTypes,
 	offersSignIn,
 	readRecommendedAuth,
@@ -658,6 +659,34 @@ async function main(): Promise<void> {
 					plugins.map((p) => [p.id, p.category ?? FALLBACK_CATEGORY]),
 				),
 			},
+			null,
+			2,
+		)}\n`,
+		'utf8',
+	);
+
+	// The operations only a sign-in runs, for the apps whose key runs only the others: corsair.dev marks them.
+	writeFileSync(
+		join(outDir, 'sign-in-tools.json'),
+		`${JSON.stringify(
+			Object.fromEntries(
+				plugins.flatMap(({ id, api, connect }) =>
+					connect?.sign_in_runs
+						? [
+								[
+									id,
+									api
+										.map((op) => op.shortPath)
+										.filter((op) =>
+											connect.sign_in_runs?.some((entry) =>
+												matchesOperation(entry, op),
+											),
+										),
+								],
+							]
+						: [],
+				),
+			),
 			null,
 			2,
 		)}\n`,
