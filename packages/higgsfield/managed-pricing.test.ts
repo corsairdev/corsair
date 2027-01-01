@@ -12,7 +12,7 @@ import { REQUEST_ID } from './test-fixtures';
 const HUB = 'https://hub.test';
 const KLING = 'kling-video/v4.0/text-to-video';
 const KLING_RATES =
-	'Standard self-serve rates in USD per video second: 720p: $0.1257; 1080p: $0.1879; 4K: $0.549. Total price = selected rate × output duration in seconds.';
+	'Standard self-serve rates in USD per video second: 720p: $0.1257; 1080p: $0.1879; 4K: $0.549. Total price = selected rate × output duration in seconds.\n\nHDR adds $0.047 per second of output video at 1080p or $0.078 at 4K, after base-price discounts, including fixed-price agreements. SDR has no additional charge.';
 const IMAGE = 'higgsfield-ai/soul/v2/standard';
 // unknown: request bodies are parsed JSON, read with matchers.
 type Json = Record<string, unknown>;
@@ -29,9 +29,15 @@ const start = {
 const read = { plugin: 'higgsfield', id_arg: 'requestId' };
 
 async function managed(
-	answers: { quote?: Json; status?: Json; submit?: number } = {},
+	answers: {
+		quote?: Json;
+		status?: Json;
+		submit?: number;
+		unanswered?: number;
+	} = {},
 ) {
 	const sent: Sent[] = [];
+	let unanswered = answers.unanswered ?? 0;
 	jest.spyOn(console, 'log').mockImplementation(() => undefined);
 	jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -81,6 +87,10 @@ async function managed(
 					{ slug: 'kling-video/v4.0/video-edit', base_credits: '0.0000' },
 				],
 			});
+		if (unanswered && url.endsWith(`ai/${KLING}`)) {
+			unanswered--;
+			throw new TypeError('fetch failed');
+		}
 		if (answers.submit && url.includes('api.higgsfield.ai'))
 			return Response.json({ detail: 'boom' }, { status: answers.submit });
 		if (url.includes('api.higgsfield.ai'))
@@ -238,6 +248,28 @@ describe("higgsfield on Corsair's key", () => {
 		expect(ran()).toEqual([]);
 	});
 
+	it('keeps the approved price for the retry of a submit that got no answer', async () => {
+		const answers = {
+			quote: { type: 'description', pricing_description: KLING_RATES },
+			unanswered: 1,
+		};
+		const { api, ran, toHiggsfield } = await managed(answers);
+		const run = api.generations.submit(kling({ duration: 5 }, 94));
+		// What it would cost a moment later, over the limit.
+		while (ran().length === 0) await new Promise((r) => setTimeout(r, 1));
+		answers.quote = { type: 'estimate', pricing_description: '' };
+		Object.assign(answers.quote, { usd: '9.000' });
+		expect((await run).request_id).toBe(`${REQUEST_ID}~0.9395`);
+		expect(
+			toHiggsfield().filter((s) => s.url.includes('/estimate/')),
+		).toHaveLength(1);
+		const [first, second] = ran();
+		expect(second?.body).toEqual(first?.body);
+		expect(second?.headers.get('idempotency-key')).toBe(
+			first?.headers.get('idempotency-key'),
+		);
+	});
+
 	it("takes Higgsfield's own price over the rate", async () => {
 		const { api } = await managed({
 			quote: { type: 'estimate', usd: '0.100' },
@@ -248,6 +280,10 @@ describe("higgsfield on Corsair's key", () => {
 
 	it.each([
 		['a rate that changed', KLING_RATES.replace('0.1879', '0.2879')],
+		[
+			'a new rate whose old number is now for something else',
+			KLING_RATES.replace('1080p: $0.1879', '900p: $0.1879; 1080p: $0.2879'),
+		],
 		['a price it does not know', 'Pricing on request.'],
 	])('does not run at %s', async (_what, pricing_description) => {
 		const { api, ran } = await managed({
@@ -358,9 +394,12 @@ describe("higgsfield on Corsair's key", () => {
 		for (const { price, perSecond } of Object.values(MANAGED_MODELS)) {
 			expect(price).toMatch(/\$0\.\d/);
 			if (!perSecond) continue;
-			const { by, rates, defaults } = perSecond;
+			const { by, rates, defaults, quoted } = perSecond;
 			expect(rates).toHaveProperty([by.map((f) => defaults[f]).join('/')]);
-			for (const rate of Object.values(rates)) expect(rate).toMatch(/^0\.\d+$/);
+			for (const rate of Object.values(rates)) {
+				expect(rate).toMatch(/^0\.\d+$/);
+				expect(quoted.split(' ')).toContain(rate);
+			}
 			for (const field of by) expect(MANAGED_FIELDS).toContain(field);
 		}
 	});

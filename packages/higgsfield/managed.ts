@@ -9,13 +9,16 @@ import {
 import type { GenerationsSubmitInput } from './endpoints/types';
 import { DEFAULT_MAX_COST_CENTS, MAX_COST_CENTS } from './limits';
 import type { PerSecond } from './managed-models';
-import { MANAGED_FIELDS, managedModel } from './managed-models';
+import { MANAGED_FIELDS, managedModel, quotedRates } from './managed-models';
 
 const PRICE_TIMEOUT_MS = 8_000;
 
 // unknown: each model defines its own input fields; the ones that matter are checked one by one.
 type Input = Record<string, unknown>;
 type Options = Pick<HiggsfieldContext, 'options'>;
+
+/** What a run on Corsair's key costs in US dollars, and the input to send for exactly that. */
+export type ManagedPrice = { usd: number; input: Input };
 
 /** Refused before anything ran. The status is what lets Corsair's cloud keep the words, and the owner's approval. */
 const refuse = (message: string): never => {
@@ -110,13 +113,13 @@ function atRate(
 
 /**
  * What a run on Corsair's key costs, and the input to send for exactly that. Higgsfield is asked every time, so a price
- * it changes counts at once. Where it quotes rates in a sentence, the one used here has to be among them still.
+ * it changes counts at once. Where it quotes rates in a sentence, they all have to be the ones known here.
  */
 export async function managedPrice(
 	apiKey: string,
 	modelPath: string,
 	rawInput: Input,
-): Promise<{ usd: number; input: Input }> {
+): Promise<ManagedPrice> {
 	const model = managedModel(normalizeModelPath(modelPath));
 	if (!model)
 		return refuse(
@@ -151,8 +154,8 @@ export async function managedPrice(
 	});
 	const usd = Number(quote?.usd ?? Number.NaN);
 	if (usd > 0) return { usd: Number(usd.toFixed(6)), input };
-	const quoted = String(quote?.pricing_description ?? '').match(/\d+\.\d+/g);
-	if (video && quoted?.includes(video.rate))
+	const quoted = quotedRates(String(quote?.pricing_description ?? ''));
+	if (video && quoted === model.perSecond?.quoted)
 		return {
 			usd: Number((Number(video.rate) * video.seconds).toFixed(6)),
 			input,
@@ -169,7 +172,7 @@ export async function managedPrice(
 export async function checkManagedRun(
 	ctx: Options & { key: string },
 	run: GenerationsSubmitInput,
-): Promise<{ usd: number; input: Input } | null> {
+): Promise<ManagedPrice | null> {
 	if (!isManaged(ctx)) return null;
 	// Higgsfield would sign a delivery with our account's secret, which the caller can't check.
 	if (run.webhookUrl) ownKeyOnly(ctx, 'webhookUrl');

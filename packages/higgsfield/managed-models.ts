@@ -2,8 +2,10 @@
 export type PerSecond = {
 	/** The input fields that choose the rate. Their values, joined by "/", are the keys of `rates`. */
 	by: ('resolution' | 'mode' | 'sound')[];
-	/** US dollars a second, written the way Higgsfield quotes them. */
+	/** US dollars a second. */
 	rates: Record<string, string>;
+	/** Every rate in the estimate's sentence with its label, as quotedRates reads it. Another list means another price. */
+	quoted: string;
 	/** Sent when the caller leaves them out, so the run is the one that was priced. From Higgsfield's model list. */
 	defaults: { duration: number } & Partial<
 		Record<'resolution' | 'mode' | 'sound', string>
@@ -71,12 +73,26 @@ const models = (
 const priced = (prefix: string, names: string[], price: string) =>
 	models(prefix, names, { price });
 
+/**
+ * The rates in an estimate's sentence and what each is for, in order: "720p: $0.1257; 4K: $0.549" is
+ * "720p 0.1257 4k 0.549". Wording can change without changing it. A rate, or what it is for, can't.
+ */
+export const quotedRates = (sentence: string) =>
+	(
+		sentence.match(
+			/\d{3,4}p|\b\dk\b|\b(?:sound|mode)=\w+|\bHDR\b|\d+\.\d+/gi,
+		) ?? []
+	)
+		.join(' ')
+		.toLowerCase();
+
 function bySecond(
 	prefix: string,
 	names: string[],
 	by: PerSecond['by'],
 	rates: PerSecond['rates'],
 	defaults: PerSecond['defaults'],
+	quoted = Object.entries(rates).flat().join(' '),
 ) {
 	const price = Object.entries(rates)
 		.map(([key, rate]) => {
@@ -89,7 +105,7 @@ function bySecond(
 		.join('; ');
 	return models(prefix, names, {
 		price: `US dollars a second of video: ${price}.`,
-		perSecond: { by, rates, defaults },
+		perSecond: { by, rates, defaults, quoted },
 	});
 }
 
@@ -102,6 +118,8 @@ const KLING_O3 = {
 	'pro/off': '0.0860',
 	'pro/on': '0.1075',
 };
+const KLING_O3_QUOTED =
+	'720p mode=std 0.0683 0.0911 1080p mode=pro 0.0860 0.1075 sound=off sound=on';
 
 /**
  * What Corsair's key runs: every model that makes an image or a video from text, images or audio, at a price known
@@ -206,17 +224,33 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 	// Videos whose estimate is a rate
 	...bySecond(
 		'alibaba/wan-3.0',
-		ALL_INPUTS,
+		TEXT_AND_IMAGE,
 		['resolution'],
 		{ '480p': '0.0375', '720p': '0.0750', '1080p': '0.1500' },
 		{ duration: 5, resolution: '1080p' },
 	),
 	...bySecond(
+		'alibaba/wan-3.0',
+		['reference-to-video'],
+		['resolution'],
+		{ '480p': '0.0375', '720p': '0.0750', '1080p': '0.1500' },
+		{ duration: 5, resolution: '1080p' },
+		'480p 0.0375 720p 0.0750 1080p 0.1500 480p 0.0747 720p 0.1493 1080p 0.3011',
+	),
+	...bySecond(
 		'alibaba/wan-3.0-prime',
-		ALL_INPUTS,
+		TEXT_AND_IMAGE,
 		['resolution'],
 		{ '480p': '0.0510', '720p': '0.1050', '1080p': '0.2100' },
 		{ duration: 5, resolution: '1080p' },
+	),
+	...bySecond(
+		'alibaba/wan-3.0-prime',
+		['reference-to-video'],
+		['resolution'],
+		{ '480p': '0.0510', '720p': '0.1050', '1080p': '0.2100' },
+		{ duration: 5, resolution: '1080p' },
+		'480p 0.0510 720p 0.1050 1080p 0.2100 480p 0.1013 720p 0.2084 1080p 0.4341',
 	),
 	...bySecond(
 		'alibaba/happy-wan',
@@ -231,10 +265,11 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		['resolution'],
 		{ '480p': '0.068', '720p': '0.14', '1080p': '0.28', '4k': '0.459' },
 		{ duration: 5, resolution: '1080p' },
+		'480p 720p 1080p 0.0408 0.084 0.168 0.068 0.14 0.28 4k 0.279 0.459 0.531 hdr',
 	),
 	...bySecond(
 		'bytedance/seedance-2.0',
-		ALL_INPUTS,
+		TEXT_AND_IMAGE,
 		['resolution'],
 		{
 			'480p': '0.0804',
@@ -245,25 +280,64 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		{ duration: 5, resolution: '720p' },
 	),
 	...bySecond(
+		'bytedance/seedance-2.0',
+		['reference-to-video'],
+		['resolution'],
+		{
+			'480p': '0.0804',
+			'720p': '0.1735',
+			'1080p': '0.4293',
+			'4k': '0.8907',
+		},
+		{ duration: 5, resolution: '720p' },
+		'480p 0.0804 720p 0.1735 1080p 0.4293 4k 0.8907 480p 0.0991 720p 0.2128 1080p 0.5183 4k 1.0669',
+	),
+	...bySecond(
 		'bytedance/seedance-2.5',
-		ALL_INPUTS,
+		TEXT_AND_IMAGE,
 		['resolution'],
 		{ '480p': '0.1177', '720p': '0.2647', '1080p': '0.6518' },
 		{ duration: 5, resolution: '720p' },
+		'480p 0.1177 720p 0.2647 1080p 0.6518 4k 1.1052',
+	),
+	...bySecond(
+		'bytedance/seedance-2.5',
+		['reference-to-video'],
+		['resolution'],
+		{ '480p': '0.1177', '720p': '0.2647', '1080p': '0.6518' },
+		{ duration: 5, resolution: '720p' },
+		'480p 0.1177 720p 0.2647 1080p 0.6518 4k 1.1052 480p 0.1387 720p 0.3264 1080p 0.7858 4k 1.2309',
 	),
 	...bySecond(
 		'bytedance/seedance-2.6',
-		ALL_INPUTS,
+		TEXT_AND_IMAGE,
 		['resolution'],
 		{ '720p': '0.2647', '1080p': '0.6518' },
+		{ duration: 5, resolution: '720p' },
+		'720p 0.2647 1080p 0.6518 4k 1.1052',
+	),
+	...bySecond(
+		'bytedance/seedance-2.6',
+		['reference-to-video'],
+		['resolution'],
+		{ '720p': '0.2647', '1080p': '0.6518' },
+		{ duration: 5, resolution: '720p' },
+		'720p 0.2647 1080p 0.6518 4k 1.1052 720p 0.3264 1080p 0.7858 4k 1.2309',
+	),
+	...bySecond(
+		'bytedance/seedance-2.6/flash',
+		TEXT_AND_IMAGE,
+		['resolution'],
+		{ '720p': '0.12', '1080p': '0.24' },
 		{ duration: 5, resolution: '720p' },
 	),
 	...bySecond(
 		'bytedance/seedance-2.6/flash',
-		ALL_INPUTS,
+		['reference-to-video'],
 		['resolution'],
 		{ '720p': '0.12', '1080p': '0.24' },
 		{ duration: 5, resolution: '720p' },
+		'720p 0.12 1080p 0.24 720p 0.12 1080p 0.24',
 	),
 	...bySecond(
 		'kling-video/v4.5-preview',
@@ -271,13 +345,23 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		['resolution'],
 		{ '1080p': '0.197' },
 		{ duration: 10, resolution: '1080p' },
+		'480p 0.049 1080p 0.197 480p 0.049 0.197 1080p 0.197',
 	),
 	...bySecond(
 		'kling-video/v4.0',
-		ALL_INPUTS,
+		TEXT_AND_IMAGE,
 		['resolution'],
 		{ '720p': '0.1257', '1080p': '0.1879', '4k': '0.549' },
 		{ duration: 10, resolution: '1080p' },
+		'720p 0.1257 1080p 0.1879 4k 0.549 hdr 0.047 1080p 0.078 4k',
+	),
+	...bySecond(
+		'kling-video/v4.0',
+		['reference-to-video'],
+		['resolution'],
+		{ '720p': '0.1257', '1080p': '0.1879', '4k': '0.549' },
+		{ duration: 10, resolution: '1080p' },
+		'720p 0.1257 0.1544 1080p 0.1879 0.2336 4k 0.549 0.329 hdr 0.047 1080p 0.078 4k',
 	),
 	...bySecond(
 		'kling-video/v4.0-flash',
@@ -285,6 +369,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		[],
 		{ '': '0.094' },
 		{ duration: 10 },
+		'720p 0.094 0.063',
 	),
 	...bySecond(
 		'kling-video/v3.0/std',
@@ -292,6 +377,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		['sound'],
 		{ off: '0.0714', on: '0.1071' },
 		{ duration: 5, sound: 'on' },
+		'720p sound=off 0.0714 sound=on 0.1071',
 	),
 	...bySecond(
 		'kling-video/v3.0/pro',
@@ -299,6 +385,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		['sound'],
 		{ off: '0.0962', on: '0.1443' },
 		{ duration: 5, sound: 'on' },
+		'1080p sound=off 0.0962 sound=on 0.1443',
 	),
 	...bySecond(
 		'kling-video/v3.0/4k',
@@ -306,6 +393,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		[],
 		{ '': '0.3151' },
 		{ duration: 5 },
+		'4k 0.3151',
 	),
 	...bySecond(
 		'kling-video/v3.0-turbo',
@@ -320,6 +408,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		['mode', 'sound'],
 		KLING_O3,
 		{ duration: 5, mode: 'pro', sound: 'off' },
+		KLING_O3_QUOTED,
 	),
 	...bySecond(
 		'kling-video/o3',
@@ -327,6 +416,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		['mode', 'sound'],
 		KLING_O3,
 		{ duration: 5, mode: 'std', sound: 'off' },
+		KLING_O3_QUOTED,
 	),
 	...bySecond(
 		'kling-video/omni',
@@ -334,6 +424,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		['mode'],
 		{ std: '0.0632', pro: '0.0837' },
 		{ duration: 5, mode: 'pro' },
+		'720p 0.0632 1080p 0.0837',
 	),
 	...bySecond(
 		'kling-video/v2.6/pro',
@@ -341,6 +432,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		['sound'],
 		{ off: '0.0666', on: '0.1332' },
 		{ duration: 5, sound: 'on' },
+		'1080p sound=off 0.0666 sound=on 0.1332',
 	),
 	...bySecond(
 		'kling-video/v2.5-turbo/pro',
@@ -348,6 +440,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		[],
 		{ '': '0.0525' },
 		{ duration: 5 },
+		'1080p 0.0525',
 	),
 	...bySecond(
 		'kling-video/v2.5-turbo/standard',
@@ -355,6 +448,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 		[],
 		{ '': '0.0315' },
 		{ duration: 5 },
+		'720p 0.0315',
 	),
 	...bySecond(
 		'pixverse/v7',
@@ -367,6 +461,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 			'2K': '0.53125',
 		},
 		{ duration: 5, resolution: '720p' },
+		'0.078125 480p 0.15625 720p 0.296875 1080p 0.53125 2k 720p 0.78125',
 	),
 	...bySecond(
 		'wan/v2.7',
@@ -377,9 +472,16 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 	),
 	...bySecond(
 		'wan/v2.6',
-		TEXT_AND_IMAGE,
+		['text-to-video'],
 		['resolution'],
 		{ '720p': '0.0752', '1080p': '0.1129' },
+		{ duration: 5, resolution: '720p' },
+	),
+	...bySecond(
+		'wan/v2.6',
+		['image-to-video'],
+		['resolution'],
+		{ '480p': '0.0752', '720p': '0.0752', '1080p': '0.1129' },
 		{ duration: 5, resolution: '720p' },
 	),
 };

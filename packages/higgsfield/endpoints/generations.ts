@@ -10,6 +10,7 @@ import {
 	submitPath,
 } from '../client';
 import type { HiggsfieldContext, HiggsfieldEndpoints } from '../index';
+import type { ManagedPrice } from '../managed';
 import {
 	asManagedRun,
 	checkManagedRun,
@@ -51,17 +52,22 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * This only reaches retries of a live call. A replayed workflow step or a new
  * script builds a new object and gets a new key, so such a caller must pass its
  * own idempotencyKey to be safe across attempts.
+ *
+ * On Corsair's key the price approved for the attempt stays with its key. The
+ * first try may have been accepted without an answer, so its retry must not be
+ * priced, or refused, again.
  */
-const idleKeys = new WeakMap<object, string[]>();
+type Attempt = { key: string; price?: ManagedPrice | null };
+const idleAttempts = new WeakMap<object, Attempt[]>();
 
-function takeKey(holder: object): string {
-	return idleKeys.get(holder)?.pop() ?? randomUUID();
+function takeAttempt(holder: object): Attempt {
+	return idleAttempts.get(holder)?.pop() ?? { key: randomUUID() };
 }
 
-function releaseKey(holder: object, key: string): void {
-	const pool = idleKeys.get(holder);
-	if (pool) pool.push(key);
-	else idleKeys.set(holder, [key]);
+function releaseAttempt(holder: object, attempt: Attempt): void {
+	const pool = idleAttempts.get(holder);
+	if (pool) pool.push(attempt);
+	else idleAttempts.set(holder, [attempt]);
 }
 
 /**
@@ -92,24 +98,34 @@ function withIdempotencyKey(
 }
 
 /**
- * Sends one generation. Throws only while the request may not have been
- * accepted, and puts a generated key back for the retry of that attempt.
+ * Sends one generation, on Corsair's key only at a price the caller allows.
+ * Throws only while the request may not have been accepted, and puts a generated
+ * key back for the retry of that attempt.
  */
 async function submitGeneration(
 	ctx: HiggsfieldContext & { key: string },
 	// unknown: the caller's arguments object, used only for its identity.
 	rawInput: unknown,
 	input: GenerationsSubmitInput,
-) {
+): Promise<{
+	accepted: GenerationsSubmitResponse;
+	price: ManagedPrice | null;
+}> {
 	const holder = rawInput as object;
-	const idempotencyKey = input.idempotencyKey ?? takeKey(holder);
+	const attempt: Attempt = input.idempotencyKey
+		? { key: input.idempotencyKey }
+		: takeAttempt(holder);
+	const idempotencyKey = attempt.key;
 	try {
+		if (attempt.price === undefined)
+			attempt.price = await checkManagedRun(ctx, input);
+		const { price } = attempt;
 		// unknown: checked by the schema just below.
 		const raw = await makeHiggsfieldRequest<
 			Record<string, unknown> | undefined
 		>(ctx.key, submitPath(input.modelPath), {
 			method: 'POST',
-			body: input.input,
+			body: price?.input ?? input.input,
 			query: { hf_webhook: input.webhookUrl },
 			headers: {
 				'Idempotency-Key': idempotencyKey,
@@ -141,9 +157,9 @@ async function submitGeneration(
 			...raw,
 			...minimal,
 		});
-		return parsed.success ? parsed.data : minimal;
+		return { accepted: parsed.success ? parsed.data : minimal, price };
 	} catch (error) {
-		if (!input.idempotencyKey) releaseKey(holder, idempotencyKey);
+		if (!input.idempotencyKey) releaseAttempt(holder, attempt);
 		throw withIdempotencyKey(error, idempotencyKey, !isManaged(ctx));
 	}
 }
@@ -172,11 +188,7 @@ export const submit: HiggsfieldEndpoints['generationsSubmit'] = async (
 ) => {
 	const input =
 		HiggsfieldEndpointInputSchemas.generationsSubmit.parse(rawInput);
-	const price = await checkManagedRun(ctx, input);
-	const accepted = await submitGeneration(ctx, rawInput, {
-		...input,
-		input: price?.input ?? input.input,
-	});
+	const { accepted, price } = await submitGeneration(ctx, rawInput, input);
 	const response = price ? asManagedRun(accepted, price.usd) : accepted;
 	await logQuietly(ctx, 'higgsfield.generations.submit', {
 		modelPath: input.modelPath,
@@ -252,11 +264,7 @@ export const run: HiggsfieldEndpoints['generationsRun'] = async (
 	const startedAt = Date.now();
 	const { waitSeconds = RUN_DEFAULT_WAIT_S, ...input } =
 		HiggsfieldEndpointInputSchemas.generationsRun.parse(rawInput);
-	const price = await checkManagedRun(ctx, input);
-	const accepted = await submitGeneration(ctx, rawInput, {
-		...input,
-		input: price?.input ?? input.input,
-	});
+	const { accepted, price } = await submitGeneration(ctx, rawInput, input);
 
 	const latest = await waitForEnd(
 		ctx.key,
