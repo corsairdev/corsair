@@ -148,8 +148,12 @@ export async function makeAuthenticatedSpotifyRequest<T>(
 	}
 }
 
+// A whole `spotify:` URI or share link. An old playlist link names its owner
+// first (`spotify:user:ana:playlist:<id>`) and still means the playlist. One
+// that goes on in another way, like `spotify:user:ana:collection`, isn't read
+// as the part in front.
 const LINK =
-	/^(?:spotify:|https?:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?)([a-z]+)[:/]([A-Za-z0-9._-]+)/;
+	/^(?:spotify:|https?:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?)(?:user[:/][^:/?#]+[:/](?=playlist[:/]))?(track|album|artist|playlist|show|episode|audiobook|chapter|user)[:/]([^:/?#]+)(?:[?#].*)?$/;
 
 /** A Spotify ID for a URL path. Takes the ID, a `spotify:` URI or a share link. */
 export const idOf = (value: string) =>
@@ -158,7 +162,7 @@ export const idOf = (value: string) =>
 /** IDs for an `ids` query parameter. */
 export const idsOf = (values: string[]) => values.map(idOf).join(',');
 
-/** A `spotify:` URI. Takes the URI or a share link. */
+/** A `spotify:` URI. Takes the URI or a share link, and leaves anything else as it is. */
 export function uriOf(value: string) {
 	const link = LINK.exec(value.trim());
 	return link ? `spotify:${link[1]}:${link[2]}` : value.trim();

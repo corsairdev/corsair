@@ -419,6 +419,11 @@ describe('what each action sends', () => {
 		});
 	});
 
+	it('takes an old playlist link for the playlist, not for its owner', async () => {
+		await api.library.remove({ uris: [`spotify:user:ana:playlist:${ID}`] });
+		expect(sent[0]?.path).toBe(`me/library?uris=spotify:playlist:${ID}`);
+	});
+
 	it('keeps an ID from leaving its place in the address', async () => {
 		await sends(() => api.playlists.get({ playlist_id: '../me?x=' }));
 		expect(sent[0]?.path).toBe('playlists/..%2Fme%3Fx%3D');

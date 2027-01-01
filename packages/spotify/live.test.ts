@@ -333,10 +333,11 @@ describeLive('changes', () => {
 		// Spotify answers some uploads with 502 just after the songs changed.
 		const upload = () =>
 			api.playlists.setCoverImage({ playlist_id, image_base64: JPEG });
-		await checked(
-			'playlistsSetCoverImage',
-			upload().catch(upload).catch(upload),
-		);
+		const again = (error: { status?: number }) => {
+			if (error.status === 502) return upload();
+			throw error;
+		};
+		await checked('playlistsSetCoverImage', upload().catch(again).catch(again));
 		await checked(
 			'playlistsGetCoverImage',
 			api.playlists.getCoverImage({ playlist_id }),
