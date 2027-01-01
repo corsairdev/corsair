@@ -26,6 +26,7 @@ import {
 	Search,
 	Tracks,
 } from './endpoints';
+import { guarded } from './endpoints/call';
 import type {
 	SpotifyEndpointInputs,
 	SpotifyEndpointOutputs,
@@ -96,7 +97,7 @@ export type SpotifyWebhooks = Record<string, never>;
 
 export type SpotifyBoundWebhooks = BindWebhooks<SpotifyWebhooks>;
 
-const spotifyEndpointsNested = {
+const spotifyEndpointsNested = guarded({
 	albums: {
 		get: Albums.get,
 		getMany: Albums.getMany,
@@ -190,7 +191,7 @@ const spotifyEndpointsNested = {
 		getMany: Tracks.getMany,
 		search: Tracks.search,
 	},
-} as const;
+} as const);
 
 export const spotifyEndpointSchemas = {
 	'albums.get': {

@@ -8,6 +8,7 @@ import type {
 	PlayerGetRecentlyPlayedResponse,
 	PlayerGetStateResponse,
 } from './types';
+import { SpotifyEndpointOutputSchemas } from './types';
 
 export const addToQueue: SpotifyEndpoints['playerAddToQueue'] = (ctx, input) =>
 	change(ctx, 'player.addToQueue', input, 'me/player/queue', {
@@ -23,7 +24,11 @@ export const getCurrentlyPlaying: SpotifyEndpoints['playerGetCurrentlyPlaying'] 
 			'player.getCurrentlyPlaying',
 			input,
 			'me/player/currently-playing',
-			{ query: { ...input } },
+			{
+				query: { ...input },
+				reply:
+					SpotifyEndpointOutputSchemas.playerGetCurrentlyPlaying.optional(),
+			},
 		)) ?? null;
 
 export const getState: SpotifyEndpoints['playerGetState'] = async (
@@ -35,7 +40,10 @@ export const getState: SpotifyEndpoints['playerGetState'] = async (
 		'player.getState',
 		input,
 		'me/player',
-		{ query: { ...input } },
+		{
+			query: { ...input },
+			reply: SpotifyEndpointOutputSchemas.playerGetState.optional(),
+		},
 	)) ?? null;
 
 export const getDevices: SpotifyEndpoints['playerGetDevices'] = (ctx, input) =>

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { idOf, uriOf } from '../client';
 import type { SpotifyEndpoints } from '../index';
 import { call, change, keep } from './call';
@@ -12,6 +13,10 @@ import type {
 	PlaylistsReplaceItemsResponse,
 	PlaylistsSearchResponse,
 } from './types';
+import { SpotifyEndpointOutputSchemas } from './types';
+
+// With `fields` Spotify sends only the parts asked for, so any of them may lack.
+const partly = (fields?: string) => fields && { reply: z.object({}) };
 
 // Spotify took `/playlists/{id}/tracks` and `/users/{id}/playlists` away from
 // Personal apps in February 2026. `/items` and `/me/playlists` work for every app.
@@ -63,7 +68,7 @@ export const get: SpotifyEndpoints['playlistsGet'] = async (
 		'playlists.get',
 		{ playlist_id, ...query },
 		`playlists/${idOf(playlist_id)}`,
-		{ query },
+		{ query, ...partly(query.fields) },
 	);
 	// With `fields` the answer is only a part, which must not replace a whole one.
 	return query.fields ? playlist : keep(ctx.db.playlists, playlist);
@@ -92,7 +97,7 @@ export const getTracks: SpotifyEndpoints['playlistsGetTracks'] = (
 		'playlists.getTracks',
 		{ playlist_id, ...query },
 		`playlists/${idOf(playlist_id)}/items`,
-		{ query },
+		{ query, ...partly(query.fields) },
 	);
 
 export const removeItem: SpotifyEndpoints['playlistsRemoveItem'] = (
@@ -158,6 +163,7 @@ export const getCoverImage: SpotifyEndpoints['playlistsGetCoverImage'] = async (
 		'playlists.getCoverImage',
 		input,
 		`playlists/${idOf(input.playlist_id)}/images`,
+		{ reply: SpotifyEndpointOutputSchemas.playlistsGetCoverImage.shape.images },
 	),
 });
 

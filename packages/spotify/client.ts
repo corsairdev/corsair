@@ -6,8 +6,8 @@ import type {
 import { ApiError, request } from 'corsair/http';
 
 /**
- * A refusal from Spotify, with everything core's ApiError holds. The words an
- * agent should read are in `message` and in `body.error.message`.
+ * An error in the plugin's own words: an input it can't send (400), or an
+ * answer of Spotify's that needs explaining, with that answer's status.
  */
 export class SpotifyAPIError extends ApiError {
 	constructor(
@@ -65,32 +65,33 @@ const NOT_ALLOWED =
 const BUSINESS_ONLY =
 	"Spotify refused this. It gives this only to apps with Business access, and a person's own app has none.";
 
-function wordsOf(body: unknown): { text?: string; reason?: string } {
-	if (typeof body === 'string') return { text: body.trim() || undefined };
-	if (!body || typeof body !== 'object') return {};
-	const { error } = body as {
-		error?: string | { message?: unknown; reason?: unknown };
-	};
-	if (typeof error === 'string') return { text: error };
-	return {
-		text: typeof error?.message === 'string' ? error.message : undefined,
-		reason: typeof error?.reason === 'string' ? error.reason : undefined,
-	};
+const QUOTA_USED =
+	"This Spotify app used up its request quota. Don't repeat the call now.";
+
+/** Spotify's code for a refusal, like QUOTA_EXCEEDED or NO_ACTIVE_DEVICE. */
+export function reasonOf(error: ApiError): string | undefined {
+	const reason = error.body?.error?.reason;
+	return typeof reason === 'string' && /^[A-Z_]{1,40}$/.test(reason)
+		? reason
+		: undefined;
 }
 
-function refusal(error: ApiError, business: boolean): SpotifyAPIError {
-	const { text, reason } = wordsOf(error.body);
-	let message = text && text.length <= 200 ? text : error.message;
+/**
+ * Core's error as it is, with Spotify's own words. One that says too little to
+ * act on is rebuilt with an explanation, and nothing of Spotify's text.
+ */
+function explained(error: ApiError, business: boolean): ApiError {
+	const reason = reasonOf(error);
 	if (reason === 'QUOTA_EXCEEDED') {
-		message =
-			"This Spotify app used up its request quota. Don't repeat the call now.";
-	} else if (
-		error.status === 403 &&
-		(!text || /^forbidden$/i.test(text) || /not be registered/i.test(text))
-	) {
-		message = business ? BUSINESS_ONLY : NOT_ALLOWED;
+		return new SpotifyAPIError(QUOTA_USED, reason, error.status, error);
 	}
-	return new SpotifyAPIError(message, reason, error.status, error);
+	// Core's message is "Forbidden" when Spotify gave no words of its own.
+	const silent = /^forbidden$|not be registered/i.test(error.message);
+	if (error.status === 403 && silent) {
+		const message = business ? BUSINESS_ONLY : NOT_ALLOWED;
+		return new SpotifyAPIError(message, reason, error.status, error);
+	}
+	return error;
 }
 
 export async function makeSpotifyRequest<T>(
@@ -127,7 +128,7 @@ export async function makeSpotifyRequest<T>(
 	} catch (error) {
 		// No answer from Spotify: a change may have been made, so the error
 		// keeps no status, and core doesn't count it as refused.
-		throw error instanceof ApiError ? refusal(error, business) : error;
+		throw error instanceof ApiError ? explained(error, business) : error;
 	}
 }
 
@@ -139,11 +140,7 @@ export async function makeAuthenticatedSpotifyRequest<T>(
 	try {
 		return await makeSpotifyRequest<T>(endpoint, ctx.key, options);
 	} catch (error) {
-		if (
-			error instanceof SpotifyAPIError &&
-			error.status === 401 &&
-			ctx._refreshAuth
-		) {
+		if (error instanceof ApiError && error.status === 401 && ctx._refreshAuth) {
 			const freshToken = await ctx._refreshAuth();
 			return await makeSpotifyRequest<T>(endpoint, freshToken, options);
 		}

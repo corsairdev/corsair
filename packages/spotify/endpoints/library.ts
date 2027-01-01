@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { uriOf } from '../client';
 import type { SpotifyEndpoints } from '../index';
 import { call, change } from './call';
@@ -76,7 +77,7 @@ export const check: SpotifyEndpoints['libraryCheck'] = async (ctx, input) => {
 		'library.check',
 		input,
 		'me/library/contains',
-		{ query: uris(input.uris) },
+		{ query: uris(input.uris), reply: z.array(z.boolean()) },
 	);
 	const items: LibraryCheckResponse['items'] = input.uris.map((uri, n) => ({
 		uri: uriOf(uri),

@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createCorsairOrm } from 'corsair/orm';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { spotify } from '../index';
 
@@ -7,6 +8,7 @@ import { spotify } from '../index';
 // Spotify's spec for Personal apps, except where `business` says otherwise:
 // https://developer.spotify.com/reference/web-api/open-api-schema-personal.yaml
 
+// `unknown` because each action sends another body. The tests compare it whole.
 type Sent = { method: string; path: string; body?: unknown; type?: string };
 
 const testDb = createTestDatabase();
@@ -378,16 +380,19 @@ const changes: [string, () => Promise<unknown>, string, string, unknown?][] = [
 	],
 ];
 
+// Only the request matters here. The reply is empty, which most actions refuse.
+const sends = (run: () => Promise<unknown>) => run().catch(() => undefined);
+
 describe('what each action sends', () => {
 	it.each([...reads, ...business])('%s', async (_name, run, path) => {
-		await run();
+		await sends(run);
 		expect(sent).toEqual([{ method: 'GET', path }]);
 	});
 
 	// Rest arguments: jest hands a `done` callback to a function that takes more
 	// arguments than its row has.
 	it.each(changes)('%s', async (...[, run, method, path, body]) => {
-		await run();
+		await sends(run);
 		expect(sent).toHaveLength(1);
 		expect(sent[0]).toMatchObject({ method, path });
 		expect(sent[0]?.body).toEqual(body);
@@ -402,7 +407,7 @@ describe('what each action sends', () => {
 	});
 
 	it('makes a collaborative playlist private, as Spotify asks', async () => {
-		await api.playlists.create({ name: 'n', collaborative: true });
+		await sends(() => api.playlists.create({ name: 'n', collaborative: true }));
 		expect(sent[0]?.body).toEqual({
 			name: 'n',
 			public: false,
@@ -411,7 +416,7 @@ describe('what each action sends', () => {
 	});
 
 	it('keeps an ID from leaving its place in the address', async () => {
-		await api.playlists.get({ playlist_id: '../me?x=' });
+		await sends(() => api.playlists.get({ playlist_id: '../me?x=' }));
 		expect(sent[0]?.path).toBe('playlists/..%2Fme%3Fx%3D');
 	});
 
@@ -422,6 +427,89 @@ describe('what each action sends', () => {
 		expect([...named, ...searches, 'library.check'].sort()).toEqual(
 			Object.keys(plugin.endpointSchemas ?? {}).sort(),
 		);
+	});
+});
+
+// `unknown` because the actions return 69 different types, and none is used.
+const refused = (run: () => Promise<unknown>) =>
+	run().then(
+		() => undefined,
+		(error) => error,
+	);
+
+describe('what an action refuses', () => {
+	it.each([
+		['too many', () => api.albums.getMany({ ids: Array(21).fill('a') })],
+		['none', () => api.library.save({ uris: [] })],
+		// @ts-expect-error a caller without types can send this
+		['another kind', () => api.tracks.get({ id: 7 })],
+		// @ts-expect-error a caller without types can send this
+		['nothing', () => api.playlists.create()],
+	])('an input with %s, before it calls Spotify', async (_what, run) => {
+		expect(await refused(run)).toMatchObject({ status: 400 });
+		expect(sent).toEqual([]);
+	});
+
+	it('an answer without what it needs, by name and not by value', async () => {
+		reply = () => json({ tracks: [{ id: 'a', title: 'private' }] });
+		const error = await refused(() => api.tracks.getMany({ ids: ['a'] }));
+		expect(error.status).toBe(502);
+		expect(error.message).toBe("Spotify's answer lacks tracks.name.");
+	});
+
+	it('says so when the change was made all the same', async () => {
+		reply = () => json({}, 201);
+		const error = await refused(() => api.playlists.create({ name: 'n' }));
+		expect(error.status).toBe(502);
+		expect(error.message).toMatch(/was made, so check/);
+	});
+
+	it('not an odd field that may be missing', async () => {
+		reply = () => json({ tracks: [{ id: 'a', name: 'n', explicit: 'no' }] });
+		const { tracks } = await api.tracks.getMany({ ids: ['a'] });
+		expect(tracks).toHaveLength(1);
+	});
+
+	it('not a playlist with only the fields asked for', async () => {
+		reply = () => json({ name: 'n' });
+		expect(
+			await api.playlists.get({ playlist_id: ID, fields: 'name' }),
+		).toEqual({ name: 'n' });
+		reply = () => json({ items: [{ item: { name: 'n' } }] });
+		const page = await api.playlists.getTracks({
+			playlist_id: ID,
+			fields: 'items(item(name))',
+		});
+		expect(page.items).toHaveLength(1);
+	});
+});
+
+describe('the event log', () => {
+	it("holds which items, and only the names of the person's own text", async () => {
+		await api.playlists.update({
+			playlist_id: ID,
+			name: 'For Ana',
+			description: 'Our songs',
+			public: false,
+		});
+		await sends(() => api.tracks.search({ q: 'a private search', limit: 3 }));
+		const events = await createCorsairOrm(testDb.database).events.findMany({});
+		const payloadOf = (type: string) =>
+			events
+				.filter((event) => event.event_type === type)
+				.map(({ payload }) =>
+					typeof payload === 'string' ? JSON.parse(payload) : payload,
+				)
+				.at(-1);
+		expect(payloadOf('spotify.playlists.update')).toEqual({
+			playlist_id: ID,
+			public: false,
+			also_given: ['name', 'description'],
+		});
+		expect(payloadOf('spotify.tracks.search')).toEqual({
+			limit: 3,
+			also_given: ['q'],
+		});
 	});
 });
 
@@ -455,12 +543,6 @@ describe('what each action returns', () => {
 });
 
 describe('refusals', () => {
-	const refused = (run: () => Promise<unknown>) =>
-		run().then(
-			() => undefined,
-			(error) => error,
-		);
-
 	it.each([
 		['no words', () => new Response(null, { status: 403 })],
 		[
@@ -500,6 +582,7 @@ describe('refusals', () => {
 			);
 		const error = await refused(() => api.library.getLikedTracks({}));
 		expect(error.body.error.message).toBe('Insufficient client scope');
+		expect(error.message).toBe('Forbidden: Insufficient client scope');
 	});
 
 	it("keeps the player's reason", async () => {
@@ -515,7 +598,10 @@ describe('refusals', () => {
 				404,
 			);
 		const error = await refused(() => api.player.pause({}));
-		expect(error).toMatchObject({ status: 404, code: 'NO_ACTIVE_DEVICE' });
+		expect(error).toMatchObject({
+			status: 404,
+			body: { error: { reason: 'NO_ACTIVE_DEVICE' } },
+		});
 		expect(error.message).toMatch(/No active device/);
 	});
 

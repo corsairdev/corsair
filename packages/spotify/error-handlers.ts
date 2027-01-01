@@ -1,8 +1,9 @@
 import type { CorsairErrorHandler } from 'corsair/core';
-import { SpotifyAPIError } from './client';
+import { ApiError } from 'corsair/http';
+import { reasonOf } from './client';
 
 const statusOf = (error: Error) =>
-	error instanceof SpotifyAPIError ? error.status : undefined;
+	error instanceof ApiError ? error.status : undefined;
 
 // Spotify can ask for a wait of hours. A caller should hear that at once.
 const LONGEST_WAIT_MS = 5_000;
@@ -11,9 +12,11 @@ export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error) => statusOf(error) === 429,
 		handler: async (error) => {
-			const { code, retryAfter } = error as SpotifyAPIError;
+			const refused = error as ApiError;
+			const { retryAfter } = refused;
 			const waits =
-				code !== 'QUOTA_EXCEEDED' && (retryAfter ?? 0) <= LONGEST_WAIT_MS;
+				reasonOf(refused) !== 'QUOTA_EXCEEDED' &&
+				(retryAfter ?? 0) <= LONGEST_WAIT_MS;
 			return { maxRetries: waits ? 2 : 0, headersRetryAfterMs: retryAfter };
 		},
 	},

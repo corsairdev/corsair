@@ -11,6 +11,11 @@ import { spotify } from './index';
 // runs the player's controls, which change what the account is playing.
 
 const token = process.env.SPOTIFY_ACCESS_TOKEN;
+if (!token) {
+	console.warn(
+		'Skipping the live Spotify tests: SPOTIFY_ACCESS_TOKEN is not set.',
+	);
+}
 const describeLive = token ? describe : describe.skip;
 const describePlayer =
 	token && process.env.SPOTIFY_LIVE_PLAYER ? describe : describe.skip;
@@ -251,11 +256,13 @@ describeLive('changes', () => {
 			.flatMap((track) => track?.uri ?? [])
 			.slice(0, 3);
 		expect(uris).toHaveLength(3);
-		const playlist = await checked(
-			'playlistsCreate',
-			api.playlists.create({ name: 'Corsair test', public: false }),
-		);
+		const playlist = await api.playlists.create({
+			name: 'Corsair test',
+			public: false,
+		});
+		// Before the check, so a reply in another form is still cleaned up.
 		playlist_id = playlist.id;
+		await checked('playlistsCreate', Promise.resolve(playlist));
 	});
 
 	afterAll(async () => {
@@ -335,9 +342,12 @@ describeLive('changes', () => {
 		if (!uri) return console.warn('The account likes all three songs already');
 		const saved = async () =>
 			(await api.library.check({ uris: [uri] })).items[0]?.saved;
-		await checked('librarySave', api.library.save({ uris: [uri] }));
-		expect(await saved()).toBe(true);
-		await checked('libraryRemove', api.library.remove({ uris: [uri] }));
+		try {
+			await checked('librarySave', api.library.save({ uris: [uri] }));
+			expect(await saved()).toBe(true);
+		} finally {
+			await checked('libraryRemove', api.library.remove({ uris: [uri] }));
+		}
 		expect(await saved()).toBe(false);
 	});
 });
@@ -358,40 +368,48 @@ describePlayer('the player controls', () => {
 		});
 		const uris = (tracks.items ?? []).flatMap((track) => track?.uri ?? []);
 
-		await checked('playerTransfer', api.player.transfer({ device_id }));
-		await settle();
-		await checked(
-			'playerStartPlayback',
-			api.player.startPlayback({ device_id, uris }),
-		);
-		await settle();
-		await checked(
-			'playerSetVolume',
-			api.player.setVolume({ volume_percent: 20 }),
-		);
-		await checked(
-			'playerAddToQueue',
-			api.player.addToQueue({ uri: uris[0] ?? '' }),
-		);
-		await checked('playerSeek', api.player.seek({ position_ms: 30_000 }));
-		await checked('playerSetShuffle', api.player.setShuffle({ state: false }));
-		await checked('playerSetRepeat', api.player.setRepeat({ state: 'off' }));
-		await settle();
-		const state = await checked('playerGetState', api.player.getState({}));
-		expect(state?.is_playing).toBe(true);
-		if (before?.supports_volume) expect(state?.device?.volume_percent).toBe(20);
-		expect(state?.progress_ms ?? 0).toBeGreaterThan(29_000);
-		await checked('playerSkipToNext', api.player.skipToNext({}));
-		await settle();
-		await checked('playerSkipToPrevious', api.player.skipToPrevious({}));
-		await settle();
-		await checked('playerPause', api.player.pause({}));
-		await settle();
-		await checked('playerResume', api.player.resume({}));
-		await settle();
-		await api.player.pause({});
-		if (typeof before?.volume_percent === 'number') {
-			await api.player.setVolume({ volume_percent: before.volume_percent });
+		try {
+			await checked('playerTransfer', api.player.transfer({ device_id }));
+			await settle();
+			await checked(
+				'playerStartPlayback',
+				api.player.startPlayback({ device_id, uris }),
+			);
+			await settle();
+			await checked(
+				'playerSetVolume',
+				api.player.setVolume({ volume_percent: 20 }),
+			);
+			await checked(
+				'playerAddToQueue',
+				api.player.addToQueue({ uri: uris[0] ?? '' }),
+			);
+			await checked('playerSeek', api.player.seek({ position_ms: 30_000 }));
+			await checked(
+				'playerSetShuffle',
+				api.player.setShuffle({ state: false }),
+			);
+			await checked('playerSetRepeat', api.player.setRepeat({ state: 'off' }));
+			await settle();
+			const state = await checked('playerGetState', api.player.getState({}));
+			expect(state?.is_playing).toBe(true);
+			if (before?.supports_volume)
+				expect(state?.device?.volume_percent).toBe(20);
+			expect(state?.progress_ms ?? 0).toBeGreaterThan(29_000);
+			await checked('playerSkipToNext', api.player.skipToNext({}));
+			await settle();
+			await checked('playerSkipToPrevious', api.player.skipToPrevious({}));
+			await settle();
+			await checked('playerPause', api.player.pause({}));
+			await settle();
+			await checked('playerResume', api.player.resume({}));
+			await settle();
+		} finally {
+			const volume_percent = before?.volume_percent;
+			await Promise.allSettled([api.player.pause({})]);
+			if (typeof volume_percent === 'number') {
+				await api.player.setVolume({ volume_percent });
+			}
 		}
 	});
 });
