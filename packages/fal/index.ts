@@ -283,7 +283,7 @@ const falEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			'Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input',
+			'Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input. Not needed for a file that has a link or a Corsair fileId (fil_…): pass that in the model input. Needs your own fal key',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof falEndpointsNested>;
 
