@@ -235,6 +235,8 @@ describeLive('reads', () => {
 });
 
 describeLive('changes', () => {
+	// Only this run's playlist has it, so the cleanup can go by the name.
+	const name = `Corsair test ${Date.now()}`;
 	let playlist_id = '';
 	let uris: string[] = [];
 
@@ -256,21 +258,24 @@ describeLive('changes', () => {
 			.flatMap((track) => track?.uri ?? [])
 			.slice(0, 3);
 		expect(uris).toHaveLength(3);
-		const playlist = await api.playlists.create({
-			name: 'Corsair test',
-			public: false,
-		});
-		// Before the check, so a reply in another form is still cleaned up.
+		const playlist = await checked(
+			'playlistsCreate',
+			api.playlists.create({ name, public: false }),
+		);
 		playlist_id = playlist.id;
-		await checked('playlistsCreate', Promise.resolve(playlist));
 	});
 
 	afterAll(async () => {
-		if (!playlist_id) return;
-		const uri = `spotify:playlist:${playlist_id}`;
-		await checked('libraryRemove', api.library.remove({ uris: [uri] }));
-		const { items } = await api.library.check({ uris: [uri] });
-		expect(items).toEqual([{ uri, saved: false }]);
+		// By name, because a refused reply to `create` leaves no ID here.
+		const { items: mine } = await api.playlists.getUserPlaylists({ limit: 50 });
+		const made = mine.filter((playlist) => playlist?.name.startsWith(name));
+		const ids = new Set(made.flatMap((playlist) => playlist?.id ?? []));
+		if (playlist_id) ids.add(playlist_id);
+		if (ids.size === 0) return;
+		const uris = [...ids].map((id) => `spotify:playlist:${id}`);
+		await checked('libraryRemove', api.library.remove({ uris }));
+		const { items } = await api.library.check({ uris });
+		expect(items.filter((item) => item.saved)).toEqual([]);
 	});
 
 	it('fills, orders and empties a playlist', async () => {
@@ -313,7 +318,7 @@ describeLive('changes', () => {
 			'playlistsUpdate',
 			api.playlists.update({
 				playlist_id,
-				name: 'Corsair test 2',
+				name: `${name} 2`,
 				description: 'Made by a test',
 			}),
 		);
@@ -321,7 +326,7 @@ describeLive('changes', () => {
 			'playlistsGet',
 			api.playlists.get({ playlist_id }),
 		);
-		expect(playlist.name).toBe('Corsair test 2');
+		expect(playlist.name).toBe(`${name} 2`);
 		await checked(
 			'playlistsSetCoverImage',
 			api.playlists.setCoverImage({ playlist_id, image_base64: JPEG }),
