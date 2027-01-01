@@ -445,7 +445,7 @@ function keyHelpProblems(help: unknown): string[] {
 	return problems;
 }
 
-const matchesOperation = (entry: unknown, op: string) =>
+export const matchesOperation = (entry: unknown, op: string) =>
 	typeof entry === 'string' &&
 	(entry.endsWith('.*') ? op.startsWith(entry.slice(0, -1)) : op === entry);
 

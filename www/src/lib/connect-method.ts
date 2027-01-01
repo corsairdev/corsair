@@ -1,4 +1,5 @@
 import type { IntegrationAuthType } from '@/lib/integrations-catalog.types';
+import { signInTools } from '@/lib/sign-in-tools';
 
 /**
  * How someone who signs up today connects an app. The page, its Step 1, its
@@ -10,6 +11,8 @@ import type { IntegrationAuthType } from '@/lib/integrations-catalog.types';
 export type ConnectMethod =
 	/** Corsair's own sign-in app is on: sign in to the app and approve. */
 	| 'one_click'
+	/** That sign-in is on and a key works too, but each runs different tools (Garmin). */
+	| 'one_click_or_key'
 	/** Runs on Corsair's own account, paid with credits: nothing from the vendor. */
 	| 'corsair_account'
 	/** Runs on Corsair's own account and costs no credits, with a limit on calls (Pexels). */
@@ -81,9 +84,10 @@ export function connectMethodFor(
 	index: ConnectMethodsIndex,
 ): ConnectMethod | null {
 	if (!index) return null;
-	if (index.oneClick.has(id)) return 'one_click';
 	if (index.corsairAccount.has(id))
 		return index.free.has(id) ? 'corsair_account_free' : 'corsair_account';
+	if (index.oneClick.has(id))
+		return signInTools(id) ? 'one_click_or_key' : 'one_click';
 	if (index.noKey.has(id)) return 'no_key';
 	if (index.keyOptional.has(id)) return 'key_optional';
 	if (CONTACT_ONLY.has(id)) return 'contact';
@@ -112,6 +116,8 @@ export function connectBadge(
 	switch (method) {
 		case 'one_click':
 			return `One-click sign-in: sign in to ${name} and approve. No API key.`;
+		case 'one_click_or_key':
+			return `Two ways to connect: sign in to ${name} in one click, or add your own ${name} API key. Each runs different tools.`;
 		case 'corsair_account':
 			return `No ${name} account needed: it runs on Corsair's account and uses Corsair credits.`;
 		case 'corsair_account_free':
@@ -144,6 +150,8 @@ export function connectStep(
 	switch (method) {
 		case 'one_click':
 			return `Sign in to ${name} and approve access. That's all: Corsair has its own ${name} sign-in app. ${stored}`;
+		case 'one_click_or_key':
+			return `Sign in to ${name} and approve access, or paste your own ${name} API key. Each runs different tools, and the list below says which one a tool needs. ${stored}`;
 		case 'corsair_account':
 			return `Nothing to bring: ${name} runs on Corsair's own account, and each call uses Corsair credits. You can add your own ${name} API key instead.`;
 		case 'corsair_account_free':
@@ -188,6 +196,8 @@ export function permissionsAnswer(
 	switch (method) {
 		case 'one_click':
 			return `No. Corsair has its own ${name} sign-in app, so connecting is one click: sign in to ${name} and approve access.${insteadOfOneClick(authTypes)}`;
+		case 'one_click_or_key':
+			return `For some tools. Signing in to ${name} takes one click and no key, and your own ${name} API key runs different tools. The list on this page says which one each tool needs. Corsair stores a key encrypted and your agent never sees it.`;
 		case 'corsair_account':
 			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key: each call uses Corsair credits (the Free plan includes 1,000 a month). If you already pay for ${name}, you can add your own API key instead.`;
 		case 'corsair_account_free':

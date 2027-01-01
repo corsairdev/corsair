@@ -30,9 +30,9 @@ describe('readConnectMethods', () => {
 
 describe('connectMethodFor', () => {
 	it("trusts Hub's lists over the catalog's auth types", () => {
-		// Garmin's plugin also takes a key; Corsair's sign-in app is on, so it is one click.
+		// Dribbble's plugin also takes a key; Corsair's sign-in app is on, so it is one click.
 		assert.equal(
-			connectMethodFor('garmin', ['api_key', 'oauth_2'], index),
+			connectMethodFor('dribbble', ['api_key', 'oauth_2'], index),
 			'one_click',
 		);
 		// ScrapeCreators takes a key, but runs on Corsair's account with no key at all.
@@ -40,6 +40,30 @@ describe('connectMethodFor', () => {
 			connectMethodFor('scrapecreators', ['api_key'], index),
 			'corsair_account',
 		);
+	});
+
+	it('says so where a sign-in and a key run different tools, and promises neither way alone', () => {
+		const method = connectMethodFor('garmin', ['api_key', 'oauth_2'], index);
+		assert.equal(method, 'one_click_or_key');
+		assert.equal(needsNothingFromVendor(method), false);
+		for (const said of [
+			connectBadge(method, 'Garmin'),
+			connectStep(method, 'Garmin'),
+			permissionsAnswer(method, 'Garmin', ['api_key', 'oauth_2']),
+		]) {
+			assert.match(said ?? '', /sign(ing)? in to Garmin/i);
+			assert.match(said ?? '', /your own Garmin API key/);
+			assert.match(said ?? '', /different tools/);
+			assert.doesNotMatch(said ?? '', /^No\b|No API key/);
+		}
+	});
+
+	it("keeps an app on Corsair's account there when its sign-in is on too", () => {
+		const both = readConnectMethods({
+			oneClick: ['garmin'],
+			corsairAccount: ['garmin'],
+		});
+		assert.equal(connectMethodFor('garmin', [], both), 'corsair_account');
 	});
 
 	it('knows an app that costs no credits, and reads a Hub that does not say as paid', () => {

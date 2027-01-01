@@ -77,11 +77,17 @@ export async function IntegrationDetailPage({
 		displayName: integration.displayName,
 		faqs,
 	});
+	const signInIds = integration.operations
+		.flatMap((group) => group.actions)
+		.filter((action) => action.needs === 'sign_in')
+		.map((action) => action.id);
 	// First rank wins: an op both lists name keeps its use-case place.
 	const featured = Array.from(
 		new Set([
 			...featuredOperationIds(integration.id),
 			...(await guideOperationIds(integration.id)),
+			// The few a sign-in runs, before "Show all" hides them.
+			...signInIds,
 		]),
 	);
 	const allOperations = orderCapabilityGroups(integration.operations, featured);
