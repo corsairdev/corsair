@@ -170,3 +170,23 @@ describe('what is logged', () => {
 		]);
 	});
 });
+
+describe("the words under Pixabay's own name, q", () => {
+	it('searches photos and videos with them', async () => {
+		respond(imagePage);
+		await Photos.search(ctx, { q: 'ocean waves', per_page: 5 } as never);
+		expect(sent().query).toMatchObject({ q: 'ocean waves', per_page: '5' });
+		fetchMock.mockClear();
+		respond(videoPage);
+		await Videos.search(ctx, { q: 'ocean waves' } as never);
+		expect(sent().query).toMatchObject({ q: 'ocean waves' });
+	});
+
+	it('still refuses both at once, and a name it does not know', async () => {
+		for (const input of [{ q: 'a', query: 'b' }, { search: 'a' }])
+			await expect(Photos.search(ctx, input as never)).rejects.toThrow(
+				/Unrecognized key/,
+			);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});
