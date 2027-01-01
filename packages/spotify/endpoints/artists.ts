@@ -47,6 +47,7 @@ export const getRelatedArtists: SpotifyEndpoints['artistsGetRelatedArtists'] = (
 		'artists.getRelatedArtists',
 		input,
 		`artists/${idOf(input.id)}/related-artists`,
+		{ business: true },
 	);
 
 export const getTopTracks: SpotifyEndpoints['artistsGetTopTracks'] = (
@@ -58,7 +59,7 @@ export const getTopTracks: SpotifyEndpoints['artistsGetTopTracks'] = (
 		'artists.getTopTracks',
 		{ id, ...query },
 		`artists/${idOf(id)}/top-tracks`,
-		{ query },
+		{ query, business: true },
 	);
 
 export const search: SpotifyEndpoints['artistsSearch'] = (ctx, input) =>

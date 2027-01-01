@@ -34,6 +34,7 @@ export const getAudioFeatures: SpotifyEndpoints['tracksGetAudioFeatures'] = (
 		'tracks.getAudioFeatures',
 		input,
 		`audio-features/${idOf(input.id)}`,
+		{ business: true },
 	);
 
 export const search: SpotifyEndpoints['tracksSearch'] = (ctx, input) =>

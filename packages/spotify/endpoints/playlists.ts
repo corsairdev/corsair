@@ -7,7 +7,6 @@ import type {
 	PlaylistsGetCoverImageResponse,
 	PlaylistsGetResponse,
 	PlaylistsGetTracksResponse,
-	PlaylistsGetUserPlaylistsResponse,
 	PlaylistsRemoveItemResponse,
 	PlaylistsReorderItemsResponse,
 	PlaylistsReplaceItemsResponse,
@@ -73,16 +72,16 @@ export const get: SpotifyEndpoints['playlistsGet'] = async (
 export const getUserPlaylists: SpotifyEndpoints['playlistsGetUserPlaylists'] = (
 	ctx,
 	{ user_id, ...query },
-) =>
-	call<PlaylistsGetUserPlaylistsResponse>(
+) => {
+	const someoneElse = Boolean(user_id && user_id !== 'me');
+	return call(
 		ctx,
 		'playlists.getUserPlaylists',
 		{ user_id, ...query },
-		user_id && user_id !== 'me'
-			? `users/${idOf(user_id)}/playlists`
-			: 'me/playlists',
-		{ query },
+		someoneElse ? `users/${idOf(user_id ?? '')}/playlists` : 'me/playlists',
+		{ query, ...(someoneElse && { business: true }) },
 	);
+};
 
 export const getTracks: SpotifyEndpoints['playlistsGetTracks'] = (
 	ctx,

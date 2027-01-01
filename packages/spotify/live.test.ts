@@ -15,9 +15,9 @@ const describeLive = token ? describe : describe.skip;
 const describePlayer =
 	token && process.env.SPOTIFY_LIVE_PLAYER ? describe : describe.skip;
 
-// A 1 x 1 pixel picture.
+// A 64 x 64 picture. Spotify answers 500 to one of a single pixel.
 const JPEG =
-	'/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
+	'/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAQABAAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMACQkJCQkJEAkJEBYQEBAWHhYWFhYeJh4eHh4eJi4mJiYmJiYuLi4uLi4uLjc3Nzc3N0BAQEBASEhISEhISEhISP/bAEMBCwwMEhESHxERH0szKjNLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS//dAAQABP/aAAwDAQACEQMRAD8A5XFGKfijFeP7I8S4zFGKfijFHsguMxRin4oxR7ILjMUYp+KMUeyC5//Q5rFGKfijFZeyPBuMxRin4oxR7ILjMUYp+KMUeyC4zFGKfijFHsguf//R5/FGKfijFdvsj564zFGKfijFHsguMxRin4oxR7ILjMUYp+KMUeyC5//SxMUYp+KMV7/sj5u4zFGKfijFHsguMxRin4oxR7ILjMUYp+KMUeyC5//Z';
 
 const testDb = createTestDatabase();
 const { api, db } = createCorsair({
@@ -244,9 +244,12 @@ describeLive('changes', () => {
 	beforeAll(async () => {
 		const { tracks } = await api.tracks.search({
 			q: 'artist:nirvana',
-			limit: 3,
+			limit: 10,
 		});
-		uris = (tracks.items ?? []).flatMap((track) => track?.uri ?? []);
+		// A search can give fewer songs than asked for.
+		uris = (tracks.items ?? [])
+			.flatMap((track) => track?.uri ?? [])
+			.slice(0, 3);
 		expect(uris).toHaveLength(3);
 		const playlist = await checked(
 			'playlistsCreate',

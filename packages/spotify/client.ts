@@ -54,11 +54,16 @@ export type SpotifyRequestOptions = {
 	/** A JPEG as base64 text, sent in place of a JSON body. */
 	jpeg?: string;
 	query?: Record<string, string | number | boolean | undefined>;
+	/** Spotify keeps this address for apps with Business access. */
+	business?: boolean;
 };
 
 // What a 403 means is in Spotify's docs, seldom in its answer.
 const NOT_ALLOWED =
 	"Spotify refused this. The Spotify app's owner needs Premium, and anyone else must be on its User Management list (5 people).";
+
+const BUSINESS_ONLY =
+	"Spotify refused this. It gives this only to apps with Business access, and a person's own app has none.";
 
 function wordsOf(body: unknown): { text?: string; reason?: string } {
 	if (typeof body === 'string') return { text: body.trim() || undefined };
@@ -73,7 +78,7 @@ function wordsOf(body: unknown): { text?: string; reason?: string } {
 	};
 }
 
-function refusal(error: ApiError): SpotifyAPIError {
+function refusal(error: ApiError, business: boolean): SpotifyAPIError {
 	const { text, reason } = wordsOf(error.body);
 	let message = text && text.length <= 200 ? text : error.message;
 	if (reason === 'QUOTA_EXCEEDED') {
@@ -83,7 +88,7 @@ function refusal(error: ApiError): SpotifyAPIError {
 		error.status === 403 &&
 		(!text || /^forbidden$/i.test(text) || /not be registered/i.test(text))
 	) {
-		message = NOT_ALLOWED;
+		message = business ? BUSINESS_ONLY : NOT_ALLOWED;
 	}
 	return new SpotifyAPIError(message, reason, error.status, error);
 }
@@ -93,7 +98,7 @@ export async function makeSpotifyRequest<T>(
 	accessToken: string,
 	options: SpotifyRequestOptions = {},
 ): Promise<T> {
-	const { method = 'GET', body, jpeg, query } = options;
+	const { method = 'GET', body, jpeg, query, business = false } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: SPOTIFY_API_BASE,
@@ -122,7 +127,7 @@ export async function makeSpotifyRequest<T>(
 	} catch (error) {
 		// No answer from Spotify: a change may have been made, so the error
 		// keeps no status, and core doesn't count it as refused.
-		throw error instanceof ApiError ? refusal(error) : error;
+		throw error instanceof ApiError ? refusal(error, business) : error;
 	}
 }
 

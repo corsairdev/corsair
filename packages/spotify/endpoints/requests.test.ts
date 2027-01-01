@@ -483,6 +483,15 @@ describe('refusals', () => {
 		expect(error.body.error.message.length).toBeLessThanOrEqual(200);
 	});
 
+	it.each(business)(
+		'a 403 on %s says it needs Business access',
+		async (_name, run) => {
+			reply = () => json({ error: { status: 403 } }, 403);
+			const error = await refused(run);
+			expect(error.body.error.message).toMatch(/Business access/);
+		},
+	);
+
 	it("keeps Spotify's own words", async () => {
 		reply = () =>
 			json(

@@ -35,7 +35,7 @@ export const getNewReleases: SpotifyEndpoints['albumsGetNewReleases'] = (
 		'albums.getNewReleases',
 		input,
 		'browse/new-releases',
-		{ query: { ...input } },
+		{ query: { ...input }, business: true },
 	);
 
 export const getTracks: SpotifyEndpoints['albumsGetTracks'] = (
