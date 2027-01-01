@@ -105,6 +105,24 @@ function editReason(response: unknown): string | undefined {
 	);
 }
 
+/** The free text in a request body: what a person wrote or a link, not an option such as `mp4`. */
+// unknown: the request body, walked as plain JSON.
+function freeText(value: unknown): string[] {
+	if (typeof value === 'string') {
+		const text = value.trim();
+		return /[^\w-]/.test(text) || text.length > 20 ? [text] : [];
+	}
+	if (!value || typeof value !== 'object') return [];
+	return Object.values(value).flatMap(freeText);
+}
+
+/** Shotstack's reason can repeat what was sent, a link with its token included. */
+function withoutRequestText(message: string, body: unknown): string {
+	return freeText(body)
+		.sort((a, b) => b.length - a.length)
+		.reduce((said, text) => said.replaceAll(text, '[redacted]'), message);
+}
+
 /**
  * Message and code from Shotstack's three error bodies:
  *
@@ -112,12 +130,16 @@ function editReason(response: unknown): string | undefined {
  * - edit envelope: `{ success, message, response }`, where `message` is only
  *   the status in words ("Bad Request") and `response` says why
  * - generate bare: `{ error, code?, available? }`
+ *
+ * `sent` is the request body. Only the edit reason is cleaned of it: the other
+ * two carry the words that `isKeyRefused` and `isQuotaExhausted` look for.
  */
 export function describeShotstackError(
 	status: number | undefined,
 	// unknown: error bodies are one of the three shapes above, or proxy text.
 	body: unknown,
 	fallback: string,
+	sent?: unknown,
 ): { message: string; code?: string } {
 	const record = asRecord(body);
 	const firstError = asRecord(
@@ -126,8 +148,10 @@ export function describeShotstackError(
 	const detail = readString(firstError, 'detail');
 	const code =
 		readString(record, 'code') ?? readString(firstError, 'code') ?? undefined;
-	const editMessage =
-		editReason(record?.response) ?? readString(record, 'message');
+	const reason = editReason(record?.response);
+	const editMessage = reason
+		? withoutRequestText(reason, sent)
+		: readString(record, 'message');
 	const generateError = readString(record, 'error');
 	const parts = [status].filter((part) => part !== undefined).join(' ');
 	const text =
@@ -186,29 +210,11 @@ export function segment(value: string): string {
 	return encodeURIComponent(value);
 }
 
-/** The free text in a request body: what a person wrote or a link, not an option such as `mp4`. */
-// unknown: the request body, walked as plain JSON.
-function freeText(value: unknown): string[] {
-	if (typeof value === 'string') {
-		const text = value.trim();
-		return /[^\w-]/.test(text) || text.length > 20 ? [text] : [];
-	}
-	if (!value || typeof value !== 'object') return [];
-	return Object.values(value).flatMap(freeText);
-}
-
-/** Shotstack's reason can repeat what was sent, a link with its token included. */
-function withoutRequestText(message: string, body: unknown): string {
-	return freeText(body)
-		.sort((a, b) => b.length - a.length)
-		.reduce((said, text) => said.replaceAll(text, '[redacted]'), message);
-}
-
 /**
  * Rebuilds core's ApiError without the provider's error body: Shotstack
  * echoes request content (timeline text, merge values, URLs) in some
- * validation errors. The message stays without it, and the code; status and retryAfter are
- * unchanged, so the 429 handler and core still read them (R8).
+ * validation errors. The message, cleaned of it, and the code stay; status and
+ * retryAfter are unchanged, so the 429 handler and core still read them (R8).
  */
 function sanitizedApiError(
 	error: ApiError,
@@ -217,13 +223,12 @@ function sanitizedApiError(
 ): ApiError {
 	// Core's message for an unmapped status is the whole serialized body, so
 	// the fallback is the status text, never error.message.
-	const described = describeShotstackError(
+	const { message, code } = describeShotstackError(
 		error.status,
 		error.body,
 		error.statusText || 'request failed',
+		req.body,
 	);
-	const { code } = described;
-	const message = withoutRequestText(described.message, req.body);
 	const path = `/${req.service}/${environment}${req.errorPath ?? req.path}`;
 	return new ApiError(
 		{ method: req.method, url: path },

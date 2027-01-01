@@ -154,6 +154,24 @@ describe('environment routing', () => {
 		]);
 	});
 
+	it('still finds the sandbox when the request text repeats the words of the refusal', async () => {
+		respond(unauthorized, 403);
+		respond(templateList);
+		await shotstackRequest(
+			{ key: 'sandbox-key' },
+			{
+				method: 'POST',
+				service: 'edit',
+				path: '/render',
+				body: { timeline: { text: 'API key' } },
+			},
+		);
+		expect(urls()).toEqual([
+			'https://api.shotstack.io/edit/v1/render',
+			'https://api.shotstack.io/edit/stage/render',
+		]);
+	});
+
 	it('tries production first, then the sandbox when production refuses the key, and remembers the answer', async () => {
 		respond(unauthorized, 403);
 		respond(templateList);
