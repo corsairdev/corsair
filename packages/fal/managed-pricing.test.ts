@@ -56,21 +56,23 @@ async function managedFal() {
 					{ ...falRead, operation: 'queue.cancel', role: 'scoped' },
 				],
 			});
-		if (url.startsWith('https://api.fal.ai/v1/models?'))
+		if (url.startsWith('https://api.fal.ai/v1/models?')) {
+			const ids = new URL(url).searchParams.getAll('endpoint_id');
+			// As fal did on 2027-01-01.
+			if (ids.length > 50) return new Response('{}', { status: 400 });
 			return Response.json({
-				models: new URL(url).searchParams
-					.getAll('endpoint_id')
-					.map((endpoint_id) => ({
-						endpoint_id,
-						metadata: {
-							status: 'active',
-							category: endpoint_id.includes('video')
-								? 'text-to-video'
-								: 'text-to-image',
-						},
-					})),
+				models: ids.map((endpoint_id) => ({
+					endpoint_id,
+					metadata: {
+						status: 'active',
+						category: endpoint_id.includes('video')
+							? 'text-to-video'
+							: 'text-to-image',
+					},
+				})),
 				has_more: false,
 			});
+		}
 		if (url.endsWith('/status'))
 			return Response.json({ status: 'IN_PROGRESS', request_id: 'r' });
 		if (url.startsWith('https://queue.fal.run/'))
@@ -207,7 +209,11 @@ describe("fal on Corsair's key", () => {
 				'fal-ai/veo3.1/fast/image-to-video',
 			]);
 			const voice = await api.models.search({ query: 'bengali' });
-			expect(voice.models.map((m) => m.endpoint_id)).toEqual(['xai/tts/v1']);
+			expect(voice.models.map((m) => m.endpoint_id)).toEqual([
+				'xai/tts/v1',
+				'elevenlabs/tts/eleven-v4',
+				'elevenlabs/tts/eleven-v4-turbo',
+			]);
 			const none = await api.models.search({ query: 'hologram', limit: 3 });
 			expect(none.models).toHaveLength(3);
 			expect([none.has_more, all.has_more]).toEqual([true, false]);
@@ -253,6 +259,35 @@ describe("fal on Corsair's key", () => {
 		['meta/muse-image-2', {}, 1],
 		['xai/tts/v1', { prompt: undefined, text: 'ক'.repeat(464) }, 0.696],
 		['google/gemini-3.8-flash-lite-tts', { prompt: 'ক'.repeat(464) }, 1.392],
+		[
+			'elevenlabs/tts/eleven-v4',
+			{ prompt: undefined, text: 'ক'.repeat(232), voice: 'Sarah' },
+			1.856,
+		],
+		[
+			'elevenlabs/tts/eleven-v4-turbo',
+			{ prompt: undefined, text: 'ক'.repeat(232) },
+			0.928,
+		],
+		[
+			'fal-ai/elevenlabs/text-to-dialogue/eleven-v3',
+			{
+				prompt: undefined,
+				inputs: [
+					{ text: 'ক'.repeat(116), voice: 'Sarah' },
+					{ text: 'x'.repeat(84), voice: 'Brian' },
+				],
+			},
+			2,
+		],
+		['elevenlabs/sound-effects/v3', { prompt: undefined, text: 'rain' }, 6],
+		[
+			'elevenlabs/sound-effects/v3',
+			{ prompt: undefined, text: 'rain', duration_seconds: 2.5 },
+			0.6,
+		],
+		['elevenlabs/music/v2.5', { music_length_ms: 10_000 }, 60],
+		['elevenlabs/music/v2.5', { music_length_ms: 60_000 }, 60],
 		[
 			'alibaba/qwen-image-3.5/edit',
 			{ image_urls: ['a', 'b'], num_images: 2 },
@@ -325,6 +360,7 @@ describe("fal on Corsair's key", () => {
 			{ prompt: 'ক'.repeat(5_000), style_instructions: 'x'.repeat(5_000) },
 			15,
 		],
+		['elevenlabs/music/v2.5', { music_length_ms: 60_001 }, 120],
 	])('prices %s %j at %i cents', (id, input, cents) => {
 		const run = { prompt: 'x', ...input };
 		expect(() => check(id, run, { maxCostCents: cents })).not.toThrow();
@@ -335,6 +371,12 @@ describe("fal on Corsair's key", () => {
 
 	it.each([
 		['fal-ai/sora-2', {}, 'needs your own fal key'],
+		['elevenlabs/music/v2.5', {}, 'music_length_ms is a number'],
+		[
+			'elevenlabs/music/v2.5',
+			{ music_length_ms: 181_000 },
+			"Corsair's key runs up to $2",
+		],
 		['openai/gpt-image-2.6/sunburst/edit', {}, 'pass image_size'],
 		[
 			'openai/gpt-image-2.6/flare/text-to-image',

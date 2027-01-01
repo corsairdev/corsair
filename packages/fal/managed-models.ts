@@ -301,6 +301,19 @@ const VEO = [
 const FRAMES = ['start_image_url', 'end_image_url'];
 const FIRST_FRAME = ['image_url', 'end_image_url'];
 
+const ELEVEN_V4 = [
+	'text',
+	'voice',
+	'language_code',
+	'stability',
+	'similarity_boost',
+	'apply_text_normalization',
+	'timestamps',
+	'seed',
+	'output_format',
+	'enable_safety_checker',
+];
+
 const GPT_IMAGE_MODEL: ManagedModel = {
 	price: 'By tokens: about $0.03 an image at low, $0.05 at medium or high',
 	fields: GPT_IMAGE,
@@ -604,6 +617,57 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 			'$0.03 for 1,000 characters. Takes the language from the text, and style_instructions for the delivery',
 		fields: ['prompt', 'voice', 'style_instructions', 'enable_safety_checker'],
 		maxCost: (input) => characters(input, 'prompt') * 0.00003,
+	},
+	'elevenlabs/tts/eleven-v4': {
+		price:
+			'$0.08 for 1,000 characters. Takes audio tags such as [whispering]. language_code sets the language, such as bn for Bengali',
+		fields: ELEVEN_V4,
+		maxCost: (input) => characters(input, 'text') * 0.00008,
+	},
+	'elevenlabs/tts/eleven-v4-turbo': {
+		price:
+			'$0.04 for 1,000 characters. Takes audio tags such as [whispering]. language_code sets the language, such as bn for Bengali',
+		fields: ELEVEN_V4,
+		maxCost: (input) => characters(input, 'text') * 0.00004,
+	},
+	'fal-ai/elevenlabs/text-to-dialogue/eleven-v3': {
+		price:
+			'$0.10 for 1,000 characters. Several voices in one file: inputs is a list of { text, voice }',
+		fields: [
+			'inputs',
+			'stability',
+			'use_speaker_boost',
+			'language_code',
+			'seed',
+			'enable_safety_checker',
+		],
+		// The names and voices around the texts make this a little more than the bill.
+		maxCost: (input) => JSON.stringify(input.inputs ?? []).length * 0.0001,
+	},
+	'elevenlabs/sound-effects/v3': {
+		price: '$0.002 a second, 30 seconds unless you pass duration_seconds',
+		fields: [
+			'text',
+			'duration_seconds',
+			'loop',
+			'prompt_influence',
+			'output_format',
+			'enable_safety_checker',
+		],
+		maxCost: (input) => amount(input, 'duration_seconds', 30, 30) * 0.002,
+	},
+	'elevenlabs/music/v2.5': {
+		price:
+			'$0.60 for each minute or part of one. Pass music_length_ms, and maxCostCents 60 for the first minute',
+		fields: [
+			'prompt',
+			'music_length_ms',
+			'force_instrumental',
+			'output_format',
+			'enable_safety_checker',
+		],
+		maxCost: (input) =>
+			Math.ceil(amount(input, 'music_length_ms', 600_000) / 60_000) * 0.6,
 	},
 	'google/lyria-4': {
 		price: '$0.10 a track',
