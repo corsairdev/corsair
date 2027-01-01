@@ -266,14 +266,14 @@ describe('products.search', () => {
 				}),
 		],
 		[
-			'sends a product that is none',
+			'sends a product with a bad field',
 			{ text: 'oats' },
 			() =>
 				Response.json({
 					count: 1,
 					page: 1,
 					page_size: 20,
-					hits: [{ code: { no: 1 } }],
+					hits: [{ code: '1', product_name: 42 }],
 				}),
 		],
 		[
@@ -289,7 +289,7 @@ describe('products.search', () => {
 				Response.json({ count: 1, products: [{ code: '1' }] }),
 			);
 		await expect(
-			api.products.search({ ...input, fields: ['code'] }),
+			api.products.search({ ...input, fields: ['code', 'product_name'] }),
 		).resolves.toEqual({ count: 1, products: [{ code: '1' }] });
 		expect(address(sent, 1).origin).toBe('https://world.openfoodfacts.org');
 		expect(sent).toHaveBeenCalledTimes(2);
