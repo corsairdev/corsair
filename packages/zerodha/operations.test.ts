@@ -671,6 +671,93 @@ describe('when it fails', () => {
 	});
 });
 
+describe("an answer that lacks what it's about", () => {
+	const at = { ...gtt, ...leg(900) };
+	const twoLeg = { ...gtt, upper: leg(1200), lower: leg(900) };
+	const withOrders = { ...alert, rhs_constant: 1500, orders: [order] };
+	const instruments = ['NSE:INFY'];
+	const inputs: { [K in Operation]: ZerodhaEndpointInputs[K] } = {
+		'account.profile': {},
+		'account.margins': {},
+		'account.session': {},
+		'portfolio.holdings': {},
+		'portfolio.holdingsSummary': {},
+		'portfolio.positions': {},
+		'portfolio.mutualFunds': {},
+		'orders.list': {},
+		'orders.history': { order_id: '1' },
+		'orders.trades': { order_id: '1' },
+		'orders.allTrades': {},
+		'orders.place': order,
+		'orders.modify': { order_id: '1', order_type: 'LIMIT', price: 1 },
+		'orders.cancel': { order_id: '1' },
+		'orders.approvalStatus': { approval_id: 'a1b2c3' },
+		'orders.permissions': {},
+		'gtt.list': {},
+		'gtt.place': at,
+		'gtt.placeTwoLeg': twoLeg,
+		'gtt.modify': { trigger_id: 1, ...at },
+		'gtt.modifyTwoLeg': { trigger_id: 1, ...twoLeg },
+		'gtt.delete': { trigger_id: 1 },
+		'alerts.list': {},
+		'alerts.get': { uuid },
+		'alerts.create': { ...alert, rhs_constant: 1500 },
+		'alerts.createWithOrders': withOrders,
+		'alerts.modify': { ...alert, rhs_constant: 1500, uuid },
+		'alerts.modifyWithOrders': { ...withOrders, uuid },
+		'alerts.delete': { uuids: [uuid] },
+		'market.quote': { instruments },
+		'market.lastPrice': { instruments },
+		'market.ohlc': { instruments },
+		'market.historical': {
+			instrument_token: 408065,
+			interval: 'day',
+			from_date: '2026-12-01',
+			to_date: '2026-12-31',
+		},
+		'market.search': { query: 'INFY' },
+		'market.optionChain': { underlying: 'NIFTY' },
+	};
+
+	it.each(Object.keys(inputs) as Operation[])('%s', async (operation) => {
+		const reading = zerodhaEndpointMeta[operation].riskLevel === 'read';
+		// What a change reads first is there. Only its own answer is empty.
+		answer = ({ tool, args }) => {
+			if (!reading && tool === 'market')
+				return reply(`market ${args.mode}` as Recorded);
+			if (!reading && args.mode === 'get')
+				return structured({ alert: { uuid, type: 'simple' } });
+			return structured({});
+		};
+		const error = await run(operation, inputs[operation]).catch(
+			(e: unknown) => e,
+		);
+		if (reading)
+			expect(error).toMatchObject({
+				status: 502,
+				message: expect.stringMatching(/^Kite's answer had no [a-z_]+\.$/),
+			});
+		else {
+			expect(error).toBeInstanceOf(ZerodhaUnconfirmedError);
+			expect(changes()).toHaveLength(1);
+		}
+	});
+
+	it('names the part inside an answer, and not what Kite sent', async () => {
+		answer = () => structured({ data: { underlying_name: 'NIFTY' } });
+		await expect(
+			run('market.optionChain', { underlying: 'NIFTY' }),
+		).rejects.toMatchObject({ message: "Kite's answer had no data.strikes." });
+	});
+
+	it('keeps a quote with a field in another form', async () => {
+		const data = { 'NSE:INFY': { last_price: '1', ohlc: { open: '1' } } };
+		answer = () => structured({ data });
+		const quote = endpoints.market!.quote!;
+		await expect(quote(ctx, { instruments })).resolves.toEqual({ data });
+	});
+});
+
 describe('what an approval is asked for', () => {
 	it('marks everything that can move money, and only that', () => {
 		const destructive = Object.entries(zerodhaEndpointMeta)

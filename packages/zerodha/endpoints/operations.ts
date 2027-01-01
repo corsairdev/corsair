@@ -1,18 +1,23 @@
 import { logEventFromContext } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import type { ZerodhaContext, ZerodhaEndpoints } from '..';
 import type { Change, KiteReply, KiteTool } from '../client';
 import { callKite, refused, ZerodhaUnconfirmedError } from '../client';
 import type { AlertAttribute, AlertOperator } from '../condition';
 import { currentValue, holds, quoteNames } from '../condition';
+import type { ZerodhaContext, ZerodhaEndpoints } from '../index';
+import { refusals } from './reply';
 import type {
 	ZerodhaEndpointInputs,
 	ZerodhaEndpointOutputs,
 	ZerodhaOperation,
 } from './types';
-import { ZerodhaEndpointInputSchemas } from './types';
+import {
+	ZerodhaEndpointInputSchemas,
+	ZerodhaEndpointOutputSchemas,
+} from './types';
 
-// unknown in this file: replies of Kite's server, checked before use.
+// unknown in this file: replies of Kite's server. `operation` checks each one
+// against its output schema before it returns it.
 
 type Call = (
 	tool: KiteTool,
@@ -38,17 +43,24 @@ function operation<K extends ZerodhaOperation>(
 		const input = ZerodhaEndpointInputSchemas[name].parse(
 			raw ?? {},
 		) as ZerodhaEndpointInputs[K];
-		const reply = await run(
-			(tool, args, change) => callKite(ctx.key, tool, args, change),
-			input,
-		);
+		let sent: Change | undefined;
+		const reply = await run((tool, args, change) => {
+			sent = change;
+			return callKite(ctx.key, tool, args, change);
+		}, input);
+		const lacks = refusals(ZerodhaEndpointOutputSchemas[name], reply);
+		if (lacks.length > 0)
+			// A change that went out is not reported as failed: it may be in place.
+			throw sent
+				? new ZerodhaUnconfirmedError(sent)
+				: missing(lacks.join(', '));
 		await logEventFromContext(
 			ctx,
 			`zerodha.${name}`,
 			event(input as object),
 			'completed',
 		);
-		// Safe: `run` has checked the parts the output type requires.
+		// Safe: the reply has every part its output schema requires.
 		return reply as ZerodhaEndpointOutputs[K];
 	};
 	return endpoint as ZerodhaEndpoints[K];
@@ -58,16 +70,11 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** A reply without the part it is about is no answer. Only the part is named. */
-function missing(part: string): never {
-	throw refused(502, `Kite's answer had no ${part}.`);
-}
+const missing = (part: string) => refused(502, `Kite's answer had no ${part}.`);
 
 /** Kite writes an empty list as null in some replies. */
-function withList(reply: KiteReply, part = 'data'): KiteReply {
-	if (!(part in reply)) missing(part);
-	const rows = reply[part] ?? [];
-	return Array.isArray(rows) ? { ...reply, [part]: rows } : missing(part);
-}
+const withList = (reply: KiteReply, part = 'data'): KiteReply =>
+	reply[part] === null ? { ...reply, [part]: [] } : reply;
 
 /**
  * A read that a change depends on. When it fails the change was not sent, and the
@@ -90,22 +97,21 @@ const page = ({ from, limit }: { from?: number; limit?: number }) => ({
 
 // ── Account and portfolio ───────────────────────────────────────────────────
 
-export const accountProfile = operation('account.profile', async (call) => {
-	const reply = await call('portfolio', { mode: 'profile' });
-	return typeof reply.user_id === 'string' ? reply : missing('user_id');
-});
+export const accountProfile = operation('account.profile', (call) =>
+	call('portfolio', { mode: 'profile' }),
+);
 
 export const accountMargins = operation('account.margins', async (call) => {
 	const reply = await call('portfolio', { mode: 'margins' });
-	return isObject(reply.equity) || isObject(reply.commodity)
-		? reply
-		: missing('funds');
+	if (!isObject(reply.equity) && !isObject(reply.commodity))
+		throw missing('funds');
+	return reply;
 });
 
 export const accountSession = operation('account.session', async (call) => {
 	// The session ID stays out: Kite's own pages are addressed by it.
 	const { session_id: _, ...reply } = await call('session', { mode: 'status' });
-	return typeof reply.status === 'string' ? reply : missing('status');
+	return reply;
 });
 
 export const portfolioHoldings = operation(
@@ -122,15 +128,7 @@ export const portfolioHoldings = operation(
 
 export const portfolioHoldingsSummary = operation(
 	'portfolio.holdingsSummary',
-	async (call) => {
-		const reply = await call('portfolio', {
-			mode: 'holdings',
-			type: 'summary',
-		});
-		return typeof reply.current_value === 'number'
-			? reply
-			: missing('current_value');
-	},
+	(call) => call('portfolio', { mode: 'holdings', type: 'summary' }),
 );
 
 export const portfolioPositions = operation(
@@ -246,7 +244,7 @@ export const ordersApprovalStatus = operation(
 			mode: 'approval_status',
 			...input,
 		});
-		if (typeof reply.status !== 'string') return missing('status');
+		if (typeof reply.status !== 'string') throw missing('status');
 		// `result` is the tool answer of the order itself.
 		const order_id = idIn(isObject(result) ? result.structuredContent : {});
 		return {
@@ -258,14 +256,8 @@ export const ordersApprovalStatus = operation(
 	},
 );
 
-export const ordersPermissions = operation(
-	'orders.permissions',
-	async (call) => {
-		const reply = await call('orders', { mode: 'permissions' });
-		return typeof reply.future_orders_allowed === 'boolean'
-			? reply
-			: missing('future_orders_allowed');
-	},
+export const ordersPermissions = operation('orders.permissions', (call) =>
+	call('orders', { mode: 'permissions' }),
 );
 
 // ── GTT: orders that Kite sends when a price is reached ─────────────────────
@@ -495,16 +487,12 @@ export const alertsList = operation('alerts.list', async (call, input) =>
 	withList(await call('alerts', { mode: 'get', ...input }), 'alerts'),
 );
 
-export const alertsGet = operation(
-	'alerts.get',
-	async (call, { uuid, history }) => {
-		const reply = await call('alerts', {
-			mode: 'get',
-			uuids: [uuid],
-			...(history ? { history } : {}),
-		});
-		return isObject(reply.alert) ? reply : missing('alert');
-	},
+export const alertsGet = operation('alerts.get', (call, { uuid, history }) =>
+	call('alerts', {
+		mode: 'get',
+		uuids: [uuid],
+		...(history ? { history } : {}),
+	}),
 );
 
 export const alertsCreate = operation('alerts.create', async (call, input) =>
@@ -596,21 +584,16 @@ export const alertsDelete = operation('alerts.delete', async (call, input) => {
 
 // ── Market data ─────────────────────────────────────────────────────────────
 
-const quotes = (reply: KiteReply) =>
-	isObject(reply.data) ? reply : missing('data');
-
-export const marketQuote = operation('market.quote', async (call, input) =>
-	quotes(await call('market', { mode: 'quote', ...input })),
+export const marketQuote = operation('market.quote', (call, input) =>
+	call('market', { mode: 'quote', ...input }),
 );
 
-export const marketLastPrice = operation(
-	'market.lastPrice',
-	async (call, input) =>
-		quotes(await call('market', { mode: 'ltp', ...input })),
+export const marketLastPrice = operation('market.lastPrice', (call, input) =>
+	call('market', { mode: 'ltp', ...input }),
 );
 
-export const marketOhlc = operation('market.ohlc', async (call, input) =>
-	quotes(await call('market', { mode: 'ohlc', ...input })),
+export const marketOhlc = operation('market.ohlc', (call, input) =>
+	call('market', { mode: 'ohlc', ...input }),
 );
 
 export const marketHistorical = operation(
@@ -633,10 +616,5 @@ export const marketSearch = operation(
 
 export const marketOptionChain = operation(
 	'market.optionChain',
-	async (call, input) => {
-		const reply = await call('market', { mode: 'option_chain', ...input });
-		return isObject(reply.data) && Array.isArray(reply.data.strikes)
-			? reply
-			: missing('strikes');
-	},
+	(call, input) => call('market', { mode: 'option_chain', ...input }),
 );

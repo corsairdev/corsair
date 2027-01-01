@@ -649,7 +649,7 @@ export const ZerodhaEndpointOutputSchemas = {
 	'portfolio.holdings': list(Holding),
 	'portfolio.holdingsSummary': row({
 		invested_amount: num,
-		current_value: num,
+		current_value: z.number(),
 		total_pnl: num,
 		total_pnl_percent: num,
 		today_pnl: num,
