@@ -18,19 +18,30 @@ function lacking(reply: z.core.$ZodType, issue: Issue): PropertyKey[][] {
 	return [issue.path];
 }
 
+// `unknown` in both because the reply isn't checked yet.
+/** Whether the reply holds anything at the place an issue is about. */
+function sent(value: unknown, issue: Issue): boolean {
+	let at = value as Record<PropertyKey, unknown> | undefined;
+	for (const key of issue.path) at = at?.[key] as typeof at;
+	return at !== undefined;
+}
+
 /**
- * The required parts a reply lacks, by name and never by value. A field that
- * may be missing may also be odd, so one album with an unusual date doesn't
- * hide the other albums.
+ * The required parts a reply has no usable value for, by name and never by
+ * value. A field that may be missing may also be odd, so one album with an
+ * unusual date doesn't hide the other albums.
  */
 export function lacks(
 	reply: z.ZodType,
 	// `unknown` because this check is what decides whether the reply can be used.
 	value: unknown,
+	/** The caller asked for some fields only, so any other may be missing. */
+	partly = false,
 ): string[] {
 	const result = reply.safeParse(value);
 	if (result.success) return [];
 	const names = result.error.issues
+		.filter((issue) => !partly || sent(value, issue))
 		.flatMap((issue) => lacking(reply, issue))
 		.map(
 			(path) =>

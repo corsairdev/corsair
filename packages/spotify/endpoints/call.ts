@@ -77,6 +77,8 @@ function noted(input: object) {
 type CallOptions = SpotifyRequestOptions & {
 	/** What Spotify sends, where the action returns something else. */
 	reply?: z.ZodType;
+	/** The caller asked for some fields only. */
+	partly?: boolean;
 };
 
 /** One call to Spotify, noted in the event log as `spotify.<operation>`. */
@@ -90,6 +92,7 @@ export async function call<T>(
 	const {
 		method = 'GET',
 		reply = SpotifyEndpointOutputSchemas[keyOf(operation)],
+		partly,
 		...rest
 	} = options;
 	const result = await makeAuthenticatedSpotifyRequest<T>(endpoint, ctx, {
@@ -102,11 +105,11 @@ export async function call<T>(
 		noted(input),
 		'completed',
 	);
-	const missing = lacks(reply, result);
+	const missing = lacks(reply, result, partly);
 	if (missing.length > 0) {
 		// 502, because a change was made: core must not count it as refused.
 		throw new SpotifyAPIError(
-			`Spotify's answer lacks ${missing.join(', ')}.${method === 'GET' ? '' : ' The change was made, so check before you repeat it.'}`,
+			`Spotify's answer has no usable ${missing.join(', ')}.${method === 'GET' ? '' : ' The change was made, so check before you repeat it.'}`,
 			undefined,
 			502,
 		);

@@ -77,7 +77,10 @@ export const check: SpotifyEndpoints['libraryCheck'] = async (ctx, input) => {
 		'library.check',
 		input,
 		'me/library/contains',
-		{ query: uris(input.uris), reply: z.array(z.boolean()) },
+		{
+			query: uris(input.uris),
+			reply: z.array(z.boolean()).length(input.uris.length),
+		},
 	);
 	const items: LibraryCheckResponse['items'] = input.uris.map((uri, n) => ({
 		uri: uriOf(uri),

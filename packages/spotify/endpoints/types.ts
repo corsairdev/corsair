@@ -23,7 +23,7 @@ const paging = <T extends z.ZodType>(item: T) =>
 		offset: z.number().optional(),
 		previous: z.string().nullable().optional(),
 		total: z.number().optional(),
-		items: z.array(item).optional(),
+		items: z.array(item),
 	});
 
 export const AlbumSchema = z.object({
@@ -166,9 +166,9 @@ const PlaylistTrackSchema = z.object({
 	added_at: z.string().nullable().optional(),
 	added_by: z.object({ id: z.string().optional() }).nullable().optional(),
 	is_local: z.boolean().optional(),
-	item: PlayableSchema.nullable()
-		.optional()
-		.describe('The track or episode. Null when Spotify no longer has it'),
+	item: PlayableSchema.nullable().describe(
+		'The track or episode. Null when Spotify no longer has it',
+	),
 	track: PlayableSchema.nullable()
 		.optional()
 		.describe('The old name of `item`. Use `item`'),
@@ -628,10 +628,11 @@ const saved = <K extends string, T extends z.ZodType>(name: K, item: T) =>
 	paging(
 		z.object({
 			added_at: z.string().optional(),
-			[name]: item.optional(),
+			// Null when Spotify no longer has it.
+			[name]: item.nullable(),
 		} as { added_at: z.ZodOptional<z.ZodString> } & Record<
 			K,
-			z.ZodOptional<T>
+			z.ZodNullable<T>
 		>),
 	);
 
@@ -657,9 +658,9 @@ export const SpotifyEndpointOutputSchemas = {
 		AlbumSchema.extend({ album_group: z.string().optional() }),
 	),
 	artistsGetRelatedArtists: z.object({
-		artists: z.array(ArtistSchema).optional(),
+		artists: z.array(ArtistSchema),
 	}),
-	artistsGetTopTracks: z.object({ tracks: z.array(TrackSchema).optional() }),
+	artistsGetTopTracks: z.object({ tracks: z.array(TrackSchema) }),
 	artistsSearch: z.object({ artists: ArtistPage }),
 
 	tracksGet: TrackSchema.extend({ id: z.string() }),
@@ -734,7 +735,7 @@ export const SpotifyEndpointOutputSchemas = {
 				.nullable()
 				.optional(),
 			total: z.number().optional(),
-			items: z.array(ArtistSchema).optional(),
+			items: z.array(ArtistSchema),
 		}),
 	}),
 	myDataGetTopArtists: paging(ArtistSchema),
@@ -745,18 +746,16 @@ export const SpotifyEndpointOutputSchemas = {
 	playerGetDevices: z.object({ devices: z.array(DeviceSchema) }),
 	playerGetQueue: z.object({
 		currently_playing: PlayableSchema.nullable().optional(),
-		queue: z.array(PlayableSchema).optional(),
+		queue: z.array(PlayableSchema),
 	}),
 	playerGetRecentlyPlayed: z.object({
-		items: z
-			.array(
-				z.object({
-					track: TrackSchema.optional(),
-					played_at: z.string().optional(),
-					context: ContextSchema,
-				}),
-			)
-			.optional(),
+		items: z.array(
+			z.object({
+				track: TrackSchema,
+				played_at: z.string().optional(),
+				context: ContextSchema,
+			}),
+		),
 		next: z.string().nullable().optional(),
 		cursors: z
 			.object({ after: z.string().optional(), before: z.string().optional() })

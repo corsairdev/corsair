@@ -35,7 +35,11 @@ let setup: Awaited<ReturnType<typeof createSpotifyClient>>;
 
 beforeEach(async () => {
 	jest.clearAllMocks();
-	mockedRequest.mockResolvedValue({ artists: {}, playlists: {}, tracks: {} });
+	mockedRequest.mockResolvedValue({
+		artists: { items: [] },
+		playlists: { items: [] },
+		tracks: { items: [] },
+	});
 	setup = await createSpotifyClient();
 });
 

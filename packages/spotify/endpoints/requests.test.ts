@@ -457,7 +457,7 @@ describe('what an action refuses', () => {
 		reply = () => json({ tracks: [{ id: 'a', title: 'private' }] });
 		const error = await refused(() => api.tracks.getMany({ ids: ['a'] }));
 		expect(error.status).toBe(502);
-		expect(error.message).toBe("Spotify's answer lacks tracks.name.");
+		expect(error.message).toBe("Spotify's answer has no usable tracks.name.");
 	});
 
 	it('says so when the change was made all the same', async () => {
@@ -471,6 +471,31 @@ describe('what an action refuses', () => {
 		reply = () => json({ tracks: [{ id: 'a', name: 'n', explicit: 'no' }] });
 		const { tracks } = await api.tracks.getMany({ ids: ['a'] });
 		expect(tracks).toHaveLength(1);
+	});
+
+	it('a list whose entries lack what they need', async () => {
+		reply = () => json({ items: [{ id: 'a' }] });
+		const error = await refused(() => api.myData.getTopArtists({}));
+		expect(error.message).toBe("Spotify's answer has no usable items.name.");
+	});
+
+	it('a library check with fewer answers than items', async () => {
+		reply = () => json([true]);
+		const uris = ['spotify:album:a', 'spotify:album:b'];
+		expect(await refused(() => api.library.check({ uris }))).toMatchObject({
+			status: 502,
+		});
+	});
+
+	it('a wrong value for a field that was asked for', async () => {
+		reply = () => json({ name: 7 });
+		const named = { playlist_id: ID, fields: 'name' };
+		expect((await refused(() => api.playlists.get(named))).status).toBe(502);
+		reply = () => json({ items: 'none' });
+		const items = { playlist_id: ID, fields: 'items' };
+		expect((await refused(() => api.playlists.getTracks(items))).status).toBe(
+			502,
+		);
 	});
 
 	it('not a playlist with only the fields asked for', async () => {
