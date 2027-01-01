@@ -25,20 +25,23 @@ function choice(
 	return price;
 }
 
-/** A number, or one written as text ("5", "8s"), from 1 to `max`. */
+/** A number, or one written as text ("5", "8s"), from `min` to `max`, rounded up. */
 function amount(
 	input: Input,
 	field: string,
 	max: number,
 	fallback?: number,
+	min = 1,
 ): number {
 	const value = input[field] ?? fallback;
 	const n =
 		typeof value === 'string' && /^\d+(\.\d+)?s?$/.test(value)
 			? Number.parseFloat(value)
 			: value;
-	if (typeof n !== 'number' || !(n >= 1 && n <= max))
-		return refuse(`on Corsair's key, ${field} is a number from 1 to ${max}.`);
+	if (typeof n !== 'number' || !(n >= min && n <= max))
+		return refuse(
+			`on Corsair's key, ${field} is a number from ${min} to ${max}.`,
+		);
 	return Math.ceil(n);
 }
 
@@ -614,7 +617,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 	},
 	'google/gemini-3.8-flash-lite-tts': {
 		price:
-			'$0.03 for 1,000 characters. Takes the language from the text, and style_instructions for the delivery',
+			'$0.03 for 1,000 characters. Takes the language from the text, such as Bengali, and style_instructions for the delivery',
 		fields: ['prompt', 'voice', 'style_instructions', 'enable_safety_checker'],
 		maxCost: (input) => characters(input, 'prompt') * 0.00003,
 	},
@@ -654,7 +657,7 @@ export const MANAGED_MODELS: Record<string, ManagedModel> = {
 			'output_format',
 			'enable_safety_checker',
 		],
-		maxCost: (input) => amount(input, 'duration_seconds', 30, 30) * 0.002,
+		maxCost: (input) => amount(input, 'duration_seconds', 30, 30, 0.5) * 0.002,
 	},
 	'elevenlabs/music/v2.5': {
 		price:

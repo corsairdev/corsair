@@ -4,7 +4,7 @@ import { FalEndpointInputSchemas } from './endpoints/types';
 import type { FalPluginOptions } from './index';
 import { fal } from './index';
 import { checkManagedRun } from './managed';
-import { MANAGED_MODEL_IDS } from './managed-models';
+import { MANAGED_MODEL_IDS, MANAGED_MODELS } from './managed-models';
 
 // Calls on Corsair's key, through createCorsair with Hub configured: what Hub is
 // asked, what reaches fal, and what is refused because the account is shared.
@@ -211,6 +211,7 @@ describe("fal on Corsair's key", () => {
 			const voice = await api.models.search({ query: 'bengali' });
 			expect(voice.models.map((m) => m.endpoint_id)).toEqual([
 				'xai/tts/v1',
+				'google/gemini-3.8-flash-lite-tts',
 				'elevenlabs/tts/eleven-v4',
 				'elevenlabs/tts/eleven-v4-turbo',
 			]);
@@ -286,6 +287,11 @@ describe("fal on Corsair's key", () => {
 			{ prompt: undefined, text: 'rain', duration_seconds: 2.5 },
 			0.6,
 		],
+		[
+			'elevenlabs/sound-effects/v3',
+			{ prompt: undefined, text: 'rain', duration_seconds: 0.5 },
+			0.2,
+		],
 		['elevenlabs/music/v2.5', { music_length_ms: 10_000 }, 60],
 		['elevenlabs/music/v2.5', { music_length_ms: 60_000 }, 60],
 		[
@@ -325,6 +331,8 @@ describe("fal on Corsair's key", () => {
 		).not.toThrow();
 		if (charged > 1)
 			expect(limit(Math.ceil(charged) - 1)).toThrow('can cost up to');
+		const ceiling = MANAGED_MODELS[id]?.maxCost({ prompt: 'x', ...input }) ?? 0;
+		expect(Number((ceiling * 100).toFixed(6))).toBeGreaterThanOrEqual(charged);
 	});
 
 	it.each([
@@ -372,6 +380,11 @@ describe("fal on Corsair's key", () => {
 	it.each([
 		['fal-ai/sora-2', {}, 'needs your own fal key'],
 		['elevenlabs/music/v2.5', {}, 'music_length_ms is a number'],
+		[
+			'elevenlabs/sound-effects/v3',
+			{ prompt: undefined, text: 'x', duration_seconds: 0.4 },
+			'duration_seconds is a number from 0.5 to 30',
+		],
 		[
 			'elevenlabs/music/v2.5',
 			{ music_length_ms: 181_000 },
