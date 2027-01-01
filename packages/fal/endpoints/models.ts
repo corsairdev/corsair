@@ -138,17 +138,27 @@ async function searchManaged(
 		);
 	}
 	if (ids.length === 0) return { models: [], has_more: false };
-	const { models } = FalEndpointOutputSchemas.modelsSearch.parse(
-		await makeFalRequest('api', '/models', key, {
-			method: 'GET',
-			query: {
-				endpoint_id: ids,
-				expand: input.includeOpenApi ? 'openapi-3.0' : undefined,
-				limit: input.includeOpenApi ? 10 : 50,
-			},
-		}),
+	// fal takes at most 50 ids at a time, and 10 with their schemas.
+	const size = input.includeOpenApi ? 10 : 50;
+	const parts = Array.from({ length: Math.ceil(ids.length / size) }, (_, n) =>
+		ids.slice(n * size, (n + 1) * size),
 	);
-	const offered = models
+	const replies = await Promise.all(
+		parts.map(async (part) =>
+			FalEndpointOutputSchemas.modelsSearch.parse(
+				await makeFalRequest('api', '/models', key, {
+					method: 'GET',
+					query: {
+						endpoint_id: part,
+						expand: input.includeOpenApi ? 'openapi-3.0' : undefined,
+						limit: size,
+					},
+				}),
+			),
+		),
+	);
+	const offered = replies
+		.flatMap(({ models }) => models)
 		.filter(
 			(model) =>
 				(!input.category || model.metadata?.category === input.category) &&
@@ -163,7 +173,14 @@ async function searchManaged(
 	const words = (input.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
 	const matching = offered.filter((model) => {
 		const { display_name, description, category, tags } = model.metadata ?? {};
-		const text = [model.endpoint_id, display_name, description, category, tags]
+		const text = [
+			model.endpoint_id,
+			display_name,
+			description,
+			category,
+			tags,
+			model.price,
+		]
 			.join(' ')
 			.toLowerCase();
 		return words.every((word) => text.includes(word));

@@ -4,7 +4,7 @@ import { FalEndpointInputSchemas } from './endpoints/types';
 import type { FalPluginOptions } from './index';
 import { fal } from './index';
 import { checkManagedRun } from './managed';
-import { MANAGED_MODEL_IDS } from './managed-models';
+import { MANAGED_MODEL_IDS, MANAGED_MODELS } from './managed-models';
 
 // Calls on Corsair's key, through createCorsair with Hub configured: what Hub is
 // asked, what reaches fal, and what is refused because the account is shared.
@@ -56,21 +56,23 @@ async function managedFal() {
 					{ ...falRead, operation: 'queue.cancel', role: 'scoped' },
 				],
 			});
-		if (url.startsWith('https://api.fal.ai/v1/models?'))
+		if (url.startsWith('https://api.fal.ai/v1/models?')) {
+			const ids = new URL(url).searchParams.getAll('endpoint_id');
+			// As fal did on 2027-01-01.
+			if (ids.length > 50) return new Response('{}', { status: 400 });
 			return Response.json({
-				models: new URL(url).searchParams
-					.getAll('endpoint_id')
-					.map((endpoint_id) => ({
-						endpoint_id,
-						metadata: {
-							status: 'active',
-							category: endpoint_id.includes('video')
-								? 'text-to-video'
-								: 'text-to-image',
-						},
-					})),
+				models: ids.map((endpoint_id) => ({
+					endpoint_id,
+					metadata: {
+						status: 'active',
+						category: endpoint_id.includes('video')
+							? 'text-to-video'
+							: 'text-to-image',
+					},
+				})),
 				has_more: false,
 			});
+		}
 		if (url.endsWith('/status'))
 			return Response.json({ status: 'IN_PROGRESS', request_id: 'r' });
 		if (url.startsWith('https://queue.fal.run/'))
@@ -206,6 +208,13 @@ describe("fal on Corsair's key", () => {
 			expect(veo.models.map((m) => m.endpoint_id)).toEqual([
 				'fal-ai/veo3.1/fast/image-to-video',
 			]);
+			const voice = await api.models.search({ query: 'bengali' });
+			expect(voice.models.map((m) => m.endpoint_id)).toEqual([
+				'xai/tts/v1',
+				'google/gemini-3.8-flash-lite-tts',
+				'elevenlabs/tts/eleven-v4',
+				'elevenlabs/tts/eleven-v4-turbo',
+			]);
 			const none = await api.models.search({ query: 'hologram', limit: 3 });
 			expect(none.models).toHaveLength(3);
 			expect([none.has_more, all.has_more]).toEqual([true, false]);
@@ -249,6 +258,42 @@ describe("fal on Corsair's key", () => {
 		['openai/gpt-image-2.6/sunburst/text-to-image', {}, 5.29],
 		['openai/gpt-image-2.6/sunburst/text-to-image', { quality: 'low' }, 2.49],
 		['meta/muse-image-2', {}, 1],
+		['xai/tts/v1', { prompt: undefined, text: 'ক'.repeat(464) }, 0.696],
+		['google/gemini-3.8-flash-lite-tts', { prompt: 'ক'.repeat(464) }, 1.392],
+		[
+			'elevenlabs/tts/eleven-v4',
+			{ prompt: undefined, text: 'ক'.repeat(232), voice: 'Sarah' },
+			1.856,
+		],
+		[
+			'elevenlabs/tts/eleven-v4-turbo',
+			{ prompt: undefined, text: 'ক'.repeat(232) },
+			0.928,
+		],
+		[
+			'fal-ai/elevenlabs/text-to-dialogue/eleven-v3',
+			{
+				prompt: undefined,
+				inputs: [
+					{ text: 'ক'.repeat(116), voice: 'Sarah' },
+					{ text: 'x'.repeat(84), voice: 'Brian' },
+				],
+			},
+			2,
+		],
+		['elevenlabs/sound-effects/v3', { prompt: undefined, text: 'rain' }, 6],
+		[
+			'elevenlabs/sound-effects/v3',
+			{ prompt: undefined, text: 'rain', duration_seconds: 2.5 },
+			0.6,
+		],
+		[
+			'elevenlabs/sound-effects/v3',
+			{ prompt: undefined, text: 'rain', duration_seconds: 0.5 },
+			0.2,
+		],
+		['elevenlabs/music/v2.5', { music_length_ms: 10_000 }, 60],
+		['elevenlabs/music/v2.5', { music_length_ms: 60_000 }, 60],
 		[
 			'alibaba/qwen-image-3.5/edit',
 			{ image_urls: ['a', 'b'], num_images: 2 },
@@ -286,6 +331,8 @@ describe("fal on Corsair's key", () => {
 		).not.toThrow();
 		if (charged > 1)
 			expect(limit(Math.ceil(charged) - 1)).toThrow('can cost up to');
+		const ceiling = MANAGED_MODELS[id]?.maxCost({ prompt: 'x', ...input }) ?? 0;
+		expect(Number((ceiling * 100).toFixed(6))).toBeGreaterThanOrEqual(charged);
 	});
 
 	it.each([
@@ -314,6 +361,14 @@ describe("fal on Corsair's key", () => {
 			{ prompt: undefined, text: 'é'.repeat(5_000) },
 			15,
 		],
+		// fal counts a Bengali letter as one character, and no style instructions.
+		['xai/tts/v1', { prompt: undefined, text: 'ক'.repeat(5_000) }, 8],
+		[
+			'google/gemini-3.8-flash-lite-tts',
+			{ prompt: 'ক'.repeat(5_000), style_instructions: 'x'.repeat(5_000) },
+			15,
+		],
+		['elevenlabs/music/v2.5', { music_length_ms: 60_001 }, 120],
 	])('prices %s %j at %i cents', (id, input, cents) => {
 		const run = { prompt: 'x', ...input };
 		expect(() => check(id, run, { maxCostCents: cents })).not.toThrow();
@@ -324,6 +379,17 @@ describe("fal on Corsair's key", () => {
 
 	it.each([
 		['fal-ai/sora-2', {}, 'needs your own fal key'],
+		['elevenlabs/music/v2.5', {}, 'music_length_ms is a number'],
+		[
+			'elevenlabs/sound-effects/v3',
+			{ prompt: undefined, text: 'x', duration_seconds: 0.4 },
+			'duration_seconds is a number from 0.5 to 30',
+		],
+		[
+			'elevenlabs/music/v2.5',
+			{ music_length_ms: 181_000 },
+			"Corsair's key runs up to $2",
+		],
 		['openai/gpt-image-2.6/sunburst/edit', {}, 'pass image_size'],
 		[
 			'openai/gpt-image-2.6/flare/text-to-image',
