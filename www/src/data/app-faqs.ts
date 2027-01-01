@@ -1,6 +1,6 @@
 import type { IntegrationFaqItem } from '@/lib/integration-page.types';
 
-/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets, QuickBooks and Squarespace 28 Dec 2026; Openverse 30 Dec 2026. */
+/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets, QuickBooks and Squarespace 28 Dec 2026; Openverse 30 Dec 2026; fal 1 Jan 2027. */
 export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 	slack: [
 		{
@@ -353,6 +353,32 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			question: 'Can I use Openverse music and images in commercial work?',
 			answer:
 				"Often, but check each work. Openverse finds openly licensed images, music and sounds on other sites, and each work has its own license. Your agent can search only for works that allow commercial use and changes, and each result shows the license and a credit line to copy. For a video, look at the license twice: Creative Commons counts music under a video as a new version of the track. A license marked ND doesn't allow that, and one marked SA asks you to share the video under the same license. Openverse doesn't verify licenses, so open the work's own page before you publish.",
+		},
+	],
+	fal: [
+		{
+			id: 'models',
+			question: 'Which fal models can I use without a fal account?',
+			answer:
+				'For images: Nano Banana 3 and 2, GPT Image 2.6, Flux 3.1, Flux 3 Klein, Muse Image 2, Seedream 5.5, Qwen Image 3.5 and Ideogram 4.6, plus background removal and upscaling. For video: Kling 4 and the 4.5 preview, Muse Video 2, Gemini Omni Flash, Veo 3.1, Seedance 2.6 Flash, Hailuo H3 Max Turbo and HappyWan. For sound: MAI Voice 2.1, Lyria 4, MiniMax Music 3 and Stable Audio 3. Every other fal model works with your own fal API key.',
+		},
+		{
+			id: 'image-video-cost',
+			question: 'How much does an image or a video cost?',
+			answer:
+				"One Corsair credit for every $0.001 fal charges. Most images cost about 10 to 80 credits at standard size. A 5-second video costs about 125 credits with Hailuo at 480p, 440 with Gemini Omni Flash at 720p and 785 with Kling 4 at 720p. Your agent can look up the price before it runs a model. A run that could cost more than 20 cents doesn't start until the agent sets a higher limit, up to $2. A run that fal doesn't charge for, which covers most failures, costs nothing. A video you stop after it has started is still charged if fal charges for it.",
+		},
+		{
+			id: 'own-photo',
+			question: 'Can I start from my own photo?',
+			answer:
+				'Yes. Give your agent the photo or a link to it. It can edit the photo, remove the background, or use it as the first frame of a video.',
+		},
+		{
+			id: 'keep-results',
+			question: 'How long does fal keep what I make?',
+			answer:
+				'At least 7 days. Each result is a link on fal that anyone with the link can open, so download the ones you want to keep.',
 		},
 	],
 };

@@ -8,6 +8,7 @@ describe('integrationAsks', () => {
 		for (const id of [
 			'garmin',
 			'pexels',
+			'fal',
 			'fitbit',
 			'github',
 			'gmail',
