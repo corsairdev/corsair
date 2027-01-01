@@ -72,6 +72,7 @@ import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 import { needsKey } from './plugin-connect.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 import { readShutDownOn } from './shut-down-date.mjs';
+import { signInOperations } from './sign-in-way.ts';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
@@ -1209,6 +1210,8 @@ export function buildMainMdx(opts: {
 	hasGetCredentials: boolean;
 	/** `<Warning>` block for a deprecated plugin, or ''. */
 	deprecationWarning: string;
+	/** How many operations a sign-in has in place of `data.api`, when it does. */
+	signInCount?: number;
 }): string {
 	const {
 		pluginId,
@@ -1222,6 +1225,7 @@ export function buildMainMdx(opts: {
 		docsConfig,
 		hasGetCredentials,
 		deprecationWarning,
+		signInCount,
 	} = opts;
 
 	const base = `/plugins/${pluginId}`;
@@ -1262,13 +1266,18 @@ export function buildMainMdx(opts: {
 			(ep) => !needsKey(docsConfig.connect, ep.shortPath),
 		).length;
 		bullets.push(
-			`${data.api.length} typed API operations${
+			`${data.api.length} typed API operations${signInCount ? ' with an API key' : ''}${
 				free === 0
 					? ''
 					: free === data.api.length
 						? ', all of them without a key'
 						: `, ${free} of them without a key`
 			}`,
+		);
+	}
+	if (signInCount) {
+		bullets.push(
+			`${signInCount} [other operations](${base}/sign-in) with a sign-in, which reaches ${title}'s MCP server`,
 		);
 	}
 	if (data.db.length > 0) {
@@ -1295,7 +1304,8 @@ export function buildMainMdx(opts: {
 
 	const setupPluginCall = pluginFactorySnippet(
 		exportKey,
-		recommendedAuth,
+		// The examples below are the key's operations, which a sign-in may not have.
+		signInCount ? 'api_key' : recommendedAuth,
 		defaultAuthType,
 		'\t\t',
 		factoryOptions,
@@ -1462,6 +1472,11 @@ See [Webhooks](${base}/webhooks) for every event path and payload shape, and [We
     Every \`${pluginId}.api.*\` operation with input and output types.
   </Card>`,
 	];
+	if (signInCount) {
+		cards.push(`  <Card title="With a sign-in" href="${base}/sign-in">
+    The operations ${title} has when it is connected with a sign-in.
+  </Card>`);
+	}
 	if (data.db.length > 0) {
 		cards.push(`  <Card title="Database" href="${base}/database">
     Synced entities, search filters, and operators.
@@ -1878,6 +1893,41 @@ type SplitDocsOutput = {
 	pages: { slug: string; mdx: string }[];
 };
 
+/** Where a reference lives, and what its pages say above the operations. */
+type ReferenceKind = {
+	page: 'api' | 'sign-in';
+	heading: string;
+	sidebar: string;
+	info: string;
+	group: (name: string) => string;
+};
+
+const API_REFERENCE: ReferenceKind = {
+	page: 'api',
+	heading: 'API reference',
+	sidebar: 'API',
+	info: API_INTRO_INFO,
+	group: resourceTitle,
+};
+
+/** On every generated sign-in page, and how the generator knows one as its own. */
+const SIGN_IN_PAGE_SAYS =
+	'which reaches its MCP server. Connected with an API key';
+
+/** The operations a sign-in has in place of the ones in `api.mdx`. */
+export const signInReference = (
+	pluginId: string,
+	title: string,
+): ReferenceKind => ({
+	page: 'sign-in',
+	heading: 'operations with a sign-in',
+	sidebar: 'With a sign-in',
+	info: `<Info>
+These operations work when ${escapeMdxText(title)} is connected with a **sign-in**, ${SIGN_IN_PAGE_SAYS}, it has the operations in the [API reference](/plugins/${pluginId}/api) instead.
+</Info>`,
+	group: (name) => (name === 'mcp' ? 'Tools' : resourceTitle(name)),
+});
+
 export function buildApiMdx(
 	pluginId: string,
 	title: string,
@@ -1887,6 +1937,7 @@ export function buildApiMdx(
 	limits: ApiPageLimits = API_PAGE_LIMITS,
 	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
 	connect?: PluginDocsFile['connect'],
+	kind: ReferenceKind = API_REFERENCE,
 ): SplitDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
 	for (const ep of data.api) {
@@ -1900,14 +1951,17 @@ export function buildApiMdx(
 	}
 
 	const apiDescriptionShort = `API reference for ${title}: every \`${pluginId}.api.*\` operation with input and output types.`;
-	const apiDescription = fitDescription(
-		`API reference for the ${title} plugin in Corsair: every \`${pluginId}.api.*\` operation with its input and output types, taken from the plugin's Zod schemas.`,
-		apiDescriptionShort,
-	);
+	const apiDescription =
+		kind.page === 'sign-in'
+			? `Every operation ${title} has in Corsair when it is connected with a sign-in, with input and output types.`
+			: fitDescription(
+					`API reference for the ${title} plugin in Corsair: every \`${pluginId}.api.*\` operation with its input and output types, taken from the plugin's Zod schemas.`,
+					apiDescriptionShort,
+				);
 
 	const sections: string[] = [];
 	for (const g of groupNames) {
-		sections.push(`## ${resourceTitle(g)}`);
+		sections.push(`## ${kind.group(g)}`);
 		sections.push('');
 		for (const ep of byGroup.get(g)!) {
 			sections.push(
@@ -1916,11 +1970,11 @@ export function buildApiMdx(
 		}
 	}
 	const onePage = `---
-${pageTitleFrontmatter(`${title} API reference`, 'API')}
+${pageTitleFrontmatter(`${title} ${kind.heading}`, kind.sidebar)}
 description: ${yamlDoubleQuotedScalar(apiDescription)}
 ---
 
-${API_INTRO_INFO}
+${kind.info}
 
 ${sections.join('\n')}
 `;
@@ -1957,10 +2011,10 @@ ${sections.join('\n')}
 		),
 		pageLimits,
 	);
-	const base = `/plugins/${pluginId}/api`;
+	const base = `/plugins/${pluginId}/${kind.page}`;
 
 	const pages = plan.map((page) => {
-		const resource = resourceTitle(page.group);
+		const resource = kind.group(page.group);
 		const partNote =
 			page.parts > 1 ? `, part ${page.part} of ${page.parts}` : '';
 		const sidebar =
@@ -1986,7 +2040,7 @@ description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId
 <Info>
 ${range}Part of the [${escapeMdxText(title)} API reference](${base}), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
+${kind.page === 'sign-in' ? `\n${kind.info}\n` : ''}
 ${page.sections.map((s) => s.text).join('\n')}
 `,
 		};
@@ -2009,7 +2063,7 @@ ${page.sections.map((s) => s.text).join('\n')}
 	const resourceLinks = (g: string): string => {
 		const groupPages = plan.filter((p) => p.group === g);
 		return groupPages.length === 1
-			? `[${escapeMdxText(resourceTitle(g))}](${base}/${groupPages[0]!.slug})`
+			? `[${escapeMdxText(kind.group(g))}](${base}/${groupPages[0]!.slug})`
 			: groupPages.map((p) => `[part ${p.part}](${base}/${p.slug})`).join(', ');
 	};
 
@@ -2021,7 +2075,7 @@ ${page.sections.map((s) => s.text).join('\n')}
 			intro: 'The tables below list every operation and link to its reference.',
 			body: () =>
 				groupNames.flatMap((g) => [
-					`## ${resourceTitle(g)}`,
+					`## ${kind.group(g)}`,
 					'',
 					`Reference: ${resourceLinks(g)}`,
 					'',
@@ -2044,7 +2098,7 @@ ${page.sections.map((s) => s.text).join('\n')}
 				'Each resource below lists its operations, linked to their reference.',
 			body: () =>
 				groupNames.flatMap((g) => [
-					`## ${resourceTitle(g)}`,
+					`## ${kind.group(g)}`,
 					'',
 					`Reference: ${resourceLinks(g)}`,
 					'',
@@ -2062,7 +2116,7 @@ ${page.sections.map((s) => s.text).join('\n')}
 				'|----------|-----------:|-----------|',
 				...groupNames.map(
 					(g) =>
-						`| ${escapeCell(escapeMdxText(resourceTitle(g)))} | ${rowsByGroup.get(g)!.length} | ${resourceLinks(g)} |`,
+						`| ${escapeCell(escapeMdxText(kind.group(g)))} | ${rowsByGroup.get(g)!.length} | ${resourceLinks(g)} |`,
 				),
 				'',
 			],
@@ -2070,11 +2124,11 @@ ${page.sections.map((s) => s.text).join('\n')}
 	];
 	const opCount = data.api.length;
 	const indexPage = (layout: (typeof layouts)[number]) => `---
-${pageTitleFrontmatter(`${title} API reference`, 'API')}
+${pageTitleFrontmatter(`${title} ${kind.heading}`, kind.sidebar)}
 description: ${yamlDoubleQuotedScalar(apiDescription)}
 ---
 
-${API_INTRO_INFO}
+${kind.info}
 
 ${title} has ${opCount.toLocaleString('en-US')} operations, too many for one page, so each resource has its own page. ${layout.intro}
 
@@ -2506,6 +2560,7 @@ function orderedPluginPageBasenames(pluginDir: string): string[] {
 	if (pluginMdxExists(pluginDir, 'api')) push('api');
 	else if (pluginMdxExists(pluginDir, 'api-endpoints')) push('api-endpoints');
 
+	push('sign-in');
 	push('database');
 	push('webhooks');
 
@@ -2515,6 +2570,7 @@ function orderedPluginPageBasenames(pluginDir: string): string[] {
 		'get-credentials',
 		'api',
 		'api-endpoints',
+		'sign-in',
 		'database',
 		'webhooks',
 	]);
@@ -2836,6 +2892,17 @@ export async function generatePluginDocsForEntry(
 			}),
 		);
 	}
+	let signIn: Awaited<ReturnType<typeof signInOperations>>;
+	try {
+		signIn = await signInOperations(
+			plugin,
+			factory as (options: Record<string, unknown>) => CorsairPlugin,
+			docsFactoryOptions,
+		);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return { ok: false, error: `With a sign-in: ${reason}` };
+	}
 	const outDir = join(docsRoot(root), pluginId);
 	const hasGetCredentials = pluginMdxExists(outDir, 'get-credentials');
 	// --skip-main still updates API pages, so check setup before any file changes.
@@ -2884,6 +2951,7 @@ export async function generatePluginDocsForEntry(
 					docsConfig,
 					replacementInfo(packageDir, docsConfig.replacedBy),
 				),
+				signInCount: signIn?.length,
 			}),
 			'utf8',
 		);
@@ -2901,6 +2969,30 @@ export async function generatePluginDocsForEntry(
 	);
 	writeFileSync(join(outDir, 'api.mdx'), apiDocs.index, 'utf8');
 	writeSubpages(join(outDir, 'api'), apiDocs.pages);
+
+	const signInPath = join(outDir, 'sign-in.mdx');
+	const signInDocs = signIn
+		? buildApiMdx(
+				pluginId,
+				title,
+				{ ...docData, api: signIn },
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				signInReference(pluginId, title),
+			)
+		: undefined;
+	// A page someone wrote by hand under this name is not ours to delete.
+	const ours =
+		existsSync(signInPath) &&
+		readFileSync(signInPath, 'utf8').includes(SIGN_IN_PAGE_SAYS);
+	if (signInDocs) writeFileSync(signInPath, signInDocs.index, 'utf8');
+	else if (ours) unlinkSync(signInPath);
+	if (signInDocs || ours)
+		writeSubpages(join(outDir, 'sign-in'), signInDocs?.pages ?? []);
+
 	writeFileSync(
 		join(outDir, 'database.mdx'),
 		buildDbMdx(pluginId, title, docData),
@@ -2925,6 +3017,7 @@ export async function generatePluginDocsForEntry(
 		title,
 		{
 			api: apiDocs.pages.map((p) => p.slug),
+			signIn: signInDocs?.pages.map((p) => p.slug) ?? [],
 			webhooks: webhookDocs?.pages.map((p) => p.slug) ?? [],
 		},
 		category,

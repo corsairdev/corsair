@@ -1,7 +1,7 @@
 ---
 title: "fal plugin"
 sidebarTitle: "Overview"
-description: "Generative media platform with hundreds of image, video, audio and 3D models; queue or run models, follow requests, look up models and prices, track usage and upload input files."
+description: "Generative media platform with hundreds of image, video, audio and 3D models; queue or run models, follow requests, look up models and prices, and upload input files. With an API key also usage and billing reports."
 ---
 
 Use **fal** through Corsair: one client, typed API calls, and incoming webhooks.
@@ -10,9 +10,12 @@ Every model on fal takes its own input fields. Look them up with `models.search(
 
 Video, audio and training runs usually take minutes. After submitting, `models.run` waits up to 10 seconds (at most 15). When it sees the run end within the wait, it answers a final `state`: SUCCEEDED with `output`, or FAILED with `error` (bad input or a model error), and there is nothing to follow. Any other answer carries the run's `response_url` and IN_PROGRESS or IN_QUEUE. IN_QUEUE also covers a read that failed or ran out of time, so the run may already have started or even finished at fal. Follow every IN_QUEUE or IN_PROGRESS answer with `queue.status({ responseUrl })` until it says SUCCEEDED or FAILED, or pass `webhookUrl` and let fal post the result. On Corsair's cloud, `get_job` and the job card do the following for you.
 
+On Corsair's cloud, fal also runs without a key of your own, paid in Corsair credits: one for every $0.001 fal charges. That covers a set list of image, video, speech and music models: `models.search` lists them with what each costs. A run may cost up to `maxCostCents`, which is 20 cents unless you pass more (at most 200). One that could cost more is refused before it starts, and the refusal says how much to pass. To start from a user's own image, pass its link, or the `fileId` Corsair gave it, in the field the model takes images in: `image_urls`, a list, for an edit; `image_url` for a background removal, an upscale and most videos; `start_image_url` for Kling and HappyWan. Every other model, `files.upload`, webhooks, past requests, usage and the balance need your own fal key.
+
 **What you get:**
 
-- 14 typed API operations
+- 14 typed API operations with an API key
+- 27 [other operations](/plugins/fal/sign-in) with a sign-in, which reaches fal's MCP server
 - 1 incoming webhook event types
 
 ## Setup
@@ -76,6 +79,19 @@ fal()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Sign in with fal through Corsair Hub, with no key to paste. It works once Hub offers fal sign-in. Until then, use an API key. A sign-in reaches fal's MCP server and not its REST API, so the plugin has [other operations](/plugins/fal/sign-in) than with an API key: model recommendations, batches of jobs and the asset library, but no usage reports and no webhooks.
+
+```ts
+fal({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 </Tabs>
@@ -145,6 +161,9 @@ Mount your framework handler once (see [Frameworks](/frameworks/next)), then poi
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/fal/api">
     Every `fal.api.*` operation with input and output types.
+  </Card>
+  <Card title="With a sign-in" href="/plugins/fal/sign-in">
+    The operations fal has when it is connected with a sign-in.
   </Card>
   <Card title="Webhooks" href="/plugins/fal/webhooks">
     Event paths, payloads, and `webhookHooks` examples.

@@ -27,8 +27,10 @@ export function explain(status: number, body: string) {
 			if (field?.id === 'tagtype')
 				return 'There is no list with this name. Use one such as categories, labels, ingredients, additives, allergens or countries.';
 	}
-	if (status === 429 || status === 503)
-		return 'It is busy, or a limit is reached: 15 product reads and 10 searches a minute for each IP address. Wait a minute, and do not repeat calls quickly: it can block the address.';
+	if (status === 503)
+		return 'It is too busy, for everyone. Try again in a moment.';
+	if (status === 429)
+		return 'A limit is reached: 15 product reads and 10 searches a minute for each IP address. Wait a minute, and do not repeat calls quickly: it can block the address.';
 	if (status === 403)
 		return 'It refused the caller. An IP address that goes over the limits can be blocked. Its team answers at reuse@openfoodfacts.org.';
 	if (status === 404) return 'There is nothing at this address.';

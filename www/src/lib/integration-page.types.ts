@@ -8,6 +8,8 @@ export type IntegrationCapabilityAction = {
 	description?: string;
 	popular?: boolean;
 	riskLevel?: IntegrationRiskLevel;
+	/** Set where a sign-in and a key run different tools: the one this tool needs. */
+	needs?: 'sign_in' | 'key';
 };
 
 export type IntegrationCapabilityGroup = {

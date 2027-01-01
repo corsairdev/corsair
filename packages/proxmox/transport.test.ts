@@ -43,3 +43,28 @@ test('gives the content of a large file', async () => {
 	expect(file).toHaveProperty('contentBase64');
 	mock.mockRestore();
 });
+
+test('says that the address has to be open to the internet when nothing answers', async () => {
+	const ask = (riskLevel: 'read' | 'write') =>
+		run(
+			'things.get',
+			{ method: 'GET', path: '/', riskLevel, description: '' },
+			{ base: 'https://pve.example.org', headers: {}, secrets: [] },
+			{},
+			() => ({}),
+		);
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new TypeError('fetch failed'));
+	await expect(ask('read')).rejects.toMatchObject({
+		status: 504,
+		body: { message: expect.stringContaining('open to the internet') },
+	});
+	await expect(ask('write')).rejects.toThrow(
+		/open to the internet.* Check the outcome before retrying\.$/,
+	);
+	// A server that was reached but is slow does not need a new address.
+	mock.mockRejectedValue(new DOMException('timed out', 'TimeoutError'));
+	await expect(ask('read')).rejects.toThrow(/no answer from the server\.$/);
+	mock.mockRestore();
+});

@@ -16,6 +16,15 @@ export const errorHandlers = {
 			};
 		},
 	},
+	// Its server answers 503 when all callers together are too many, often for a
+	// second or two. Its docs ask for a wait that doubles.
+	BUSY_ERROR: {
+		match: (error: Error) => error instanceof ApiError && error.status === 503,
+		handler: async () => ({
+			maxRetries: 2,
+			retryStrategy: 'exponential_backoff' as const,
+		}),
+	},
 	AUTH_ERROR: {
 		match: (error: Error) =>
 			error instanceof ApiError && [401, 403].includes(error.status),

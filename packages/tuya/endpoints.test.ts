@@ -37,6 +37,10 @@ function reply(result: JSONType) {
 function token(access_token = 'test-session', expire_time = 7200) {
 	return reply({ access_token, expire_time });
 }
+function model(...actions: string[]) {
+	const services = [{ code: '', actions: actions.map((code) => ({ code })) }];
+	return reply({ model: JSON.stringify({ services }) });
+}
 function stub(...responses: Response[]) {
 	const fetcher = jest
 		.spyOn(globalThis, 'fetch')
@@ -80,7 +84,10 @@ it.each(cases)(
 	'$op signs the documented example and validates the response',
 	async (c) => {
 		const { api, plugin, clientId, key } = project();
-		const fetcher = stub(token(), reply(c.result));
+		// An action is sent only after the device's model lists it.
+		const reads = c.op === 'devices.runAction' ? [model('set_mode')] : [];
+		const fetcher = stub(token(), ...reads, reply(c.result));
+		const sent = 2 + reads.length;
 		const [group, method] = c.op.split('.');
 		// Splitting a fixture path loses the relationship between its method
 		// and argument type. The selected endpoint validates the example at runtime.
@@ -99,9 +106,9 @@ it.each(cases)(
 					? { success: true }
 					: c.result;
 		expect(actual).toEqual(expected);
-		expect(fetcher).toHaveBeenCalledTimes(2);
+		expect(fetcher).toHaveBeenCalledTimes(sent);
 		const [authUrl, authInit] = fetcher.mock.calls[0]!;
-		const [url, init] = fetcher.mock.calls[1]!;
+		const [url, init] = fetcher.mock.calls[sent - 1]!;
 		const origin = 'https://openapi.tuyaeu.com';
 		expect(authUrl).toBe(origin + '/v1.0/token?grant_type=1');
 		expect(authInit?.method).toBe('GET');
@@ -134,7 +141,7 @@ it.each(cases)(
 			await expect(
 				runReadonly(() => call(apiExamples[c.op].args)),
 			).rejects.toThrow(/readonly/i);
-			expect(fetcher).toHaveBeenCalledTimes(2);
+			expect(fetcher).toHaveBeenCalledTimes(sent);
 		}
 	},
 );
@@ -307,6 +314,149 @@ it('allows the live empty queue response and both report log formats', async () 
 			end_time: 2,
 		}),
 	).resolves.toEqual(reports);
+});
+it('names a device as the Tuya app does, not after its product', async () => {
+	const device = { id: 'gate', name: 'Wi-Fi Curtain Switch', category: 'clkg' };
+	const listed = { ...device, isOnline: true, customName: 'Garage gate' };
+	const detail = { ...device, is_online: true, custom_name: 'Garage gate' };
+	const unnamed = { ...device, isOnline: true, customName: '' };
+	stub(
+		token(),
+		reply([listed, unnamed]),
+		reply([listed]),
+		reply(detail),
+		reply([detail]),
+	);
+	const { devices } = project().api;
+	const all = await devices.list({});
+	expect(all.map((item) => item.name)).toEqual([
+		'Garage gate',
+		'Wi-Fi Curtain Switch',
+	]);
+	const [inSpace] = await devices.inSpaces({ space_ids: ['7'] });
+	expect(inSpace?.name).toBe('Garage gate');
+	expect((await devices.get({ device_id: 'gate' })).name).toBe('Garage gate');
+	const [batched] = await devices.batchGet({ device_ids: ['gate'] });
+	expect(batched?.name).toBe('Garage gate');
+});
+describe('device lists longer than one page', () => {
+	const page = (from: number, count: number) =>
+		Array.from({ length: count }, (_, i) => ({
+			id: 'device-' + (from + i),
+			name: 'Device ' + (from + i),
+			category: 'cz',
+			isOnline: true,
+		}));
+	const paths = (f: ReturnType<typeof stub>) =>
+		f.mock.calls.slice(1).map(([url]) => {
+			const { pathname, search } = new URL(String(url));
+			return pathname + search;
+		});
+
+	it('returns every device when no page is asked for', async () => {
+		const f = stub(token(), reply(page(1, 20)), reply(page(21, 3)));
+		const found = await project().api.devices.list({ categories: ['cz'] });
+		expect(found.map((item) => item.id)).toEqual(
+			page(1, 23).map((item) => item.id),
+		);
+		expect(paths(f)).toEqual([
+			'/v2.0/cloud/thing/device?categories=cz&page_size=20',
+			'/v2.0/cloud/thing/device?categories=cz&last_id=device-20&page_size=20',
+		]);
+	});
+	it('stops after an empty page when the last full page was the end', async () => {
+		const f = stub(token(), reply(page(1, 20)), reply([]));
+		await expect(project().api.devices.list({})).resolves.toHaveLength(20);
+		expect(f).toHaveBeenCalledTimes(3);
+	});
+	it('reads every page of a project space', async () => {
+		const f = stub(token(), reply(page(1, 20)), reply(page(21, 1)));
+		await expect(
+			project().api.devices.inSpaces({ space_ids: ['7'] }),
+		).resolves.toHaveLength(21);
+		expect(paths(f)[1]).toBe(
+			'/v2.0/cloud/thing/space/device?last_id=device-20&page_size=20&space_ids=7',
+		);
+	});
+	it('returns one page when the caller sets page_size or last_id', async () => {
+		const f = stub(token(), reply(page(1, 20)), reply(page(21, 20)));
+		const { devices } = project().api;
+		await expect(devices.list({ page_size: 20 })).resolves.toHaveLength(20);
+		await expect(devices.list({ last_id: 'device-20' })).resolves.toHaveLength(
+			20,
+		);
+		expect(f).toHaveBeenCalledTimes(3);
+	});
+	it('fails instead of returning part of the list', async () => {
+		stub(
+			token(),
+			reply(page(1, 20)),
+			Response.json({ success: false, code: 500 }),
+		);
+		await expect(project().api.devices.list({})).rejects.toThrow(/Tuya 500/);
+	});
+	it('returns 1,000 devices and refuses more', async () => {
+		const full = () =>
+			Array.from({ length: 50 }, (_, i) => reply(page(i * 20 + 1, 20)));
+		stub(token(), ...full(), reply([]), ...full(), reply(page(1001, 1)));
+		const { devices } = project().api;
+		await expect(devices.list({})).resolves.toHaveLength(1000);
+		await expect(devices.list({})).rejects.toThrow(
+			/More than 1000 Tuya devices/,
+		);
+	});
+});
+it('refuses an action the device does not have, because Tuya answers success to it', async () => {
+	const f = stub(token(), model(), model('set_mode'));
+	const { devices } = project().api;
+	const open = { device_id: 'gate', code: 'open', input_params: {} };
+	await expect(devices.runAction(open)).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringMatching(/^Nothing was sent.*actions: none\./),
+	});
+	await expect(devices.runAction(open)).rejects.toThrow(/actions: set_mode\./);
+	// The token and two model reads. No action left for Tuya.
+	expect(f.mock.calls.slice(1).map(([, init]) => init?.method)).toEqual([
+		'GET',
+		'GET',
+	]);
+});
+it('checks the arguments of an action before it reads the model', async () => {
+	const f = stub(token(), model('set_mode'), reply({}));
+	const { devices } = project().api;
+	const action = { device_id: 'plug', code: ' set_mode ', input_params: {} };
+	await expect(
+		devices.runAction({ ...action, device_id: '../other' }),
+	).rejects.toThrow('Invalid Tuya input. Check device_id.');
+	expect(f).not.toHaveBeenCalled();
+	await expect(devices.runAction(action)).resolves.toEqual({ success: true });
+	expect(JSON.parse(String(f.mock.calls[2]![1]?.body)).code).toBe('set_mode');
+});
+it('keeps an approval when the model read before an action fails', async () => {
+	const failed = (code: number) => Response.json({ success: false, code });
+	const f = stub(token(), failed(500), reply({}), failed(1110));
+	const { devices } = project().api;
+	const action = { device_id: 'plug', code: 'set_mode', input_params: {} };
+	const run = () => devices.runAction(action);
+	// A server error, an unreadable model and a timeout: a 4xx, so core gives
+	// the approval back. A rate limit already says so and stays a 429.
+	await expect(run()).rejects.toMatchObject({
+		status: 424,
+		message: expect.stringMatching(/^Nothing was sent.*Tuya 500/),
+	});
+	await expect(run()).rejects.toMatchObject({ status: 424 });
+	await expect(run()).rejects.toMatchObject({ status: 429 });
+	f.mockRejectedValueOnce(new Error('timeout'));
+	await expect(run()).rejects.toMatchObject({ status: 424 });
+	// How long Tuya asks to wait stays on the error.
+	f.mockResolvedValueOnce(
+		new Response('', { status: 503, headers: { 'retry-after': '7' } }),
+	);
+	await expect(run()).rejects.toMatchObject({ status: 424, retryAfter: 7000 });
+	expect(f.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(true);
+	// After the action was sent, a server error may mean that it ran.
+	f.mockResolvedValueOnce(model('set_mode')).mockResolvedValueOnce(failed(500));
+	await expect(run()).rejects.toMatchObject({ status: 502 });
 });
 it('reads a device with no history in the period as an empty list', async () => {
 	// Tuya sends only the paging flag then: no device ID and no logs.

@@ -2,6 +2,7 @@ import { logEventFromContext } from 'corsair/core';
 import { resolveFileInput } from 'corsair/http';
 import { FalAPIError, makeFalRequest, putToSignedUrl } from '../client';
 import type { FalEndpoints } from '../index';
+import { ownKeyOnly } from '../managed';
 import type { FilesUploadInput } from './types';
 import {
 	FalEndpointInputSchemas,
@@ -84,6 +85,7 @@ async function contentOf(input: FilesUploadInput) {
 
 export const upload: FalEndpoints['filesUpload'] = async (ctx, rawInput) => {
 	const input = FalEndpointInputSchemas.filesUpload.parse(rawInput);
+	ownKeyOnly(ctx, 'uploading a file (pass its link to the model instead)');
 	const { bytes, contentType, name } = await contentOf(input);
 
 	const fileName =

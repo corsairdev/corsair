@@ -1,10 +1,12 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeFalRequest } from '../client';
 import type { FalEndpoints } from '../index';
+import { ownKeyOnly } from '../managed';
 import { FalEndpointInputSchemas, FalEndpointOutputSchemas } from './types';
 
 export const get: FalEndpoints['usageGet'] = async (ctx, rawInput) => {
 	const input = FalEndpointInputSchemas.usageGet.parse(rawInput);
+	ownKeyOnly(ctx, 'usage');
 	const response = FalEndpointOutputSchemas.usageGet.parse(
 		await makeFalRequest('api', '/models/usage', ctx.key, {
 			method: 'GET',
@@ -34,6 +36,7 @@ export const billingEvents: FalEndpoints['usageBillingEvents'] = async (
 	rawInput,
 ) => {
 	const input = FalEndpointInputSchemas.usageBillingEvents.parse(rawInput);
+	ownKeyOnly(ctx, 'billing');
 	const response = FalEndpointOutputSchemas.usageBillingEvents.parse(
 		await makeFalRequest('api', '/models/billing-events', ctx.key, {
 			method: 'GET',

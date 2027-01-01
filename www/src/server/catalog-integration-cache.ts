@@ -5,8 +5,10 @@ import { db } from '@/db';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import type { IntegrationCatalogEntry } from '@/lib/integrations-catalog.types';
 import { isRedirectedIntegration } from '@/lib/redirected-integrations';
+import { markSignInTools, signInTools } from '@/lib/sign-in-tools';
 import { nullIfNotFound } from '@/server/api/null-if-not-found';
 import { appRouter } from '@/server/api/root';
+import { getConnectMethods } from '@/server/connect-methods';
 
 export const CATALOG_INTEGRATIONS_CACHE_TAG = 'catalog-integrations';
 
@@ -85,7 +87,15 @@ export const getCatalogIntegrationIds = cache(async (): Promise<string[]> => {
 export const getCatalogIntegrationById = cache(
 	async (id: string): Promise<IntegrationDetailData | null> => {
 		try {
-			return await getCachedCatalogIntegrationById(id);
+			const integration = await getCachedCatalogIntegrationById(id);
+			const tools = signInTools(id);
+			if (!integration || !tools) return integration;
+			const methods = await getConnectMethods();
+			if (!methods) return integration;
+			return markSignInTools(integration, tools, {
+				signInOn: methods.oneClick.has(id),
+				needsKey: !methods.corsairAccount.has(id),
+			});
 		} catch (err) {
 			if (noDB) return null;
 			throw err;

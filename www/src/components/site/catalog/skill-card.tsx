@@ -2,9 +2,8 @@ import Link from 'next/link';
 
 import { AppLogo } from '@/components/site/catalog/app-logo';
 import type { Skill } from '@/lib/site/skills';
-import { skillWhen } from '@/lib/site/skills';
 
-/** One skill: the apps it needs (optional ones dimmed), what it does and when it runs. */
+/** One skill: the apps it needs (optional ones dimmed) and what it does. */
 export function SkillCard({
 	skill,
 	nameOf,
@@ -27,7 +26,6 @@ export function SkillCard({
 				</div>
 				<h3>{skill.name}</h3>
 				<p>{skill.summary}</p>
-				<span className="icard-meta">{skillWhen(skill)}</span>
 			</Link>
 		</li>
 	);

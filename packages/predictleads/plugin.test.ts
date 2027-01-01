@@ -39,6 +39,7 @@ describe('predictleads plugin', () => {
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: ['api_token'] },
+			managed: {},
 		});
 	});
 

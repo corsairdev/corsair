@@ -16,6 +16,13 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedAccessToken,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import type { OperationSet, WayOf } from 'corsair/mcp-tools';
+import { mcpOperations, pickWay } from 'corsair/mcp-tools';
 import { Account, Files, Models, Queue, Requests, Usage } from './endpoints';
 import type { FalEndpointInputs, FalEndpointOutputs } from './endpoints/types';
 import {
@@ -23,6 +30,7 @@ import {
 	FalEndpointOutputSchemas,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
+import { falMcpTools } from './mcp/tools';
 import { FalSchema } from './schema';
 import { RequestWebhooks } from './webhooks';
 import { matchFalTenantWebhook } from './webhooks/tenant-matcher';
@@ -33,13 +41,21 @@ import type {
 import { isFalWebhook, RequestCompletedEventSchema } from './webhooks/types';
 
 export type FalPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key` (the default) runs on your own fal key. `managed_pricing` runs a
+	 * set list of models (managed.ts) on Corsair's key, billed in Corsair credits.
+	 * `managed` signs in with fal through Corsair Hub; see `falSignIn`.
+	 */
+	authType?: PickAuth<'api_key' | 'managed' | 'managed_pricing'>;
 	/** A fal API key (fal.ai/dashboard/keys). Overrides the stored key. */
 	key?: string;
-	hooks?: InternalFalPlugin['hooks'];
+	hooks?: InternalFalPlugin['hooks'] &
+		BaseFalPlugin<{ authType: 'managed' }>['hooks'];
 	webhookHooks?: InternalFalPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
-	permissions?: PluginPermissionsConfig<typeof falEndpointsNested>;
+	permissions?: PluginPermissionsConfig<
+		typeof falEndpointsNested & typeof falSignIn.endpoints
+	>;
 };
 
 export type FalContext = CorsairPluginContext<
@@ -189,7 +205,18 @@ const falWebhookSchemas = {
 	},
 } as const satisfies RequiredPluginWebhookSchemas<typeof falWebhooksNested>;
 
+/**
+ * A sign-in's token works only on fal's MCP server, not on the REST API the
+ * operations above call. Signed in, the plugin has these in their place.
+ */
+export const falSignIn = mcpOperations(
+	{ plugin: 'fal', appName: 'fal', url: 'https://mcp.fal.ai/mcp' },
+	falMcpTools,
+);
+
 const defaultAuthType: AuthTypes = 'api_key' as const;
+
+const falManagedPricingCache = createManagedPricingCredentialCache();
 
 // A queued request runs on fal after submit returns. Status values are the
 // derived `state` (endpoints/types.ts QUEUE_STATES); jobs.test.ts keeps them
@@ -236,7 +263,7 @@ const falEndpointMeta = {
 	'models.search': {
 		riskLevel: 'read',
 		description:
-			'Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields',
+			"Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields. On Corsair's key it lists the models that key runs, with what each costs.",
 	},
 	'models.pricing': {
 		riskLevel: 'read',
@@ -273,7 +300,7 @@ const falEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			'Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input',
+			'Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input. Not needed for a file that has a link or a Corsair fileId (fil_…): pass that in the model input. Needs your own fal key',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof falEndpointsNested>;
 
@@ -281,13 +308,14 @@ export const falAuthConfig = {
 	api_key: {
 		account: ['user_id'] as const,
 	},
+	managed: { account: [] as const },
 } as const satisfies PluginAuthConfig;
 
 export type BaseFalPlugin<T extends FalPluginOptions> = CorsairPlugin<
 	'fal',
 	typeof FalSchema,
-	typeof falEndpointsNested,
-	typeof falWebhooksNested,
+	WayOf<T, typeof falEndpointsNested, typeof falSignIn.endpoints>,
+	WayOf<T, typeof falWebhooksNested, Record<string, never>>,
 	T,
 	typeof defaultAuthType
 >;
@@ -303,20 +331,34 @@ export function fal<const T extends FalPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
-	return {
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"fal: `key` can't be used with authType 'managed_pricing', which runs on Corsair's fal key. Drop `key`, or use authType 'api_key' to call fal with your own key.",
+		);
+	}
+	const signedIn = options.authType === 'managed';
+	const plugin = {
 		id: 'fal',
 		authConfig: falAuthConfig,
 		schema: FalSchema,
 		options,
 		hooks: options.hooks,
 		webhookHooks: options.webhookHooks,
-		endpoints: falEndpointsNested,
-		webhooks: falWebhooksNested,
-		endpointMeta: falEndpointMeta,
-		endpointSchemas: falEndpointSchemas,
-		webhookSchemas: falWebhookSchemas,
-		pluginWebhookMatcher: isFalWebhook,
-		pluginTenantWebhookMatcher: matchFalTenantWebhook,
+		...pickWay(options.authType, {
+			appName: 'fal',
+			key: {
+				endpoints: falEndpointsNested,
+				endpointMeta: falEndpointMeta,
+				endpointSchemas: falEndpointSchemas,
+			},
+			signIn: falSignIn,
+		}),
+		// fal posts a result only to the address `queue.submit` gave it, which a
+		// sign-in doesn't have.
+		webhooks: signedIn ? {} : falWebhooksNested,
+		webhookSchemas: signedIn ? {} : falWebhookSchemas,
+		pluginWebhookMatcher: signedIn ? undefined : isFalWebhook,
+		pluginTenantWebhookMatcher: signedIn ? undefined : matchFalTenantWebhook,
 		errorHandlers: {
 			...errorHandlers,
 			...options.errorHandlers,
@@ -325,17 +367,35 @@ export function fal<const T extends FalPluginOptions>(
 			// Webhooks are checked against fal's public keys, not a secret.
 			if (source === 'webhook') return '';
 
-			if (options.key) return options.key;
+			if (options.key && options.authType !== 'managed') return options.key;
+
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'fal',
+					cache: falManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 
 			if (ctx.authType === 'api_key') {
 				const key = await ctx.keys.get_api_key();
 				if (!key) throw new AuthMissingError('fal', 'api_key');
 				return key;
 			}
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'fal');
+			}
 
-			throw new AuthMissingError('fal', 'api_key');
+			throw new AuthMissingError('fal', options.authType);
 		},
-	} satisfies InternalFalPlugin;
+	} satisfies Omit<
+		InternalFalPlugin,
+		'endpoints' | 'endpointMeta' | 'webhooks'
+	> &
+		OperationSet & { webhooks: object };
+	// The operations and webhooks depend on the auth type in T, which TypeScript
+	// can't work out inside the function.
+	return plugin as unknown as ExternalFalPlugin<T>;
 }
 
 export type {

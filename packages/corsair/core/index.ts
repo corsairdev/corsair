@@ -408,6 +408,8 @@ export type {
 	EndpointPathsOf,
 	EndpointTree,
 } from './endpoints';
+export type { LockedEndpoints } from './endpoints/locked';
+export { OperationLockedError } from './endpoints/locked';
 // Error handling types
 export type {
 	CorsairErrorHandler,

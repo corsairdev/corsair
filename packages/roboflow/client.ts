@@ -5,6 +5,8 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { RoboflowCaller } from './signin';
+import { isSignedIn, withRenewal } from './signin';
 
 /** The management host: workspaces, projects, versions, training. */
 export const ROBOFLOW_API_BASE = 'https://api.roboflow.com';
@@ -193,8 +195,43 @@ function configWith(
 	};
 }
 
+/**
+ * Sends one request with the connection's key or sign-in token. An expired
+ * token is renewed once. Roboflow documents its sign-in tokens for
+ * api.roboflow.com only, so one never goes to the inference host.
+ */
 // unknown: callers parse the body with the endpoint's zod output schema.
 export async function makeRoboflowRequest(
+	/** The endpoint context, or a bare API key. */
+	auth: RoboflowCaller | string,
+	options: RoboflowRequest,
+): Promise<unknown> {
+	const caller = typeof auth === 'string' ? { key: auth } : auth;
+	const signedIn = isSignedIn(caller);
+	if (signedIn && options.host === 'inference') {
+		throw new RoboflowAPIError(
+			'Running a model needs an API key: a connection that signed in with Roboflow works for workspaces, projects, versions, models and image uploads only. Connect with a Roboflow API key instead.',
+			{ method: options.method },
+		);
+	}
+	try {
+		return await withRenewal(caller, (key) => send(key, options));
+	} catch (error) {
+		// Roboflow answers 404 for a missing scope or another workspace, too.
+		if (
+			signedIn &&
+			error instanceof RoboflowAPIError &&
+			(error.isPermissionError || error.isNotFound)
+		) {
+			error.message +=
+				'. A sign-in reaches one workspace, with the access you approved and your role there. For another workspace, sign in to Roboflow again and pick it, or connect with a Roboflow API key.';
+		}
+		throw error;
+	}
+}
+
+// unknown: callers parse the body with the endpoint's zod output schema.
+async function send(
 	apiKey: string,
 	{
 		method,

@@ -1,7 +1,7 @@
 import type { PixabayEndpoints } from '..';
 import { call } from './call';
 import { downloadFirst, MAX_FILE_BYTES } from './file';
-import { only, paging, searchQuery, toVideo } from './shape';
+import { namedQuery, only, paging, searchQuery, toVideo } from './shape';
 import type { VideoFile } from './types';
 import {
 	PixabayEndpointInputSchemas as Inputs,
@@ -18,7 +18,7 @@ export const search: PixabayEndpoints['videosSearch'] = (ctx, input) =>
 			wire: VideoPageSchema,
 			output: Outputs.videosSearch,
 		},
-		input,
+		namedQuery(input),
 		{
 			request: (parsed) => ({
 				path: '/api/videos/',

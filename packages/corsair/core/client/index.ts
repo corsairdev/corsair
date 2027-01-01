@@ -39,6 +39,7 @@ import { buildChatsNamespace } from '../chats';
 import type { AuthTypes } from '../constants';
 import type { BindEndpoints, EndpointTree } from '../endpoints';
 import { bindEndpointsRecursively } from '../endpoints/bind';
+import { bindLockedEndpoints } from '../endpoints/locked';
 import type { CorsairErrorHandler } from '../errors';
 import type { CorsairInternalConfig } from '../index';
 import type { CorsairManageNamespace } from '../management';
@@ -804,8 +805,10 @@ export function buildCorsairClient<
 			encryptDataAtRest: internalConfig?.encryptDataAtRest === true,
 			connectLinks,
 		});
+		bindLockedEndpoints(boundTree, plugin.id, plugin.lockedEndpoints);
 
-		if (Object.keys(boundTree).length > 0) {
+		// Own names, not keys: a locked operation is on the tree but not enumerable.
+		if (Object.getOwnPropertyNames(boundTree).length > 0) {
 			apiUnsafe[plugin.id]!.api = boundTree;
 		}
 
@@ -846,12 +849,12 @@ export function buildCorsairClient<
 		const contract = plugin.webhookContract;
 		if (contract?.subscribe || contract?.unsubscribe) {
 			const keyBuilder = plugin.keyBuilder as CorsairKeyBuilderBase | undefined;
-			const withKey = async () => ({
-				...ctxForPlugin,
-				key: keyBuilder
-					? await keyBuilder(ctxForPlugin, 'endpoint')
-					: undefined,
-			});
+			// The keyBuilder adds `_refreshAuth` to the ctx it gets, so the contract must get that same ctx.
+			const withKey = async () => {
+				const ctx = { ...ctxForPlugin };
+				const key = keyBuilder ? await keyBuilder(ctx, 'endpoint') : undefined;
+				return { ...ctx, key };
+			};
 			setWebhookSubscription(apiUnsafe[plugin.id]!, {
 				subscribe: contract.subscribe
 					? async (request: WebhookSubscribeRequest) =>

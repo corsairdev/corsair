@@ -7,6 +7,8 @@ const POST_APPS = new Map<string, App>([
 		'apollo-alternatives',
 		{ id: 'corsairpeople', displayName: 'Corsair People' },
 	],
+	// Photos and video with no sign-in, so a new account has it at once.
+	['free-stock-photos-in-claude', { id: 'pexels', displayName: 'Pexels' }],
 ]);
 
 /**

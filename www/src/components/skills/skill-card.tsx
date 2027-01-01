@@ -1,6 +1,6 @@
 import { IntegrationLogo } from '@/components/integrations/integration-logo';
 import type { GatewaySkill } from '@/lib/gateway-skills';
-import { appName, skillWhen } from '@/lib/gateway-skills';
+import { appName } from '@/lib/gateway-skills';
 
 type Names = Record<string, string>;
 
@@ -19,7 +19,7 @@ export function SkillAppIcon({
 	);
 }
 
-/** One skill in the directory: its apps, what it does and when it runs. The whole card links to its page. */
+/** One skill in the directory: its apps and what it does. The whole card links to its page. */
 export function SkillCard({
 	skill,
 	names,
@@ -48,12 +48,7 @@ export function SkillCard({
 			<p className="flex-1 text-[15px] leading-[1.5] text-muted-foreground">
 				{skill.summary}
 			</p>
-			<span className="mt-1.5 flex justify-between gap-3 text-xs text-muted-foreground">
-				<span className="font-[family-name:var(--font-code)]">
-					{skillWhen(skill)}
-				</span>
-				<span className="whitespace-nowrap text-primary">Set up →</span>
-			</span>
+			<span className="mt-1.5 text-xs text-primary">Set this up →</span>
 		</a>
 	);
 }

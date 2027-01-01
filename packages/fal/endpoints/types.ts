@@ -1,5 +1,6 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
+import { MAX_COST_CENTS } from '../limits';
 
 // ── Shared ──────────────────────────────────────────────────────────────────
 
@@ -20,7 +21,7 @@ const EndpointIdsSchema = z
 const ModelInputSchema = z
 	.record(z.string(), z.unknown())
 	.describe(
-		"The model's input fields, for example { prompt: 'a lighthouse at dawn' }. Each model has its own; read them with models.search({ endpointIds: [id], includeOpenApi: true }).",
+		"The model's input fields, for example { prompt: 'a lighthouse at dawn' }. Each model has its own; read them with models.search({ endpointIds: [id], includeOpenApi: true }). Where a field takes a file (image_urls, a list; image_url or start_image_url, one; by model), pass a public link. On Corsair, the fileId (fil_…) of the user's own file works there too.",
 	);
 
 // unknown: every fal model defines its own output fields.
@@ -136,6 +137,15 @@ const QueueSubmitInputSchema = z.object({
 		.positive()
 		.optional()
 		.describe('Reject with 429 if this many requests are already queued.'),
+	maxCostCents: z
+		.number()
+		.int()
+		.min(1)
+		.max(MAX_COST_CENTS)
+		.optional()
+		.describe(
+			"Only on Corsair's key: the most this run may cost, in US cents (default 20, at most 200). A run that could cost more is refused before it starts, and the refusal says how much to pass. Most videos need more than the default.",
+		),
 });
 
 export type QueueSubmitInput = z.infer<typeof QueueSubmitInputSchema>;
@@ -307,6 +317,10 @@ const ModelSchema = z
 			})
 			.loose()
 			.optional(),
+		price: z
+			.string()
+			.optional()
+			.describe("What a run costs, in words. Only on Corsair's key."),
 		retires_at: z.string().nullish(),
 		replacement: z.string().nullish(),
 		// unknown: a whole OpenAPI document for the model.

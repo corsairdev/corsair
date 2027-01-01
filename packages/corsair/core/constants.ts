@@ -1998,6 +1998,7 @@ export const BaseProviders = [
 	'zeplin',
 	'zernio',
 	'zerobounce',
+	'zerodha',
 	'zettle',
 	'zigpoll',
 	'zilliz',
@@ -4021,6 +4022,7 @@ export const ProviderDisplayNames = {
 	zeplin: 'Zeplin',
 	zernio: 'Zernio',
 	zerobounce: 'ZeroBounce',
+	zerodha: 'Zerodha Kite',
 	zettle: 'PayPal Point of Sale (Zettle)',
 	zigpoll: 'Zigpoll',
 	zilliz: 'Zilliz',
@@ -6051,6 +6053,7 @@ export type AllProviders =
 	| 'zeplin'
 	| 'zernio'
 	| 'zerobounce'
+	| 'zerodha'
 	| 'zettle'
 	| 'zigpoll'
 	| 'zilliz'

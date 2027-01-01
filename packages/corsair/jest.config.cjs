@@ -59,6 +59,7 @@ module.exports = {
 		'^corsair/db$': '<rootDir>/db.ts',
 		'^corsair/orm$': '<rootDir>/orm.ts',
 		'^corsair/http$': '<rootDir>/http.ts',
+		'^corsair/mcp-tools$': '<rootDir>/mcp-tools.ts',
 		'^corsair/connect$': '<rootDir>/connect.ts',
 		'^corsair/setup$': '<rootDir>/setup.ts',
 		'^corsair/tests$': '<rootDir>/tests.ts',

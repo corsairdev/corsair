@@ -56,7 +56,7 @@ Needs a fal key with billing read access (the BILLING, READONLY or FULL preset);
 
 `files.upload`
 
-Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input
+Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input. Not needed for a file that has a link or a Corsair fileId (fil_…): pass that in the model input. Needs your own fal key
 
 **Risk:** `write`
 
@@ -214,13 +214,14 @@ await corsair.fal.api.models.run({ endpointId: 'fal-ai/flux/schnell', input: { p
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `endpointId` | `string` | Yes | fal model endpoint id, for example fal-ai/flux/schnell or fal-ai/kling-video/v2.1/master/text-to-video. Find ids with models.search. |
-| `input` | `Record<string, any>` | Yes | The model's input fields, for example &#123; prompt: 'a lighthouse at dawn' &#125;. Each model has its own; read them with models.search(&#123; endpointIds: [id], includeOpenApi: true &#125;). |
+| `input` | `Record<string, any>` | Yes | The model's input fields, for example &#123; prompt: 'a lighthouse at dawn' &#125;. Each model has its own; read them with models.search(&#123; endpointIds: [id], includeOpenApi: true &#125;). Where a field takes a file (image_urls, a list; image_url or start_image_url, one; by model), pass a public link. On Corsair, the fileId (fil_…) of the user's own file works there too. |
 | `webhookUrl` | `string` | No | An https URL fal POSTs the result to when the request completes (signed; see the requests.completed webhook). |
 | `priority` | `normal \| low` | No | low puts it behind your other requests to this endpoint. |
 | `startTimeout` | `number` | No | Seconds fal may wait for a runner before giving up (504). Does not limit run time. |
 | `hint` | `string` | No | Routing hint: requests with the same hint go to the same runner. |
 | `noRetry` | `boolean` | No | true turns off fal’s automatic retries for this request. |
 | `maxQueueLength` | `number` | No | Reject with 429 if this many requests are already queued. |
+| `maxCostCents` | `number` | No | Only on Corsair's key: the most this run may cost, in US cents (default 20, at most 200). A run that could cost more is refused before it starts, and the refusal says how much to pass. Most videos need more than the default. |
 | `waitSeconds` | `number` | No | How long models.run waits after submitting, default 10 and at most 15 seconds. |
 
 Goes through fal's queue, so a run that outlasts `waitSeconds` is not lost. It answers with the same fields as `queue.status`. SUCCEEDED and FAILED are final; only IN_QUEUE or IN_PROGRESS need following, with `queue.status({ responseUrl })`.
@@ -275,7 +276,7 @@ Goes through fal's queue, so a run that outlasts `waitSeconds` is not lost. It a
 
 `models.search`
 
-Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields
+Find fal models by text, category or endpoint id; includeOpenApi returns their input and output fields. On Corsair's key it lists the models that key runs, with what each costs.
 
 **Risk:** `read`
 
@@ -325,6 +326,7 @@ await corsair.fal.api.models.search({ query: 'upscale', category: 'image-to-imag
     kind?: string,
     duration_estimate?: number | null
   },
+  price?: string,
   retires_at?: string | null,
   replacement?: string | null,
   openapi?: Record<string, any>
@@ -488,13 +490,14 @@ await corsair.fal.api.queue.submit({ endpointId: 'fal-ai/kling-video/v2.1/master
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `endpointId` | `string` | Yes | fal model endpoint id, for example fal-ai/flux/schnell or fal-ai/kling-video/v2.1/master/text-to-video. Find ids with models.search. |
-| `input` | `Record<string, any>` | Yes | The model's input fields, for example &#123; prompt: 'a lighthouse at dawn' &#125;. Each model has its own; read them with models.search(&#123; endpointIds: [id], includeOpenApi: true &#125;). |
+| `input` | `Record<string, any>` | Yes | The model's input fields, for example &#123; prompt: 'a lighthouse at dawn' &#125;. Each model has its own; read them with models.search(&#123; endpointIds: [id], includeOpenApi: true &#125;). Where a field takes a file (image_urls, a list; image_url or start_image_url, one; by model), pass a public link. On Corsair, the fileId (fil_…) of the user's own file works there too. |
 | `webhookUrl` | `string` | No | An https URL fal POSTs the result to when the request completes (signed; see the requests.completed webhook). |
 | `priority` | `normal \| low` | No | low puts it behind your other requests to this endpoint. |
 | `startTimeout` | `number` | No | Seconds fal may wait for a runner before giving up (504). Does not limit run time. |
 | `hint` | `string` | No | Routing hint: requests with the same hint go to the same runner. |
 | `noRetry` | `boolean` | No | true turns off fal’s automatic retries for this request. |
 | `maxQueueLength` | `number` | No | Reject with 429 if this many requests are already queued. |
+| `maxCostCents` | `number` | No | Only on Corsair's key: the most this run may cost, in US cents (default 20, at most 200). A run that could cost more is refused before it starts, and the refusal says how much to pass. Most videos need more than the default. |
 
 
 
