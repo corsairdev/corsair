@@ -303,7 +303,8 @@ jobs:
         if: matrix.filters != ''
         run: |
           read -ra FILTERS <<< "$FILTERS_LIST"
-          pnpm exec turbo test --summarize "${FILTERS[@]}" -- --passWithNoTests --ci \
+          # Each package also starts Jest workers. Leave CPU for their timing checks.
+          pnpm exec turbo test --concurrency=2 --summarize "${FILTERS[@]}" -- --passWithNoTests --ci \
             --testPathIgnorePatterns="$TEST_PATH_IGNORE"
         env:
           CI: true
