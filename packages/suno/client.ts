@@ -78,7 +78,13 @@ export class SunoUnconfirmedError extends Error {
 				? `Repeat the same call with idempotency_key "${change.key}": Suno then returns what it already made and charges nothing twice.`
 				: `Check ${change.lookAt} before you try again.`;
 		const done = 'done' in change && change.done ? `${change.done} ` : '';
-		const message = `${done}${said ? `Suno said: ${said}` : 'Suno did not confirm this.'} ${next}`;
+		// Our own sentences about a refusal start with its name already.
+		const why = said?.startsWith('Suno ')
+			? said
+			: said
+				? `Suno said: ${said}`
+				: 'Suno did not confirm this.';
+		const message = `${done}${why} ${next}`;
 		super(message);
 		this.body = { error: { message } };
 	}

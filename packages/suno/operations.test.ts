@@ -690,6 +690,14 @@ describe('settings of a song', () => {
 		);
 	});
 
+	it('does not say that nothing was done after the first change', async () => {
+		answer = ({ args }) =>
+			'visibility' in args ? new Response('{}', { status: 400 }) : json(args);
+		expect((await failing('songs.settings', both)).message).toBe(
+			'can_remix was changed, and visibility was not. Suno did not accept the request (400). Check library.list before you try again.',
+		);
+	});
+
 	it('does not take the answer to one setting for the other', async () => {
 		answer = ({ args }) => json('visibility' in args ? {} : args);
 		expect((await failing('songs.settings', both)).message).toBe(

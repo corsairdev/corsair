@@ -189,7 +189,8 @@ export const songsSettings = operation(
 			if (!(error instanceof ApiError)) throw error;
 			throw new SunoUnconfirmedError(
 				{ lookAt, done: 'can_remix was changed, and visibility was not.' },
-				error.message,
+				// True of the second call alone, and here it would deny the first.
+				error.message.replace(' Nothing was done.', ''),
 			);
 		}
 	},
