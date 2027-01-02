@@ -1,0 +1,177 @@
+---
+title: "Framer plugin"
+sidebarTitle: "Overview"
+description: "Read and edit Framer sites with a person's own Framer account: pages, text, SEO settings, CMS collections and items in Markdown, redirects, code files, comments, members, domains and analytics. Then publish them."
+---
+
+Use **Framer** through Corsair: one client, typed API calls.
+
+This plugin talks to [Framer's own MCP server](https://www.framer.com/mcp) and needs a Framer account. Any plan works, Free included.
+
+**Work happens in a project.** Every operation takes its `projectId`, except `workspaces.list`, `projects.list` and `projects.create`. `projects.list` has the ids, and a link from Framer's address bar works as well. Framer needs about five seconds to open a project. After that, calls are quick for ten minutes.
+
+**Nothing is public until it is published.** Changes to pages, text and the CMS stay in the project. `publishing.publish` puts all of them online at once, with the changes people made in the editor. It is `destructive`, so your Corsair permissions decide whether an agent has to ask first. `publishing.status` says where it would go and what has changed.
+
+**CMS text is Markdown.** `items.create` and `items.update` turn Markdown into Framer's formatted text: headings, lists, links, quotes, tables, images and code. `items.get` gives it back as Markdown. Updating a formatted text field replaces all of it, so colors and components that someone added in the editor are lost in that field. An item has a page of its own only when the site has a page for its collection, which people add in the editor.
+
+**Look at `problems` in the reply.** Framer can take most of a change and leave out one value, such as a color it can't read. The change is then in place, and `problems` names what is missing.
+
+**A change that stopped halfway is not a failure to repeat.** Framer doesn't undo the part before an error. The error then says how much was changed, and which operation shows it.
+
+**Branches.** On plans with branches, Framer puts a first edit of `main` on a new branch. The reply has it as `branch`. Pass its id as `branch` in the next calls, publish it for a preview link, and merge it with `branches.merge`.
+
+**Some things are confirmed in Framer.** Taking a site offline or adding a member can answer `confirmInFramer` with a `confirmUrl`. Nothing has changed until the person opens it.
+
+**For everything else there are programs.** `programs.run` runs JavaScript inside the project with Framer's own API: layout, components, styles, translations, forms and A/B tests. `docs.read` has Framer's manual for it, and `programs.read` runs programs that can't change anything.
+
+Redirects, branches, custom headers and a longer analytics history need a paid Framer plan.
+
+Left out: the tools that show Framer's editor inside a chat, and the analytics export as a file, since `analytics.query` reads the same events.
+
+**Bring your own client.** Register it once, with your own redirect URL:
+```bash
+curl -X POST https://api.framer.com/auth/oauth/register -H "Content-Type: application/json" -d '{"client_name": "My app", "redirect_uris": ["https://auth.corsair.dev/oauth/callback"], "token_endpoint_auth_method": "none"}'
+```
+Store the returned `client_id`. Framer gives no secret. Without Hub, Corsair still asks for one, so save `none` as the `client_secret`. Framer ignores it.
+
+**What you get:**
+
+- 67 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/framer better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/framer better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/framer better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/framer better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { framer } from '@corsair-dev/framer';
+
+export const corsair = createCorsair({
+	plugins: [
+		framer({
+			authType: 'managed',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="Managed OAuth (Recommended)">
+
+People sign in with their Framer account, on any plan, Free included. It reaches the projects they can open. There is no API key.
+
+```ts
+framer({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Register a client once at https://api.framer.com/auth/oauth/register with the redirect URL shown here. Framer returns a client ID and no secret.
+
+```ts
+framer()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'framer',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the posts of a blog**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.framer.api.items.list({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', collection: 'Blog', limit: 10 });
+```
+
+
+**Add a blog post as a draft**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.framer.api.items.create({
+	projectId: 'kZ3fT9mQ2xLr7VbN4cWd',
+	collection: 'Blog',
+	items: [{
+		fields: { Title: 'What we shipped in January', Content: '## Faster search\n\nResults now appear **while you type**.' },
+		draft: true,
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/framer/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/framer/api">
+    Every `framer.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

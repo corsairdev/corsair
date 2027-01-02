@@ -1,0 +1,162 @@
+---
+title: "Framer API: Domains"
+sidebarTitle: "Domains"
+description: "Framer API reference for Domains: 3 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`domains.add`
+
+Connect a domain of the user, or claim a free Framer one. The reply has the DNS records to set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.domains.add({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', hostname: 'acme.framer.website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `hostname` | `string` | Yes | A domain the user owns, or a free one: a name and one of freeDomains from domains.list, such as acme.framer.website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostname` | `string` | Yes | — |
+| `domain` | `object` | Yes | dns has the records the user sets at their provider. |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+The domains of a site, whether they work, and the DNS records that are missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.domains.list({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[]` | Yes | — |
+| `freeDomains` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  hostname: string,
+  kind: string,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`domains.remove`
+
+Take a domain off the site, which is then offline there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.domains.remove({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', hostname: 'acme.framer.website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `hostname` | `string` | Yes | The domain, from domains.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | confirmInFramer means that nothing is changed yet: give the user confirmUrl, where they confirm it. |
+| `confirmUrl` | `string` | No | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

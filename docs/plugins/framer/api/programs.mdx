@@ -1,0 +1,98 @@
+---
+title: "Framer API: Programs"
+sidebarTitle: "Programs"
+description: "Framer API reference for Programs: 2 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## read
+
+`programs.read`
+
+Run a program that reads a project in ways the other operations do not, such as the layout of a page. Framer refuses any change in it. Read docs.read first.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.programs.read({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', program: 'return api.tree.getNodesOfTypes(\'ComponentNode\').map(({ id, name }) => ({ id, name }))' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `program` | `string` | Yes | JavaScript that uses api and returns something JSON can hold. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `any` | Yes | What the program returned. |
+| `log` | `string` | No | What it logged. |
+| `changed` | `number` | Yes | How many layers and items it changed. |
+| `ids` | `Record<string, string>` | No | The ids Framer gave, by the ones the program used. |
+
+
+
+---
+
+## run
+
+`programs.run`
+
+Run a program that changes a project in ways the other operations do not, such as designing a section, styles, components, translations and forms. It can also publish and delete. Read docs.read first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.programs.run({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', program: 'const style = api.tree.getNodesOfTypes(\'ColorStyleTokenNode\').find(({ name }) => name === \'Accent\'); api.tree.patch(style, { light: \'#0055ff\' }); return style.id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `program` | `string` | Yes | JavaScript that uses api and returns something JSON can hold. |
+| `branchName` | `string` | No | Name for the branch that Framer makes for a first edit on main, where the plan has branches. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `any` | Yes | What the program returned. |
+| `log` | `string` | No | What it logged. |
+| `changed` | `number` | Yes | How many layers and items it changed. |
+| `ids` | `Record<string, string>` | No | The ids Framer gave, by the ones the program used. |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

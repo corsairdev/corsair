@@ -1,0 +1,704 @@
+[
+  {
+    "name": "list_projects",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "workspaceId": {
+          "description": "Filter by projects in this workspace only.",
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "query": {
+          "description": "Only list the projects whose title contains this text.",
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "default": 50,
+          "description": "The maximum number of projects to return, 50 if left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "description": "The `nextCursor` of the previous page.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_project",
+    "readOnly": false,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "title": {
+          "description": "The title of the new project. Required unless duplicating or remixing, where it defaults to the source project's title.",
+          "type": "string",
+          "minLength": 1
+        },
+        "projectId": {
+          "description": "The id of a project the user can access, from `list_projects`, to duplicate into the workspace, such as to make a copy or a new version of one of their own projects. A project id isn't a remix id, so don't make a remix link from it.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{20}$"
+        },
+        "remixLink": {
+          "description": "A remix link to remix the project it shares into the workspace, such as `https://framer.com/remix/<id>` or a `https://framer.link/<key>` short link, instead of creating an empty project. To duplicate a project the user can access, pass its `projectId` instead.",
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+          "description": "The id of the workspace to create the project in, from `list_workspaces` with the `create_project` permission."
+        }
+      },
+      "required": ["workspaceId"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "find_open_editors",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_canvas",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "pattern": "^[\\w-]+$",
+          "description": "The id of a page, or of a layer on one, to open on and select."
+        },
+        "projectId": {
+          "description": "The project’s id, or its Framer URL. A preview build’s URL opens the project in that build. Required if you don’t pass a session.",
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "description": "The session `open_project`, or an earlier view, returned for the project. The view shows the branch you edit on in it, and follows your edits onto new branches. If you don’t have a session, pass projectId to open the project in a new session.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_preview",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "pattern": "^[\\w-]+$",
+          "description": "The id of the page to preview."
+        },
+        "collectionItemId": {
+          "type": "string",
+          "pattern": "^[\\w-]+$",
+          "description": "For a CMS detail page, the id of the collection item it shows. Needs pageId."
+        },
+        "projectId": {
+          "description": "The project’s id, or its Framer URL. A preview build’s URL opens the project in that build. Required if you don’t pass a session.",
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "description": "The session `open_project`, or an earlier view, returned for the project. The view shows the branch you edit on in it, and follows your edits onto new branches. If you don’t have a session, pass projectId to open the project in a new session.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_cms",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "collectionId": {
+          "type": "string",
+          "pattern": "^[\\w-]+$",
+          "description": "The id of the CMS collection to show."
+        },
+        "itemId": {
+          "type": "string",
+          "pattern": "^[\\w-]+$",
+          "description": "The id of an item in the collection to open."
+        },
+        "projectId": {
+          "description": "The project’s id, or its Framer URL. A preview build’s URL opens the project in that build. Required if you don’t pass a session.",
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "description": "The session `open_project`, or an earlier view, returned for the project. The view shows the branch you edit on in it, and follows your edits onto new branches. If you don’t have a session, pass projectId to open the project in a new session.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6}$"
+        }
+      },
+      "required": ["collectionId"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_settings",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "tab": {
+          "description": "The settings tab to open on. Opens on general otherwise.",
+          "type": "string",
+          "enum": [
+            "general",
+            "skills",
+            "performance",
+            "versions",
+            "usage",
+            "forms",
+            "plans",
+            "code",
+            "domains",
+            "multiSite",
+            "headers",
+            "redirects",
+            "files"
+          ]
+        },
+        "pageId": {
+          "type": "string",
+          "pattern": "^[\\w-]+$",
+          "description": "The id of a page whose settings to open on, rather than a tab."
+        },
+        "projectId": {
+          "description": "The project’s id, or its Framer URL. A preview build’s URL opens the project in that build. Required if you don’t pass a session.",
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "description": "The session `open_project`, or an earlier view, returned for the project. The view shows the branch you edit on in it, and follows your edits onto new branches. If you don’t have a session, pass projectId to open the project in a new session.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_localization",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "projectId": {
+          "description": "The project’s id, or its Framer URL. A preview build’s URL opens the project in that build. Required if you don’t pass a session.",
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "description": "The session `open_project`, or an earlier view, returned for the project. The view shows the branch you edit on in it, and follows your edits onto new branches. If you don’t have a session, pass projectId to open the project in a new session.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_analytics",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "funnelId": {
+          "type": "string",
+          "pattern": "^[\\w-]+$",
+          "description": "The id of a conversion funnel or A/B test to open on, rather than the overview."
+        },
+        "projectId": {
+          "description": "The project’s id, or its Framer URL. A preview build’s URL opens the project in that build. Required if you don’t pass a session.",
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "description": "The session `open_project`, or an earlier view, returned for the project. The view shows the branch you edit on in it, and follows your edits onto new branches. If you don’t have a session, pass projectId to open the project in a new session.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "follow_agent",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{20}$"
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6}$"
+        }
+      },
+      "required": ["projectId", "session"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_editor_url",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The project’s id, or its Framer URL. A preview build’s URL opens the project in that build."
+        },
+        "session": {
+          "description": "The session for this project. Leave it out to show a picked project on the default branch.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6}$"
+        },
+        "target": {
+          "default": {
+            "view": "canvas"
+          },
+          "description": "The view to show, and what it opens on, as the view's tool result gave them.",
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "nodeId": {
+                  "type": "string",
+                  "pattern": "^[\\w-]+$",
+                  "description": "The id of a page, or of a layer on one, to open on and select."
+                },
+                "view": {
+                  "type": "string",
+                  "const": "canvas"
+                }
+              },
+              "required": ["view"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "pageId": {
+                  "type": "string",
+                  "pattern": "^[\\w-]+$",
+                  "description": "The id of the page to preview."
+                },
+                "collectionItemId": {
+                  "type": "string",
+                  "pattern": "^[\\w-]+$",
+                  "description": "For a CMS detail page, the id of the collection item it shows. Needs pageId."
+                },
+                "view": {
+                  "type": "string",
+                  "const": "preview"
+                }
+              },
+              "required": ["view"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "collectionId": {
+                  "type": "string",
+                  "pattern": "^[\\w-]+$",
+                  "description": "The id of the CMS collection to show."
+                },
+                "itemId": {
+                  "type": "string",
+                  "pattern": "^[\\w-]+$",
+                  "description": "The id of an item in the collection to open."
+                },
+                "view": {
+                  "type": "string",
+                  "const": "cms"
+                }
+              },
+              "required": ["collectionId", "view"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tab": {
+                  "description": "The settings tab to open on. Opens on general otherwise.",
+                  "type": "string",
+                  "enum": [
+                    "general",
+                    "skills",
+                    "performance",
+                    "versions",
+                    "usage",
+                    "forms",
+                    "plans",
+                    "code",
+                    "domains",
+                    "multiSite",
+                    "headers",
+                    "redirects",
+                    "files"
+                  ]
+                },
+                "pageId": {
+                  "type": "string",
+                  "pattern": "^[\\w-]+$",
+                  "description": "The id of a page whose settings to open on, rather than a tab."
+                },
+                "view": {
+                  "type": "string",
+                  "const": "settings"
+                }
+              },
+              "required": ["view"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "type": "string",
+                  "const": "localization"
+                }
+              },
+              "required": ["view"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "funnelId": {
+                  "type": "string",
+                  "pattern": "^[\\w-]+$",
+                  "description": "The id of a conversion funnel or A/B test to open on, rather than the overview."
+                },
+                "view": {
+                  "type": "string",
+                  "const": "analytics"
+                }
+              },
+              "required": ["view"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["projectId"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "show_projects",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "mention_projects",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": ["query"]
+    }
+  },
+  {
+    "name": "login",
+    "readOnly": false,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_guest_claim_token",
+    "readOnly": false,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_workspaces",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "permissions": {
+          "description": "Only list the workspaces where the user has all these permissions, where each permission is a workspace-level tool call that the user can perform.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["create_project"]
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_upload_url",
+    "readOnly": false,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the project to upload the file to."
+        },
+        "filename": {
+          "description": "The file's name, used to name the asset in the project.",
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": ["projectId"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "submit_feedback",
+    "readOnly": false,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["bug", "missing_capability", "docs", "other"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "A short, specific summary of the issue or request."
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000,
+          "description": "Reproduction steps, expected and actual results, and the exact error message if available (redact sensitive values). If there was no error, describe the observed behavior."
+        },
+        "proposedFix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "toolName": {
+          "description": "The exact MCP tool name for a tool issue.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "model": {
+          "description": "The name of the model you are and the harness, if you know it, e.g. GPT-6.3 Sol in Codex CLI",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": ["kind", "title", "details"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_project",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "The project ID or Framer URL. Open the project in Framer, copy its URL from the address bar, and pass it as projectId. Branch links open the requested branch. Preview URLs use that Framer build."
+        },
+        "branch": {
+          "type": "string",
+          "description": "Branch to open, by ID or by name. Defaults to the branch of a branch link passed as projectId, else main."
+        }
+      },
+      "required": ["projectId"]
+    }
+  },
+  {
+    "name": "view_image",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "type": "string",
+          "description": "Session handle of the project session."
+        },
+        "urls": {
+          "minItems": 1,
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact image URLs or data:framer/asset-reference,... values to inspect visually. Pass at most 10 values per call."
+        }
+      },
+      "required": ["session", "urls"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "exec",
+    "readOnly": false,
+    "input": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "type": "string",
+          "description": "Session handle of the project session."
+        },
+        "program": {
+          "type": "string"
+        },
+        "autoBranchName": {
+          "type": "string",
+          "description": "Name for the branch created by your first edit, like \"add-pricing-section\". A branch is created automatically only when the project has branching enabled and you edit the main branch or a branch shared with others."
+        }
+      },
+      "required": ["session", "program"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_only_exec",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "type": "string",
+          "description": "Session handle of the project session."
+        },
+        "program": {
+          "type": "string"
+        }
+      },
+      "required": ["session", "program"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_docs",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "type": "string",
+          "description": "Session handle of the project session."
+        },
+        "path": {
+          "type": "string",
+          "description": "Doc path listed in the README, such as context.md or references/workflow/part-1.md."
+        }
+      },
+      "required": ["session", "path"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "export_analytics",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{20}$"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        }
+      },
+      "required": ["projectId", "startDate", "endDate"]
+    }
+  },
+  {
+    "name": "get_export_status",
+    "readOnly": true,
+    "input": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{20}:([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        }
+      },
+      "required": ["taskId"]
+    }
+  }
+]

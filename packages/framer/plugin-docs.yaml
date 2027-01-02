@@ -1,0 +1,177 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub.
+displayName: Framer
+description: "Read and edit Framer sites with a person's own Framer account: pages, text, SEO settings, CMS collections and items in Markdown, redirects, code files, comments, members, domains and analytics. Then publish them."
+domain: framer.com
+category: design
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with their Framer account, on any plan, Free included. It reaches the projects they can open. There is no API key.
+  oauth_2: Register a client once at https://api.framer.com/auth/oauth/register with the redirect URL shown here. Framer returns a client ID and no secret.
+connect:
+  sign_in_note: Sign in with your Framer account. The Free plan works too. Your AI can then work on the projects that you can open, with the rights you have in them.
+overviewNote: |
+  This plugin talks to [Framer's own MCP server](https://www.framer.com/mcp) and needs a Framer account. Any plan works, Free included.
+
+  **Work happens in a project.** Every operation takes its `projectId`, except `workspaces.list`, `projects.list` and `projects.create`. `projects.list` has the ids, and a link from Framer's address bar works as well. Framer needs about five seconds to open a project. After that, calls are quick for ten minutes.
+
+  **Nothing is public until it is published.** Changes to pages, text and the CMS stay in the project. `publishing.publish` puts all of them online at once, with the changes people made in the editor. It is `destructive`, so your Corsair permissions decide whether an agent has to ask first. `publishing.status` says where it would go and what has changed.
+
+  **CMS text is Markdown.** `items.create` and `items.update` turn Markdown into Framer's formatted text: headings, lists, links, quotes, tables, images and code. `items.get` gives it back as Markdown. Updating a formatted text field replaces all of it, so colors and components that someone added in the editor are lost in that field. An item has a page of its own only when the site has a page for its collection, which people add in the editor.
+
+  **Look at `problems` in the reply.** Framer can take most of a change and leave out one value, such as a color it can't read. The change is then in place, and `problems` names what is missing.
+
+  **A change that stopped halfway is not a failure to repeat.** Framer doesn't undo the part before an error. The error then says how much was changed, and which operation shows it.
+
+  **Branches.** On plans with branches, Framer puts a first edit of `main` on a new branch. The reply has it as `branch`. Pass its id as `branch` in the next calls, publish it for a preview link, and merge it with `branches.merge`.
+
+  **Some things are confirmed in Framer.** Taking a site offline or adding a member can answer `confirmInFramer` with a `confirmUrl`. Nothing has changed until the person opens it.
+
+  **For everything else there are programs.** `programs.run` runs JavaScript inside the project with Framer's own API: layout, components, styles, translations, forms and A/B tests. `docs.read` has Framer's manual for it, and `programs.read` runs programs that can't change anything.
+
+  Redirects, branches, custom headers and a longer analytics history need a paid Framer plan.
+
+  Left out: the tools that show Framer's editor inside a chat, and the analytics export as a file, since `analytics.query` reads the same events.
+
+  **Bring your own client.** Register it once, with your own redirect URL:
+  ```bash
+  curl -X POST https://api.framer.com/auth/oauth/register -H "Content-Type: application/json" -d '{"client_name": "My app", "redirect_uris": ["https://auth.corsair.dev/oauth/callback"], "token_endpoint_auth_method": "none"}'
+  ```
+  Store the returned `client_id`. Framer gives no secret. Without Hub, Corsair still asks for one, so save `none` as the `client_secret`. Framer ignores it.
+examples:
+  read:
+    path: items.list
+    title: List the posts of a blog
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "collection": "Blog", "limit": 10}
+  write:
+    path: items.create
+    title: Add a blog post as a draft
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "collection": "Blog", "items": [{"fields": {"Title": "What we shipped in January", "Content": "## Faster search\n\nResults now appear **while you type**."}, "draft": true}]}
+apiExamples:
+  projects.list:
+    args: {"query": "website", "limit": 10}
+  projects.get:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  projects.create:
+    args: {"workspaceId": "3f0c2b9e-6d1a-4c57-9b8e-2a7d5e4f1c60", "title": "Spring campaign"}
+  projects.rename:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "title": "Acme website"}
+  site.update:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "title": "Acme: invoices that send themselves", "description": "Send, track and collect invoices in one place."}
+  pages.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  pages.get:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "pageId": "augiA20Il"}
+  pages.create:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "path": "/pricing", "title": "Pricing", "description": "Three plans, and a free one."}
+  pages.update:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "pageId": "augiA20Il", "title": "Pricing and plans", "noIndex": false}
+  pages.delete:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "pageId": "augiA20Il"}
+  pages.screenshot:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "id": "augiA20Il", "breakpoint": "Phone"}
+  text.search:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "query": "free trial"}
+  text.replace:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "find": "14-day free trial", "replace": "30-day free trial"}
+  collections.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  collections.get:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "collection": "Blog"}
+  collections.create:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "name": "Customers", "fields": [{"name": "Name", "type": "string"}, {"name": "Story", "type": "richtext"}, {"name": "Logo", "type": "image"}, {"name": "Size", "type": "enum", "options": ["Startup", "Enterprise"]}]}
+  collections.addFields:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "collection": "Blog", "fields": [{"name": "Reading time", "type": "number"}]}
+  collections.delete:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "collection": "Old news"}
+  items.get:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "collection": "Blog", "item": "what-we-shipped-in-january"}
+  items.update:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "collection": "Blog", "items": [{"item": "what-we-shipped-in-january", "fields": {"Date": "2027-01-31"}, "draft": false}]}
+  items.delete:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "collection": "Blog", "items": ["hello-world"]}
+  publishing.status:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  publishing.getVersion:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "version": "b2yFhX81o"}
+  publishing.publish:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "target": "production"}
+  publishing.deploy:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "version": "b2yFhX81o"}
+  publishing.unpublish:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  publishing.setStaging:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "staging": true}
+  branches.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  branches.getChanges:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "branch": "New pricing page"}
+  branches.create:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "title": "New pricing page"}
+  branches.merge:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "branch": "New pricing page"}
+  branches.delete:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "branch": "New pricing page"}
+  redirects.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  redirects.create:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "redirects": [{"from": "/plans", "to": "/pricing"}, {"from": "/news/:slug", "to": "/blog/:slug"}]}
+  redirects.update:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "id": "r4Lk2PzQe", "to": "/pricing"}
+  redirects.delete:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "ids": ["r4Lk2PzQe"]}
+  customCode.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  customCode.create:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "name": "Organization data", "code": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"name\": \"Acme\"}</script>"}
+  customCode.update:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "id": "bTgGBVq71", "disabled": true}
+  customCode.delete:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "ids": ["bTgGBVq71"]}
+  code.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  code.read:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "path": "Countdown.tsx"}
+  code.search:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "pattern": "useEffect"}
+  code.create:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "path": "Badge.tsx", "code": "export default function Badge() {\n\treturn <b>New</b>\n}"}
+  code.update:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "path": "Badge.tsx", "find": "New", "replace": "Beta"}
+  code.delete:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "path": "Badge.tsx"}
+  comments.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  comments.resolve:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "threadId": "c9Wm1TtYx"}
+  members.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  members.add:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "email": "sam@example.com", "permissions": ["content"]}
+  members.update:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "id": "0b6e2c1d-4f3a-4b7e-8a59-7c2d1e0f9a84", "permissions": ["design", "content", "publish"]}
+  members.remove:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "id": "0b6e2c1d-4f3a-4b7e-8a59-7c2d1e0f9a84"}
+  domains.list:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  domains.add:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "hostname": "acme.framer.website"}
+  domains.remove:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "hostname": "acme.framer.website"}
+  analytics.overview:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "from": "2027-01-01", "timeZone": "Europe/Amsterdam"}
+  analytics.query:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "from": "2027-01-01", "sql": "SELECT href, count() AS clicks FROM events_v2 WHERE eventType = 'click' GROUP BY href ORDER BY clicks DESC LIMIT 10"}
+  analytics.listFunnels:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd"}
+  analytics.getFunnel:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "id": "fN7sQ0aLb", "from": "2027-01-01"}
+  analytics.getAbTest:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "id": "fN7sQ0aLb"}
+  assets.upload:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "file": "https://example.com/team.jpg"}
+  docs.read:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "path": "references/script/tree-api/part-1.md"}
+  programs.read:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "program": "return api.tree.getNodesOfTypes('ComponentNode').map(({ id, name }) => ({ id, name }))"}
+  programs.run:
+    args: {"projectId": "kZ3fT9mQ2xLr7VbN4cWd", "program": "const style = api.tree.getNodesOfTypes('ColorStyleTokenNode').find(({ name }) => name === 'Accent'); api.tree.patch(style, { light: '#0055ff' }); return style.id"}

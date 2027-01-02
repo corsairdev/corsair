@@ -1,0 +1,305 @@
+---
+title: "Framer API: Code"
+sidebarTitle: "Code"
+description: "Framer API reference for Code: 6 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`code.create`
+
+Create a code file, such as a React component. diagnostics has the errors Framer finds in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.code.create({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', path: 'Badge.tsx', code: 'export default function Badge() {\n	return <b>New</b>\n}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `path` | `string` | Yes | Name of the file, such as Badge.tsx. |
+| `code` | `string` | Yes | The whole file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `exports` | `object[]` | Yes | — |
+| `diagnostics` | `string[]` | Yes | Errors in the code. The file is saved all the same. |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="exports full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`code.delete`
+
+Delete a code file. Places that use its component lose it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.code.delete({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', path: 'Badge.tsx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `path` | `string` | Yes | The file, from code.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `string` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`code.list`
+
+The code files of a project: its own React components and overrides.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.code.list({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path: string,
+  exports: {
+    id: string,
+    name?: string | null,
+    type?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## read
+
+`code.read`
+
+One code file.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.code.read({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', path: 'Countdown.tsx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `path` | `string` | Yes | The file, from code.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+
+
+
+---
+
+## search
+
+`code.search`
+
+Find a pattern in the code files.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.code.search({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', pattern: 'useEffect' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `pattern` | `string` | Yes | A JavaScript regular expression. |
+| `flags` | `string` | No | — |
+| `paths` | `string[]` | No | Only in these files. |
+| `limit` | `number` | No | How many, up to 200. Default 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `string` | Yes | Lines with their numbers, by file. |
+
+
+
+---
+
+## update
+
+`code.update`
+
+Change a code file: give the whole file, or one piece of it to replace.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.code.update({
+	projectId: 'kZ3fT9mQ2xLr7VbN4cWd',
+	path: 'Badge.tsx',
+	find: 'New',
+	replace: 'Beta',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `path` | `string` | Yes | The file, from code.list. |
+| `code` | `string` | No | The whole new file. |
+| `find` | `string` | No | In place of code: a piece of the file that stands there once. |
+| `replace` | `string` | No | With find: what to put there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `exports` | `object[]` | Yes | — |
+| `diagnostics` | `string[]` | Yes | Errors in the code. The file is saved all the same. |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="exports full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

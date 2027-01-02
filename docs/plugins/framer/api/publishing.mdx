@@ -1,0 +1,376 @@
+---
+title: "Framer API: Publishing"
+sidebarTitle: "Publishing"
+description: "Framer API reference for Publishing: 6 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deploy
+
+`publishing.deploy`
+
+Put a version that is on staging on the live site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.publishing.deploy({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', version: 'b2yFhX81o' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `version` | `string` | Yes | A version on staging that is ready. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | — |
+| `version` | `object` | Yes | — |
+| `urls` | `object` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`publishing.getVersion`
+
+Where one published version stands: pending, optimizing, ready or failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.publishing.getVersion({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', version: 'b2yFhX81o' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `version` | `string` | Yes | The id of a version, from publishing.publish. domains.list has the one that is online. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## publish
+
+`publishing.publish`
+
+Publish a project, so that everyone sees its changes. It goes to the live site, to staging when that is on, or to a preview for a branch. publishing.status says where.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.publishing.publish({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', target: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `target` | `branch \| staging \| production` | No | Publish only if it goes here, and refuse otherwise. Production is the live site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | — |
+| `version` | `object` | Yes | — |
+| `urls` | `object` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStaging
+
+`publishing.setStaging`
+
+Turn the staging address on or off, which changes where publishing goes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.publishing.setStaging({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', staging: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `staging` | `boolean` | No | true: publishing updates a staging address first. |
+| `protectedStaging` | `boolean` | No | true: only people with access to the project see staging. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | confirmInFramer means that nothing is changed yet: give the user confirmUrl, where they confirm it. |
+| `confirmUrl` | `string` | No | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`publishing.status`
+
+Whether a project can be published, where it would go, what has changed since, and the latest versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.publishing.status({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `target` | `string` | Yes | Where publishing would go now. |
+| `urls` | `object` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+| `warnings` | `object[]` | Yes | — |
+| `changes` | `object[]` | Yes | — |
+| `versions` | `object[]` | Yes | — |
+| `staging` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="urls full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="staging full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`publishing.unpublish`
+
+Take a site offline. Framer asks the user to confirm it on a page of its own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.publishing.unpublish({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | confirmInFramer means that nothing is changed yet: give the user confirmUrl, where they confirm it. |
+| `confirmUrl` | `string` | No | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

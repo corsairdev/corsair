@@ -1,0 +1,252 @@
+---
+title: "Framer API: Branches"
+sidebarTitle: "Branches"
+description: "Framer API reference for Branches: 5 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`branches.create`
+
+Create a branch, to work without touching main. Needs a plan with branches.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.branches.create({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', title: 'New pricing page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `title` | `string` | Yes | Its name. |
+| `from` | `string` | No | The branch it starts from, by id or name. Default: main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`branches.delete`
+
+Delete a branch with the changes on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.branches.delete({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', branch: 'New pricing page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `nonoptional` | Yes | — |
+| `branch` | `nonoptional` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deleted full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChanges
+
+`branches.getChanges`
+
+What a branch changes, compared with the one it goes back into.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.branches.getChanges({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', branch: 'New pricing page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `nonoptional` | Yes | — |
+| `branch` | `nonoptional` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object` | Yes | — |
+| `into` | `object \| null` | No | — |
+| `changes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="into full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`branches.list`
+
+The branches of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.branches.list({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="branches full type">
+
+```text
+{
+  id: string,
+  title: string,
+  baseId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`branches.merge`
+
+Merge a branch into the one it came from. It is public after the next publish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.branches.merge({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', branch: 'New pricing page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `nonoptional` | Yes | — |
+| `branch` | `nonoptional` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merged` | `object` | Yes | — |
+| `into` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="merged full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="into full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
