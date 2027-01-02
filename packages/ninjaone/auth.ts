@@ -9,12 +9,14 @@ const origins = {
 	ca: 'https://ca.ninjarmm.com',
 	eu: 'https://eu.ninjarmm.com',
 	oc: 'https://oc.ninjarmm.com',
+	jp: 'https://jp.ninjarmm.com',
+	fed: 'https://fed.ninjarmm.com',
 } as const;
 const regionSchema = z
 	.string()
 	.trim()
 	.toLowerCase()
-	.pipe(z.enum(['us', 'us2', 'ca', 'eu', 'oc']));
+	.pipe(z.enum(['us', 'us2', 'ca', 'eu', 'oc', 'jp', 'fed']));
 export const ninjaoneAccountFields = [
 	'client_id',
 	'client_secret',
@@ -84,7 +86,11 @@ async function fetchAuth(
 	// a pair it can't read. Callers tell refused credentials by a 401 and quote
 	// its `reason`.
 	if (![400, 401, 404].includes(response.status)) throw error;
-	const reason = `${error.body.reason}: check the client ID, the client secret and the region`;
+	const fix =
+		response.status === 404
+			? 'NinjaOne has no such client ID in this region, so copy the ID again and use the region your NinjaOne address starts with (app means US)'
+			: 'check the client ID, the client secret and the region';
+	const reason = `${error.body.reason}: ${fix}`;
 	throw new ApiError(
 		request,
 		{ url, status: 401, statusText: '', ok: false, body: { reason } },
@@ -154,7 +160,7 @@ export function createNinjaOneConnectionResolver() {
 				throw new AuthMissingError(
 					'ninjaone',
 					'region',
-					'Use the NinjaOne region us, us2, ca, eu, or oc.',
+					'Use the NinjaOne region us, us2, ca, eu, oc, jp, or fed.',
 				);
 			const origin = origins[parsedRegion.data];
 			if (!clientId?.trim() || !clientSecret?.trim())
