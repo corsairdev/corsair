@@ -99,7 +99,8 @@ function splitAddresses(value: string): string[] {
 	return out.map((v) => v.trim()).filter(Boolean);
 }
 
-const list = (value: string | string[] | undefined) =>
+/** Every address in one field, each as it was written. */
+export const list = (value: string | string[] | undefined) =>
 	(value === undefined ? [] : Array.isArray(value) ? value : [value]).flatMap(
 		splitAddresses,
 	);
@@ -170,7 +171,7 @@ function multipart(kind: 'mixed' | 'alternative', parts: Part[]): Part {
 }
 
 /** The files, in order, within one size limit for all of them. */
-async function resolveAttachments(
+export async function resolveAttachments(
 	attachments: NonNullable<MessageFields['attachments']>,
 ): Promise<ResolvedFile[]> {
 	const files: ResolvedFile[] = [];

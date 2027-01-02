@@ -160,7 +160,7 @@ const defaultAuthType = 'oauth_2' as const;
  * Risk-level metadata for each Google Calendar endpoint.
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
-const googleCalendarEndpointMeta = {
+export const googleCalendarEndpointMeta = {
 	'events.create': {
 		riskLevel: 'write',
 		description: 'Create a new calendar event',

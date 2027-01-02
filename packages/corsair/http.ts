@@ -33,6 +33,8 @@ export {
 	setFileSink,
 	toFileOutput,
 } from './async-core/files';
+export type { McpCaller, McpToolCall } from './async-core/mcp-tool';
+export { callMcpTool, callMcpToolAs } from './async-core/mcp-tool';
 export type { OpenAPIConfig } from './async-core/OpenAPI';
 export type {
 	DownloadDeps,

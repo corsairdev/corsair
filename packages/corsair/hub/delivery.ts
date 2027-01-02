@@ -243,6 +243,7 @@ export async function handleHubDeliveryGet(
 				corsair,
 				payload.permissionToken,
 				payload.deliveryMode === 'permission.approve' ? 'approved' : 'denied',
+				payload.choice,
 			);
 		} else if (isManagedBrowserDelivery(payload)) {
 			if (!payload.accessToken) {

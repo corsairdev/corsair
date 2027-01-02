@@ -2,7 +2,11 @@ import type {
 	CorsairPermissionsNamespace,
 	HeldCall,
 } from '../core/permissions';
-import { runHeldCall } from '../core/permissions';
+import {
+	answersIn,
+	readProviderRequest,
+	runHeldCall,
+} from '../core/permissions';
 import type { CorsairDatabase } from '../db/kysely/database';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24,7 +28,10 @@ type PluginWithApi = {
  */
 type CorsairInstance = {
 	permissions: CorsairPermissionsNamespace;
-	withTenant?: (tenantId: string) => Record<string, unknown>;
+	withTenant?: (
+		tenantId: string,
+		options?: { accounts?: Record<string, string | undefined> },
+	) => Record<string, unknown>;
 	[key: string]: unknown;
 };
 
@@ -154,8 +161,15 @@ export async function executePermission(
 	// Resolve the tenant-scoped instance. The stored tenant_id ensures the correct
 	// plugin context is used for multi-tenant corsair instances.
 	const tenantId = permission.tenant_id ?? 'default';
+	const asked = readProviderRequest(permission);
 	const scopedCorsair: Record<string, unknown> = corsair.withTenant
-		? corsair.withTenant(tenantId)
+		? corsair.withTenant(
+				tenantId,
+				// The provider asked about this account, so it is the one that runs.
+				asked?.account
+					? { accounts: { [permission.plugin]: asked.account } }
+					: undefined,
+			)
 		: (corsair as Record<string, unknown>);
 
 	const pluginNamespace = scopedCorsair[permission.plugin] as
@@ -214,6 +228,7 @@ export async function executePermission(
 			endpointPath: permission.endpoint,
 			tenantId,
 			argsJson: JSON.stringify(parsedArgs),
+			...(asked ? { answers: answersIn(asked) } : {}),
 			state: 'waiting',
 		};
 		const result = await runHeldCall(held, () => endpointFn(parsedArgs));

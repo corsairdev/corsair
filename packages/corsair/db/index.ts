@@ -132,6 +132,11 @@ export const CorsairPermissionsSchema = z.object({
 	expires_at: z.string(),
 	/** Stringified error captured when status transitions to 'failed'. Null otherwise. */
 	error: z.string().nullable().optional(),
+	/**
+	 * The provider's own approval request for this call and the person's choice,
+	 * as JSON. Only for plugins with `providerApprovals`; no other record has it.
+	 */
+	provider_request: z.string().nullable().optional(),
 });
 
 export type CorsairPermission = z.infer<typeof CorsairPermissionsSchema>;
@@ -155,6 +160,7 @@ export type CorsairPermissionInsert = {
 		| 'failed';
 	expires_at: string;
 	error?: string | null;
+	provider_request?: string | null;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

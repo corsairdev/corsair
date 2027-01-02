@@ -22,6 +22,7 @@ export async function createHubPermissionSession(
 		args: input.args,
 		tenantId: input.tenantId,
 		expiresAt: input.expiresAt,
+		...(input.request ? { request: input.request } : {}),
 	};
 
 	if (hub.redirectURL) {

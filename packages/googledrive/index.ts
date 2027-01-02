@@ -279,7 +279,7 @@ const defaultAuthType = 'oauth_2' as const;
  * Risk-level metadata for each Google Drive endpoint.
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
-const googleDriveEndpointMeta = {
+export const googleDriveEndpointMeta = {
 	'files.list': {
 		riskLevel: 'read',
 		description:

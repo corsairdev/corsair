@@ -19,6 +19,7 @@ import type {
 } from '../endpoints';
 import type { LockedEndpoints } from '../endpoints/locked';
 import type { CorsairErrorHandler } from '../errors';
+import type { ProviderApprovalAnswer } from '../permissions/errors/provider-approval';
 import type {
 	CorsairOAuthWebhookTenantLinkResolver,
 	CorsairWebhook,
@@ -32,6 +33,7 @@ import type {
 	WebhookTenantMatch,
 	WebhookTree,
 } from '../webhooks';
+import type { RemoteToolCoverage } from './coverage';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Permission System Types
@@ -639,6 +641,18 @@ export type CorsairPlugin<
 	 */
 	refreshOnUnauthorized?: boolean;
 	/**
+	 * The provider itself can ask the person to approve a call (an endpoint throws
+	 * ProviderApprovalRequiredError). Core then holds the call behind an approval
+	 * link and gives the repeated call the person's choices as `ctx.approvalAnswers`.
+	 * Needs the `provider_request` column on `corsair_permissions`.
+	 */
+	providerApprovals?: boolean;
+	/**
+	 * Set on a plugin that offers another plugin's operations through the vendor's
+	 * own tools. A call its `covers` refuses fails before anything else happens.
+	 */
+	remoteTools?: RemoteToolCoverage;
+	/**
 	 * @internal Type-only field for inference. Do not set at runtime.
 	 * Specifies the default auth type when authType is optional and not provided.
 	 */
@@ -821,6 +835,8 @@ export type CorsairPluginContext<
 		 * Available in webhook hooks and endpoint hooks.
 		 */
 		tenantId?: string;
+		/** The person's answers to the provider's own requests for this call, oldest first; see `providerApprovals`. */
+		approvalAnswers?: ProviderApprovalAnswer[];
 	} & (Options extends undefined ? {} : { options: Options }) &
 	// Include keys manager if authType is defined in options
 	(ExtractAuthType<Options> extends AuthTypes
