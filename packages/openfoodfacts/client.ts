@@ -136,7 +136,7 @@ async function send(
 	}
 	const { status, headers } = response;
 	if (!response.ok) {
-		const message = explain(status, text);
+		const message = explain(status, text, path);
 		throw new ApiError(
 			{ url: base, method },
 			// Corsair Cloud shows an agent this message, not the one of the error.

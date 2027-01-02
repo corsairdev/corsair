@@ -153,6 +153,20 @@ describe('failures', () => {
 		});
 		expect(await handler(await error('600'))).toEqual({ maxRetries: 0 });
 	});
+	it.each([
+		['products.get', { barcode: '3017620422003' }, 'with one products.search'],
+		// The index has no packaging, so the main server gets this one.
+		['products.search', { packaging_tags: 'en:glass' }, '10 searches a minute'],
+		['taxonomies.suggest', wire['taxonomies.suggest'].args, 'only some calls'],
+	] as const)('says which limit of %s is used up', async (op, input, words) => {
+		reply('', { status: 429, headers: { 'Retry-After': '600' } });
+		const error = await call(op, input).catch((e: Error) => e);
+		expect(error).toMatchObject({
+			status: 429,
+			body: { error: { message: expect.stringContaining(words) } },
+		});
+		expect(String(error).length).toBeLessThan(230);
+	});
 	it('says when the reply is not JSON or the service is out of reach', async () => {
 		reply('<html>');
 		await expect(call(id, args)).rejects.toThrow('not valid JSON');

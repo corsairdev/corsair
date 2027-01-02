@@ -13,8 +13,17 @@ function parse(body: string): Failure {
 	}
 }
 
+/** What was used up, and how to go on. Each kind of call has its own limit on the main server. */
+function limitOf(path: string) {
+	if (path.includes('/product/'))
+		return 'It allows 15 product reads a minute for each address. Read several with one products.search and its barcodes, or wait a minute.';
+	if (path.includes('/search'))
+		return 'It allows 10 searches a minute for each address. Wait a minute before the next one.';
+	return 'It allows only some calls a minute for each address. Wait a minute.';
+}
+
 /** The reasons of Open Food Facts, in words that say what to change. Your own input is never repeated. */
-export function explain(status: number, body: string) {
+export function explain(status: number, body: string, path: string) {
 	const { message, field } = parse(body).errors?.[0] ?? {};
 	switch (message?.id) {
 		case 'invalid_code':
@@ -30,7 +39,7 @@ export function explain(status: number, body: string) {
 	if (status === 503)
 		return 'It is too busy, for everyone. Try again in a moment.';
 	if (status === 429)
-		return 'It allows 15 product reads a minute for each address. Read several with one products.search and its barcodes, or wait a minute. Do not repeat calls quickly: it can block the address.';
+		return `${limitOf(path)} Do not repeat calls quickly: it can block the address.`;
 	if (status === 403)
 		return 'It refused the caller. An IP address that goes over the limits can be blocked. Its team answers at reuse@openfoodfacts.org.';
 	if (status === 404) return 'There is nothing at this address.';
