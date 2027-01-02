@@ -17,6 +17,9 @@ export const find: KibanaEndpoints['savedObjectsFind'] = async (ctx, input) => {
 	if (input.page !== undefined) query.page = input.page;
 	if (input.per_page !== undefined) query.per_page = input.per_page;
 	if (input.sort_field !== undefined) query.sort_field = input.sort_field;
+	if (input.has_reference !== undefined) {
+		query.has_reference = JSON.stringify(input.has_reference);
+	}
 
 	const response = await makeKibanaRequest<
 		KibanaEndpointOutputs['savedObjectsFind']

@@ -119,6 +119,28 @@ describe('Kibana Endpoints', () => {
 			);
 		});
 
+		it('forwards has_reference as a JSON-encoded query parameter', async () => {
+			mockedRequest.mockResolvedValueOnce({ total: 0, saved_objects: [] });
+
+			await SavedObjects.find(ctx, {
+				type: 'dashboard',
+				has_reference: { type: 'tag', id: 'tag-1' },
+			});
+
+			expect(mockedRequest).toHaveBeenCalledWith(
+				'api/saved_objects/_find',
+				BASE,
+				ctx.key,
+				{
+					method: 'GET',
+					query: {
+						type: 'dashboard',
+						has_reference: '{"type":"tag","id":"tag-1"}',
+					},
+				},
+			);
+		});
+
 		it('gets a saved object by type and ID', async () => {
 			mockedRequest.mockResolvedValueOnce({
 				id: 'my-id',
