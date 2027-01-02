@@ -129,11 +129,19 @@ it.each(['', ' '])(
 );
 
 it.each([
-	[404, { resultCode: 'Client app not exist' }, 'Client app not exist'],
-	[400, { error: 'invalid_client' }, 'HTTP 400 (invalid_client)'],
+	[
+		404,
+		{ resultCode: 'Client app not exist' },
+		'Client app not exist: NinjaOne has no such client ID in this region, so copy the ID again and use the region your NinjaOne address starts with (app means US)',
+	],
+	[
+		400,
+		{ error: 'invalid_client' },
+		'HTTP 400 (invalid_client): check the client ID, the client secret and the region',
+	],
 ])(
 	'reports credentials refused with HTTP %i as a 401 that says what to check',
-	async (status, body, said) => {
+	async (status, body, reason) => {
 		const fetcher = jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () => Response.json(body, { status }));
@@ -142,7 +150,6 @@ it.each([
 				ninjaone({ clientId: 'one', clientSecret: 'test', region: 'us2' }),
 			],
 		});
-		const reason = `${said}: check the client ID, the client secret and the region`;
 		await expect(corsair.ninjaone.api.devices.list({})).rejects.toMatchObject({
 			status: 401,
 			body: { reason },
@@ -165,7 +172,11 @@ it('keeps the status of a token exchange that failed on the side of NinjaOne', a
 	).rejects.toMatchObject({ status: 503 });
 });
 
-it('reads a region typed with capitals or spaces', async () => {
+it.each([
+	[' EU ', host],
+	['jp', 'https://jp.ninjarmm.com'],
+	['fed', 'https://fed.ninjarmm.com'],
+])('signs in at the address of region %p', async (typed, origin) => {
 	const fetcher = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
@@ -177,10 +188,10 @@ it('reads a region typed with capitals or spaces', async () => {
 		{
 			get_client_id: async () => 'one',
 			get_client_secret: async () => 'test',
-			get_region: async () => ' EU ',
+			get_region: async () => typed,
 		},
 	);
-	expect(String(fetcher.mock.calls[0]?.[0])).toBe(host + '/oauth/token');
+	expect(String(fetcher.mock.calls[0]?.[0])).toBe(origin + '/oauth/token');
 });
 
 it('acknowledges an empty successful inventory read', async () => {
