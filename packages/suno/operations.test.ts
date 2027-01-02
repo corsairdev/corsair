@@ -13,10 +13,14 @@ jest.mock('corsair/core', () => ({
 
 type Operation = keyof typeof sunoEndpointSchemas;
 type Recorded = keyof typeof recorded;
-type Sent = { tool: string; args: Record<string, unknown> };
+type Sent = {
+	tool: string;
+	args: Record<string, unknown>;
+	signal: AbortSignal;
+};
 type Stored = { url: string; method: string; body: RequestInit['body'] };
 
-const sent: Sent[] = [];
+const sent: Omit<Sent, 'signal'>[] = [];
 const stored: Stored[] = [];
 let answer: (call: Sent) => Response | Promise<Response>;
 let storage: () => Response;
@@ -38,11 +42,21 @@ const failure = (value: object | string) =>
 	});
 const timeout = () =>
 	Promise.reject(new DOMException('The operation timed out', 'TimeoutError'));
+/** No answer until the caller gives up, which `ended` counts. */
+const silence = ({ signal }: Sent) =>
+	new Promise<Response>((_, reject) =>
+		signal.addEventListener('abort', () => {
+			ended++;
+			reject(signal.reason);
+		}),
+	);
+let ended = 0;
 
 const realFetch = globalThis.fetch;
 beforeEach(() => {
 	sent.length = 0;
 	stored.length = 0;
+	ended = 0;
 	storage = () => new Response(null, { status: 204 });
 	jest.mocked(logEventFromContext).mockClear();
 	globalThis.fetch = (async (input: string | URL, init: RequestInit) => {
@@ -59,8 +73,11 @@ beforeEach(() => {
 		};
 		const call = { tool: params.name, args: params.arguments };
 		sent.push(call);
-		return answer(call);
+		return answer({ ...call, signal: init.signal! });
 	}) as typeof fetch;
+});
+afterEach(() => {
+	jest.useRealTimers();
 });
 afterAll(() => {
 	globalThis.fetch = realFetch;
@@ -276,28 +293,25 @@ describe('making something', () => {
 		).rejects.toThrow('style goes with script');
 	});
 
-	it.each<[Operation & Recorded, object, string]>([
-		['images.quote', { prompt: 'A road' }, 'image-create'],
-		['videos.quote', { prompt: 'A road' }, 'video-create'],
+	it.each<[Operation & Recorded, object, string, Operation]>([
+		['images.quote', { prompt: 'A road' }, 'image-create', 'images.create'],
+		['videos.quote', { prompt: 'A road' }, 'video-create', 'videos.create'],
 		[
 			'sequences.quote',
 			{ id: sequence, step: 'keyframes', shots: [shot] },
 			'sequence-generate',
+			'sequences.generate',
 		],
-	])('%s starts nothing', async (operation, input, tool) => {
+	])('%s starts nothing', async (operation, input, tool, pays) => {
 		answer = () => reply(operation);
 		const { credits } = await run(operation, input as never);
 		expect(credits).toBeGreaterThan(0);
 		expect(sent[0]).toMatchObject({ tool, args: { ...input, dry_run: true } });
+		// The operation that pays takes no dry_run, so nobody mistakes it for a quote.
 		await expect(
-			run(
-				operation.replace('quote', 'create') as never,
-				{
-					...input,
-					dry_run: true,
-				} as never,
-			),
-		).rejects.toThrow();
+			run(pays, { ...input, dry_run: true } as never),
+		).rejects.toThrow(/Unrecognized key: \S*dry_run/);
+		expect(sent).toHaveLength(1);
 		answer = () => json({ id: 'ast_1', status: 'processing', assets: [] });
 		expect((await failing(operation, input as never)).message).toContain(
 			"wasn't a price",
@@ -330,6 +344,33 @@ describe('making something', () => {
 		}
 	});
 
+	it('gives back the key of a batch, so that one shot can be sent again with it', async () => {
+		answer = () =>
+			json({
+				sequence_id: sequence,
+				shots: [
+					{ shot_id: 'a', status: 'started', generation_id: 'g' },
+					{ shot_id: 'b', status: 'unknown' },
+				],
+			});
+		const batch = {
+			id: sequence,
+			step: 'clips' as const,
+			shots: [{ shot_id: 'b', prompt: 'Road' }],
+		};
+		const { idempotency_key } = await run('sequences.generate', batch);
+		expect(idempotency_key).toBe(sent[0]?.args.idempotency_key);
+		await run('sequences.generate', {
+			...batch,
+			idempotency_key: String(idempotency_key),
+		});
+		expect(sent[1]?.args).toEqual(sent[0]?.args);
+
+		answer = timeout;
+		const error = await failing('sequences.generate', batch);
+		expect(error.message).toContain(String(sent[2]?.args.idempotency_key));
+	});
+
 	it('makes sounds and stems, and reads them', async () => {
 		answer = () => json({ id: 'g', status: 'pending', clip_ids: [id] });
 		await run('sounds.create', { description: 'rain', key: 'F#m', loop: true });
@@ -350,6 +391,12 @@ describe('making something', () => {
 	});
 
 	it('spends a download credit only with the operation for that', async () => {
+		answer = () => reply('songs.download');
+		const locked = await run('songs.download', { id });
+		expect(locked.status).toBe('requires_credit');
+		expect(locked.message).toContain('songs.unlockDownload');
+		expect(locked.message).not.toContain('confirm');
+		sent.length = 0;
 		answer = () => json({ status: 'ok', url: 'https://suno.com/x.mp3' });
 		await run('songs.download', { id, format: 'wav' });
 		await run('songs.unlockDownload', { id });
@@ -408,8 +455,48 @@ describe('waiting', () => {
 	])(
 		'%s is no failure when the time runs out',
 		async (operation, input, output) => {
-			answer = timeout;
-			expect(await run(operation, input as never)).toEqual(output);
+			jest.useFakeTimers();
+			answer = silence;
+			const waiting = run(operation, input as never);
+			await jest.advanceTimersByTimeAsync(15_000);
+			expect(await waiting).toEqual(output);
+			expect(ended).toBe(1);
+		},
+	);
+
+	it.each<[string, () => Response]>([
+		[
+			'asks for a minute in a 429',
+			() =>
+				new Response('{}', { status: 429, headers: { 'retry-after': '60' } }),
+		],
+		[
+			'asks for 5 seconds again and again',
+			() =>
+				failure({ code: 'rate_limited', error: 'x', retry_after_seconds: 5 }),
+		],
+	])('ends after 15 seconds in all when Suno %s', async (_, respond) => {
+		jest.useFakeTimers();
+		// The second case gets its answers 4 seconds late.
+		answer = () =>
+			new Promise((done) => setTimeout(() => done(respond()), 4_000));
+		const waiting = run('songs.wait', { ids: [id] });
+		await jest.advanceTimersByTimeAsync(15_000);
+		expect(await waiting).toEqual({ done: false, songs: [{ id }] });
+		const before = sent.length;
+		await jest.advanceTimersByTimeAsync(120_000);
+		expect(sent).toHaveLength(before);
+	});
+
+	it.each([{ clips: [] }, { clips: [null] }, { clips: [{ id: 'x' }] }, {}])(
+		'does not call songs done that are not in the answer: %j',
+		async (body) => {
+			answer = () => json(body);
+			const error = await failing('songs.wait', { ids: [id] });
+			expect([error.status, error.message]).toEqual([
+				502,
+				"Suno's answer left out a song. Look at each with songs.get.",
+			]);
 		},
 	);
 

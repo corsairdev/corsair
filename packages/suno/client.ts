@@ -205,20 +205,18 @@ const isRefusal = (reply: SunoReply): boolean =>
 	typeof reply.code === 'string' &&
 	!('id' in reply);
 
-async function send(
+function send(
 	accessToken: string,
 	tool: SunoTool,
 	args: Record<string, unknown>,
-	timeout: number,
-): Promise<unknown> {
-	if (!accessToken) throw new AuthMissingError('suno', 'oauth_2');
+) {
 	const config: OpenAPIConfig = {
 		BASE: SUNO_MCP_BASE,
 		VERSION: PROTOCOL,
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		TOKEN: accessToken,
-		TIMEOUT: timeout,
+		TIMEOUT: TIMEOUT_MS,
 		HEADERS: {
 			Accept: 'application/json, text/event-stream',
 			'MCP-Protocol-Version': PROTOCOL,
@@ -285,21 +283,30 @@ const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const MAX_PAUSE_MS = 5_000;
 const ATTEMPTS = 3;
 
-/** One call, sent again only when Suno refused it for coming too fast. */
+/**
+ * One call, sent again only when Suno refused it for coming too fast. `until` ends
+ * it, core's own waits after a 429 included.
+ */
 async function run(
 	accessToken: string,
 	tool: SunoTool,
 	args: Record<string, unknown>,
-	timeout: number,
-	failed: (error: unknown) => Error,
 	change?: Change,
+	until?: AbortSignal,
 ): Promise<SunoResult> {
+	if (!accessToken) throw new AuthMissingError('suno', 'oauth_2');
 	for (let attempt = 1; ; attempt++) {
+		until?.throwIfAborted();
+		const sending = send(accessToken, tool, args);
+		const stop = () => sending.cancel();
+		until?.addEventListener('abort', stop, { once: true });
 		let body: unknown;
 		try {
-			body = await send(accessToken, tool, args, timeout);
+			body = await sending;
 		} catch (error) {
-			throw error instanceof AuthMissingError ? error : failed(error);
+			throw httpFailure(error, change);
+		} finally {
+			until?.removeEventListener('abort', stop);
 		}
 		try {
 			return read(tool, body, change);
@@ -320,18 +327,7 @@ export const callSuno = (
 	tool: SunoTool,
 	args: Record<string, unknown>,
 	change?: Change,
-): Promise<SunoResult> =>
-	run(
-		accessToken,
-		tool,
-		args,
-		TIMEOUT_MS,
-		(error) => httpFailure(error, change),
-		change,
-	);
-
-/** The time for a wait ran out, which is no failure. */
-class StillWorking extends Error {}
+): Promise<SunoResult> => run(accessToken, tool, args, change);
 
 /** Runs a tool that waits for something to finish. Nothing when it hasn't in WAIT_MS. */
 export async function waitForSuno(
@@ -339,16 +335,23 @@ export async function waitForSuno(
 	tool: SunoTool,
 	args: Record<string, unknown>,
 ): Promise<SunoReply | undefined> {
+	const end = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const late = new Promise<undefined>((done) => {
+		timer = setTimeout(() => {
+			done(undefined);
+			end.abort();
+		}, WAIT_MS);
+	});
 	try {
-		const { reply } = await run(accessToken, tool, args, WAIT_MS, (error) =>
-			isObject(error) && error.name === 'TimeoutError'
-				? new StillWorking()
-				: httpFailure(error),
-		);
-		return reply;
-	} catch (error) {
-		if (error instanceof StillWorking) return undefined;
-		throw error;
+		return await Promise.race([
+			run(accessToken, tool, args, undefined, end.signal).then(
+				({ reply }) => reply,
+			),
+			late,
+		]);
+	} finally {
+		clearTimeout(timer);
 	}
 }
 

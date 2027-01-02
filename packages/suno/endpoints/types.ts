@@ -1269,6 +1269,11 @@ export const SunoEndpointOutputSchemas = {
 	'sequences.update': Sequence,
 	'sequences.generate': row({
 		sequence_id: text,
+		idempotency_key: z
+			.string()
+			.describe(
+				'Send only the shots that are rate_limited or unknown again, with this key. With another key Suno makes and charges them again.',
+			),
 		shots: z.array(
 			row({
 				shot_id: z.string(),

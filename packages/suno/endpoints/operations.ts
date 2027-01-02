@@ -135,9 +135,14 @@ export const songsWait = operation(
 			...(until ? { until } : {}),
 		});
 		if (!reply) return { done: false, songs: ids.map((id) => ({ id })) };
-		const songs = Array.isArray(reply.clips)
-			? reply.clips.filter(isObject)
-			: [reply];
+		const songs = (Array.isArray(reply.clips) ? reply.clips : [reply]).filter(
+			isObject,
+		);
+		if (!ids.every((id) => songs.some((song) => song.id === id)))
+			throw refused(
+				502,
+				"Suno's answer left out a song. Look at each with songs.get.",
+			);
 		const ended = ['complete', 'error'];
 		if (until !== 'complete') ended.push('streaming');
 		return {
@@ -165,11 +170,18 @@ export const songsUnlike = changes(
 
 export const songsDownload = operation(
 	'songs.download',
-	async (suno, { format = 'mp3', id }) =>
-		(await suno.wait('audio-download', { id, format })) ?? {
-			status: 'processing',
-			format,
-		},
+	async (suno, { format = 'mp3', id }) => {
+		const reply = await suno.wait('audio-download', { id, format });
+		if (!reply) return { status: 'processing', format };
+		// Suno's own message names an argument that only songs.unlockDownload has.
+		return reply.status === 'requires_credit'
+			? {
+					...reply,
+					message:
+						'This song is not unlocked yet. Ask the user first: songs.unlockDownload spends one download credit for it.',
+				}
+			: reply;
+	},
 );
 
 // Once a song is unlocked, its download costs nothing more: so that is what to look at.
@@ -449,9 +461,18 @@ export const sequencesCreate = makes('sequences.create', 'sequence-create');
 export const sequencesGet = reads('sequences.get', 'sequence-get');
 export const sequencesList = reads('sequences.list', 'sequence-list');
 export const sequencesUpdate = makes('sequences.update', 'sequence-update');
-export const sequencesGenerate = makes(
+// Suno can take some shots and not others, and a shot sent again with another key is
+// made and charged again. So the key comes back with the answer.
+export const sequencesGenerate = operation(
 	'sequences.generate',
-	'sequence-generate',
+	async (suno, { idempotency_key = randomUUID(), ...input }) => ({
+		...(await suno.call(
+			'sequence-generate',
+			{ ...input, idempotency_key },
+			{ key: idempotency_key },
+		)),
+		idempotency_key,
+	}),
 );
 export const sequencesQuote = quotes('sequences.quote', 'sequence-generate');
 // Exporting the same sequence again returns the same video.
