@@ -222,7 +222,12 @@ const cases: [string, Record<string, string>, string, object][] = [
 	],
 ];
 
+afterEach(() => {
+	jest.useRealTimers();
+});
+
 test('accepts only what Trengo signed a moment ago', async () => {
+	jest.useFakeTimers({ now: Date.UTC(2026, 0, 1) });
 	const good = signed(inbound);
 	expect(await contract.verify(good, secret)).toBe(true);
 	expect(contract.eventName(good)).toBe('message.posted');
