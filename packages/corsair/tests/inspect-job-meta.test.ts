@@ -53,4 +53,20 @@ describe('a declared job in the docs introspection', () => {
 		expect(byPath.get('predictions.get')).not.toHaveProperty('job');
 		expect(byPath.get('predictions.cancel')).not.toHaveProperty('job');
 	});
+
+	it('keeps the first case-insensitive match for an operation', () => {
+		const mixedCase = {
+			...plugin,
+			endpointMeta: {
+				'Predictions.Create': { riskLevel: 'write', job: JOB },
+				'predictions.create': { riskLevel: 'read' },
+			},
+		} satisfies CorsairPlugin;
+		const result = introspectPluginForDocs([mixedCase], 'jobdemo');
+		if (!result.ok) throw new Error(result.error);
+		const create = result.data.api.find(
+			(ep) => ep.shortPath === 'predictions.create',
+		);
+		expect(create?.job).toEqual(JOB);
+	});
 });

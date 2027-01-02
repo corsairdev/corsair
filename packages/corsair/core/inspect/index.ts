@@ -959,6 +959,17 @@ function findEndpointCaseInsensitive<T>(
 	return undefined;
 }
 
+function indexByLowercasePath<T>(record: Record<string, T> | undefined) {
+	const index = new Map<string, T>();
+	if (!record) return index;
+	for (const [path, value] of Object.entries(record)) {
+		const key = path.toLowerCase();
+		// Match the first entry, just like findEndpointCaseInsensitive.
+		if (!index.has(key)) index.set(key, value);
+	}
+	return index;
+}
+
 /**
  * `list_operations` paths look like `spotify.api.player.addToQueue`. Strip the plugin id and
  * optional `api.` prefix. Preserves camelCase on the remainder for docs (`player.addToQueue`).
@@ -1386,6 +1397,10 @@ export function introspectPluginForDocs(
 		};
 	}
 
+	const metadata = indexByLowercasePath(
+		plugin.endpointMeta as Record<string, EndpointMetaEntry> | undefined,
+	);
+	const schemasByPath = indexByLowercasePath(plugin.endpointSchemas);
 	const api: DocsApiEndpoint[] = [];
 	for (const path of apiListResult) {
 		const { shortPath, lookupKey } = apiEndpointShortPathAndLookupKey(
@@ -1393,14 +1408,8 @@ export function introspectPluginForDocs(
 			pluginId,
 		);
 
-		const meta = findEndpointCaseInsensitive(
-			plugin.endpointMeta as Record<string, EndpointMetaEntry> | undefined,
-			lookupKey,
-		);
-		const schemas = findEndpointCaseInsensitive(
-			plugin.endpointSchemas,
-			lookupKey,
-		);
+		const meta = metadata.get(lookupKey);
+		const schemas = schemasByPath.get(lookupKey);
 		if (!meta && !schemas) continue;
 
 		api.push({
@@ -1422,6 +1431,7 @@ export function introspectPluginForDocs(
 		type: 'webhooks',
 	});
 	if (Array.isArray(whListResult) && plugin.webhooks) {
+		const webhookSchemas = indexByLowercasePath(plugin.webhookSchemas);
 		for (const path of whListResult) {
 			const normalised = path.toLowerCase();
 			const remainder = normalised.slice(pluginId.length + 1);
@@ -1434,10 +1444,7 @@ export function introspectPluginForDocs(
 			);
 			if (originalPathParts === null) continue;
 			const originalPath = originalPathParts.join('.');
-			const ws = findEndpointCaseInsensitive(
-				plugin.webhookSchemas,
-				originalPath.toLowerCase(),
-			);
+			const ws = webhookSchemas.get(originalPath.toLowerCase());
 			const responseTypeStr = ws?.response
 				? zodToInlineType(ws.response)
 				: undefined;
