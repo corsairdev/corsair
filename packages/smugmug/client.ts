@@ -161,9 +161,34 @@ function refusedValue(error: ApiError): string | undefined {
 	return code ? OAUTH_PROBLEMS[code] : undefined;
 }
 
-function safeError(error: ApiError): ApiError {
+/** A private gallery can be the reason, when the connection is an API key alone. */
+const nothingThere = (signed: boolean) =>
+	signed
+		? 'SmugMug found nothing there. Check the id, name or address.'
+		: 'SmugMug found nothing there. Check the id, name or address. This connection has only an API key, which sees public galleries. For private ones, add the API secret, the access token and its secret.';
+
+/** For a read that SmugMug answers with 200 and no record, such as a lookup of a wrong address. */
+export function nothingFound(credentialValue: string): ApiError {
+	const said = nothingThere(signsIn(parseSmugMugCredentials(credentialValue)));
+	return new ApiError(
+		{ method: 'GET', url: '/' },
+		{
+			url: '/',
+			ok: false,
+			status: 404,
+			statusText: '',
+			body: { message: said },
+		},
+		said,
+	);
+}
+
+function safeError(error: ApiError, signed: boolean): ApiError {
 	const refused = refusedValue(error);
-	const said = `SmugMug request failed with HTTP ${error.status}${refused ? `: ${refused}` : ''}`;
+	const said =
+		error.status === 404
+			? nothingThere(signed)
+			: `SmugMug request failed with HTTP ${error.status}${refused ? `: ${refused}` : ''}`;
 	return new ApiError(
 		{ method: error.request.method, url: '/' },
 		{
@@ -242,7 +267,7 @@ export async function makeSmugMugRequest(
 		return await request<unknown>(config, requestOptions);
 	} catch (error: unknown) {
 		// `unknown` because a thrown JavaScript value has no guaranteed shape.
-		if (error instanceof ApiError) throw safeError(error);
+		if (error instanceof ApiError) throw safeError(error, signed);
 		throw error;
 	}
 }
@@ -307,7 +332,7 @@ export async function makeSmugMugUpload(
 		);
 	} catch (error: unknown) {
 		// `unknown` because a thrown JavaScript value has no guaranteed shape.
-		if (error instanceof ApiError) throw safeError(error);
+		if (error instanceof ApiError) throw safeError(error, true);
 		throw error;
 	}
 }

@@ -54,6 +54,21 @@ function isEmptyList(Response: Record<string, unknown>, name: string): boolean {
 	);
 }
 
+/**
+ * A single record that isn't there: a wrong address, a person without a profile
+ * picture. SmugMug answers 200, names the record it looked for, and sends only
+ * words about itself. Any record or link beside them is a reply to check.
+ */
+export function isNothing(reply: unknown): boolean {
+	const { data } = SmugMugApiResponseSchema.safeParse(reply);
+	return (
+		data !== undefined &&
+		data.Response.LocatorType === 'Object' &&
+		typeof data.Response.Locator === 'string' &&
+		Object.values(data.Response).every((value) => typeof value === 'string')
+	);
+}
+
 // SmugMug describes variable response resources with Locator and LocatorType.
 function resourceResponse(expected?: string, collection?: boolean) {
 	return SmugMugApiResponseSchema.refine(({ Response }) => {
