@@ -1,0 +1,166 @@
+---
+title: "Suno plugin"
+sidebarTitle: "Overview"
+description: "Make songs, covers, extensions, mashups, sound effects and speech with a person's own Suno account, and manage their library, playlists, workspaces, stems and music videos."
+---
+
+Use **Suno** through Corsair: one client, typed API calls.
+
+This plugin talks to [Suno's own MCP server](https://suno.com/mcp) and needs a Suno account. Any plan works, Free included. Suno has no API key for this.
+
+**Songs cost the person's Suno credits.** When last measured, a call that makes songs used 10 credits and made two of them. Everything that spends credits is `destructive`, so your Corsair permissions decide whether an agent has to ask first. `account.usage` shows what is left, and `account.costs` what stems, MIDI files and sounds cost.
+
+**A song takes a moment.** `songs.create`, `songs.cover`, `songs.extend`, `songs.mashup`, `sounds.create` and `speech.create` answer at once with `clip_ids`. Pass all of them to `songs.wait`, which waits up to 15 seconds: when `done` is false, call it again. A `streaming` song can already be heard at its `song_url`. To cover, extend or download it, wait until it is `complete`. New songs are private.
+
+**Nothing is paid for twice.** When Suno doesn't confirm a call, the error names an `idempotency_key`. Repeat the call with that key, and Suno returns what it already made.
+
+**Changing what a song sings makes a new song.** `songs.edit` changes only the text shown with it. To change a line, call `songs.create` with the song in `reference_audio_ids` and say the change in `description`.
+
+**Downloads have their own credits.** `songs.download` never spends one. If it answers `requires_credit`, `songs.unlockDownload` spends one for the song and all its stems.
+
+**Images and videos use Visuals credits,** which Suno sells apart from song credits. `images.quote`, `videos.quote` and `sequences.quote` give the price and start nothing. Planning a video as a sequence, and exporting it with still images, is free.
+
+Some things need a paid Suno plan: stems, sounds, and MIDI files, which need Premier. Before the first image or video upload, the person has to accept Suno's notice about uploads on suno.com.
+
+Left out: making or publishing an album, which Suno's server doesn't offer, and accepting the upload notice, which only the person can do.
+
+**Bring your own client.** Register it once, with your own redirect URL:
+```bash
+curl -X POST https://studio-api-prod.suno.com/api/v2/external/oauth/register/ -H "Content-Type: application/json" -d '{"client_name": "My app", "redirect_uris": ["https://auth.corsair.dev/oauth/callback"], "token_endpoint_auth_method": "client_secret_post"}'
+```
+Store the returned `client_id` and `client_secret`.
+
+**What you get:**
+
+- 67 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/suno better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/suno better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/suno better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/suno better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { suno } from '@corsair-dev/suno';
+
+export const corsair = createCorsair({
+	plugins: [
+		suno({
+			authType: 'managed',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="Managed OAuth (Recommended)">
+
+People sign in with their Suno account, on any plan, Free included. There is no API key. Songs use the credits of their plan.
+
+```ts
+suno({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Register a client once at https://studio-api-prod.suno.com/api/v2/external/oauth/register/ with the redirect URL shown here. Suno returns a client ID and a secret.
+
+```ts
+suno()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'suno',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find songs by title or style**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.suno.api.library.search({ query: 'lo-fi', limit: 5 });
+```
+
+
+**Make a song from a description**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.suno.api.songs.create({ description: 'A calm lo-fi beat with soft piano for studying, no vocals', instrumental: true });
+```
+
+
+See the full list on the [API](/plugins/suno/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/suno/api">
+    Every `suno.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

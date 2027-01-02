@@ -1,0 +1,50 @@
+---
+title: "Suno API: Sounds"
+sidebarTitle: "Sounds"
+description: "Suno API reference for Sounds: 1 `suno.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sounds.create`
+
+Make two short sound effects or loops from a description. Spends the user's song credits, see account.costs. Needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.sounds.create({ description: 'Rain on a tin roof', loop: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | Yes | Such as "rain on a tin roof" or "boom bap drums". |
+| `loop` | `boolean` | No | A seamless loop. Default false. |
+| `tempo` | `number` | No | In BPM. |
+| `key` | `string` | No | Such as C, F# or Am. |
+| `title` | `string` | No | Default: the description. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+

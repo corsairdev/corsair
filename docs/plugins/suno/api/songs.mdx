@@ -1,0 +1,902 @@
+---
+title: "Suno API: Songs"
+sidebarTitle: "Songs"
+description: "Suno API reference for Songs: 20 `suno.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analysis
+
+`songs.analysis`
+
+What a song sounds like: tempo, key, sections, every beat, instruments and mood.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.songs.analysis({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | processing: call again in a minute. complete or unavailable. |
+| `bpm` | `number \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `time_signature` | `number \| null` | No | — |
+| `duration_s` | `number \| null` | No | — |
+| `terms` | `string[] \| null` | No | What it sounds like. |
+| `labels` | `object[] \| null` | No | — |
+| `sections` | `object[] \| null` | No | Parts with the same label repeat, such as the chorus. |
+| `beats` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  label?: string | null,
+  probability?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  label?: string | null,
+  start_s?: number | null,
+  end_s?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="beats full type">
+
+```text
+{
+  time_s?: number | null,
+  bar_position?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## answer
+
+`songs.answer`
+
+The answer to songs.ask. Waits up to 15 seconds for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.songs.answer({ id: 'c2d94976-62fa-4e70-a1f1-4e3e265e291e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id from songs.ask. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | processing: call again with the same id. complete or error. |
+| `answer` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## ask
+
+`songs.ask`
+
+Ask Suno to listen to a song and answer a question about it, such as its chords or how the mix sounds. Free, 200 a day. songs.answer has the answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.songs.ask({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', question: 'Which chords does the chorus use?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `question` | `string` | Yes | About anything that can be heard: instruments, mood, chords, notes. Ask for JSON and name the fields to get data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `audio_id` | `string \| null` | No | — |
+
+
+
+---
+
+## cover
+
+`songs.cover`
+
+Make a new version of a song in another style or voice. Pass its lyrics to keep the vocals. Spends the user's song credits: 10 for two songs when last measured.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.songs.cover({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', style: 'jazz trio, brushed drums', lyrics: '[Verse]\nThe lights go down on Main Street' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `style` | `string` | No | The new style. |
+| `lyrics` | `string` | No | Words to sing. Without them the cover is instrumental, so pass the lyrics of the song (songs.get) to keep them. |
+| `title` | `string` | No | Default: the title of the song. |
+| `voice_id` | `string` | No | A voice of the user, from voices.list. It always sings, whatever instrumental says. |
+| `negative_style` | `string` | No | Styles to avoid, such as "polka, accordion". |
+| `duration` | `number` | No | Length to aim for, in seconds. Default: the model decides. |
+| `controls` | `object` | No | Sliders. Leave one out to keep the default of the model: 0 is a setting too. |
+| `model` | `string` | No | One of allowed_models from account.usage. Default: the one of the plan. |
+| `custom_model_id` | `string` | No | A model the user trained, from customModels.list, in place of model. |
+| `max_mode` | `boolean` | No | Max Mode costs several times the credits, on plans that have it. Only when the user asks for it by name. |
+| `workspace_id` | `string` | No | File the new one in this workspace, from workspaces.list. Users may call it a project. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+<AccordionGroup>
+<Accordion title="controls full type">
+
+```text
+{
+  audio_influence?: number,
+  style_influence?: number,
+  variety?: number,
+  weirdness?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+
+## create
+
+`songs.create`
+
+Make a song: from a description, from your own lyrics and style, or from up to 10 songs of the user, to remix them or to change a part of one. Usually two versions. Spends the user's song credits: 10 for two songs when last measured.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.songs.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | The song in plain words. Suno writes lyrics and style. Not together with lyrics or style. |
+| `lyrics` | `string` | No | Words to sing, with parts marked like [Verse] and [Chorus]. |
+| `style` | `string` | No | With lyrics: genre, mood and instruments, no artist names. |
+| `title` | `string` | No | Default: Suno names it. |
+| `instrumental` | `boolean` | No | No vocals. Default false. |
+| `vocal_gender` | `male \| female` | No | Ignored with voice_id. |
+| `voice_id` | `string` | No | A voice of the user, from voices.list. It always sings, whatever instrumental says. |
+| `negative_style` | `string` | No | Styles to avoid, such as "polka, accordion". |
+| `duration` | `number` | No | Length to aim for, in seconds. Default: the model decides. |
+| `duration_guidance` | `boolean` | No | With duration: write words that fit it. On by default. Your own words are never changed. |
+| `duration_strict` | `boolean` | No | With duration: never run longer, even if it ends abruptly. On by default. |
+| `controls` | `object` | No | Sliders. Leave one out to keep the default of the model: 0 is a setting too. |
+| `reference_audio_ids` | `string[]` | No | Songs to work from, with description saying what to do: remix, sample, or change a line or a part of one. Changing one makes a new song and leaves the old one. Leave out duration, instrumental and vocal_gender for such a change. |
+| `midi_upload_id` | `string` | No | A melody to play, from uploads.midi. With description or alone, on the models v6-wild, v6.1-wild and v6.1. |
+| `model` | `string` | No | One of allowed_models from account.usage. Default: the one of the plan. |
+| `custom_model_id` | `string` | No | A model the user trained, from customModels.list, in place of model. |
+| `max_mode` | `boolean` | No | Max Mode costs several times the credits, on plans that have it. Only when the user asks for it by name. |
+| `workspace_id` | `string` | No | File the new one in this workspace, from workspaces.list. Users may call it a project. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+<AccordionGroup>
+<Accordion title="controls full type">
+
+```text
+{
+  audio_influence?: number,
+  style_influence?: number,
+  variety?: number,
+  weirdness?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+
+## download
+
+`songs.download`
+
+A link to the MP3 or WAV of a song, if it is unlocked. Otherwise it says so and spends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.songs.download({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', format: 'mp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `format` | `mp3 \| wav` | No | Default mp3. WAV needs a plan that has it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | ok: url has the file. processing: call again. requires_credit: songs.unlockDownload would use one download credit. |
+| `url` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## edit
+
+`songs.edit`
+
+Change the title, caption, cover or shown lyrics of a song. The recording stays: songs.create with reference_audio_ids changes what it sings.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.songs.edit({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', title: 'Learning the Road' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `title` | `string` | No | New title. |
+| `lyrics` | `string` | No | The words shown with the song, all of them. It still sings the old ones. |
+| `caption` | `string` | No | Text on the page of the song. Empty clears it. |
+| `cover_image_id` | `string` | No | A ready image of the user as its cover, from visuals.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `lyrics` | `string \| null` | No | — |
+| `caption` | `string \| null` | No | — |
+
+
+
+---
+
+## extend
+
+`songs.extend`
+
+Go on from a second of a song. The result is the new part alone: songs.join puts it together with the start. Spends the user's song credits: 10 for two songs when last measured.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.songs.extend({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', continue_at: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `continue_at` | `number` | Yes | Second of the song to go on from. |
+| `lyrics` | `string` | No | Words for the new part. Default: Suno goes on by itself. |
+| `style` | `string` | No | Style of the new part. |
+| `title` | `string` | No | Default: the title of the song. |
+| `instrumental` | `boolean` | No | No vocals in the new part. Default: as in the song. |
+| `voice_id` | `string` | No | A voice of the user, from voices.list. It always sings, whatever instrumental says. |
+| `negative_style` | `string` | No | Styles to avoid, such as "polka, accordion". |
+| `duration` | `number` | No | Length to aim for, in seconds. Default: the model decides. |
+| `controls` | `object` | No | Sliders. Leave one out to keep the default of the model: 0 is a setting too. |
+| `model` | `string` | No | One of allowed_models from account.usage. Default: the one of the plan. |
+| `custom_model_id` | `string` | No | A model the user trained, from customModels.list, in place of model. |
+| `max_mode` | `boolean` | No | Max Mode costs several times the credits, on plans that have it. Only when the user asks for it by name. |
+| `workspace_id` | `string` | No | File the new one in this workspace, from workspaces.list. Users may call it a project. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+<AccordionGroup>
+<Accordion title="controls full type">
+
+```text
+{
+  audio_influence?: number,
+  style_influence?: number,
+  variety?: number,
+  weirdness?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+
+## get
+
+`songs.get`
+
+One song: whether it is ready, its page, length, lyrics, style and what it was made from.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.songs.get({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | submitted, queued, streaming (it can be heard), complete or error. |
+| `title` | `string \| null` | No | — |
+| `song_url` | `string \| null` | No | Its page on suno.com, where it plays. |
+| `error` | `string \| null` | No | — |
+| `moderation_warning` | `string \| null` | No | Set when Suno put genre words in place of an artist name. |
+| `visibility` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `cover_image_url` | `string \| null` | No | — |
+| `cover_image_large_url` | `string \| null` | No | — |
+| `handle` | `string \| null` | No | Who made it. |
+| `liked` | `boolean \| null` | No | — |
+| `play_count` | `number \| null` | No | — |
+| `like_count` | `number \| null` | No | — |
+| `comment_count` | `number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  duration?: number | null,
+  lyrics?: string | null,
+  style?: string | null,
+  description?: string | null,
+  model?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStems
+
+`songs.getStems`
+
+The stems of a split, and whether they are ready. Usually a minute or two.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.songs.getStems({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', group_id: 'b8e3f3d3-a8b1-4562-a7ce-37b6366a9c95' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `group_id` | `string` | Yes | The id from songs.splitStems. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | pending, complete, partial or error. |
+| `stems` | `object[] \| null` | No | Each is a song of its own. |
+
+<AccordionGroup>
+<Accordion title="stems full type">
+
+```text
+{
+  audio_id?: string | null,
+  status?: string | null,
+  take?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## join
+
+`songs.join`
+
+Put an extension and everything before it together as one song. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.songs.join({ id: 'c2b9d031-4ea9-4d2f-a8e8-493cba91513a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The last part, from songs.extend. Suno finds the ones before it. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+
+## like
+
+`songs.like`
+
+Like a song, or dislike it.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.songs.like({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Any song the user can open. |
+| `dislike` | `boolean` | No | Dislike it. Default false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `liked` | `boolean \| null` | No | — |
+| `disliked` | `boolean \| null` | No | — |
+
+
+
+---
+
+## lyricsTiming
+
+`songs.lyricsTiming`
+
+When each word of a song is sung, for captions or karaoke.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.songs.lyricsTiming({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | processing: call again in a minute. complete or unavailable. |
+| `words` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="words full type">
+
+```text
+{
+  word?: string | null,
+  start_s?: number | null,
+  end_s?: number | null,
+  success?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mashup
+
+`songs.mashup`
+
+Blend two songs into one. Spends the user's song credits: 10 for two songs when last measured.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.songs.mashup({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', additional_audio_id: 'fb300b7d-01a7-4cce-a815-5f19f2b2a6d7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `additional_audio_id` | `string` | Yes | The other song. |
+| `lyrics` | `string` | No | Words to sing. |
+| `style` | `string` | No | Style of the mashup. |
+| `title` | `string` | No | Default: Suno names it. |
+| `negative_style` | `string` | No | Styles to avoid, such as "polka, accordion". |
+| `duration` | `number` | No | Length to aim for, in seconds. Default: the model decides. |
+| `controls` | `object` | No | Sliders. Leave one out to keep the default of the model: 0 is a setting too. |
+| `model` | `string` | No | One of allowed_models from account.usage. Default: the one of the plan. |
+| `custom_model_id` | `string` | No | A model the user trained, from customModels.list, in place of model. |
+| `max_mode` | `boolean` | No | Max Mode costs several times the credits, on plans that have it. Only when the user asks for it by name. |
+| `workspace_id` | `string` | No | File the new one in this workspace, from workspaces.list. Users may call it a project. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+<AccordionGroup>
+<Accordion title="controls full type">
+
+```text
+{
+  audio_influence?: number,
+  style_influence?: number,
+  variety?: number,
+  weirdness?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+
+## settings
+
+`songs.settings`
+
+Make a song public or private, and let others remix it or not. A public song can be found by anyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.songs.settings({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', visibility: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `visibility` | `public \| private` | No | public: anyone can find it on the profile and in search. |
+| `can_remix` | `boolean` | No | Whether others may cover, extend or mash it up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `visibility` | `string \| null` | No | — |
+| `can_remix` | `boolean \| null` | No | — |
+| `publish_pending` | `boolean \| null` | No | true: it goes public once it is finished. |
+
+
+
+---
+
+## splitStems
+
+`songs.splitStems`
+
+Split a song into vocals and instrumental, or into 12 parts. Spends the user's song credits, see account.costs. Needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.songs.splitStems({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', mode: 'two' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `mode` | `two \| twelve` | Yes | two: vocals and instrumental. twelve: each instrument group. account.costs has both prices. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | For songs.getStems. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## toMidi
+
+`songs.toMidi`
+
+Write a song down as a MIDI file. Call it again with the same id until status is ok: it is charged once, see account.costs. Needs Suno's Premier plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.songs.toMidi({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | processing: call again with the same id. ok or failed. |
+| `url` | `string \| null` | No | The .mid file. |
+| `instruments` | `any[] \| null` | No | — |
+
+
+
+---
+
+## unlike
+
+`songs.unlike`
+
+Take back a like or dislike.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.songs.unlike({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Any song the user can open. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `liked` | `boolean \| null` | No | — |
+| `disliked` | `boolean \| null` | No | — |
+
+
+
+---
+
+## unlockDownload
+
+`songs.unlockDownload`
+
+Spend one download credit to unlock a song and all its stems for download, and get the link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.songs.unlockDownload({ id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `format` | `mp3 \| wav` | No | Default mp3. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | ok: url has the file. processing: call again. requires_credit: songs.unlockDownload would use one download credit. |
+| `url` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## wait
+
+`songs.wait`
+
+Wait up to 15 seconds for new songs, several at once. When done is false, call it again.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.songs.wait({
+	ids: ['c62fecee-2ebe-4759-aa09-dcf823c15aa0', 'fb300b7d-01a7-4cce-a815-5f19f2b2a6d7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | All clip_ids of the call that made them. |
+| `until` | `playable \| complete` | No | playable (default): it can be heard at song_url. complete: it is finished, as covers and extensions of it need. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean` | Yes | false: call again with the same ids. |
+| `songs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="songs full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  title?: string | null,
+  song_url?: string | null,
+  error?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

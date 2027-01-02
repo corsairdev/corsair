@@ -1,0 +1,312 @@
+---
+title: "Suno API: Visuals"
+sidebarTitle: "Visuals"
+description: "Suno API reference for Visuals: 5 `suno.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`visuals.download`
+
+A link to the file of an image or video. A video with a song needs that song unlocked.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.visuals.download({ id: 'ast_ddef4593-0ffe-4e7f-ae65-39f81feda059' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The asset_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | ok: url has the file. processing: call again. |
+| `url` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`visuals.get`
+
+Whether images and videos are ready, and their pages. Waits up to 15 seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.visuals.get({ id: 'ast_ddef4593-0ffe-4e7f-ae65-39f81feda059' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | From images.create, videos.create, videos.assemble, sequences.export or uploads.visual. |
+| `ids` | `string[]` | No | Several at once, in place of id. |
+| `view` | `full \| summary` | No | summary leaves out prompts and files. Default full. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | processing: call again with the same ids. done: see jobs. |
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: string,
+  status: string,
+  assets?: {
+    asset_id?: string | null,
+    status?: string | null,
+    media_type?: string | null,
+    suno_url?: string | null,
+    thumbnail_url?: string | null,
+    url?: string | null,
+    label?: string | null,
+    duration_s?: number | null,
+    width?: number | null,
+    height?: number | null,
+    error?: string | null,
+    failure_reason?: string | null,
+    hint?: string | null
+  }[] | null,
+  model?: string | null,
+  prompt?: string | null,
+  eta_s?: number | null,
+  credits_reserved?: number | null,
+  credits_charged?: number | null,
+  credits_refunded?: number | null,
+  visuals_credits_remaining?: number | null,
+  song_id?: string | null,
+  sequence_id?: string | null,
+  shot_id?: string | null,
+  editor_url?: string | null,
+  error?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`visuals.list`
+
+The user's images and videos, newest first, or the ones made for one song.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.visuals.list({ song_id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `song_id` | `string` | No | Only what was made for this song. Not together with the other filters. |
+| `media_type` | `image \| video` | No | — |
+| `liked` | `boolean` | No | — |
+| `sequence_id` | `string` | No | The sequence_id, from sequences.create or sequences.list. |
+| `limit` | `number` | No | How many, up to 50. Default 20. |
+| `cursor` | `string` | No | cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: string,
+  status: string,
+  assets?: {
+    asset_id?: string | null,
+    status?: string | null,
+    media_type?: string | null,
+    suno_url?: string | null,
+    thumbnail_url?: string | null,
+    url?: string | null,
+    label?: string | null,
+    duration_s?: number | null,
+    width?: number | null,
+    height?: number | null,
+    error?: string | null,
+    failure_reason?: string | null,
+    hint?: string | null
+  }[] | null,
+  model?: string | null,
+  prompt?: string | null,
+  eta_s?: number | null,
+  credits_reserved?: number | null,
+  credits_charged?: number | null,
+  credits_refunded?: number | null,
+  visuals_credits_remaining?: number | null,
+  song_id?: string | null,
+  sequence_id?: string | null,
+  shot_id?: string | null,
+  editor_url?: string | null,
+  error?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## models
+
+`visuals.models`
+
+Image and video models, with lengths, resolutions, shapes and prices in Visuals credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.visuals.models({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaults` | `Record<string, string>` | Yes | The model each task uses when none is named. |
+| `models` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  description?: string | null,
+  media_type?: string | null,
+  tasks?: string[] | null,
+  durations?: number[] | null,
+  resolutions?: string[] | null,
+  aspects?: string[] | null,
+  audio?: string | null,
+  credits_per_second?: Record<string, number> | null,
+  credits_per_generation?: number | null,
+  standard_discount_percent?: number | null,
+  guidance?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## show
+
+`visuals.show`
+
+The pictures themselves, or frames from a video, to look at.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.visuals.show({
+	ids: ['ast_ddef4593-0ffe-4e7f-ae65-39f81feda059'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+| `at` | `number[]` | No | For one video alone: the seconds to show frames of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object[]` | Yes | — |
+| `files` | `object[]` | Yes | The pictures, in the order of images. |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  id?: string | null,
+  media_type?: string | null,
+  url?: string | null,
+  suno_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

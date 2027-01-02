@@ -1,0 +1,277 @@
+---
+title: "Suno API: Playlists"
+sidebarTitle: "Playlists"
+description: "Suno API reference for Playlists: 6 `suno.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSongs
+
+`playlists.addSongs`
+
+Add songs to a playlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.playlists.addSongs({
+	id: '9ef6943b-c291-4d83-aa10-2f3dd2010c3e',
+	clip_ids: ['c62fecee-2ebe-4759-aa09-dcf823c15aa0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The playlist, from playlists.list. |
+| `clip_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `string[]` | Yes | — |
+| `failed` | `object[] \| null` | No | Songs that were not added, and why. |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`playlists.create`
+
+Create a private playlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.playlists.create({ name: 'Study beats' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `playlist_url` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `clip_count` | `number \| null` | No | — |
+
+
+
+---
+
+## createPublic
+
+`playlists.createPublic`
+
+Create a playlist that anyone can see.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.playlists.createPublic({ name: 'My best songs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `playlist_url` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `clip_count` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`playlists.list`
+
+The user's playlists.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.playlists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Only playlists whose name has this. |
+| `limit` | `number` | No | How many, up to 50. Default 25. |
+| `cursor` | `string` | No | next_cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlists` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="playlists full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  playlist_url?: string | null,
+  visibility?: string | null,
+  clip_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSongs
+
+`playlists.listSongs`
+
+The songs of a playlist, in order.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.playlists.listSongs({ id: 'b5adcaec-2cb5-4c26-93f3-adb91037bc95', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The playlist, from playlists.list. b5adcaec-2cb5-4c26-93f3-adb91037bc95 is the collection of holiday classics that anyone may cover. |
+| `limit` | `number` | No | How many, up to 50. Default 10. |
+| `cursor` | `string` | No | next_cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  title?: string | null,
+  song_url?: string | null,
+  error?: string | null,
+  moderation_warning?: string | null,
+  visibility?: string | null,
+  created_at?: string | null,
+  cover_image_url?: string | null,
+  cover_image_large_url?: string | null,
+  handle?: string | null,
+  liked?: boolean | null,
+  play_count?: number | null,
+  like_count?: number | null,
+  comment_count?: number | null,
+  metadata?: {
+    duration?: number | null,
+    lyrics?: string | null,
+    style?: string | null,
+    description?: string | null,
+    model?: string | null,
+    type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSongs
+
+`playlists.removeSongs`
+
+Take songs out of a playlist. They stay in the library.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.playlists.removeSongs({
+	id: '9ef6943b-c291-4d83-aa10-2f3dd2010c3e',
+	clip_ids: ['c62fecee-2ebe-4759-aa09-dcf823c15aa0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The playlist, from playlists.list. |
+| `clip_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed` | `string[]` | Yes | — |
+
+
+
+---
+
