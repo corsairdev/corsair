@@ -156,10 +156,34 @@ export const songsWait = operation(
 );
 
 export const songsEdit = changes('songs.edit', 'audio-edit', 'songs.get');
-export const songsSettings = changes(
+/**
+ * Suno sets can_remix first and can then refuse to publish. Sent one by one, it is
+ * known which of them is in place, and a refusal never hides a change that was made.
+ */
+export const songsSettings = operation(
 	'songs.settings',
-	'audio-settings',
-	'library.list',
+	async (suno, { id, can_remix, visibility }) => {
+		const lookAt = 'library.list';
+		const remix =
+			can_remix === undefined
+				? undefined
+				: await suno.call('audio-settings', { id, can_remix }, { lookAt });
+		if (remix && visibility === undefined) return remix;
+		try {
+			const shown = await suno.call(
+				'audio-settings',
+				{ id, ...(visibility === undefined ? {} : { visibility }) },
+				{ lookAt, ...(remix ? { done: 'can_remix was changed.' } : {}) },
+			);
+			return { ...remix, ...shown };
+		} catch (error) {
+			if (!remix || !(error instanceof ApiError)) throw error;
+			throw new SunoUnconfirmedError(
+				{ lookAt, done: 'can_remix was changed, and visibility was not.' },
+				error.message,
+			);
+		}
+	},
 );
 export const songsLike = changes('songs.like', 'audio-like', 'library.liked');
 export const songsUnlike = changes(

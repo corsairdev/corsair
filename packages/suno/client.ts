@@ -26,8 +26,11 @@ export type SunoReply = Record<string, unknown>;
 export type SunoImage = { data: string; mimeType: string };
 export type SunoResult = { reply: SunoReply; images: SunoImage[] };
 
-/** For a call that changes something: how to find out whether it went through. */
-export type Change = { lookAt: string } | { key: string };
+/**
+ * For a call that changes something: how to find out whether it went through.
+ * `done` is set when a part of it did.
+ */
+export type Change = { lookAt: string; done?: string } | { key: string };
 
 const RECONNECT =
 	'The Suno sign-in has ended. Connect Suno again, then repeat the call.';
@@ -66,13 +69,16 @@ export function refused(
  */
 export class SunoUnconfirmedError extends Error {
 	override readonly name = 'SunoUnconfirmedError';
+	/** Core never runs such a call again, whatever an app's own error handler asks for. */
+	readonly outcomeUnknown = true;
 	readonly body: { error: { message: string } };
 	constructor(change: Change, said?: string) {
 		const next =
 			'key' in change
 				? `Repeat the same call with idempotency_key "${change.key}": Suno then returns what it already made and charges nothing twice.`
 				: `Check ${change.lookAt} before you try again.`;
-		const message = `${said ? `Suno said: ${said}` : 'Suno did not confirm this.'} ${next}`;
+		const done = 'done' in change && change.done ? `${change.done} ` : '';
+		const message = `${done}${said ? `Suno said: ${said}` : 'Suno did not confirm this.'} ${next}`;
 		super(message);
 		this.body = { error: { message } };
 	}
