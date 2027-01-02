@@ -30,7 +30,7 @@ export function explain(status: number, body: string) {
 	if (status === 503)
 		return 'It is too busy, for everyone. Try again in a moment.';
 	if (status === 429)
-		return 'A limit is reached: 15 product reads and 10 searches a minute for each IP address. Wait a minute, and do not repeat calls quickly: it can block the address.';
+		return 'It allows 15 product reads a minute for each address. Read several with one products.search and its barcodes, or wait a minute. Do not repeat calls quickly: it can block the address.';
 	if (status === 403)
 		return 'It refused the caller. An IP address that goes over the limits can be blocked. Its team answers at reuse@openfoodfacts.org.';
 	if (status === 404) return 'There is nothing at this address.';

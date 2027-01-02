@@ -108,6 +108,10 @@ describe('failures', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status });
 		expect(String(error)).toMatch(new RegExp(`answered ${status}\\. [A-Z].+`));
+		// Corsair Cloud reads the reason here, and cuts it after 200 characters.
+		const message = String(error).split(`answered ${status}. `)[1] ?? '';
+		expect(error).toMatchObject({ body: { error: { message } } });
+		expect(message.length).toBeLessThanOrEqual(200);
 		expect(sent).toHaveBeenCalledTimes(1);
 	});
 	it('asks again when the server is too busy, which passes', async () => {
