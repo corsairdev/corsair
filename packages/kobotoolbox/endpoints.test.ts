@@ -279,6 +279,36 @@ describe('responses', () => {
 			),
 		).rejects.toThrow(/did not match its documented schema/);
 	});
+
+	// The EU server sends a list (2027-01-02). The spec says an object.
+	it.each([
+		['a list', [{ style: 'pages' }]],
+		['an object', { style: 'pages' }],
+	])(
+		"reads a form's questions when its settings are %s",
+		async (_form, settings) => {
+			const form = {
+				kind: 'asset.content',
+				uid_asset: 'aExample',
+				data: {
+					survey: [{ type: 'text', name: 'q1', label: 'Name?' }],
+					choices: [{ list_name: 'yn', name: 'y', label: 'Yes' }],
+					settings,
+				},
+			};
+			reply(200, form);
+			await expect(
+				endpointFor('assets.getContent')(ctx(), { uid_asset: 'aExample' }),
+			).resolves.toEqual(form);
+		},
+	);
+
+	it("refuses a form's settings that are neither", async () => {
+		reply(200, { kind: 'asset.content', data: { settings: 'pages' } });
+		await expect(
+			endpointFor('assets.getContent')(ctx(), { uid_asset: 'aExample' }),
+		).rejects.toThrow(/data\.settings/);
+	});
 });
 
 describe('errors', () => {
