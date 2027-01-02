@@ -464,28 +464,40 @@ describe('waiting', () => {
 		},
 	);
 
-	it.each<[string, () => Response]>([
-		[
-			'asks for a minute in a 429',
-			() =>
-				new Response('{}', { status: 429, headers: { 'retry-after': '60' } }),
-		],
-		[
-			'asks for 5 seconds again and again',
-			() =>
-				failure({ code: 'rate_limited', error: 'x', retry_after_seconds: 5 }),
-		],
-	])('ends after 15 seconds in all when Suno %s', async (_, respond) => {
+	it('ends after 15 seconds in all, in the middle of a pause too', async () => {
 		jest.useFakeTimers();
-		// The second case gets its answers 4 seconds late.
+		// Answers after 4 seconds, and asks for 5 more: the limit falls in the second pause.
 		answer = () =>
-			new Promise((done) => setTimeout(() => done(respond()), 4_000));
+			new Promise((done) =>
+				setTimeout(
+					() =>
+						done(
+							failure({
+								code: 'rate_limited',
+								error: 'x',
+								retry_after_seconds: 5,
+							}),
+						),
+					4_000,
+				),
+			);
 		const waiting = run('songs.wait', { ids: [id] });
 		await jest.advanceTimersByTimeAsync(15_000);
 		expect(await waiting).toEqual({ done: false, songs: [{ id }] });
-		const before = sent.length;
-		await jest.advanceTimersByTimeAsync(120_000);
-		expect(sent).toHaveLength(before);
+		expect(jest.getTimerCount()).toBe(0);
+		await jest.advanceTimersByTimeAsync(60_000);
+		expect(sent).toHaveLength(2);
+	});
+
+	it('passes on a 429 at once, and keeps no timer for it', async () => {
+		jest.useFakeTimers();
+		answer = () =>
+			new Response('{}', { status: 429, headers: { 'retry-after': '60' } });
+		const error = await failing('songs.wait', { ids: [id] });
+		expect([error.status, error.retryAfter, sent.length]).toEqual([
+			429, 60_000, 1,
+		]);
+		expect(jest.getTimerCount()).toBe(0);
 	});
 
 	it.each([{ clips: [] }, { clips: [null] }, { clips: [{ id: 'x' }] }, {}])(

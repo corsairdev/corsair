@@ -1,5 +1,9 @@
 import { AuthMissingError } from 'corsair/core';
-import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import type { SunoTool } from './tools';
 import { withOurNames } from './tools';
@@ -205,10 +209,20 @@ const isRefusal = (reply: SunoReply): boolean =>
 	typeof reply.code === 'string' &&
 	!('id' in reply);
 
+/** Core can't be stopped while it pauses after a 429, so a call with a time limit takes the 429. */
+const NO_RETRY: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1_000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
+};
+
 function send(
 	accessToken: string,
 	tool: SunoTool,
 	args: Record<string, unknown>,
+	rateLimitConfig?: RateLimitConfig,
 ) {
 	const config: OpenAPIConfig = {
 		BASE: SUNO_MCP_BASE,
@@ -234,7 +248,7 @@ function send(
 			params: { name: tool, arguments: args },
 		},
 	};
-	return request<unknown>(config, options);
+	return request<unknown>(config, options, { rateLimitConfig });
 }
 
 function read(tool: SunoTool, body: unknown, change?: Change): SunoResult {
@@ -277,7 +291,19 @@ function read(tool: SunoTool, body: unknown, change?: Change): SunoResult {
 	};
 }
 
-const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
+/** A pause that ends early, and leaves no timer behind, when `until` does. */
+const sleep = (ms: number, until?: AbortSignal) =>
+	new Promise<void>((done) => {
+		const timer = setTimeout(done, ms);
+		until?.addEventListener(
+			'abort',
+			() => {
+				clearTimeout(timer);
+				done();
+			},
+			{ once: true },
+		);
+	});
 // Suno refuses more than about 20 calls a second and says how long to wait, as a
 // rule one second. It answers with a 200, so core's own retry doesn't see it.
 const MAX_PAUSE_MS = 5_000;
@@ -285,7 +311,7 @@ const ATTEMPTS = 3;
 
 /**
  * One call, sent again only when Suno refused it for coming too fast. `until` ends
- * it, core's own waits after a 429 included.
+ * the request or the pause it is in.
  */
 async function run(
 	accessToken: string,
@@ -297,7 +323,7 @@ async function run(
 	if (!accessToken) throw new AuthMissingError('suno', 'oauth_2');
 	for (let attempt = 1; ; attempt++) {
 		until?.throwIfAborted();
-		const sending = send(accessToken, tool, args);
+		const sending = send(accessToken, tool, args, until && NO_RETRY);
 		const stop = () => sending.cancel();
 		until?.addEventListener('abort', stop, { once: true });
 		let body: unknown;
@@ -313,7 +339,7 @@ async function run(
 		} catch (error) {
 			const pause = error instanceof ApiError ? error.retryAfter : undefined;
 			if (!pause || pause > MAX_PAUSE_MS || attempt === ATTEMPTS) throw error;
-			await sleep(pause);
+			await sleep(pause, until);
 		}
 	}
 }
