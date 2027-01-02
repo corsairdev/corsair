@@ -115,7 +115,7 @@ type ZodLike = {
 	};
 };
 
-function isZodLike(value: unknown): value is ZodLike {
+export function isZodLike(value: unknown): value is ZodLike {
 	return (
 		typeof value === 'object' &&
 		value !== null &&

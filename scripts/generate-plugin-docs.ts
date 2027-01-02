@@ -66,6 +66,7 @@ import {
 	formatExampleKey,
 	normalizeApiExampleEntry,
 	quoted,
+	standInArgs,
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
 import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
@@ -793,6 +794,11 @@ function validateExampleArgsAgainstInput(
 	return errors;
 }
 
+// unknown: the plugin's endpointSchemas, keyed by short path, read structurally.
+type EndpointSchemas =
+	| Record<string, { input?: unknown } | undefined>
+	| undefined;
+
 /**
  * Hard-fail checks for `plugin-docs.yaml` overrides against introspected plugin metadata.
  * Heuristic examples (when yaml omits a field) are not validated.
@@ -802,8 +808,7 @@ function validatePluginDocsConfig(
 	data: PluginDocsIntrospection,
 	pluginId: string,
 	authTypes: string[],
-	// unknown: the plugin's endpointSchemas, keyed by short path, read structurally.
-	endpointSchemas?: Record<string, { input?: unknown } | undefined>,
+	endpointSchemas?: EndpointSchemas,
 ): string[] {
 	const errors: string[] = [];
 	const prefix = `plugin-docs.yaml`;
@@ -1840,6 +1845,22 @@ function methodKey(shortPath: string): string {
 	return i === -1 ? shortPath : shortPath.slice(i + 1);
 }
 
+/** The examples from plugin-docs.yaml, and stand-in arguments for every other operation. */
+function withStandIns(
+	apiExamples: PluginDocsFile['apiExamples'],
+	api: DocsApiEndpoint[],
+	endpointSchemas: EndpointSchemas,
+): PluginDocsFile['apiExamples'] {
+	const examples = { ...apiExamples };
+	for (const ep of api) {
+		if (findApiExample(apiExamples, ep.shortPath) !== undefined) continue;
+		examples[ep.shortPath] = {
+			args: standInArgs(ep.input, endpointSchemas?.[ep.shortPath]?.input),
+		};
+	}
+	return examples;
+}
+
 /** One operation's reference: heading, call, input and output. */
 function renderApiEndpoint(
 	pluginId: string,
@@ -2851,9 +2872,7 @@ export async function generatePluginDocsForEntry(
 		docData,
 		pluginId,
 		authTypes,
-		plugin.endpointSchemas as
-			| Record<string, { input?: unknown } | undefined>
-			| undefined,
+		plugin.endpointSchemas as EndpointSchemas,
 	);
 	try {
 		readShutDownOn(docsConfig);
@@ -2893,12 +2912,9 @@ export async function generatePluginDocsForEntry(
 		);
 	}
 	let signIn: Awaited<ReturnType<typeof signInOperations>>;
+	const make = factory as (options: Record<string, unknown>) => CorsairPlugin;
 	try {
-		signIn = await signInOperations(
-			plugin,
-			factory as (options: Record<string, unknown>) => CorsairPlugin,
-			docsFactoryOptions,
-		);
+		signIn = await signInOperations(plugin, make, docsFactoryOptions);
 	} catch (error) {
 		const reason = error instanceof Error ? error.message : String(error);
 		return { ok: false, error: `With a sign-in: ${reason}` };
@@ -2961,7 +2977,11 @@ export async function generatePluginDocsForEntry(
 		pluginId,
 		title,
 		docData,
-		docsConfig.apiExamples,
+		withStandIns(
+			docsConfig.apiExamples,
+			docData.api,
+			plugin.endpointSchemas as EndpointSchemas,
+		),
 		docsConfig.apiNotes,
 		undefined,
 		undefined,
@@ -2976,7 +2996,12 @@ export async function generatePluginDocsForEntry(
 				pluginId,
 				title,
 				{ ...docData, api: signIn },
-				undefined,
+				withStandIns(
+					undefined,
+					signIn,
+					make({ ...docsFactoryOptions, authType: 'managed' })
+						.endpointSchemas as EndpointSchemas,
+				),
 				undefined,
 				undefined,
 				undefined,
