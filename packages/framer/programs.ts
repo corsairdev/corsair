@@ -562,11 +562,20 @@ const cms: Cms = {
 		);
 	},
 	definitions: (
-		{ refuse }: Shared,
+		{ refuse, same }: Shared,
 		collectionId: (wanted: string) => string,
 		fields: NewField[],
-	) =>
-		fields.map(
+	) => {
+		const twice = fields.find(
+			({ name }, index) =>
+				fields.findIndex((other) => same(other.name, name)) !== index,
+		);
+		if (twice)
+			return refuse(
+				400,
+				`There are two fields named "${twice.name}" in this call. Nothing was changed.`,
+			);
+		return fields.map(
 			({ name, type, required, options, collection: to, extensions }) => {
 				const definition: Record<string, unknown> = {
 					name,
@@ -626,7 +635,8 @@ const cms: Cms = {
 						return { ...definition, type };
 				}
 			},
-		),
+		);
+	},
 	add: (tree, ids, type, attributes) =>
 		tree.insert(type, `corsair-${++ids.last}`, attributes),
 	line: (tree, ids, cms, parent, tag, spans) => {
@@ -1049,6 +1059,8 @@ export const collectionsCreate = program<{ name: string; fields: NewField[] }>(
 				.some((known) => same(known.name, name))
 		)
 			return refuse(409, `There is a collection named "${name}" already.`);
+		if (fields.some((wanted) => same(wanted.name, 'Slug')))
+			return refuse(400, 'Framer adds the field Slug by itself. Leave it out.');
 		const first = fields.findIndex(({ type }) => type === 'string');
 		if (first < 0)
 			return refuse(
@@ -1461,6 +1473,15 @@ export const redirectsCreate = program<{
 	redirects: { from: string; to: string }[];
 }>(({ tree }, { redirects }, { refuse }) => {
 	const known = tree.getNodesOfTypes('RedirectNode').map(({ from }) => from);
+	const twice = redirects.find(
+		({ from }, index) =>
+			redirects.findIndex((other) => other.from === from) !== index,
+	);
+	if (twice)
+		return refuse(
+			400,
+			`There are two redirects from ${twice.from} in this call. Nothing was created.`,
+		);
 	const taken = redirects.find(({ from }) => known.includes(from));
 	if (taken)
 		return refuse(
@@ -1534,7 +1555,7 @@ export const settingsDelete = program<{
 	const missing = ids.find((id) => tree.get(id)?.type !== kind);
 	if (missing)
 		return refuse(404, `There is no ${what} ${missing}. Nothing was deleted.`);
-	for (const id of ids) tree.remove(id);
+	for (const id of new Set(ids)) tree.remove(id);
 	return { deleted: ids };
 });
 export const settingOf = (kind: Kind) => ({ kind, what: WHAT[kind] });

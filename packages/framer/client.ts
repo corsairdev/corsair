@@ -266,8 +266,10 @@ export async function callFramer(
 		const inner = parse(text);
 		const output = isObject(inner) ? inner.output : undefined;
 		// A program that stopped. runProgram reads how far it came.
-		if (isObject(inner) && isObject(output) && 'program' in args)
+		if (isObject(inner) && isObject(output) && 'program' in args) {
+			if (typeof output.error !== 'string') throw unreadable();
 			return { data: inner, text, meta: {} };
+		}
 		if (SESSION_ENDED.test(text)) throw new SessionEnded();
 		const error = isObject(output) ? output.error : undefined;
 		const said = words(
@@ -413,7 +415,8 @@ export async function inProject<T>(
 			if (answer !== MOVED) return answer;
 		} catch (error) {
 			// Without an answer, nobody knows which branch the session is on.
-			if (error instanceof FramerUnconfirmedError) leave(key, session);
+			if (error instanceof FramerUnconfirmedError)
+				leave(session.key ?? key, session);
 			if (!(error instanceof SessionEnded)) throw error;
 			leave(key, session);
 			if (ended)
@@ -466,7 +469,7 @@ export async function runProgram(
 	} = {},
 ): Promise<Run> {
 	const { change, branchName } = options;
-	const { data, branch } = await inProject(
+	const { output, tree, changed, branch } = await inProject(
 		accessToken,
 		project,
 		async ({ session }, moveTo) => {
@@ -481,29 +484,28 @@ export async function runProgram(
 				change,
 				PROGRAM_TIMEOUT_MS,
 			);
-			const output = isObject(data?.output) ? data.output : {};
+			const output = isObject(data?.output) ? data.output : undefined;
+			if (!output)
+				throw change
+					? new FramerUnconfirmedError(change)
+					: refused(503, 'Framer sent an answer that could not be read.');
+			const tree = isObject(output.tree) ? output.tree : {};
 			const branch =
 				branchOf(data?.branchChange) ??
 				branchOf(output.branchChange) ??
-				branchOf(isObject(output.tree) ? output.tree.branchChange : undefined);
+				branchOf(tree.branchChange);
 			// A later call without a branch means main.
 			if (branch) moveTo(branch.id);
-			return { data, branch };
+			const changed =
+				typeof tree.changedNodeCount === 'number'
+					? tree.changedNodeCount
+					: undefined;
+			if (typeof output.error === 'string')
+				throw programFailure(output, changed, options);
+			return { output, tree, changed, branch };
 		},
 		Boolean(change || options.asChange),
 	);
-	const output = isObject(data?.output) ? data.output : undefined;
-	if (!output)
-		throw change
-			? new FramerUnconfirmedError(change)
-			: refused(503, 'Framer sent an answer that could not be read.');
-	const tree = isObject(output.tree) ? output.tree : {};
-	const changed =
-		typeof tree.changedNodeCount === 'number'
-			? tree.changedNodeCount
-			: undefined;
-	if (typeof output.error === 'string')
-		throw programFailure(output, changed, options);
 	const ids = Object.fromEntries(
 		Object.entries(isObject(tree.renamedIds) ? tree.renamedIds : {}).map(
 			([from, to]) => [from, String(to)],

@@ -387,6 +387,48 @@ describe('a change whose outcome is not clear', () => {
 		expect(error.message).toContain('half way');
 	});
 
+	it('does not take a refusal without a reason for a success', async () => {
+		const odd = () =>
+			rpc({
+				isError: true,
+				content: [
+					{ type: 'text', text: JSON.stringify({ output: { error: {} } }) },
+				],
+			});
+		answers.exec = odd;
+		answers.read_only_exec = odd;
+		expect(
+			await failing('programs.run', { program: 'return 1' }),
+		).toBeInstanceOf(FramerUnconfirmedError);
+		expect((await failing('pages.list', {})).status).toBe(503);
+	});
+
+	it.each([
+		['says', { branchChange: { activeBranch: { id: 'b9' } } }],
+		['does not say', {}],
+	])(
+		'opens the project again after a program stopped and Framer %s where',
+		async (_what, more) => {
+			answers.exec = () =>
+				structured({
+					...more,
+					output: {
+						error: 'Error: half way',
+						errorType: 'script_error',
+						tree: { changedNodeCount: 1 },
+					},
+				});
+			expect(await failing('pages.create', { path: '/a' })).toBeInstanceOf(
+				FramerUnconfirmedError,
+			);
+			answers = {};
+			await run('pages.list', {});
+			expect(sent.at(-1)!.args.session).toBe('S2');
+			await run('pages.list', { branch: 'b9' });
+			expect(sent.at(-1)!.args.session).toBe('S3');
+		},
+	);
+
 	it('keeps an invite that broke open, and a refused one not', async () => {
 		const lost = await failing('members.add', {
 			email: 'lost@example.com',
@@ -544,6 +586,30 @@ describe('the CMS', () => {
 				})
 			).status,
 		).toBe(409);
+	});
+
+	it('takes each name of a field once', async () => {
+		const twice = [
+			{ name: 'Author', type: 'string' as const },
+			{ name: 'author', type: 'string' as const },
+		];
+		const created = { name: 'News', fields: twice };
+		expect((await failing('collections.create', created)).status).toBe(400);
+		const slug = {
+			name: 'News',
+			fields: [{ name: 'Slug', type: 'string' as const }],
+		};
+		expect((await failing('collections.create', slug)).status).toBe(400);
+		await posts();
+		expect(
+			(
+				await failing('collections.addFields', {
+					collection: 'Posts',
+					fields: twice,
+				})
+			).status,
+		).toBe(400);
+		expect((await run('collections.list', {})).collections).toHaveLength(1);
 	});
 
 	it('writes an item by the names of its fields and reads the same back', async () => {
@@ -807,6 +873,13 @@ describe('the rest of a site', () => {
 
 	it('creates, changes and deletes redirects', async () => {
 		const redirects = [{ from: '/old', to: '/new' }];
+		expect(
+			(
+				await failing('redirects.create', {
+					redirects: [...redirects, { from: '/old', to: '/other' }],
+				})
+			).status,
+		).toBe(400);
 		const made = await run('redirects.create', { redirects });
 		const [{ id }] = made.redirects as [{ id: string }];
 		expect((await failing('redirects.create', { redirects })).status).toBe(409);
@@ -817,7 +890,7 @@ describe('the rest of a site', () => {
 		expect((await failing('redirects.delete', { ids: [id, 'x'] })).status).toBe(
 			404,
 		);
-		await run('redirects.delete', { ids: [id] });
+		await run('redirects.delete', { ids: [id, id] });
 		expect((await run('redirects.list', {})).redirects).toEqual([]);
 	});
 

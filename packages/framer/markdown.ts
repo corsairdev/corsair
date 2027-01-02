@@ -1,5 +1,5 @@
 import type { Token, Tokens } from 'marked';
-import { lexer } from 'marked';
+import { Lexer, lexer } from 'marked';
 
 // Framer takes a plain string for formatted text as one paragraph of plain text.
 // So Markdown is turned into the blocks Framer's own editor makes, and back.
@@ -101,12 +101,16 @@ const words = (tokens: Token[]): string =>
 		)
 		.join('');
 
+/** The tags of HTML that are marks. */
+const TAG = /^<(\/?)(b|strong|i|em)>$/i;
+
 type Inline = { spans: Span[]; image?: { src: string; alt: string } };
 
 /** Text in pieces, cut where an image stands: Framer has images between paragraphs only. */
 function inline(tokens: Token[], style: Style = {}): Inline[] {
 	const parts: Inline[] = [{ spans: [] }];
 	const add = (span: Span) => parts[parts.length - 1]!.spans.push(span);
+	const outside = style;
 	for (const token of tokens) {
 		const nested = 'tokens' in token && token.tokens ? token.tokens : undefined;
 		const inside = (more: Style) => {
@@ -147,7 +151,11 @@ function inline(tokens: Token[], style: Style = {}): Inline[] {
 				break;
 			case 'html':
 				if (/^<br\s*\/?>$/i.test(token.raw.trim())) add({ lineBreak: true });
-				else add({ text: token.raw, ...style });
+				else if (TAG.test(token.raw)) {
+					const [, close, name] = TAG.exec(token.raw)!;
+					const mark = /^(?:b|strong)$/i.test(name!) ? 'bold' : 'italic';
+					style = { ...style, [mark]: close ? outside[mark] : true };
+				} else add({ text: token.raw, ...style });
 				break;
 			default:
 				if (nested) inside({});
@@ -260,6 +268,8 @@ export const toBlocks = (markdown: string): Block[] => blocks(lexer(markdown));
 
 // unknown values: nodes as Framer serializes them.
 type Node = Record<string, unknown>;
+const isNode = (value: unknown): value is Node =>
+	typeof value === 'object' && value !== null;
 const childrenOf = (node: Node): Node[] =>
 	Array.isArray(node.children) ? (node.children as Node[]) : [];
 
@@ -275,20 +285,32 @@ export function addressOf(value: unknown): string | undefined {
 	return `https://framerusercontent.com/${folder}/${file}`;
 }
 
+/** What a whole paragraph has, and what its parts then have to escape. */
+type Signs = { tildes: boolean; tags: boolean };
+const ALL_SIGNS: Signs = { tildes: true, tags: true };
+const signsIn = (text: string): Signs => ({
+	// One "~" means about. Two of them strike out what stands between.
+	tildes: text.split('~').length > 2,
+	tags: /<(?:[a-z/!?]|[^>]*>)/i.test(text),
+});
+
 /** Text as Markdown reads it back. In a table, a bar ends the cell. */
-const escaped = (text: string, inTable = false) => {
-	const signs = text
+const escaped = (text: string, inTable = false, signs = ALL_SIGNS) =>
+	text
 		.replace(inTable ? /[\\`*[\]|]/g : /[\\`*[\]]/g, '\\$&')
-		.replace(/&(?=#?\w+;)/g, '\\&')
-		// The only tag that is read as something, a new line.
-		.replace(/<(?=br\s*\/?>)/gi, '\\<')
+		.replace(/&(?=#?\w+;)/g, '\\$&')
+		// marked takes an escaped tag for a tag when it looks for stars.
+		.replace(/</g, signs.tags ? '&lt;' : '$&')
+		// An address or an email would become a link.
+		.replace(/(?<=https?|ftp):(?=\/\/)|(?<=www)\.|(?<=\S)@(?=\S)/gi, '\\$&')
 		// A "_" inside of a word is only a sign.
 		.replace(/(?<![\p{L}\p{N}])_+|_{2,}|_(?![\p{L}\p{N}])/gu, (run) =>
 			'\\_'.repeat(run.length),
-		);
-	// One "~" means about. Two of them strike out what stands between.
-	return signs.split('~').length > 2 ? signs.replace(/~/g, '\\$&') : signs;
-};
+		)
+		.replace(signs.tildes ? /~/g : /~(?![\p{L}\p{N}\s])/gu, '\\$&');
+
+/** What is in a text, and the spaces around it. */
+const EDGES = /^(\s*)([\s\S]*?)(\s*)$/;
 
 /** Backticks for around a code: more of them than stand together in it. */
 const ticks = (code: string, least: number) =>
@@ -296,13 +318,16 @@ const ticks = (code: string, least: number) =>
 		Math.max(least, ...(code.match(/`+/g) ?? []).map((run) => run.length + 1)),
 	);
 
-function codeText(code: string, inTable: boolean): string {
-	// Code in a table has no way to write a backslash with a bar after it.
-	if (inTable && code.includes('\\|')) return escaped(code, true);
-	const around = ticks(code, 1);
-	const space = /^`|`$/.test(code) ? ' ' : '';
-	const shown = inTable ? code.split('|').join('\\|') : code;
-	return `${around}${space}${shown}${space}${around}`;
+function codeText(text: string, inTable: boolean, inLink: boolean): string {
+	// Code in a table has no way to write a backslash with a bar after it, and in a
+	// link marked misreads a backtick and a backslash before a bracket.
+	if ((inTable && text.includes('\\|')) || (inLink && /`|\\[[\]]/.test(text)))
+		return escaped(text, inTable);
+	const [, before, code, after] = EDGES.exec(text)!;
+	const around = ticks(code!, 1);
+	const space = /^`|`$/.test(code!) ? ' ' : '';
+	const shown = inTable ? code!.split('|').join('\\|') : code;
+	return `${before}${around}${space}${shown}${space}${around}${after}`;
 }
 
 /** Whether every "(" has its ")" after it, as Markdown wants in an address. */
@@ -323,29 +348,135 @@ function target(address: string): string {
 		: whole.replace(/\(/g, '%28').replace(/\)/g, '%29');
 }
 
-function spanText(node: Node, inTable = false): string {
-	if (node.type === 'TextLineBreak') return '  \n';
-	const text = String(node.text ?? '');
-	if (!text) return '';
-	// Marks may not touch a space, so spaces stand outside of them.
-	const [, before, core, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text)!;
-	if (!core) return text;
-	let shown =
-		node.inlineCode === true ? codeText(core, inTable) : escaped(core, inTable);
-	if (node.italic === true) shown = `*${shown}*`;
-	if (node.bold === true) shown = `**${shown}**`;
-	const { link } = node;
-	const href =
-		typeof link === 'string' ? link : (link as Node | undefined)?.href;
-	if (typeof href === 'string' && href) shown = `[${shown}](${target(href)})`;
-	return `${before}${shown}${after}`;
+type Run = { text: string; code: boolean } & Record<Mark, string>;
+/** From the outside to the inside. */
+const MARKS = ['href', 'bold', 'italic'] as const;
+type Mark = (typeof MARKS)[number];
+type Line = (Run | 'break')[];
+
+/** The texts of a paragraph in order. Neighbors that look the same are one. */
+function runsOf(nodes: Node[]): Line {
+	const runs: Line = [];
+	for (const node of nodes) {
+		if (node.type === 'TextLineBreak') {
+			runs.push('break');
+			continue;
+		}
+		const { link } = node;
+		const text = String(node.text ?? '');
+		const href = isNode(link) ? link.href : link;
+		if (!text) continue;
+		// A space alone looks the same with and without marks.
+		const marked = text.trim() !== '';
+		const run: Run = {
+			text,
+			code: marked && node.inlineCode === true,
+			href: marked && typeof href === 'string' ? target(href) : '',
+			bold: marked && node.bold === true ? 'strong' : '',
+			italic: marked && node.italic === true ? 'em' : '',
+		};
+		const last = runs.at(-1);
+		if (
+			last &&
+			last !== 'break' &&
+			last.code === run.code &&
+			MARKS.every((mark) => last[mark] === run[mark])
+		)
+			last.text += run.text;
+		else runs.push(run);
+	}
+	return runs;
 }
 
-const textOf = (node: Node, inTable = false) =>
-	childrenOf(node)
-		.map((span) => spanText(span, inTable))
-		.join('')
-		.replace(/(?: {2}\n)+$/, '');
+/** Every sign with its marks, to see whether two paragraphs look the same. */
+const looks = (runs: Line) =>
+	runs
+		.flatMap((run) =>
+			run === 'break'
+				? [run]
+				: [...run.text.replace(/\s/g, '')].map((sign) =>
+						[sign, run.code, run.href, run.bold, run.italic].join(),
+					),
+		)
+		.join(' ');
+
+const STARS: Record<string, string> = { strong: '**', em: '*' };
+
+/** Runs that share a mark stand in it together. */
+function write(
+	runs: Run[],
+	how: { inTable: boolean; signs: Signs; tags: boolean },
+	[mark, ...inner]: readonly Mark[] = MARKS,
+): string {
+	if (!mark)
+		return runs
+			.map(({ text, code, href }) =>
+				code
+					? codeText(text, how.inTable, href !== '')
+					: escaped(text, how.inTable, how.signs),
+			)
+			.join('');
+	let all = '';
+	for (let from = 0, to = 0; from < runs.length; from = to) {
+		const value = runs[from]![mark];
+		while (to < runs.length && runs[to]![mark] === value) to++;
+		const inside = write(runs.slice(from, to), how, inner);
+		if (!value) {
+			all += inside;
+			continue;
+		}
+		// Marks may not touch a space, so spaces at the ends stand outside of them.
+		const [, before, core, after] = EDGES.exec(inside)!;
+		all += before;
+		if (mark === 'href')
+			// With a "!" in front, a link would be a picture.
+			all = `${all.replace(/!$/, '\\!')}[${core}](${value})`;
+		else if (how.tags) all += `<${value}>${core}</${value}>`;
+		else all += `${STARS[value]}${core}${STARS[value]}`;
+		all += after;
+	}
+	return all;
+}
+
+function textOf(node: Node, inTable = false): string {
+	const runs = runsOf(childrenOf(node));
+	// Empty lines around the text are not kept.
+	const isEmpty = (run: Line[number] | undefined) =>
+		run === 'break' || run?.text.trim() === '';
+	while (isEmpty(runs.at(-1))) runs.pop();
+	while (isEmpty(runs[0])) runs.shift();
+	const lines: Run[][] = [[]];
+	for (const run of runs)
+		if (run === 'break') lines.push([]);
+		else lines.at(-1)!.push(run);
+	const signs = signsIn(
+		lines.flatMap((line) => line.map(({ text }) => text)).join(''),
+	);
+	// An empty line would end the paragraph.
+	const between = lines.some((line) =>
+		line.every(({ text }) => text.trim() === ''),
+	)
+		? '<br>'
+		: '  \n';
+	const shown = (tags: boolean) =>
+		lines.map((line) => write(line, { inTable, signs, tags })).join(between);
+	const text = shown(false);
+	if (!runs.some((run) => run !== 'break' && (run.bold || run.italic)))
+		return text;
+	// Stars mark nothing in `**Note:**text` and when two marks touch. Tags do.
+	const [back] = inline(
+		Lexer.lexInline(inTable ? text.replace(/\\\|/g, '|') : text),
+	);
+	return looks(runsOf(back!.spans.map(nodeOf))) === looks(runs)
+		? text
+		: shown(true);
+}
+
+/** A span as Framer would have it. */
+const nodeOf = (span: Span): Node =>
+	'lineBreak' in span
+		? { type: 'TextLineBreak' }
+		: { ...span, link: span.href };
 
 const startsLikeMarkup =
 	/^( {0,3})(?:(#{1,6}(?=\s|$)|>|[+-](?=\s|$)|(?:[-:|](?=[-:| \t]*$)|=)(?![^\n]*[^-:|=\s]))|(\d+)([.)](?=\s|$)))/gm;

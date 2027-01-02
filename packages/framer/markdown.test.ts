@@ -233,6 +233,159 @@ describe('text that Markdown would read as something else comes back the same', 
 		}
 	});
 
+	const line = (...runs: object[]) => ({
+		type: 'TextBlock',
+		tag: 'p',
+		children: runs.map((run) => ({ type: 'TextRun', ...run })),
+	});
+
+	it.each<[string, object[], string]>([
+		[
+			'the same marks twice',
+			[
+				{ text: 'a', bold: true },
+				{ text: 'b', bold: true },
+			],
+			'**ab**',
+		],
+		[
+			'a mark in a mark',
+			[
+				{ text: 'a ', bold: true },
+				{ text: 'b', bold: true, italic: true },
+			],
+			'**a *b***',
+		],
+		[
+			'a sign before a letter',
+			[{ text: 'Note:', bold: true }, { text: 'text' }],
+			'<strong>Note:</strong>text',
+		],
+		[
+			'a sign before a space',
+			[{ text: 'Note:', bold: true }, { text: ' text' }],
+			'**Note:** text',
+		],
+		[
+			'marks in a link',
+			[
+				{ text: 'a', link: 'https://x.dev' },
+				{ text: 'b', bold: true, link: 'https://x.dev' },
+			],
+			'[a**b**](https://x.dev)',
+		],
+		[
+			'a "!" before a link',
+			[{ text: 'See!' }, { text: 'a', link: 'https://x.dev' }],
+			'See\\![a](https://x.dev)',
+		],
+		[
+			'an address that is no link',
+			[{ text: 'https://x.dev' }],
+			'https\\://x.dev',
+		],
+		['a tag that is only text', [{ text: 'use <b>' }], 'use &lt;b>'],
+	])('marks beside other text: %s', (_what, runs, markdown) => {
+		const [paragraph] = [line(...runs)];
+		expect(toMarkdown([paragraph] as never)).toBe(markdown);
+		expect(toMarkdown(nodes(markdown) as never)).toBe(markdown);
+	});
+
+	/** What Framer has after the Markdown was written to it. */
+	const nodes = (markdown: string) =>
+		toBlocks(markdown).map((block) =>
+			line(
+				...(block as unknown as { spans: { href?: string }[] }).spans.map(
+					({ href, ...span }) => ({
+						...span,
+						...(href ? { link: { href } } : {}),
+					}),
+				),
+			),
+		);
+
+	it('any marks on any neighbors', () => {
+		const TEXTS = [
+			'a',
+			'b c',
+			' ',
+			'.',
+			'(',
+			'*',
+			'**',
+			'_',
+			'~',
+			'`',
+			'!',
+			'<b>',
+			'<',
+			'>',
+			'&',
+			'\\',
+			'😀',
+			'€',
+		];
+		let seed = 11;
+		const pick = (from: number) => {
+			seed = (seed * 48271) % 2147483647;
+			return seed % from;
+		};
+		// Each sign with its marks. Spaces look the same with and without.
+		const looks = (
+			runs: {
+				text?: string;
+				bold?: boolean;
+				italic?: boolean;
+				inlineCode?: boolean;
+			}[],
+		) =>
+			runs.flatMap(({ text = '', bold, italic, inlineCode }) =>
+				[...text.replace(/\s/g, '')].map(
+					(sign) =>
+						`${sign}${bold ? 'B' : ''}${italic ? 'I' : ''}${inlineCode ? 'C' : ''}`,
+				),
+			);
+		for (let count = 0; count < 3000; count++) {
+			const runs = Array.from({ length: 1 + pick(5) }, () => ({
+				text: TEXTS[pick(TEXTS.length)]! + TEXTS[pick(TEXTS.length)]!,
+				...(pick(3) === 0 ? { bold: true } : {}),
+				...(pick(3) === 0 ? { italic: true } : {}),
+				...(pick(6) === 0 ? { inlineCode: true } : {}),
+			}));
+			if (!runs.some(({ text }) => text.trim())) continue;
+			const [block] = toBlocks(toMarkdown([line(...runs)] as never));
+			expect(looks((block as unknown as { spans: [] }).spans)).toEqual(
+				looks(runs),
+			);
+		}
+	});
+
+	it('empty lines inside of a paragraph', () => {
+		const gap = { type: 'TextLineBreak' };
+		const [block] = toBlocks(
+			toMarkdown([
+				{
+					type: 'TextBlock',
+					tag: 'p',
+					children: [
+						{ type: 'TextRun', text: 'a' },
+						gap,
+						gap,
+						{ type: 'TextRun', text: 'b' },
+					],
+				},
+			] as never),
+		);
+		expect(block).toEqual(
+			text(
+				{ text: 'a' },
+				{ lineBreak: true },
+				{ lineBreak: true },
+				{ text: 'b' },
+			),
+		);
+	});
+
 	it('code with a bar stays code in a table', () => {
 		const code = table('a | b', { inlineCode: true });
 		expect(toMarkdown([code] as never)).toContain('| `a \\| b` | next |');
