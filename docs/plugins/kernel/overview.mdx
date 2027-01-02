@@ -55,7 +55,9 @@ import { kernel } from '@corsair-dev/kernel';
 
 export const corsair = createCorsair({
 	plugins: [
-		kernel(),
+		kernel({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -73,20 +75,9 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
 
-Before the first authenticated call, store the Kernel credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
-
-```ts
-kernel()
-```
-
-More: [API Key](/concepts/api-key)
-
-</Tab>
-<Tab title="Managed OAuth">
-
-Sign in with Kernel through Corsair Hub and choose your organization, with no key to paste. It works once Hub offers Kernel sign-in. Until then, use an API key.
+Sign in with Kernel through Corsair Hub and choose your organization, with no key to paste. Kernel's page grants one project and a part of the permissions, unless the person picks more.
 
 ```ts
 kernel({
@@ -95,6 +86,17 @@ kernel({
 ```
 
 More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the Kernel credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+kernel()
+```
+
+More: [API Key](/concepts/api-key)
 
 </Tab>
 </Tabs>

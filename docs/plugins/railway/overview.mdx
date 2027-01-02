@@ -91,7 +91,9 @@ import { railway } from '@corsair-dev/railway';
 
 export const corsair = createCorsair({
 	plugins: [
-		railway(),
+		railway({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -109,20 +111,9 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
 
-Before the first authenticated call, store the Railway credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
-
-```ts
-railway()
-```
-
-More: [API Key](/concepts/api-key)
-
-</Tab>
-<Tab title="Managed OAuth">
-
-Sign in with Railway through Corsair Hub and choose the workspaces to share, with no token to paste. It works once Hub offers Railway sign-in. Until then, use a Railway token or your own OAuth app.
+Sign in with Railway through Corsair Hub and choose the workspaces to share, with no token to paste.
 
 ```ts
 railway({
@@ -131,6 +122,17 @@ railway({
 ```
 
 More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the Railway credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+railway()
+```
+
+More: [API Key](/concepts/api-key)
 
 </Tab>
 <Tab title="OAuth 2.0">
@@ -167,11 +169,11 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List projects**
+**List a workspace's projects (`me.get` gives the ID)**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.railway.api.projects.list({ first: 20 });
+await tenant.railway.api.projects.list({ workspaceId: '00000005-5c1e-4d8a-9f43-2b6e1c0a9d17', first: 20 });
 ```
 
 
