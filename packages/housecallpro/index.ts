@@ -12,6 +12,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	housecallproEndpointMeta,
 	housecallproEndpointSchemas,
@@ -27,15 +28,22 @@ import {
 	webhooks,
 } from './webhooks';
 
+/**
+ * `api_key`: a key from the account's own settings. `oauth_2`: a sign-in
+ * through your own Housecall Pro app. `managed`: a sign-in through Corsair Hub,
+ * which holds the app and renews the token.
+ */
 export const housecallproAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 const tokenUrl = 'https://api.housecallpro.com/oauth/token';
 export const housecallproScopes = ['public'] as const;
 export type HousecallProPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** The account's API key. `oauth_2` and `managed` ignore it. */
 	key?: string;
 	scopes?: readonly (typeof housecallproScopes)[number][];
 	webhookSecret?: string;
@@ -81,6 +89,15 @@ async function stored(
 		if (error instanceof Error && /no dek found/i.test(error.message)) return;
 		throw error;
 	}
+}
+
+/** Housecall Pro takes `Bearer` for a sign-in and `Token` for an API key, also after a renewal. */
+function bearer(ctx: object, token: string): string {
+	const refreshContext = ctx as { _refreshAuth?: () => Promise<string> };
+	const refresh = refreshContext._refreshAuth;
+	if (refresh)
+		refreshContext._refreshAuth = async () => 'Bearer ' + (await refresh());
+	return 'Bearer ' + token;
 }
 
 export function housecallpro<const T extends HousecallProPluginOptions>(
@@ -147,6 +164,17 @@ export function housecallpro<const T extends HousecallProPluginOptions>(
 			}
 			if (source !== 'endpoint') return '';
 
+			// Corsair's Housecall Pro app issued the token. A missing sign-in never
+			// falls back to the key option, which is someone's own account.
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('housecallpro', 'managed');
+				const token = await stored(() =>
+					resolveManagedAccessToken(ctx, 'housecallpro'),
+				);
+				if (!token) throw new AuthMissingError('housecallpro', 'managed');
+				return bearer(ctx, token);
+			}
 			if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('housecallpro', 'oauth_2');
 				const { redirect_url } = await ctx.keys.get_integration_credentials();
@@ -158,12 +186,7 @@ export function housecallpro<const T extends HousecallProPluginOptions>(
 						? { redirect_uri: redirect_url }
 						: undefined,
 				});
-				const refreshContext = ctx as { _refreshAuth?: () => Promise<string> };
-				const refresh = refreshContext._refreshAuth;
-				if (refresh)
-					refreshContext._refreshAuth = async () =>
-						'Bearer ' + (await refresh());
-				return 'Bearer ' + token;
+				return bearer(ctx, token);
 			}
 			if (options.authType === 'oauth_2')
 				throw new AuthMissingError('housecallpro', 'oauth_2');
