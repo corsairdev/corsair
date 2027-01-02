@@ -927,6 +927,7 @@ describe('the rest of a site', () => {
 	it.each([
 		['no answer', () => Promise.reject(new TypeError('fetch failed')), 503],
 		['a fault', () => new Response('no', { status: 502 }), 503],
+		['a timeout of theirs', () => new Response('no', { status: 408 }), 503],
 		['an unreadable answer', () => new Response('ok'), 503],
 		['a refusal', () => new Response('no', { status: 413 }), 424],
 	])('says what became of a file after %s', async (_what, answer, status) => {

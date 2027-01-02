@@ -585,7 +585,7 @@ export async function sendFile(
 		throw unclear;
 	}
 	const stored = parse(await response.text().catch(() => ''));
-	if (response.status >= 500) throw unclear;
+	if (response.status === 408 || response.status >= 500) throw unclear;
 	if (!response.ok) throw failed(String(response.status));
 	if (!isObject(stored) || typeof stored.url !== 'string') throw unclear;
 	return stored.url;

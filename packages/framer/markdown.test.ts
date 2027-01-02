@@ -250,6 +250,14 @@ describe('text that Markdown would read as something else comes back the same', 
 		expect(at('https://x.dev/a)b c')).toEqual([
 			text({ text: 'x', href: 'https://x.dev/a%29b%20c' }),
 		]);
+		for (const [address, sent] of [
+			['https://x.dev/a(b))c(d', 'https://x.dev/a%28b%29%29c%28d'],
+			['https://x.dev/)(', 'https://x.dev/%29%28'],
+			['https://x.dev/((a)', 'https://x.dev/%28%28a%29'],
+			['https://x.dev/((a)b)?q=_*~#"\'', 'https://x.dev/((a)b)?q=_*~#"\''],
+			['https://x.dev/a\u2003b', 'https://x.dev/a%E2%80%83b'],
+		] as const)
+			expect(at(address)).toEqual([text({ text: 'x', href: sent })]);
 		expect(
 			back({
 				type: 'TextMediaBlock',

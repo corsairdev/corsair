@@ -284,10 +284,10 @@ const escaped = (text: string, inTable = false) => {
 		.replace(/<(?=br\s*\/?>)/gi, '\\<')
 		// A "_" inside of a word is only a sign.
 		.replace(/(?<![\p{L}\p{N}])_+|_{2,}|_(?![\p{L}\p{N}])/gu, (run) =>
-			run.replace(/_/g, '\\_'),
+			'\\_'.repeat(run.length),
 		);
 	// One "~" means about. Two of them strike out what stands between.
-	return signs.split('~').length > 2 ? signs.replace(/~/g, '\\~') : signs;
+	return signs.split('~').length > 2 ? signs.replace(/~/g, '\\$&') : signs;
 };
 
 /** Backticks for around a code: more of them than stand together in it. */
@@ -305,17 +305,23 @@ function codeText(code: string, inTable: boolean): string {
 	return `${around}${space}${shown}${space}${around}`;
 }
 
+/** Whether every "(" has its ")" after it, as Markdown wants in an address. */
+function even(address: string): boolean {
+	let open = 0;
+	for (const sign of address) {
+		if (sign === '(') open++;
+		if (sign === ')' && --open < 0) return false;
+	}
+	return open === 0;
+}
+
 /** An address that can't end the link it stands in. */
-const target = (address: string) => {
-	const uneven =
-		address.split('(').length !== address.split(')').length ||
-		/^[^(]*\)/.test(address);
-	return address.replace(
-		uneven ? /[\s\\|<>()]/g : /[\s\\|<>]/g,
-		(sign) =>
-			`%${sign.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`,
-	);
-};
+function target(address: string): string {
+	const whole = address.replace(/[\s\\|<>]/g, encodeURIComponent);
+	return even(whole)
+		? whole
+		: whole.replace(/\(/g, '%28').replace(/\)/g, '%29');
+}
 
 function spanText(node: Node, inTable = false): string {
 	if (node.type === 'TextLineBreak') return '  \n';
