@@ -1,7 +1,8 @@
 /**
  * Which operation runs each tool of Suno's MCP server. Suno's error texts name its
- * tools, and an agent knows only ours. mcp/tools.json is Suno's own list, read with
- * `pnpm mcp-tools fetch suno`; a test compares the two.
+ * tools, and an agent knows only ours. test-data/tools.json is Suno's own list, and a
+ * test compares the two. To read it again, with a token in MCP_TOKEN:
+ * pnpm mcp-tools fetch suno --name Suno --url https://api.suno.com/mcp --out packages/suno/test-data/tools.json
  */
 export const TOOLS = {
 	'account-me': 'account.me',

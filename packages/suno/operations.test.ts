@@ -436,7 +436,8 @@ describe('uploads', () => {
 		expect(sent[1]?.args).toEqual({ id: expect.any(String) });
 		expect(stored).toEqual([
 			{
-				url: expect.stringMatching(/^https:\/\/suno-.*\.amazonaws\.com\//),
+				url: JSON.parse(recorded['audio-upload-create'].content[0]!.text)
+					.upload_url,
 				method: 'PUT',
 				body: new Uint8Array(Buffer.from('hello')),
 			},

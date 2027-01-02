@@ -4,13 +4,13 @@ import { sunoEndpointMeta, sunoEndpointSchemas } from './index';
 import type { SunoTool } from './tools';
 import { LEFT_OUT, TOOLS, withOurNames } from './tools';
 
-// Suno's own list, as `pnpm mcp-tools fetch suno` saved it.
+// Suno's own list (see tools.ts for how to read it again).
 type Listed = {
 	name: string;
 	inputSchema: { properties?: Record<string, object>; required?: string[] };
 };
 const listed = (
-	JSON.parse(readFileSync(join(__dirname, 'mcp/tools.json'), 'utf8')) as {
+	JSON.parse(readFileSync(join(__dirname, 'test-data/tools.json'), 'utf8')) as {
 		tools: Listed[];
 	}
 ).tools;
