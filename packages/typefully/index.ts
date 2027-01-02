@@ -5,12 +5,14 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	OAuthConfig,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	typefullyEndpointMeta as generatedEndpointMeta,
@@ -23,6 +25,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { TypefullySchema } from './schema';
+import { isSignedIn, signInToken } from './signin';
 import {
 	matchTypefullyWebhook,
 	protectTypefullyWebhookHooks,
@@ -31,11 +34,16 @@ import {
 } from './webhooks';
 
 export type TypefullyPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: a Typefully API key. `managed`: sign in with Typefully through
+	 * Corsair.
+	 */
+	authType?: PickAuth<'api_key' | 'managed'>;
 	/** A Typefully API key (Settings > API > Create API key). It has the permissions of the user who created it. */
 	key?: string;
 	/**
-	 * Optional API base override. Defaults to https://api.typefully.com.
+	 * Optional API base override. Defaults to https://api.typefully.com. A
+	 * sign-in ignores it: its token only goes to Typefully.
 	 */
 	baseUrl?: string;
 	hooks?: InternalTypefullyPlugin['hooks'];
@@ -50,10 +58,26 @@ export type TypefullyPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof typefullyEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/** One API key or sign-in per connected account, sent in the `Authorization` header. */
 export const typefullyAuthConfig = {
 	api_key: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
+
+/**
+ * Typefully's sign-in (OAuth 2.1, PKCE). The endpoints, the scope and
+ * `resource` are what the API host publishes about itself at
+ * https://api.typefully.com/.well-known/oauth-protected-resource.
+ */
+const TYPEFULLY_OAUTH = {
+	providerName: 'Typefully',
+	authUrl: 'https://api.typefully.com/oauth2/authorize',
+	tokenUrl: 'https://api.typefully.com/oauth2/token',
+	scopes: ['full_access'],
+	authParams: { resource: 'https://api.typefully.com' },
+	requiresRegisteredRedirect: true,
+	pkce: true,
+} satisfies OAuthConfig;
 
 export type TypefullyContext = CorsairPluginContext<
 	typeof TypefullySchema,
@@ -125,6 +149,7 @@ export function typefully<const T extends TypefullyPluginOptions>(
 		webhookSchemas: typefullyWebhookSchemas,
 		webhookHooks: protectTypefullyWebhookHooks(options.webhookHooks),
 		authConfig: typefullyAuthConfig,
+		oauthConfig: TYPEFULLY_OAUTH,
 		endpointMeta: typefullyEndpointMeta,
 		endpointSchemas: typefullyEndpointSchemas,
 		// No tenant matcher: a delivery names only the social set, which several
@@ -159,11 +184,19 @@ export function typefully<const T extends TypefullyPluginOptions>(
 				);
 			}
 			if (source !== 'endpoint') return '';
-			if (isDefaultTenant && options.key) return options.key;
+			// A sign-in never falls back to a key from the options.
+			if (ctx.authType === 'managed') {
+				return signInToken('managed', () =>
+					resolveManagedAccessToken(ctx, 'typefully'),
+				);
+			}
+			// Core leaves out ctx.authType without a database, so the options decide.
+			if (isDefaultTenant && options.key && !isSignedIn(options))
+				return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('typefully', 'api_key');
+			if (!storedKey) throw new AuthMissingError('typefully', options.authType);
 			return storedKey;
 		},
 	} satisfies InternalTypefullyPlugin;

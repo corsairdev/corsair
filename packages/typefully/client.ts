@@ -5,6 +5,8 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { TypefullyCaller } from './signin';
+import { isSignedIn, withRenewal } from './signin';
 
 /**
  * Typefully's HTTP API (https://api.typefully.com/v2/openapi.json). Every route takes a Typefully API key as a Bearer token in
@@ -37,9 +39,8 @@ export async function tryGetStoredKey(
 }
 
 /** What a call needs from the endpoint context. */
-export type TypefullyCallContext = {
+export type TypefullyCallContext = TypefullyCaller & {
 	tenantId?: string;
-	key: string;
 	options: { baseUrl?: string };
 };
 
@@ -79,7 +80,7 @@ export type TypefullyRequest = {
 };
 
 function configuredBaseUrl(ctx: TypefullyCallContext): string | undefined {
-	return (ctx.tenantId ?? 'default') === 'default'
+	return (ctx.tenantId ?? 'default') === 'default' && !isSignedIn(ctx)
 		? ctx.options.baseUrl?.trim()
 		: undefined;
 }
@@ -194,11 +195,21 @@ function mediaTypeFor(options: TypefullyRequest): string | undefined {
 	return 'application/json';
 }
 
+/** Sends one Typefully call, renewing an expired sign-in token once. */
+export async function makeTypefullyRequest(
+	ctx: TypefullyCallContext,
+	options: TypefullyRequest,
+): Promise<unknown> {
+	return withRenewal(ctx, (key) =>
+		sendTypefullyRequest({ ...ctx, key }, options),
+	);
+}
+
 /**
  * Sends one Typefully call through core's transport, retrying a 429 as
  * `typefullyRetryWaitMs` allows, and raises `ApiError` with the status.
  */
-export async function makeTypefullyRequest(
+async function sendTypefullyRequest(
 	ctx: TypefullyCallContext,
 	options: TypefullyRequest,
 ): Promise<unknown> {
