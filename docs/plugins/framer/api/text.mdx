@@ -1,0 +1,122 @@
+---
+title: "Framer API: Text"
+sidebarTitle: "Text"
+description: "Framer API reference for Text: 2 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## replace
+
+`text.replace`
+
+Replace a piece of text on a page, in a layer or everywhere on the site. Styles and links stay. It is public after the next publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.text.replace({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', find: '14-day free trial', replace: '30-day free trial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `find` | `string` | Yes | The text as it stands now, with its capitals. |
+| `replace` | `string` | Yes | What to put there. |
+| `in` | `string` | No | Only in this page or layer. Default: everywhere on the site, CMS items aside. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `object[]` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="changed full type">
+
+```text
+{
+  id: string,
+  text: string
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`text.search`
+
+Find text on the pages and components of a site. CMS items have items.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.text.search({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', query: 'free trial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `query` | `string` | Yes | Words to look for. Capitals make no difference. |
+| `pageId` | `string` | No | Only on this page. |
+| `limit` | `number` | No | How many, up to 200. Default 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `layers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  id: string,
+  text: string,
+  in: {
+    id?: string | null,
+    path?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

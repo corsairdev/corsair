@@ -1,0 +1,353 @@
+---
+title: "Framer API: Collections"
+sidebarTitle: "Collections"
+description: "Framer API reference for Collections: 5 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFields
+
+`collections.addFields`
+
+Add fields to a CMS collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.collections.addFields({
+	projectId: 'kZ3fT9mQ2xLr7VbN4cWd',
+	collection: 'Blog',
+	fields: [{ name: 'Reading time', type: 'number' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `collection` | `string` | Yes | The collection: its id or its name. |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  type: string | richtext | number | boolean | date | enum | link | color | image | file | gallery | collectionreference | multicollectionreference,
+  required?: boolean,
+  options?: string[],
+  collection?: string,
+  extensions?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `items` | `number` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  options?: string[],
+  collectionId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`collections.create`
+
+Create a CMS collection with its fields. It gets a slug field by itself.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.collections.create({
+	projectId: 'kZ3fT9mQ2xLr7VbN4cWd',
+	name: 'Customers',
+	fields: [{ name: 'Name', type: 'string' }, { name: 'Story', type: 'richtext' }, { name: 'Logo', type: 'image' }, {
+		name: 'Size',
+		type: 'enum',
+		options: ['Startup', 'Enterprise'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `name` | `string` | Yes | Name of the collection. |
+| `fields` | `object[]` | Yes | Its fields, in order. Slugs are made from the first string field. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  type: string | richtext | number | boolean | date | enum | link | color | image | file | gallery | collectionreference | multicollectionreference,
+  required?: boolean,
+  options?: string[],
+  collection?: string,
+  extensions?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `items` | `number` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  options?: string[],
+  collectionId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Delete a CMS collection with all of its items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.collections.delete({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', collection: 'Old news' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `collection` | `string` | Yes | The collection: its id or its name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `object` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="deleted full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  items: number
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`collections.get`
+
+One CMS collection: its fields with their options, and the pages that show its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.collections.get({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', collection: 'Blog' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `collection` | `string` | Yes | The collection: its id or its name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `items` | `number` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `pages` | `object[]` | Yes | Pages that show one item of it. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  options?: string[],
+  collectionId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id: string,
+  path?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+The CMS collections of a site, with their fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.collections.list({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  items: number,
+  fields: {
+    name: string,
+    type: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,228 @@
+---
+title: "Framer API: Projects"
+sidebarTitle: "Projects"
+description: "Framer API reference for Projects: 4 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project: empty, as a copy of one of the user, or from a remix link. Nothing of it is public until it is published.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.projects.create({ workspaceId: '3f0c2b9e-6d1a-4c57-9b8e-2a7d5e4f1c60', title: 'Spring campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Where it goes, from workspaces.list with create_project. |
+| `title` | `string` | No | Its title. Needed unless it is a copy. |
+| `copyOf` | `string` | No | The id of a project of the user, to make a copy of it. |
+| `remixLink` | `string` | No | A remix link, to start from the project it shares. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+One project: its title, its site's search settings, domains, CMS collections, languages, the branch, and what the user may do in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.projects.get({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `linkAccess` | `string \| null` | No | — |
+| `site` | `object` | Yes | The site's title, description and more. |
+| `domains` | `object[]` | Yes | — |
+| `pages` | `number` | Yes | — |
+| `collections` | `object[]` | Yes | — |
+| `locales` | `any[]` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `can` | `object` | Yes | What the user may do here. |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="collections full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  items: number
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="can full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Framer projects the user can open, most recently opened first.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.projects.list({ query: 'website', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Only projects whose title has this. |
+| `workspaceId` | `string` | No | From workspaces.list. |
+| `limit` | `number` | No | How many, up to 100. Default 50. |
+| `cursor` | `string` | No | nextCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`projects.rename`
+
+Change the title of a project in the dashboard. The title in search results is site.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.projects.rename({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', title: 'Acme website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `title` | `string` | Yes | The new title, as the dashboard shows it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

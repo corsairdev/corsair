@@ -1,0 +1,368 @@
+---
+title: "Framer API: Items"
+sidebarTitle: "Items"
+description: "Framer API reference for Items: 5 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`items.create`
+
+Add up to 50 items to a CMS collection, such as blog posts. Formatted text takes Markdown. They are public after the next publish, drafts are not.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.items.create({
+	projectId: '<projectId>',
+	collection: '<collection>',
+	items: [{
+		fields: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `collection` | `string` | Yes | The collection: its id or its name. |
+| `items` | `object[]` | Yes | — |
+| `position` | `start \| end` | No | Where they go in the collection. Defaults to "start". |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  fields: Record<string, string | number | boolean | null | (string | number | boolean | Record<string, any>)[] | {
+    url?: string,
+    alt?: string
+  }>,
+  slug?: string,
+  draft?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  id: string,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  slug?: string | null,
+  draft: boolean,
+  fields: Record<string, any>,
+  leftOut?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Delete CMS items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.items.delete({
+	projectId: 'kZ3fT9mQ2xLr7VbN4cWd',
+	collection: 'Blog',
+	items: ['hello-world'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `collection` | `string` | Yes | The collection: its id or its name. |
+| `items` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `object[]` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="deleted full type">
+
+```text
+{
+  id: string,
+  slug?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`items.get`
+
+One CMS item with all of its values. Formatted text is Markdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.items.get({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', collection: 'Blog', item: 'what-we-shipped-in-january' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `collection` | `string` | Yes | The collection: its id or its name. |
+| `item` | `string` | Yes | The item: its id or its slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `draft` | `boolean` | Yes | — |
+| `fields` | `Record<string, any>` | Yes | Values by field name. Formatted text is Markdown. |
+| `leftOut` | `string[]` | No | Formatted text fields that were left out. items.get has them. |
+
+
+
+---
+
+## list
+
+`items.list`
+
+Items of a CMS collection, in their order, with their values by field name.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.items.list({ projectId: '<projectId>', collection: '<collection>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `collection` | `string` | Yes | The collection: its id or its name. |
+| `query` | `string` | No | Only items with this in a text field or the slug. |
+| `fields` | `string[]` | No | Only these fields, by name. Default: all but formatted text, which can be long. |
+| `limit` | `number` | No | How many, up to 100. Default 50. |
+| `offset` | `number` | No | How many to skip, to read on. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object` | Yes | — |
+| `total` | `number` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  id: string,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  slug?: string | null,
+  draft: boolean,
+  fields: Record<string, any>,
+  leftOut?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Change CMS items. Fields that are left out stay, and formatted text is replaced as a whole. It is public after the next publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.items.update({
+	projectId: 'kZ3fT9mQ2xLr7VbN4cWd',
+	collection: 'Blog',
+	items: [{
+		item: 'what-we-shipped-in-january',
+		fields: { Date: '2027-01-31' },
+		draft: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `collection` | `string` | Yes | The collection: its id or its name. |
+| `items` | `object[]` | Yes | Fields that are left out stay as they are. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  item: string,
+  fields: Record<string, string | number | boolean | null | (string | number | boolean | Record<string, any>)[] | {
+    url?: string,
+    alt?: string
+  }>,
+  slug?: string,
+  draft?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  id: string,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  slug?: string | null,
+  draft: boolean,
+  fields: Record<string, any>,
+  leftOut?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

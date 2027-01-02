@@ -1,0 +1,227 @@
+---
+title: "Framer API: Analytics"
+sidebarTitle: "Analytics"
+description: "Framer API reference for Analytics: 5 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAbTest
+
+`analytics.getAbTest`
+
+How the versions of a page do in an A/B test, and which one is ahead.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.analytics.getAbTest({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', id: 'fN7sQ0aLb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `id` | `string` | Yes | An abTest, from analytics.listFunnels. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `variants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFunnel
+
+`analytics.getFunnel`
+
+How many visitors get from step to step of a funnel.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.analytics.getFunnel({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', id: 'fN7sQ0aLb', from: '2027-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `id` | `string` | Yes | A funnel, from analytics.listFunnels. |
+| `from` | `string` | Yes | First day, 2027-01-01 or an ISO time. Framer keeps as many days as the site's plan has, 30 on the free plan. |
+| `to` | `string` | No | End, not included. Default: now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `steps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFunnels
+
+`analytics.listFunnels`
+
+The conversion funnels and A/B tests of a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.analytics.listFunnels({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="funnels full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overview
+
+`analytics.overview`
+
+How a site does: visitors and page views in total and by day, and the top pages, sources, countries and devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.analytics.overview({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', from: '2027-01-01', timeZone: 'Europe/Amsterdam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `from` | `string` | Yes | First day, 2027-01-01 or an ISO time. Framer keeps as many days as the site's plan has, 30 on the free plan. |
+| `to` | `string` | No | End, not included. Default: now. |
+| `timeZone` | `string` | No | For the days, such as Europe/Berlin. Defaults to "UTC". |
+| `limit` | `number` | No | How many, up to 50. Default 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object` | Yes | — |
+| `byDay` | `Record<string, any>[]` | Yes | — |
+| `pages` | `Record<string, any>[]` | Yes | — |
+| `sources` | `Record<string, any>[]` | Yes | — |
+| `countries` | `Record<string, any>[]` | Yes | — |
+| `devices` | `Record<string, any>[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`analytics.query`
+
+Ask the analytics of a site something of your own, as a SELECT over its events.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.analytics.query({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', from: '2027-01-01', sql: 'SELECT href, count() AS clicks FROM events_v2 WHERE eventType = \'click\' GROUP BY href ORDER BY clicks DESC LIMIT 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `sql` | `string` | Yes | One ClickHouse SELECT from events_v2, without a filter on timestamp. docs.read with guides/Analytics/part-1.md has its columns. |
+| `from` | `string` | Yes | First day, 2027-01-01 or an ISO time. Framer keeps as many days as the site's plan has, 30 on the free plan. |
+| `to` | `string` | No | End, not included. Default: now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `Record<string, any>[]` | Yes | — |
+
+
+
+---
+

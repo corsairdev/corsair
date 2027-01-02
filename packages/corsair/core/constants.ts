@@ -663,6 +663,7 @@ export const BaseProviders = [
 	'fourthwall',
 	'foxyio',
 	'frameio',
+	'framer',
 	'fraudlabspro',
 	'fred',
 	'freeagent',
@@ -2688,6 +2689,7 @@ export const ProviderDisplayNames = {
 	fourthwall: 'Fourthwall',
 	foxyio: 'Foxy',
 	frameio: 'Frame.io',
+	framer: 'Framer',
 	fraudlabspro: 'FraudLabs Pro',
 	fred: 'FRED',
 	freeagent: 'FreeAgent',
@@ -4720,6 +4722,7 @@ export type AllProviders =
 	| 'fourthwall'
 	| 'foxyio'
 	| 'frameio'
+	| 'framer'
 	| 'fraudlabspro'
 	| 'fred'
 	| 'freeagent'

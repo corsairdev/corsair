@@ -1,0 +1,222 @@
+---
+title: "Framer API: Custom Code"
+sidebarTitle: "Custom Code"
+description: "Framer API reference for Custom Code: 4 `framer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Framer API reference](/plugins/framer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customCode.create`
+
+Add HTML to all pages or to some, such as an analytics script or structured data. It runs after the next publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.customCode.create({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', name: 'Organization data', code: '<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Acme"}</script>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `name` | `string` | Yes | Its name in the settings. |
+| `code` | `string` | Yes | HTML. In the head only script, style, meta and link. |
+| `placement` | `headStart \| headEnd \| bodyStart \| bodyEnd` | No | Where in the page it goes. Defaults to "headEnd". |
+| `loadMode` | `always \| once` | No | On every page view, or once for each visit. Defaults to "always". |
+| `pageIds` | `string[]` | No | Only on these pages. Empty: on every page. Defaults to []. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string` | Yes | — |
+| `placement` | `string \| null` | No | — |
+| `loadMode` | `string \| null` | No | — |
+| `pageIds` | `string[]` | Yes | — |
+| `disabled` | `boolean` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customCode.delete`
+
+Delete pieces of custom code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.framer.api.customCode.delete({
+	projectId: 'kZ3fT9mQ2xLr7VbN4cWd',
+	ids: ['bTgGBVq71'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `string[]` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customCode.list`
+
+Custom code of a site: the HTML it adds to its pages, such as scripts and structured data.
+
+**Risk:** `read`
+
+```ts
+await corsair.framer.api.customCode.list({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snippets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="snippets full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  code: string,
+  placement?: string | null,
+  loadMode?: string | null,
+  pageIds: string[],
+  disabled: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customCode.update`
+
+Change a piece of custom code, or turn it off.
+
+**Risk:** `write`
+
+```ts
+await corsair.framer.api.customCode.update({ projectId: 'kZ3fT9mQ2xLr7VbN4cWd', id: 'bTgGBVq71', disabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project: its id from projects.list, or its link from Framer's address bar. |
+| `branch` | `string` | No | A branch of the project, by id or name. Default: main. When a change answers with a branch, pass its id to go on there. |
+| `id` | `string` | Yes | The snippet, from customCode.list. |
+| `name` | `string` | No | Its name in the settings. |
+| `code` | `string` | No | HTML. |
+| `placement` | `headStart \| headEnd \| bodyStart \| bodyEnd` | No | Where in the page it goes. |
+| `loadMode` | `always \| once` | No | On every page view, or once for each visit. |
+| `pageIds` | `string[]` | No | Only on these pages. Empty: on every page. |
+| `disabled` | `boolean` | No | true keeps it and turns it off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `problems` | `string[]` | No | What Framer did not take over, and why. Everything else is in. |
+| `notes` | `string[]` | No | What Framer changed about the values, or finds odd. |
+| `branch` | `object` | No | Set when Framer made the change on a new branch, not on main. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
