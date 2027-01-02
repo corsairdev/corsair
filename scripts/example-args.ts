@@ -1,5 +1,6 @@
 import {
 	fieldSchemaCheck,
+	isZodLike,
 	topLevelUnionMembers,
 	zodObjectFields,
 } from './doc-type-match.ts';
@@ -169,10 +170,10 @@ function standIn(key: string, type: string, literalsAsText: boolean): unknown {
 			return match && !match[2] ? [{ key: match[1]!, type: match[3]! }] : [];
 		});
 		return Object.fromEntries(
-			fields.map((field) => [
-				field.key,
-				standIn(field.key, field.type, literalsAsText) ?? `<${field.key}>`,
-			]),
+			fields.map(({ key: name, type: fieldType }) => {
+				const value = standIn(name, fieldType, literalsAsText);
+				return [name, value === undefined ? `<${name}>` : value];
+			}),
 		);
 	}
 	if (/^(?:Record<|object$)/.test(first)) return {};
@@ -195,26 +196,38 @@ function standIn(key: string, type: string, literalsAsText: boolean): unknown {
 	return first.replace(/^"(.*)"$/, '$1');
 }
 
+type DocField = { key: string; optional: boolean; type: string };
+
+/** The stand-in the schema takes, when it is given: it decides between `0` and `'0'`. */
+// unknown: the stand-in can be any JSON value, and the schema is read structurally.
+function standInFor(key: string, type: string, schema: unknown): unknown {
+	const typed = standIn(key, type, false);
+	const value = typed === undefined ? `<${key}>` : typed;
+	if (!isZodLike(schema) || !fieldSchemaCheck(schema, value)) return value;
+	const text = standIn(key, type, true);
+	return text === undefined || fieldSchemaCheck(schema, text) ? value : text;
+}
+
 /**
  * Arguments for an operation nobody wrote an example for: its required fields,
  * each with a stand-in such as `'<noteId>'`, so the call shows what it needs.
- * The operation's own schema, when given, decides between `0` and `'0'`.
+ * An input with a choice of shapes (`{ id, url } | { id, file }`) shows the first.
  */
 export function standInArgs(
-	fields: readonly { key: string; optional: boolean; type: string }[],
+	input:
+		| { kind: 'object'; fields: readonly DocField[] }
+		| { kind: 'inline'; type: string },
 	// unknown: a plugin's zod schema, read structurally like the other checks here.
 	zodInput?: unknown,
 ): ExampleArgs {
+	if (input.kind === 'inline') {
+		const value = standInFor('input', input.type, zodInput);
+		return isObject(value) ? value : {};
+	}
 	const schemas = zodObjectFields(zodInput);
 	return Object.fromEntries(
-		fields
+		input.fields
 			.filter((field) => !field.optional)
-			.map(({ key, type }) => {
-				const value = standIn(key, type, false) ?? `<${key}>`;
-				const schema = schemas?.[key];
-				if (!schema || !fieldSchemaCheck(schema, value)) return [key, value];
-				const text = standIn(key, type, true) ?? `<${key}>`;
-				return [key, fieldSchemaCheck(schema, text) ? value : text];
-			}),
+			.map(({ key, type }) => [key, standInFor(key, type, schemas?.[key])]),
 	);
 }

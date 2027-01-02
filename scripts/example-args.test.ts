@@ -7,6 +7,11 @@ import {
 	standInArgs,
 } from './example-args.ts';
 
+const standIns = (
+	fields: { key: string; optional: boolean; type: string }[],
+	zodInput?: unknown,
+) => standInArgs({ kind: 'object', fields }, zodInput);
+
 const evaluate = (source: string) => new Function(`return (${source});`)();
 
 test('quotes keys TypeScript does not accept bare', () => {
@@ -68,7 +73,7 @@ test('fills the required fields of an operation nobody wrote an example for', ()
 		optional,
 	});
 	assert.deepEqual(
-		standInArgs([
+		standIns([
 			field('noteId', 'string'),
 			field('emoji', 'string', true),
 			field('mode', 'full | none | null'),
@@ -97,7 +102,7 @@ test('fills the required fields of an operation nobody wrote an example for', ()
 			blocks: [{ id: '<id>', at: { x: 1, y: 1 } }],
 		},
 	);
-	assert.deepEqual(standInArgs([field('q', 'string', true)]), {});
+	assert.deepEqual(standIns([field('q', 'string', true)]), {});
 });
 
 test('joins both sides of an intersection', () => {
@@ -107,7 +112,7 @@ test('joins both sides of an intersection', () => {
 		optional: false,
 	});
 	assert.deepEqual(
-		standInArgs([
+		standIns([
 			required('app_id', 'string & string'),
 			required('item', '{ a: string } & { b: number, c?: string }'),
 			required('mixed', '({ a: string } | { z: string }) & { b: number }'),
@@ -150,10 +155,32 @@ test("the schema decides between 0 and '0'", () => {
 			open: accepts('true', 'false'),
 		},
 	};
-	assert.deepEqual(standInArgs(fields, zodInput), {
+	assert.deepEqual(standIns(fields, zodInput), {
 		status: '0',
 		size: 10,
 		open: 'true',
 	});
-	assert.deepEqual(standInArgs(fields), { status: 0, size: 10, open: true });
+	assert.deepEqual(standIns(fields), { status: 0, size: 10, open: true });
+});
+
+test('an input with a choice of shapes shows the first one', () => {
+	assert.deepEqual(
+		standInArgs({
+			kind: 'inline',
+			type: '{ id: string, project_id: string, order?: number } | { id: string, section_id: string }',
+		}),
+		{ id: '<id>', project_id: '<project_id>' },
+	);
+	for (const type of ['unknown', 'string', '{}'])
+		assert.deepEqual(standInArgs({ kind: 'inline', type }), {});
+});
+
+test('a field that only takes null gets null', () => {
+	assert.deepEqual(
+		standIns([
+			{ key: 'parent', type: 'null', optional: false },
+			{ key: 'item', type: '{ owner: null }', optional: false },
+		]),
+		{ parent: null, item: { owner: null } },
+	);
 });

@@ -1853,13 +1853,9 @@ function withStandIns(
 ): PluginDocsFile['apiExamples'] {
 	const examples = { ...apiExamples };
 	for (const ep of api) {
-		if (ep.input.kind !== 'object') continue;
 		if (findApiExample(apiExamples, ep.shortPath) !== undefined) continue;
 		examples[ep.shortPath] = {
-			args: standInArgs(
-				ep.input.fields,
-				endpointSchemas?.[ep.shortPath]?.input,
-			),
+			args: standInArgs(ep.input, endpointSchemas?.[ep.shortPath]?.input),
 		};
 	}
 	return examples;
