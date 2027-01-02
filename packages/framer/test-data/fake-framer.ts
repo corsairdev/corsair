@@ -393,9 +393,11 @@ export class FakeFramer {
 		});
 		try {
 			// A context of its own: a program that reached for anything here would fail.
-			const result = await runInNewContext(`(async () => {${program}\n})()`, {
-				api: this.api(),
-			});
+			const result = await runInNewContext(
+				`(async () => {${program}\n})()`,
+				{ api: this.api() },
+				{ contextCodeGeneration: { strings: false, wasm: false } },
+			);
 			return {
 				output: {
 					result: JSON.parse(JSON.stringify(result ?? null)),

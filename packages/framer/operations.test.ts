@@ -215,6 +215,103 @@ describe('the connection to Framer', () => {
 		await run('pages.list', {});
 	});
 
+	it('gives a call that waited for an edit a session of its own when the edit left main', async () => {
+		let free = () => {};
+		const held = new Promise<void>((resolve) => {
+			free = resolve;
+		});
+		answers.exec = async (args) => {
+			const ran = await site.run(String(args.program), false);
+			if (args.session !== 'S1') return structured(ran);
+			await held;
+			return structured({
+				...ran,
+				branchChange: { activeBranch: { id: 'b9' } },
+			});
+		};
+		const first = run('pages.create', { path: '/one' });
+		const second = run('pages.create', { path: '/two' });
+		const read = run('pages.list', {});
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		// The other two wait, since the edit can move the session.
+		expect(tools()).toEqual(['open_project', 'exec']);
+		free();
+		expect((await first).branch).toEqual({ id: 'b9' });
+		expect((await second).branch).toBeUndefined();
+		await read;
+		expect(sent.slice(1).map(({ args }) => args.session)).toEqual([
+			'S1',
+			undefined,
+			'S2',
+			'S2',
+		]);
+		await run('pages.list', { branch: 'b9' });
+		expect(sent.at(-1)!.args.session).toBe('S1');
+	});
+
+	it('runs what only reads side by side', async () => {
+		let free = () => {};
+		const held = new Promise<void>((resolve) => {
+			free = resolve;
+		});
+		answers.read_only_exec = async (args) => {
+			await held;
+			return structured(await site.run(String(args.program), true));
+		};
+		const reads = [run('pages.list', {}), run('collections.list', {})];
+		const edit = run('pages.create', { path: '/one' });
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(tools()).toEqual([
+			'open_project',
+			'read_only_exec',
+			'read_only_exec',
+		]);
+		free();
+		await Promise.all([...reads, edit]);
+		expect(tools().slice(3)).toEqual(['exec']);
+	});
+
+	it('leaves a session when nobody knows which branch it is on', async () => {
+		answers.exec = () => new Response('no', { status: 502 });
+		const error = await failing('pages.create', { path: '/one' });
+		expect(error).toBeInstanceOf(FramerUnconfirmedError);
+		await run('pages.list', {});
+		expect(sent.at(-1)!.args.session).toBe('S2');
+	});
+
+	it("reads a page of Framer's manual", async () => {
+		answers.read_docs = () =>
+			rpc({ content: [{ type: 'text', text: '# Styles' }] });
+		expect(await run('docs.read', { path: 'guides/styles.md' })).toEqual({
+			path: 'guides/styles.md',
+			text: '# Styles',
+		});
+		expect(sent.at(-1)).toEqual({
+			tool: 'read_docs',
+			args: { session: 'S1', path: 'guides/styles.md' },
+		});
+	});
+
+	it('keeps the key in a signed link out of an error', async () => {
+		const link = 'https://files.example.com/a.png?token=secret#part';
+		answers.exec = () =>
+			structured({
+				output: {
+					error: `Failed to fetch ${link} with response code 403`,
+					errorType: 'script_error',
+					tree: { changedNodeCount: 0 },
+				},
+			});
+		const messages = [
+			await failing('site.update', { socialImage: link }),
+			await failing('programs.run', { program: 'return 1' }),
+		].map(({ message }) => message);
+		for (const message of messages) {
+			expect(message).toContain('https://files.example.com/a.png with');
+			expect(message).not.toContain('secret');
+		}
+	});
+
 	it('asks for a new sign-in when Framer no longer takes the token', async () => {
 		answers.open_project = () => new Response('{}', { status: 401 });
 		const error = await failing('pages.list', {});

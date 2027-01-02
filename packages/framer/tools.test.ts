@@ -87,7 +87,11 @@ describe('the programs after an app was built', () => {
 			...options,
 		});
 		const module = { exports: {} as typeof programs };
-		runInNewContext(outputFiles[0]!.text, { module, exports: module.exports });
+		runInNewContext(
+			outputFiles[0]!.text,
+			{ module, exports: module.exports },
+			{ contextCodeGeneration: { strings: false, wasm: false } },
+		);
 		return module.exports;
 	};
 

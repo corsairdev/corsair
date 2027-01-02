@@ -111,13 +111,17 @@ function parse(text: unknown): unknown {
 	}
 }
 
+/** Addresses without what stands after the "?", where a signed link has its key. */
+const withoutQueries = (text: string) =>
+	text.replace(/(https?:\/\/[^\s"'`?#]+)[?#][^\s"'`]*/g, '$1');
+
 /** What Framer tells programs to do next, in the names of its own API. */
 const ADVICE =
 	/^(?:Ask|Call|List|Pass|Re-read|Retry|Run it|Tell)\b|\binstead of retrying\b/;
 
 /** Framer's own words, without the code position and the call they come from. */
 export function words(text: string): string {
-	const line = text
+	const line = withoutQueries(text)
 		.replace(/^(?:[\w ]*Error: )?Agent script line \d+, column \d+: /, '')
 		.replace(/^(?:[\w ]*Error: )+/, '')
 		.replace(/^api\.[\w.]+ failed with \{.*?\}: /s, '')
@@ -287,18 +291,52 @@ export async function callFramer(
 const SESSION_MS = 10 * 60_000;
 const SESSIONS_KEPT = 200;
 type Opened = { session: string; projectId: string };
-const sessions = new Map<string, { opened: Promise<Opened>; until: number }>();
+
+/**
+ * A session and the calls in it. Framer can move a session to another branch during
+ * a change. So a change waits for the calls before it, and the calls after it wait
+ * for the change. Calls that only read run side by side.
+ */
+class Session {
+	readonly until = Date.now() + SESSION_MS;
+	private lastChange: Promise<unknown> = Promise.resolve();
+	private readonly reads = new Set<Promise<unknown>>();
+	constructor(readonly opened: Promise<Opened>) {}
+
+	inTurn<T>(changes: boolean, call: () => Promise<T>): Promise<T> {
+		const before = changes
+			? Promise.all([this.lastChange, ...this.reads])
+			: this.lastChange;
+		const done = before.then(call);
+		const settled = done.then(
+			() => undefined,
+			() => undefined,
+		);
+		if (changes) this.lastChange = settled;
+		else {
+			this.reads.add(settled);
+			settled.then(() => this.reads.delete(settled));
+		}
+		return done;
+	}
+}
+const sessions = new Map<string, Session>();
 
 const keyOf = (accessToken: string, { projectId, branch }: Project) =>
 	createHash('sha256')
 		.update(JSON.stringify([accessToken, projectId, branch ?? null]))
 		.digest('hex');
 
-function keep(key: string, opened: Promise<Opened>) {
+function keep(key: string, session: Session) {
 	const now = Date.now();
 	for (const [old, { until }] of sessions)
 		if (until < now || sessions.size >= SESSIONS_KEPT) sessions.delete(old);
-	sessions.set(key, { opened, until: now + SESSION_MS });
+	sessions.set(key, session);
+}
+
+/** Forgets a session, unless a newer one has its place already. */
+function forget(key: string, session: Session) {
+	if (sessions.get(key) === session) sessions.delete(key);
 }
 
 async function open(accessToken: string, project: Project): Promise<Opened> {
@@ -316,39 +354,62 @@ async function open(accessToken: string, project: Project): Promise<Opened> {
 	return { session: opened.session, projectId: opened.projectId };
 }
 
-export function openProject(
-	accessToken: string,
-	project: Project,
-): Promise<Opened> {
-	const key = keyOf(accessToken, project);
+function sessionOf(key: string, accessToken: string, project: Project) {
 	const known = sessions.get(key);
-	if (known && known.until > Date.now()) return known.opened;
-	const opened = open(accessToken, project);
-	keep(key, opened);
-	opened.catch(() => sessions.delete(key));
-	return opened;
+	if (known && known.until > Date.now()) return known;
+	const session = new Session(open(accessToken, project));
+	keep(key, session);
+	session.opened.catch(() => forget(key, session));
+	return session;
 }
 
-/** Runs a call that needs a session, and once more in a new one when it had ended. */
+export const openProject = (
+	accessToken: string,
+	project: Project,
+): Promise<Opened> =>
+	sessionOf(keyOf(accessToken, project), accessToken, project).opened;
+
+/** The session went to another branch while a call waited for its turn. */
+const MOVED = Symbol('moved');
+type InSession<T> = (
+	opened: Opened,
+	/** To be called when Framer says that the session is on another branch now. */
+	moveTo: (branch: string) => void,
+) => Promise<T>;
+
+/** Runs a call that needs a session, and again in a new one when the session had ended. */
 export async function inProject<T>(
 	accessToken: string,
 	project: Project,
-	call: (opened: Opened) => Promise<T>,
+	call: InSession<T>,
+	changes = false,
 ): Promise<T> {
-	try {
-		return await call(await openProject(accessToken, project));
-	} catch (error) {
-		if (!(error instanceof SessionEnded)) throw error;
-		sessions.delete(keyOf(accessToken, project));
-	}
-	try {
-		return await call(await openProject(accessToken, project));
-	} catch (error) {
-		if (!(error instanceof SessionEnded)) throw error;
-		throw refused(
-			503,
-			'Framer closed the project while it was being opened. Nothing was done. Try again.',
-		);
+	const key = keyOf(accessToken, project);
+	let ended = false;
+	for (;;) {
+		const session = sessionOf(key, accessToken, project);
+		try {
+			const opened = await session.opened;
+			const answer = await session.inTurn(changes, async () => {
+				if (sessions.get(key) !== session) return MOVED;
+				return call(opened, (branch) => {
+					forget(key, session);
+					keep(keyOf(accessToken, { ...project, branch }), session);
+				});
+			});
+			if (answer !== MOVED) return answer;
+		} catch (error) {
+			// Without an answer, nobody knows which branch the session is on.
+			if (error instanceof FramerUnconfirmedError) forget(key, session);
+			if (!(error instanceof SessionEnded)) throw error;
+			forget(key, session);
+			if (ended)
+				throw refused(
+					503,
+					'Framer closed the project while it was being opened. Nothing was done. Try again.',
+				);
+			ended = true;
+		}
 	}
 }
 
@@ -392,18 +453,31 @@ export async function runProgram(
 	} = {},
 ): Promise<Run> {
 	const { change, branchName } = options;
-	const { data } = await inProject(accessToken, project, ({ session }) =>
-		callFramer(
-			accessToken,
-			change || options.asChange ? 'exec' : 'read_only_exec',
-			{
-				session,
-				program,
-				...(branchName ? { autoBranchName: branchName } : {}),
-			},
-			change,
-			PROGRAM_TIMEOUT_MS,
-		),
+	const { data, branch } = await inProject(
+		accessToken,
+		project,
+		async ({ session }, moveTo) => {
+			const { data } = await callFramer(
+				accessToken,
+				change || options.asChange ? 'exec' : 'read_only_exec',
+				{
+					session,
+					program,
+					...(branchName ? { autoBranchName: branchName } : {}),
+				},
+				change,
+				PROGRAM_TIMEOUT_MS,
+			);
+			const output = isObject(data?.output) ? data.output : {};
+			const branch =
+				branchOf(data?.branchChange) ??
+				branchOf(output.branchChange) ??
+				branchOf(isObject(output.tree) ? output.tree.branchChange : undefined);
+			// A later call without a branch means main.
+			if (branch) moveTo(branch.id);
+			return { data, branch };
+		},
+		Boolean(change || options.asChange),
 	);
 	const output = isObject(data?.output) ? data.output : undefined;
 	if (!output)
@@ -412,18 +486,6 @@ export async function runProgram(
 			: refused(503, 'Framer sent an answer that could not be read.');
 	const tree = isObject(output.tree) ? output.tree : {};
 	const changed = Number(tree.changedNodeCount) || 0;
-	const branch =
-		branchOf(data?.branchChange) ??
-		branchOf(output.branchChange) ??
-		branchOf(tree.branchChange);
-	// The session has moved to the new branch, and a later call without one means main.
-	if (branch) {
-		const key = keyOf(accessToken, project);
-		const moved = sessions.get(key);
-		sessions.delete(key);
-		if (moved)
-			keep(keyOf(accessToken, { ...project, branch: branch.id }), moved.opened);
-	}
 	if (typeof output.error === 'string')
 		throw programFailure(output, changed, options);
 	const ids = Object.fromEntries(
@@ -454,7 +516,9 @@ function programFailure(
 		/ ?Updates may have partially applied\.?/g,
 		'',
 	);
-	const said = written ? text.trim().replace(/\.?$/, '.') : words(text);
+	const said = written
+		? withoutQueries(text).trim().replace(/\.?$/, '.')
+		: words(text);
 	const status = statusOf(said);
 	if (change) {
 		// Framer counts what a program changed in the project. What it doesn't count,

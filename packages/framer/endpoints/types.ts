@@ -112,6 +112,7 @@ const value = z.union([
 			z.string(),
 			z.number(),
 			z.boolean(),
+			// unknown: a picture of a gallery, which the program checks with its field.
 			z.record(z.string(), z.unknown()),
 		]),
 	),
@@ -590,6 +591,7 @@ const itemShown = {
 	id: string,
 	slug: maybe(string),
 	draft: z.boolean(),
+	// unknown: each site names its own fields, and the kind of a field sets its value.
 	fields: z
 		.record(z.string(), z.unknown())
 		.describe('Values by field name. Formatted text is Markdown.'),
@@ -621,6 +623,7 @@ const published = change({
 	version: reply({ id: string }),
 	urls: z.looseObject({}),
 });
+// unknown: the caller's own SQL decides the columns.
 const rows = z.array(z.record(z.string(), z.unknown()));
 const snippet = {
 	id: string,
@@ -640,6 +643,7 @@ const member = reply({
 	role: maybe(string),
 });
 const ran = {
+	// unknown: the caller's own program decides what it returns.
 	result: z.unknown().describe('What the program returned.'),
 	log: string.optional().describe('What it logged.'),
 	changed: z.number().describe('How many layers and items it changed.'),
@@ -677,6 +681,7 @@ export const FramerEndpointOutputSchemas = {
 		collections: z.array(
 			reply({ id: string, name: maybe(string), items: z.number() }),
 		),
+		// unknown: Framer doesn't say what a locale has, and a site without any has [].
 		locales: z.array(z.unknown()),
 		branch,
 		can: z.looseObject({}).describe('What the user may do here.'),

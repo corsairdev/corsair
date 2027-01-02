@@ -364,7 +364,7 @@ const cms: Cms = {
 			const code = /response code (\d+)/.exec(String((error as Error).message));
 			return refuse(
 				400,
-				`Framer could not load the file for "${name}"${code ? ` (${code[1]})` : ''}. Its address has to be public: ${String(url).slice(0, 200)}`,
+				`Framer could not load the file for "${name}"${code ? ` (${code[1]})` : ''}. Its address has to be one that everyone can open.`,
 			);
 		}
 	},
