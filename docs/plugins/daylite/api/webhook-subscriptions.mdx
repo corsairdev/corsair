@@ -1,0 +1,147 @@
+---
+title: "Daylite API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Daylite API reference for Webhook Subscriptions: 4 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Let Daylite call an address of yours when a record is created, changed, moved to the trash or deleted. It sends only the address of the record, without a signature and without the kind of event: use an address for each event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.webhookSubscriptions.create({
+	body: { target_url: 'https://example.com/daylite/contact-created', event: 'contact.insert' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target_url: string,
+  event: appointment.insert | appointment.update | appointment.trash | appointment.delete | category.insert | category.update | category.delete | company.insert | company.update | company.trash | company.delete | contact.insert | contact.update | contact.trash | contact.delete | email.insert | email.update | email.trash | email.delete | form.insert | form.update | form.trash | form.delete | form_definition.insert | form_definition.update | form_definition.trash | form_definition.delete | group.insert | group.update | group.trash | group.delete | keyword.insert | keyword.update | keyword.delete | note.insert | note.update | note.trash | note.delete | opportunity.insert | opportunity.update | opportunity.trash | opportunity.delete | project.insert | project.update | project.trash | project.delete | relationship.insert | relationship.update | relationship.delete | resource.insert | resource.update | resource.delete | role.insert | role.update | role.trash | role.delete | role_type.insert | role_type.update | role_type.delete | task.insert | task.update | task.trash | task.delete | team.insert | team.update | team.delete | user.insert | user.update
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.webhookSubscriptions.delete({ id: '0192c1f4-8d2e-7a51-9b3f-2f6c1d9e4a10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id at the end of its address, or the whole address. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Read one webhook. Only the host of its address shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.webhookSubscriptions.get({ id: '0192c1f4-8d2e-7a51-9b3f-2f6c1d9e4a10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id at the end of its address, or the whole address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `target_url` | `string \| null` | No | — |
+| `application_identifier` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+List the webhooks of the account. Only the host of each address shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  target_url?: string | null,
+  application_identifier?: string | null,
+  event?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

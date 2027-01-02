@@ -1,0 +1,408 @@
+---
+title: "Daylite API: Resources"
+sidebarTitle: "Resources"
+description: "Daylite API reference for Resources: 6 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`resources.create`
+
+Create a resource that appointments can book.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.resources.create({
+	body: { name: 'Boardroom' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  location?: string,
+  details?: string,
+  hex_colour?: string,
+  is_active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`resources.delete`
+
+Delete a resource for good. It is taken out of every appointment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.resources.delete({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/resources/1000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`resources.get`
+
+Read one of the resources that appointments can book, such as rooms.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.resources.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/resources/1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `hex_colour` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`resources.list`
+
+List the resources that appointments can book, such as rooms.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.resources.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`resources.search`
+
+Find resources that appointments can book, such as rooms by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.resources.search({
+	body: {},
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_records` | `boolean` | No | true returns whole records. |
+| `body` | `object \| object[]` | Yes | — |
+| `limit` | `number` | No | Records on a page, 250 at most. The default is 50, or 10 with full_records. |
+| `start` | `number` | No | Where the page starts. Take it from next. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  location?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  details?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  is_active?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  resource_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  }
+} | {
+  name?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  location?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  details?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  is_active?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  resource_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`resources.update`
+
+Change a resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.resources.update({
+	id: 1000,
+	body: { location: '2nd floor' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/resources/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  location?: string,
+  details?: string,
+  hex_colour?: string,
+  is_active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+

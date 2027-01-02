@@ -1,0 +1,298 @@
+---
+title: "Daylite API: Form Definitions"
+sidebarTitle: "Form Definitions"
+description: "Daylite API reference for Form Definitions: 6 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`formDefinitions.create`
+
+Create a form definition with its fields, 64 at most.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.formDefinitions.create({
+	body: {
+		name: 'Site Visit Checklist',
+		entities: ['contact', 'project'],
+		key_definitions: [{ name: 'Rating', type: 'number' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  is_active?: boolean,
+  entities?: string[],
+  key_definitions?: {
+    name: string,
+    type: text | number | float | money | date | time | date_time | checkbox | option | combo | multiple_checkboxes,
+    description?: string,
+    options?: string[],
+    default?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`formDefinitions.delete`
+
+Move a form definition to the trash. Called again on one that is in the trash, it deletes it for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.formDefinitions.delete({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/form_definitions/1000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`formDefinitions.get`
+
+Read one of the form definitions, which forms are based on.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.formDefinitions.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/form_definitions/1000. |
+| `short_mode` | `boolean` | No | Return a smaller version of the record that leaves out lists and linked records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `entities` | `string[] \| null` | No | — |
+| `key_definitions` | `object[] \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key_definitions full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  default?: number | string | null,
+  options?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`formDefinitions.list`
+
+List the form definitions, which forms are based on.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.formDefinitions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_trash` | `boolean` | No | Set to `true` to include form definitions that are in the trash. |
+| `entity` | `contact \| company \| opportunity \| project \| task \| appointment \| group \| note \| email` | No | Only return definitions enabled for this type of record |
+| `is_active` | `boolean` | No | `true` for only active definitions, `false` for only inactive ones |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeFields
+
+`formDefinitions.removeFields`
+
+Take fields out of a form definition that everyone uses. Daylite does not say what happens to the answers that forms already hold in them, so read those forms with forms.search first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.formDefinitions.removeFields({
+	id: 1000,
+	body: {
+		key_definitions: {
+			remove: [{ name: 'Rating' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/form_definitions/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key_definitions: {
+    remove: {
+      name: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`formDefinitions.update`
+
+Change a form definition for everyone, or add fields to it. A field whose name is there already is skipped. A list of entities replaces the one that is there. formDefinitions.removeFields takes fields out.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.formDefinitions.update({
+	id: 1000,
+	body: {
+		key_definitions: {
+			add: [{ name: 'Inspector', type: 'text' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/form_definitions/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  is_active?: boolean,
+  entities?: string[],
+  key_definitions?: {
+    add: {
+      name: string,
+      type: text | number | float | money | date | time | date_time | checkbox | option | combo | multiple_checkboxes,
+      description?: string,
+      options?: string[],
+      default?: JsonValue
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+

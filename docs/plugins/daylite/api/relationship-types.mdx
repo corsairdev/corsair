@@ -1,0 +1,411 @@
+---
+title: "Daylite API: Relationship Types"
+sidebarTitle: "Relationship Types"
+description: "Daylite API reference for Relationship Types: 5 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relationshipTypes.create`
+
+Create a type of relationship, named in both directions. Ask the user first, since everyone sees it.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.relationshipTypes.create({
+	body: { forward: 'is the parent company of', reverse: 'is the subsidiary of' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  forward: string,
+  reverse: string,
+  forward_title?: string,
+  reverse_title?: string,
+  for_contact?: boolean,
+  for_company?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`relationshipTypes.get`
+
+Read one of the types a relationship can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.relationshipTypes.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/relationship_types/1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `forward` | `string \| null` | No | — |
+| `reverse` | `string \| null` | No | — |
+| `forward_title` | `string \| null` | No | — |
+| `reverse_title` | `string \| null` | No | — |
+| `for_contact` | `boolean \| null` | No | — |
+| `for_company` | `boolean \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`relationshipTypes.list`
+
+List the types a relationship can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.relationshipTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `contact \| company` | No | Only return relationship types enabled for this type of record |
+| `is_active` | `boolean` | No | `true` for only active relationship types, `false` for only inactive ones |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  forward?: string | null,
+  reverse?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`relationshipTypes.search`
+
+Find types a relationship can have by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.relationshipTypes.search({
+	body: {},
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_records` | `boolean` | No | true returns whole records. |
+| `body` | `object \| object[]` | Yes | — |
+| `limit` | `number` | No | Records on a page, 250 at most. The default is 50, or 10 with full_records. |
+| `start` | `number` | No | Where the page starts. Take it from next. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  forward?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  reverse?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  forward_title?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  reverse_title?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  is_active?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_contact?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_company?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  }
+} | {
+  forward?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  reverse?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  forward_title?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  reverse_title?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  is_active?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_contact?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_company?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null,
+  forward?: string | null,
+  reverse?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`relationshipTypes.update`
+
+Change a type of relationship for everyone.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.relationshipTypes.update({
+	id: 1000,
+	body: { forward_title: 'Parent Company' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/relationship_types/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  forward?: string,
+  reverse?: string,
+  forward_title?: string,
+  reverse_title?: string,
+  for_contact?: boolean,
+  for_company?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+

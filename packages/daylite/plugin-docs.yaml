@@ -1,0 +1,613 @@
+displayName: Daylite
+domain: daylite.app
+description: 'CRM and projects in Daylite: people, companies, opportunities, projects, appointments, tasks, notes, emails, files and forms.'
+category: crm
+docsUrl: https://developer.daylite.app
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Fill in the App Registration form at developer.daylite.app with your Corsair redirect URL, an identifier such as com.mycompany.myapp and the scopes listed in the
+    overview. Daylite sends you the client ID and client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for daylite. Until both are enabled, use your own OAuth app.
+connect:
+  key_help:
+    url: https://developer.daylite.app/reference/personal-token
+    label: Make a personal token in Daylite
+    steps: Choose Authorize API Access and sign in. Daylite shows an access_token and a refresh_token, once. Paste the refresh_token here. It works a single time, so make one
+      for Corsair alone and never use it in another tool too.
+  fields:
+    api_key:
+      optional: true
+      label: Access token (lasts an hour)
+    refresh_token:
+      required: true
+      label: Personal token (refresh_token)
+  check:
+    none: the personal token works once, and a check would use it up
+overviewNote: 'For your own account, make a personal token: open the [personal token page](https://developer.daylite.app/reference/personal-token), choose Authorize API Access
+  and sign in. Daylite then shows an `access_token` and a `refresh_token`, once. Paste the **refresh token**. Corsair renews the access token every hour. Each refresh token
+  works once, so don''t use the same one anywhere else.
+
+
+  An OAuth app of your own is for products that other Daylite users connect to. Daylite reviews those.
+
+
+  Records are named by their address, such as `/v1/contacts/1000`. Operations take the address or the number. Daylite leaves empty fields out of its answers.
+
+
+  Links between records are lists, such as `contacts` on a task. A create takes the list. An update takes `add` and `remove`, so nothing else is lost. contacts.delete and its
+  like move a record to the trash first, and delete it for good when it is there already. trash.restore takes it back out.
+
+
+  The searches by field return 50 records unless you set `limit`, or 10 whole ones with `full_records`, 250 at most, and `next` has the start of the next page. `emails.searchBodies`
+  returns the best 25 and has no pages.
+
+
+  Daylite can call your own address with webhooks, but does not sign them, so Corsair takes no Daylite events.
+
+
+  Scopes for an OAuth application: `daylite:read`, `daylite:write`.'
+examples:
+  read:
+    path: account.get
+    title: Read which user and account this connection belongs to, and what it may do
+    args: {}
+  write:
+    path: contacts.create
+    title: Create a contact
+    args:
+      body:
+        first_name: Stephanie
+        last_name: Tyrell
+        emails:
+        - label: Work
+          address: stephanie@example.org
+        companies:
+        - company: /v1/companies/1000
+          title: Interim CEO
+apiExamples:
+  contacts.get:
+    args:
+      id: 1000
+  contacts.search:
+    args:
+      body:
+      - last_name:
+          ends_with: son
+      - category:
+          equal: Clients
+      limit: 50
+  contacts.create:
+    args:
+      body:
+        first_name: Stephanie
+        last_name: Tyrell
+        emails:
+        - label: Work
+          address: stephanie@example.org
+        companies:
+        - company: /v1/companies/1000
+          title: Interim CEO
+  contacts.update:
+    args:
+      id: 1000
+      body:
+        first_name: Steph
+        keywords:
+          add:
+          - VIP
+          remove:
+          - Newsletter
+  contacts.delete:
+    args:
+      id: 1000
+  companies.get:
+    args:
+      id: 1000
+  companies.search:
+    args:
+      body:
+        name:
+          contains: Acme
+      limit: 50
+  companies.create:
+    args:
+      body:
+        name: Test Inc.
+        phone_numbers:
+        - label: Main
+          number: '+18008675309'
+  companies.update:
+    args:
+      id: 1000
+      body:
+        tagline: We test
+  companies.delete:
+    args:
+      id: 1000
+  opportunities.get:
+    args:
+      id: 1000
+  opportunities.search:
+    args:
+      body:
+        state:
+          equal: open
+        probability:
+          greater_than: 49
+      limit: 50
+  opportunities.create:
+    args:
+      body:
+        name: New website
+        state: open
+        probability: 50
+        contacts:
+        - contact: /v1/contacts/1000
+  opportunities.update:
+    args:
+      id: 1000
+      body:
+        state: won
+  opportunities.delete:
+    args:
+      id: 1000
+  projects.get:
+    args:
+      id: 1000
+  projects.search:
+    args:
+      body:
+        status:
+          any:
+          - new_status
+          - in_progress
+      limit: 50
+  projects.create:
+    args:
+      body:
+        name: Website for Test Inc.
+        status: in_progress
+        due: '2026-05-31T12:00:00Z'
+  projects.update:
+    args:
+      id: 1000
+      body:
+        status: done
+  projects.delete:
+    args:
+      id: 1000
+  tasks.get:
+    args:
+      id: 1000
+  tasks.search:
+    args:
+      body:
+        status:
+          equal: open
+        due:
+          less_than: '2026-04-01T00:00:00Z'
+      limit: 50
+  tasks.create:
+    args:
+      body:
+        title: Call back
+        due: '2026-03-31T17:00:00Z'
+        contacts:
+        - contact: /v1/contacts/1000
+  tasks.update:
+    args:
+      id: 1000
+      body:
+        status: done
+  tasks.delete:
+    args:
+      id: 1000
+  appointments.get:
+    args:
+      id: 1000
+  appointments.search:
+    args:
+      body:
+        utc_start:
+          in_range:
+          - '2026-04-06T00:00:00Z'
+          - '2026-04-13T00:00:00Z'
+      limit: 50
+  appointments.create:
+    args:
+      body:
+        subject: Project kickoff
+        timezone: America/Toronto
+        local_start: '2025-04-10T09:15:00'
+        local_end: '2025-04-10T10:15:00'
+        type: meeting
+        resources:
+        - /v1/resources/1000
+        contacts:
+        - contact: /v1/contacts/2000
+  appointments.update:
+    args:
+      id: 1000
+      body:
+        location: Boardroom
+  appointments.delete:
+    args:
+      id: 1000
+  notes.get:
+    args:
+      id: 1000
+  notes.search:
+    args:
+      body:
+        title:
+          contains: meeting
+      limit: 50
+  notes.create:
+    args:
+      body:
+        title: First meeting
+        details: They want a new website by summer
+        contacts:
+        - contact: /v1/contacts/1000
+  notes.update:
+    args:
+      id: 1000
+      body:
+        title: Second meeting
+  notes.delete:
+    args:
+      id: 1000
+  groups.get:
+    args:
+      id: 1000
+  groups.search:
+    args:
+      body:
+        name:
+          contains: Toronto
+      limit: 50
+  groups.create:
+    args:
+      body:
+        name: Clients in Toronto
+  groups.update:
+    args:
+      id: 1000
+      body:
+        details: Moved
+  groups.delete:
+    args:
+      id: 1000
+  forms.get:
+    args:
+      id: 1000
+  forms.search:
+    args:
+      body:
+        create_date:
+          greater_than: '2026-03-01T00:00:00Z'
+      limit: 50
+  forms.create:
+    args:
+      body:
+        definition: /v1/form_definitions/1000
+        values:
+        - name: Rating
+          value: 4
+  forms.update:
+    args:
+      id: 1000
+      body:
+        values:
+          add:
+          - name: Rating
+            value: 5
+  forms.delete:
+    args:
+      id: 1000
+  files.get:
+    args:
+      id: 1000
+  files.search:
+    args:
+      body:
+        name:
+          ends_with: .pdf
+      limit: 50
+  files.update:
+    args:
+      id: 1000
+      body:
+        title: Proposal
+  files.delete:
+    args:
+      id: 1000
+  emails.get:
+    args:
+      id: 1000
+  emails.search:
+    args:
+      body:
+        subject:
+          contains: Proposal
+      limit: 50
+  emails.create:
+    args:
+      body:
+        message_id: <CAF5678@mail.example.com>
+        from: Jane Smith <jane@example.com>
+        to: bob@example.com, Sam Lee <sam@example.com>
+        subject: 'Re: Proposal'
+        date: '2025-03-04T17:40:00Z'
+        contacts:
+        - contact: /v1/contacts/1000
+  emails.update:
+    args:
+      id: 1000
+      body:
+        category: Clients
+  emails.delete:
+    args:
+      id: 1000
+  appointments.changeInvitations:
+    args:
+      id: 1000
+      body:
+        invitations:
+          add:
+          - invitee: /v1/users/1000
+  groups.changeSubgroups:
+    args:
+      id: 1000
+      body:
+        subgroups:
+          add:
+          - /v1/groups/2001
+  tasks.changeSubtasks:
+    args:
+      id: 1000
+      body:
+        subtasks:
+          add:
+          - /v1/tasks/2001
+  records.count:
+    args:
+      type: contacts
+      body:
+        category:
+          equal: Customer
+  records.listEmails:
+    args:
+      type: contacts
+      id: 1000
+  records.setOwner:
+    args:
+      type: contacts
+      id: 1000
+      body:
+        owner: /v1/users/1001
+  trash.list:
+    args:
+      type: contacts
+  trash.get:
+    args:
+      type: contacts
+      id: 1000
+  trash.restore:
+    args:
+      type: contacts
+      id: 1000
+  extraFields.list:
+    args:
+      type: contacts
+  extraFields.rename:
+    args:
+      type: contacts
+      body:
+        extra_fields:
+          com.marketcircle.daylite/extra1:
+            display_name: Membership
+  images.delete:
+    args:
+      type: contacts
+      id: 1000
+  emails.searchBodies:
+    args:
+      body:
+        body:
+          fuzzy_contains: proposal
+  roles.get:
+    args:
+      id: 1000
+  roles.search:
+    args:
+      body: {}
+      limit: 50
+  roles.create:
+    args:
+      body:
+        contact: /v1/contacts/1000
+        company: /v1/companies/1000
+        title: Interim CEO
+  roles.update:
+    args:
+      id: 1000
+      body:
+        title: CEO
+  roles.delete:
+    args:
+      id: 1000
+  roleTypes.get:
+    args:
+      id: 1000
+  roleTypes.search:
+    args:
+      body: {}
+      limit: 50
+  roleTypes.create:
+    args:
+      body:
+        role_name: Decision Maker
+  roleTypes.update:
+    args:
+      id: 1000
+      body:
+        is_active: false
+  roleTypes.delete:
+    args:
+      id: 1000
+  relationships.get:
+    args:
+      id: 1000
+  relationships.search:
+    args:
+      body: {}
+      limit: 50
+  relationships.create:
+    args:
+      body:
+        source_company: /v1/companies/1000
+        destination_company: /v1/companies/1001
+        relationship_type: /v1/relationship_types/1000
+  relationships.update:
+    args:
+      id: 1000
+      body:
+        details: Since 2020
+  relationships.delete:
+    args:
+      id: 1000
+  relationshipTypes.get:
+    args:
+      id: 1000
+  relationshipTypes.search:
+    args:
+      body: {}
+      limit: 50
+  relationshipTypes.create:
+    args:
+      body:
+        forward: is the parent company of
+        reverse: is the subsidiary of
+  relationshipTypes.update:
+    args:
+      id: 1000
+      body:
+        forward_title: Parent Company
+  resources.get:
+    args:
+      id: 1000
+  resources.search:
+    args:
+      body: {}
+      limit: 50
+  resources.create:
+    args:
+      body:
+        name: Boardroom
+  resources.update:
+    args:
+      id: 1000
+      body:
+        location: 2nd floor
+  resources.delete:
+    args:
+      id: 1000
+  formDefinitions.get:
+    args:
+      id: 1000
+  formDefinitions.create:
+    args:
+      body:
+        name: Site Visit Checklist
+        entities:
+        - contact
+        - project
+        key_definitions:
+        - name: Rating
+          type: number
+  formDefinitions.update:
+    args:
+      id: 1000
+      body:
+        key_definitions:
+          add:
+          - name: Inspector
+            type: text
+  formDefinitions.delete:
+    args:
+      id: 1000
+  formDefinitions.removeFields:
+    args:
+      id: 1000
+      body:
+        key_definitions:
+          remove:
+          - name: Rating
+  users.get:
+    args:
+      id: 1000
+  teams.get:
+    args:
+      id: 1000
+  pipelines.get:
+    args:
+      id: 1000
+  pipelineStages.get:
+    args:
+      id: 1000
+  users.search:
+    args:
+      body: {}
+      limit: 50
+  categories.get:
+    args:
+      id: 1000
+  categories.delete:
+    args:
+      id: 1000
+  keywords.get:
+    args:
+      id: 1000
+  keywords.delete:
+    args:
+      id: 1000
+  labels.list:
+    args:
+      label_type: social_profiles
+  webhookSubscriptions.get:
+    args:
+      id: 0192c1f4-8d2e-7a51-9b3f-2f6c1d9e4a10
+  webhookSubscriptions.create:
+    args:
+      body:
+        target_url: https://example.com/daylite/contact-created
+        event: contact.insert
+  webhookSubscriptions.delete:
+    args:
+      id: 0192c1f4-8d2e-7a51-9b3f-2f6c1d9e4a10
+  emails.getBody:
+    args:
+      id: 4005
+  emails.setBody:
+    args:
+      id: 4005
+      html: <p>Hi Bob, here is the proposal.</p>
+  images.get:
+    args:
+      type: contacts
+      id: 1000
+  images.set:
+    args:
+      type: contacts
+      id: 1000
+      file: https://example.org/photo.jpg
+  files.upload:
+    args:
+      file: https://example.org/proposal.pdf
+      title: Proposal
+      link_to:
+      - /v1/contacts/1000
+  files.download:
+    args:
+      id: 5000

@@ -1,0 +1,143 @@
+---
+title: "Daylite API: Records"
+sidebarTitle: "Records"
+description: "Daylite API reference for Records: 3 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`records.count`
+
+Count the records that match a filter, without those in the trash. The filter is the same as for the search of that type. An empty one counts all.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.records.count({
+	type: 'contacts',
+	body: {
+		category: { equal: 'Customer' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `appointments \| companies \| contacts \| emails \| files \| forms \| groups \| notes \| opportunities \| projects \| relationships \| relationship_types \| resources \| roles \| role_types \| tasks \| users` | Yes | — |
+| `body` | `Record<string, Record<string, JsonValue>> \| Record<string, Record<string, JsonValue>>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## listEmails
+
+`records.listEmails`
+
+List the emails that are linked to a record. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.records.listEmails({ type: 'contacts', id: 1000 });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  type: appointments | companies | contacts | files | forms | groups | notes | opportunities | projects | tasks,
+  id: number | string,
+  full_records?: boolean,
+  limit?: number,
+  start?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOwner
+
+`records.setOwner`
+
+Give a record to another user. The owner may change its rights and is told about changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.records.setOwner({
+	type: 'contacts',
+	id: 1000,
+	body: { owner: '/v1/users/1001' },
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  type: appointments | companies | contacts | emails | files | forms | groups | notes | opportunities | projects | tasks,
+  id: number | string,
+  body: {
+    owner: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+

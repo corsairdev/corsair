@@ -1,0 +1,354 @@
+---
+title: "Daylite API: Role Types"
+sidebarTitle: "Role Types"
+description: "Daylite API reference for Role Types: 6 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roleTypes.create`
+
+Create a type of role. Ask the user first, since everyone sees it.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.roleTypes.create({
+	body: { role_name: 'Decision Maker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role_name: string,
+  entities?: (Contact | Company | Opportunity | Project)[],
+  is_active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`roleTypes.delete`
+
+Delete a type of role for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.roleTypes.delete({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/role_types/1000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`roleTypes.get`
+
+Read one of the types a role can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.roleTypes.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/role_types/1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `role_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `entities` | `string[] \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`roleTypes.list`
+
+List the types a role can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.roleTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `contact \| company \| opportunity \| project` | No | Only return role types enabled for this type of record |
+| `is_active` | `boolean` | No | `true` for only active role types, `false` for only inactive ones |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  role_name?: string | null,
+  is_active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`roleTypes.search`
+
+Find types a role can have by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.roleTypes.search({
+	body: {},
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_records` | `boolean` | No | true returns whole records. |
+| `body` | `object \| object[]` | Yes | — |
+| `limit` | `number` | No | Records on a page, 250 at most. The default is 50, or 10 with full_records. |
+| `start` | `number` | No | Where the page starts. Take it from next. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role_name?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  is_active?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_contact?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_company?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_opportunity?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_project?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  }
+} | {
+  role_name?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  is_active?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_contact?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_company?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_opportunity?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  },
+  for_project?: {
+    equal?: boolean,
+    not_equal?: boolean,
+    blank?: true,
+    not_blank?: true
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null,
+  role_name?: string | null,
+  is_active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`roleTypes.update`
+
+Change a type of role for everyone. A list of entities replaces the one that is there, and the types of record you leave out are switched off.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.roleTypes.update({
+	id: 1000,
+	body: { is_active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/role_types/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role_name?: string,
+  entities?: (Contact | Company | Opportunity | Project)[],
+  is_active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+

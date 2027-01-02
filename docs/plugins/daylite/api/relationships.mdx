@@ -1,0 +1,379 @@
+---
+title: "Daylite API: Relationships"
+sidebarTitle: "Relationships"
+description: "Daylite API reference for Relationships: 6 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relationships.create`
+
+Link two contacts or two companies with each other.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.relationships.create({
+	body: { source_company: '/v1/companies/1000', destination_company: '/v1/companies/1001', relationship_type: '/v1/relationship_types/1000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source_contact?: string,
+  destination_contact?: string,
+  source_company?: string,
+  destination_company?: string,
+  relationship_type?: string | null,
+  details?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`relationships.delete`
+
+Delete a relationship for good. The records it links stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.relationships.delete({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/relationships/1000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`relationships.get`
+
+Read one of the relationships between two contacts or two companies.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.relationships.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/relationships/1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `source_contact` | `string \| null` | No | — |
+| `destination_contact` | `string \| null` | No | — |
+| `relationship_type` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`relationships.list`
+
+List the relationships between two contacts or two companies.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.relationships.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  source?: string | null,
+  destination?: string | null,
+  relationship_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`relationships.search`
+
+Find relationships between two contacts or two companies by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.relationships.search({
+	body: {},
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_records` | `boolean` | No | true returns whole records. |
+| `body` | `object \| object[]` | Yes | — |
+| `limit` | `number` | No | Records on a page, 250 at most. The default is 50, or 10 with full_records. |
+| `start` | `number` | No | Where the page starts. Take it from next. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source_contact?: {
+    equal?: string,
+    not_equal?: string
+  },
+  destination_contact?: {
+    equal?: string,
+    not_equal?: string
+  },
+  source_company?: {
+    equal?: string,
+    not_equal?: string
+  },
+  destination_company?: {
+    equal?: string,
+    not_equal?: string
+  },
+  relationship_type?: {
+    any?: Record<string, JsonValue>,
+    blank?: true,
+    not_blank?: true
+  },
+  details?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  relationship_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  }
+} | {
+  source_contact?: {
+    equal?: string,
+    not_equal?: string
+  },
+  destination_contact?: {
+    equal?: string,
+    not_equal?: string
+  },
+  source_company?: {
+    equal?: string,
+    not_equal?: string
+  },
+  destination_company?: {
+    equal?: string,
+    not_equal?: string
+  },
+  relationship_type?: {
+    any?: Record<string, JsonValue>,
+    blank?: true,
+    not_blank?: true
+  },
+  details?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  relationship_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null,
+  source?: string | null,
+  destination?: string | null,
+  relationship_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`relationships.update`
+
+Change the type or the details of a relationship.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.relationships.update({
+	id: 1000,
+	body: { details: 'Since 2020' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/relationships/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source_contact?: string,
+  destination_contact?: string,
+  source_company?: string,
+  destination_company?: string,
+  relationship_type?: string | null,
+  details?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+
