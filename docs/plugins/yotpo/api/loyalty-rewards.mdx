@@ -1,0 +1,510 @@
+---
+title: "Yotpo API: Loyalty Rewards"
+sidebarTitle: "Loyalty Rewards"
+description: "Yotpo API reference for Loyalty Rewards: 9 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveCancellation
+
+`loyaltyRewards.approveCancellation`
+
+Confirm that a redeemed coupon was cancelled, after Yotpo asked for it by webhook. The customer gets the points back. Make sure that the code no longer works in the shop first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.approveCancellation({
+	point_redemption_id: 'example-point-redemption-id',
+	body: { reward_text: 'UA87c36Ah' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `point_redemption_id` | `number \| string` | Yes | The ID of the redemption received via the Redemption Cancellation Request webhook. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reward_text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## findCode
+
+`loyaltyRewards.findCode`
+
+Find out who redeemed a coupon, by code or third_party_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.findCode({ code: '5QUY0X4MK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `third_party_id` | `number \| string` | No | The third-party unique identifier. **Required** if you're not passing a `code`! |
+| `code` | `string` | No | The discount code. **Required** if you're not passing a `third_party_id`! |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  code?: string | null,
+  third_party_id?: number | string | null,
+  point_redemption_id?: number | string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductPoints
+
+`loyaltyRewards.getProductPoints`
+
+Work out how many points a product earns at a price in cents. Extra points of VIP tiers are not counted.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.getProductPoints({ product_id: '2063374417974', price_in_cents: 5000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | The product's ID in your ecommerce platform. |
+| `price_in_cents` | `number` | Yes | The price to calculate points for, in cents of the store currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_potential_earnings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_potential_earnings full type">
+
+```text
+{
+  points?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVariantPoints
+
+`loyaltyRewards.getVariantPoints`
+
+Work out how many points each variant of a product earns. Extra points of VIP tiers are not counted. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.getVariantPoints({
+	body: {
+		product_potential_points: {
+			variants: [{ id: 40732537290806, price: 30000 }],
+			product_id: 6939070070838,
+			collection_ids: [],
+			product_tags: [],
+			product_type: '',
+			ignore_tags_restrictions: false,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_potential_points: {
+    variants: {
+      id: number | string,
+      price: number
+    }[],
+    product_id: number | string,
+    collection_ids?: (number | string)[],
+    product_tags?: string[],
+    order_tags?: string[],
+    product_type?: string,
+    ignore_tags_restrictions?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_potential_points` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_potential_points full type">
+
+```text
+{
+  variants_with_points?: {
+    id?: number | string | null,
+    price?: number | string | null,
+    points?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`loyaltyRewards.list`
+
+List the rewards customers can get for points.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_offline` | `string` | No | By default, all redemption options will be returned. If set to `true`, only offline redemption options will be returned. |
+| `customer_email` | `string` | No | The customer's email address. Use this param to fetch only the redemptions a specific customer is qualified for. |
+| `customer_id` | `number \| string` | No | The identifier used to uniquely identify the customer in your system. |
+| `phone_number` | `string` | No | The customer's phone number in E.164 format, for example `+14155552671`. Must be an exact match. Use it to fetch only the redemption options this customer qualifies for. A number that doesn't match a customer, or can't be read as a phone number, returns `404`. |
+| `discount_type` | `string` | No | By default, all redemption options will be returned. If a value is passed, only redemption options of that discount type will be returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  unrendered_name?: string | null,
+  unrendered_description?: string | null,
+  icon?: string | null,
+  cost_text?: string | null,
+  amount?: number | string | null,
+  type?: string | null,
+  discount_type?: string | null,
+  discount_amount_cents?: number | string | null,
+  discount_rate_cents?: number | string | null,
+  discount_percentage?: number | string | null,
+  discount_value_cents?: number | string | null,
+  applies_to_product_type?: string | null,
+  duration?: string | null,
+  cart_greater_than?: string | null,
+  discount_with_currency?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listIssued
+
+`loyaltyRewards.listIssued`
+
+List coupons that customers got as rewards, by kind and by whether they were used. Whoever has a code can use it. The first page needs discount_type, the next ones page_info in its place.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.listIssued({
+	discount_type: ['fixed_amount'],
+	per_page: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_type` | `(fixed_amount \| percentage \| generic_fixed_amount)[]` | No | The coupon types to return, comma-separated. Required on the first request; omit it when you pass `page_info`. Requests without either return 400. |
+| `expiration_days` | `number` | No | Filters coupons expiring within the specified number of days. Only available for Shopify. |
+| `used` | `boolean` | No | `true` returns only used coupons, `false` only unused ones. Omit it to return both. Must be `true` or `false` (`1`/`0` return 400). |
+| `page_info` | `string` | No | The `pagination.next_page_info` cursor from the previous response. Send it on its own: the cursor already carries your filters, and combining it with other filters returns 400. |
+| `per_page` | `number` | No | Number of records per page: a whole number of 1 or more. Defaults to 20. At most 500. A value of 0, a negative number or a non-whole number returns 400. |
+| `customer_email` | `string` | No | Use to filter only for the rewards relevant for this customer's Email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reward_instances` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reward_instances full type">
+
+```text
+{
+  id?: number | string | null,
+  reward_option_id?: number | string | null,
+  reward_text?: string | null,
+  discount_type?: string | null,
+  used?: boolean | null,
+  created_at?: string | null,
+  expiration_date?: string | null,
+  customer_id?: number | string | null,
+  customer_store_account_id?: number | string | null,
+  customer_email?: string | null,
+  custom_fields?: {
+    discount_amount_cents?: number | string | null,
+    discount_percentage?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markUsed
+
+`loyaltyRewards.markUsed`
+
+Mark a coupon as used, such as one taken in a store. It cannot be undone and no points come back. delete_code true also tries to delete the code in the shop. When that fails, Yotpo still says it is done, so check there. Take id, reward_text as code, and customer_id from loyaltyRewards.listIssued.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.markUsed({
+	body: {
+		id: 999999999,
+		code: '5QUY0X4MK',
+		customer_id: 999999999,
+		delete_code: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  customer_id: number | string,
+  delete_code: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## redeem
+
+`loyaltyRewards.redeem`
+
+Spend points of a customer on a reward and get its coupon code. The points go at once, unless delay_points_deduction is true: then they go when an order with the code comes in, and the balance can go below zero. It makes a real coupon in the shop, which the API cannot delete. Give one of customer_email, phone_number, pos_account_id or customer_id. A reward that goes into a cart needs the shop's own integration: its token is left out here. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.redeem({
+	body: { customer_email: 'john@example.com', redemption_option_id: 999999999, delay_points_deduction: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email?: string,
+  pos_account_id?: number | string,
+  phone_number?: string,
+  customer_id?: number | string,
+  redemption_option_id: number | string,
+  delay_points_deduction?: boolean,
+  currency?: string,
+  points_to_redeem?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `reward_text` | `string \| null` | No | — |
+| `approved` | `boolean \| null` | No | — |
+| `approved_at` | `string \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `is_pos` | `boolean \| null` | No | — |
+| `at_checkout` | `boolean \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `third_party_id` | `number \| string \| null` | No | — |
+| `third_party_rule_id` | `number \| string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## uploadCodes
+
+`loyaltyRewards.uploadCodes`
+
+Add up to 10,000 coupon codes to a reward. Customers get one each time they redeem it. If one code appears twice or belongs to another reward, none is added. The API cannot take a code out again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyRewards.uploadCodes({
+	body: { redemption_option_id: 999999999, codes: 'code1,code2,code3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  redemption_option_id: number | string,
+  codes: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `unrendered_name` | `string \| null` | No | — |
+| `unrendered_description` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `cost_text` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `discount_type` | `string \| null` | No | — |
+| `discount_amount_cents` | `number \| string \| null` | No | — |
+| `discount_rate_cents` | `number \| string \| null` | No | — |
+| `discount_percentage` | `number \| string \| null` | No | — |
+| `discount_value_cents` | `number \| string \| null` | No | — |
+| `applies_to_product_type` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `cart_greater_than` | `string \| null` | No | — |
+| `discount_with_currency` | `string \| null` | No | — |
+
+
+
+---
+

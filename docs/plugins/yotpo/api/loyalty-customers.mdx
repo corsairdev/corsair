@@ -1,0 +1,667 @@
+---
+title: "Yotpo API: Loyalty Customers"
+sidebarTitle: "Loyalty Customers"
+description: "Yotpo API reference for Loyalty Customers: 10 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`loyaltyCustomers.addTags`
+
+Add up to 20 tags to a customer. Tags can decide which campaigns a customer takes part in. Give customer_email or customer_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.addTags({
+	body: {
+		customer_email: 'john@example.com',
+		tags: ['vip', 'wholesale'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email?: string,
+  customer_id?: number | string,
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added_tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## deleteAnniversary
+
+`loyaltyCustomers.deleteAnniversary`
+
+Delete the anniversary of a customer. They no longer get rewards for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.deleteAnniversary({
+	body: { customer_email: 'john@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`loyaltyCustomers.get`
+
+Read a loyalty customer: points, purchases, tier and, if asked for, referral link and history. Give customer_email, customer_id, pos_account_id or phone_number.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.get({ customer_email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_email` | `string` | No | The customer's email address. Required if no `pos_account_id`, `customer_id` or `phone_number` is passed. |
+| `customer_id` | `number \| string` | No | The identifier used to uniquely identify the customer in your system. Required if no `customer_email`, `pos_account_id` or `phone_number` is passed. |
+| `pos_account_id` | `number \| string` | No | The identifier used to uniquely identify the customer in your POS system. Required if no `customer_email`, `customer_id` or `phone_number` is passed. |
+| `phone_number` | `string` | No | The customer's phone number in E.164 format. e.g +14155552671. Must be an exact match. Required if no `customer_email`, `pos_account_id` or `customer_id` or is passed. |
+| `country_iso_code` | `string` | No | Only use if unable to send `phone_number` in full E.164 format. If `phone_number` is passed in full E.164 format with `country_iso_code`, this string will be ignored. Example: "US", "GB", i.e. The default is null. |
+| `with_referral_code` | `boolean` | No | Defaults to false. If you'd like information about the customers referral code you can set this to true. |
+| `with_history` | `boolean` | No | Defaults to false. If you'd like information about the customers point earning and redemption history you can set this to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_customer_id` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `third_party_id` | `number \| string \| null` | No | — |
+| `thirty_party_id` | `number \| string \| null` | No | — |
+| `pos_account_id` | `number \| string \| null` | No | — |
+| `has_store_account` | `boolean \| null` | No | — |
+| `opt_in` | `boolean \| null` | No | — |
+| `opted_in_at` | `string \| null` | No | — |
+| `total_spend_cents` | `number \| string \| null` | No | — |
+| `total_purchases` | `number \| string \| null` | No | — |
+| `last_purchase_at` | `string \| null` | No | — |
+| `last_seen_at` | `string \| null` | No | — |
+| `perks_redeemed` | `number \| string \| null` | No | — |
+| `points_balance` | `number \| string \| null` | No | — |
+| `points_earned` | `number \| string \| null` | No | — |
+| `points_expire_at` | `string \| null` | No | — |
+| `next_points_expire_on` | `string \| null` | No | — |
+| `next_points_expire_amount` | `number \| string \| null` | No | — |
+| `credit_balance` | `string \| null` | No | — |
+| `credit_balance_in_customer_currency` | `string \| null` | No | — |
+| `birthday_month` | `number \| string \| null` | No | — |
+| `birth_day` | `number \| string \| null` | No | — |
+| `birthday_year` | `number \| string \| null` | No | — |
+| `anniversary_month` | `number \| string \| null` | No | — |
+| `anniversary_day` | `number \| string \| null` | No | — |
+| `anniversary_year` | `number \| string \| null` | No | — |
+| `vip_tier_name` | `string \| null` | No | — |
+| `vip_tier_entry_date` | `string \| null` | No | — |
+| `vip_tier_expiration` | `string \| null` | No | — |
+| `vip_tier_actions_completed` | `object \| null` | No | — |
+| `vip_tier_maintenance_requirements` | `object \| null` | No | — |
+| `vip_tier_upgrade_requirements` | `object \| null` | No | — |
+| `history_items` | `object[] \| null` | No | — |
+| `referral_code` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vip_tier_actions_completed full type">
+
+```text
+{
+  points_earned?: number | string | null,
+  amount_spent_cents?: number | string | null,
+  amount_spent_cents_in_customer_currency?: number | string | null,
+  purchases_made?: number | string | null,
+  referrals_completed?: number | string | null,
+  campaigns_completed?: (number | string)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vip_tier_maintenance_requirements full type">
+
+```text
+{
+  points_needed?: number | string | null,
+  amount_cents_needed?: number | string | null,
+  amount_cents_needed_in_customer_currency?: number | string | null,
+  purchases_needed?: number | string | null,
+  referrals_needed?: number | string | null,
+  campaigns_needed?: (number | string)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vip_tier_upgrade_requirements full type">
+
+```text
+{
+  points_needed?: number | string | null,
+  amount_cents_needed?: number | string | null,
+  amount_cents_needed_in_customer_currency?: number | string | null,
+  purchases_needed?: number | string | null,
+  referrals_needed?: number | string | null,
+  campaigns_needed?: (number | string)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="history_items full type">
+
+```text
+{
+  created_at?: string | null,
+  date?: string | null,
+  completed_at?: string | null,
+  action?: string | null,
+  redemption_option_id?: number | string | null,
+  points?: number | string | null,
+  status?: string | null,
+  action_name?: string | null,
+  order_ids?: (number | string)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="referral_code full type">
+
+```text
+{
+  code?: string | null,
+  email?: string | null,
+  shares?: number | string | null,
+  facebook_shares?: number | string | null,
+  twitter_shares?: number | string | null,
+  email_shares?: number | string | null,
+  emails_sent?: number | string | null,
+  emails_viewed?: number | string | null,
+  links_clicked_from_email?: number | string | null,
+  links_clicked_from_twitter?: number | string | null,
+  links_clicked_from_facebook?: number | string | null,
+  unique_clicks?: number | string | null,
+  total_clicks?: number | string | null,
+  orders?: number | string | null,
+  amount_cents?: number | string | null,
+  average_amount_cents?: number | string | null,
+  expires_at?: string | null,
+  expired?: boolean | null,
+  completed_referral_customers?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnniversary
+
+`loyaltyCustomers.getAnniversary`
+
+Read the anniversary that is stored for a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.getAnniversary({ customer_email: 'john@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_email` | `string` | Yes | The customer's email address. |
+| `campaign_id` | `number \| string` | No | Scope the result to a specific anniversary campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_anniversary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer_anniversary full type">
+
+```text
+{
+  day?: number | string | null,
+  month?: number | string | null,
+  year?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecent
+
+`loyaltyCustomers.listRecent`
+
+List the loyalty customers that changed in the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.listRecent({ per_page: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `string` | No | Used to fetch the next page (taken from the response of the previous call) |
+| `per_page` | `number` | No | The amount of customers to return per page. Maximum of 500 per page. The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `customers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customers full type">
+
+```text
+{
+  yotpo_customer_id?: number | string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  third_party_id?: number | string | null,
+  thirty_party_id?: number | string | null,
+  pos_account_id?: number | string | null,
+  has_store_account?: boolean | null,
+  opt_in?: boolean | null,
+  opted_in_at?: string | null,
+  total_spend_cents?: number | string | null,
+  total_purchases?: number | string | null,
+  last_purchase_at?: string | null,
+  last_seen_at?: string | null,
+  perks_redeemed?: number | string | null,
+  points_balance?: number | string | null,
+  points_earned?: number | string | null,
+  points_expire_at?: string | null,
+  next_points_expire_on?: string | null,
+  next_points_expire_amount?: number | string | null,
+  credit_balance?: string | null,
+  credit_balance_in_customer_currency?: string | null,
+  birthday_month?: number | string | null,
+  birth_day?: number | string | null,
+  birthday_year?: number | string | null,
+  anniversary_month?: number | string | null,
+  anniversary_day?: number | string | null,
+  anniversary_year?: number | string | null,
+  vip_tier_name?: string | null,
+  vip_tier_entry_date?: string | null,
+  vip_tier_expiration?: string | null,
+  vip_tier_actions_completed?: {
+    points_earned?: number | string | null,
+    amount_spent_cents?: number | string | null,
+    amount_spent_cents_in_customer_currency?: number | string | null,
+    purchases_made?: number | string | null,
+    referrals_completed?: number | string | null,
+    campaigns_completed?: (number | string)[] | null
+  } | null,
+  vip_tier_maintenance_requirements?: {
+    points_needed?: number | string | null,
+    amount_cents_needed?: number | string | null,
+    amount_cents_needed_in_customer_currency?: number | string | null,
+    purchases_needed?: number | string | null,
+    referrals_needed?: number | string | null,
+    campaigns_needed?: (number | string)[] | null
+  } | null,
+  vip_tier_upgrade_requirements?: {
+    points_needed?: number | string | null,
+    amount_cents_needed?: number | string | null,
+    amount_cents_needed_in_customer_currency?: number | string | null,
+    purchases_needed?: number | string | null,
+    referrals_needed?: number | string | null,
+    campaigns_needed?: (number | string)[] | null
+  } | null,
+  history_items?: {
+    created_at?: string | null,
+    date?: string | null,
+    completed_at?: string | null,
+    action?: string | null,
+    redemption_option_id?: number | string | null,
+    points?: number | string | null,
+    status?: string | null,
+    action_name?: string | null,
+    order_ids?: (number | string)[] | null
+  }[] | null,
+  referral_code?: {
+    code?: string | null,
+    email?: string | null,
+    shares?: number | string | null,
+    facebook_shares?: number | string | null,
+    twitter_shares?: number | string | null,
+    email_shares?: number | string | null,
+    emails_sent?: number | string | null,
+    emails_viewed?: number | string | null,
+    links_clicked_from_email?: number | string | null,
+    links_clicked_from_twitter?: number | string | null,
+    links_clicked_from_facebook?: number | string | null,
+    unique_clicks?: number | string | null,
+    total_clicks?: number | string | null,
+    orders?: number | string | null,
+    amount_cents?: number | string | null,
+    average_amount_cents?: number | string | null,
+    expires_at?: string | null,
+    expired?: boolean | null,
+    completed_referral_customers?: Record<string, JsonValue>[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`loyaltyCustomers.listTags`
+
+List the tags of a customer. Give customer_email or customer_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.listTags({ customer_email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_email` | `string` | No | The customer's email address. Required if no `customer_id` is passed. |
+| `customer_id` | `number \| string` | No | The identifier used to uniquely identify the customer in your system. Required if no `customer_email` is passed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | Yes | — |
+
+
+
+---
+
+## removeTags
+
+`loyaltyCustomers.removeTags`
+
+Take up to 20 tags off a customer. Tags can decide which campaigns a customer takes part in. Give customer_email or customer_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.removeTags({
+	body: {
+		customer_email: 'john@example.com',
+		tags: ['wholesale'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email?: string,
+  customer_id?: number | string,
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed_tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## save
+
+`loyaltyCustomers.save`
+
+Create a loyalty customer, or change the one with this email address. opted_in true signs them up for the loyalty program, so only send it when they agreed. null lets the settings of the store decide, which can sign them up. false keeps a new customer out. Yotpo does not say whether it also takes out one who is in already, so look with loyaltyCustomers.get first. tags replaces all their tags. Joining can earn points or rewards. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.save({
+	body: {
+		email: 'sam@example.org',
+		first_name: 'Sam',
+		last_name: 'Doe',
+		opted_in: false,
+		tags: 'vip',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | string,
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  phone_number?: string,
+  country_iso_code?: string,
+  has_account?: boolean,
+  platform_account_created_at?: string,
+  opted_in: boolean | null,
+  pos_account_id?: number | string,
+  tags?: string,
+  opted_in_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setAnniversary
+
+`loyaltyCustomers.setAnniversary`
+
+Save an anniversary of a customer, such as the day they joined, over the one that is stored. A campaign can give them points or rewards on that day.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.setAnniversary({
+	body: {
+		customer_email: 'john@example.com',
+		day: 20,
+		month: 6,
+		year: 1987,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email: string,
+  day: number,
+  month: number,
+  year?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setBirthday
+
+`loyaltyCustomers.setBirthday`
+
+Save the birthday of a customer, over the one that is stored. Give customer_email or customer_id. A birthday campaign can give them points or rewards on that day.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.loyaltyCustomers.setBirthday({
+	body: {
+		customer_email: 'john@example.com',
+		day: 20,
+		month: 6,
+		year: 1987,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email?: string,
+  customer_id?: number | string,
+  day: number,
+  month: number,
+  year?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

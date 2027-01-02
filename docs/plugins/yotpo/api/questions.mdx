@@ -1,0 +1,685 @@
+---
+title: "Yotpo API: Questions"
+sidebarTitle: "Questions"
+description: "Yotpo API reference for Questions: 8 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`questions.answer`
+
+Answer a question as the store. With public true the answer shows on the product page. With public false Yotpo only emails it to the customer who asked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.questions.answer({
+	question_id: 'example-question-id',
+	body: {
+		answer: { content: 'It comes in white and blue.', public: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | Retrieve this parameter from Retrieve All Questions |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  answer: {
+    content: string,
+    public: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  comment?: {
+    id?: number | string | null,
+    commentable_id?: number | string | null,
+    commentable_type?: string | null,
+    content?: string | null,
+    votes_up?: number | string | null,
+    votes_down?: number | string | null,
+    public?: boolean | null,
+    approved?: boolean | null,
+    created_at?: string | null,
+    store_owner_comment?: boolean | null,
+    answerer?: {
+      id?: number | string | null,
+      display_name?: string | null,
+      slug?: string | null,
+      social_image?: JsonValue | null,
+      is_social_connected?: boolean | null,
+      bio?: JsonValue | null,
+      score?: number | string | null,
+      badges?: JsonValue[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`questions.archive`
+
+Take questions off the list of new ones, or put them back with archive false. The site does not change: a question with a public answer keeps showing. Without sync the change runs in the background and a wrong ID is not reported.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.questions.archive({
+	body: {
+		question_ids: [999999999],
+		archive: true,
+		sync: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  question_ids: (number | string)[],
+  archive: boolean,
+  sync?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`questions.count`
+
+Count the questions and answers of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.questions.count({ sku: 'CUP-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `number \| string` | Yes | The ID of the product on your site |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  total_questions?: number | string | null,
+  total_answers?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`questions.create`
+
+Send in a question for a shopper without a confirmation email to them. It can be published on the product page. There is no call to delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.questions.create({
+	body: {
+		review_content: 'Do you have this in white?',
+		display_name: 'John',
+		email: 'john@example.com',
+		sku: '761060802',
+		product_title: 'T-Shirt',
+		product_description: 'The most comfortable shirt you will ever own.',
+		product_url: 'http://john-doe.mystore.com/products/long-sleeve-t-shirt',
+		product_image_url: '//cdn.mystore.com/s/files/1/0864/8972/products/t-shirt-template-ljrmrs7o_large.png%3Fv=1423289315',
+		product_tags: 't-shirts',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  review_content: string,
+  display_name: string,
+  email: string,
+  sku: string,
+  product_title: string,
+  product_url: string,
+  product_description?: string,
+  product_image_url?: string,
+  product_tags?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `question` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="question full type">
+
+```text
+{
+  ?: {
+    account_id?: number | string | null,
+    allow_send?: boolean | null,
+    archived?: boolean | null,
+    content?: string | null,
+    created_at?: string | null,
+    id?: number | string | null,
+    products_app_id?: number | string | null,
+    updated_at?: string | null,
+    user_id?: number | string | null,
+    user_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndEmail
+
+`questions.createAndEmail`
+
+Send in a question for a shopper. Yotpo emails them to confirm it. The limit is 100 an hour and 500 a day.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.questions.createAndEmail({
+	body: {
+		review_content: 'Do you have this in white?',
+		display_name: 'John',
+		email: 'questionemail@example.com',
+		sku: '7610601',
+		product_title: 'Long Sleeves Shirt',
+		product_description: 'The best shirt ever (long sleeves version). It\'s a little pricey but totally worths it.',
+		product_url: 'http://john-4.mystore.com/products/long-sleeve-t-shirt',
+		product_image_url: '//cdn.mystore.com/s/files/1/0864/8972/products/long-sleeve-t-shirt-template-ljrmrs7o_large.png%3Fv=1431523289',
+		product_tags: 't-shirts',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  review_content: string,
+  display_name: string,
+  email: string,
+  sku: string,
+  product_title: string,
+  product_url: string,
+  product_description?: string,
+  product_image_url?: string,
+  product_tags?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  product_tags?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`questions.list`
+
+List the questions shoppers asked, with their answers. status_type new gives only the ones without an approved answer. Compare the number of questions with total_questions: Yotpo documents no way to page through them.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.questions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_type` | `new` | No | Filter for new questions by adding `status_type=new` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  total_questions?: number | string | null,
+  new_questions?: number | string | null,
+  questions?: {
+    id?: number | string | null,
+    content?: string | null,
+    asker?: {
+      id?: number | string | null,
+      display_name?: string | null,
+      slug?: string | null,
+      social_image?: string | null,
+      is_social_connected?: boolean | null,
+      bio?: JsonValue | null,
+      score?: number | string | null,
+      badges?: JsonValue[] | null
+    } | null,
+    user_type?: string | null,
+    created_at?: string | null,
+    archived?: boolean | null,
+    published?: boolean | null,
+    allow_send?: boolean | null,
+    answers?: {
+      id?: number | string | null,
+      approved?: boolean | null,
+      public?: boolean | null,
+      content?: string | null,
+      is_store_owner_comment??: boolean | null,
+      answerer?: {
+        id?: number | string | null,
+        display_name?: string | null,
+        slug?: string | null,
+        social_image?: string | null,
+        is_social_connected?: boolean | null,
+        bio?: JsonValue | null,
+        score?: number | string | null,
+        badges?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          description?: JsonValue | null,
+          image_100?: JsonValue | null,
+          image_300?: JsonValue | null
+        }[] | null
+      } | null,
+      votes_up?: number | string | null,
+      votes_down?: number | string | null,
+      created_at?: string | null
+    }[] | null,
+    products_app?: {
+      product?: {
+        name?: string | null,
+        images?: {
+          image_url?: string | null
+        }[] | null
+      } | null,
+      product_url?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAnswered
+
+`questions.listAnswered`
+
+List the answered questions of a product as the site shows them, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.questions.listAnswered({ product_id: '2063374417974', page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | The product's ID in your store (domain key). |
+| `page` | `number` | No | Page number, starting from 1. Default: 1. |
+| `per_page` | `number` | No | Results per page. At most 150. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  pagination?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total?: {
+      questions?: number | string | null,
+      answers?: number | string | null
+    } | null
+  } | null,
+  questions?: {
+    id?: number | string | null,
+    content?: string | null,
+    created_at?: string | null,
+    asker?: {
+      id?: number | string | null,
+      social_image?: string | null,
+      is_social_connected?: boolean | null,
+      display_name?: string | null
+    } | null,
+    answers?: {
+      id?: number | string | null,
+      created_at?: string | null,
+      votes_up?: number | string | null,
+      votes_down?: number | string | null,
+      store_owner_comment?: boolean | null,
+      content?: string | null,
+      answerer?: {
+        id?: number | string | null,
+        is_social_connected?: boolean | null,
+        social_image?: string | null,
+        display_name?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProduct
+
+`questions.listForProduct`
+
+List the questions about a product with their public answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.questions.listForProduct({ sku: 'CUP-01', page: 1, count: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `number \| string` | Yes | The unique ID of the product on your site (does not have to be the SKU) |
+| `page` | `number` | No | — |
+| `count` | `number` | No | Questions on a page. The default is 5. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  total_questions?: number | string | null,
+  total_answers?: number | string | null,
+  questions?: {
+    id?: number | string | null,
+    content?: string | null,
+    asker?: {
+      id?: number | string | null,
+      display_name?: string | null,
+      slug?: string | null,
+      social_image?: string | null,
+      is_social_connected?: boolean | null,
+      bio?: string | null,
+      score?: number | string | null,
+      badges?: JsonValue[] | null
+    } | null,
+    user_type?: string | null,
+    created_at?: string | null,
+    sorted_public_answers?: {
+      id?: number | string | null,
+      content?: string | null,
+      answerer?: {
+        id?: number | string | null,
+        display_name?: string | null,
+        slug?: string | null,
+        social_image?: string | null,
+        is_social_connected?: boolean | null,
+        bio?: string | null,
+        score?: number | string | null,
+        badges?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          description?: JsonValue | null,
+          image_100?: JsonValue | null,
+          image_300?: JsonValue | null
+        }[] | null
+      } | null,
+      votes_up?: number | string | null,
+      votes_down?: number | string | null,
+      created_at?: string | null,
+      is_store_owner_comment??: boolean | null
+    }[] | null
+  }[] | null,
+  page?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

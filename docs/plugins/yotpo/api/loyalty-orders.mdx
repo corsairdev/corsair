@@ -1,0 +1,147 @@
+---
+title: "Yotpo API: Loyalty Orders"
+sidebarTitle: "Loyalty Orders"
+description: "Yotpo API reference for Loyalty Orders: 2 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`loyaltyOrders.create`
+
+Send an order to the loyalty program. The customer gets points or rewards for it, and a referral can be completed. Amounts are in cents. The order cannot be deleted: loyaltyOrders.refund takes points back. An order whose status is none of those in the settings of the store is accepted, but earns nothing until you send it again with one that is. A person Yotpo does not know becomes a customer. ignore_ip_ua true switches off the fraud checks on referrals. When you give customer, always give its tags, or the stored ones can be cleared. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyOrders.create({
+	body: {
+		customer_email: 'john1@example.com',
+		total_amount_cents: 15000,
+		currency_code: 'USD',
+		order_id: 'example-order-id',
+		status: 'paid',
+		created_at: '2019-05-25 20:59:53',
+		coupon_code: 'SAVE5',
+		ip_address: '127.0.0.1',
+		user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/52.0.2743.116 Safari/537.36',
+		discount_amount_cents: 500,
+		items: [{
+			name: 'Green Shirt',
+			price_cents: 1499,
+			vendor: 'coolshirts,inc',
+			id: 'example-id',
+			type: 'shirt',
+			quantity: 2,
+			collections: 'new_arrivals,new',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email: string,
+  customer_id?: number | string,
+  total_amount_cents: number,
+  currency_code: string,
+  order_id: number | string,
+  status?: string,
+  created_at?: string,
+  coupon_code?: string,
+  ip_address?: string,
+  user_agent?: string,
+  ignore_ip_ua?: boolean,
+  discount_amount_cents?: number,
+  tags?: string,
+  clerk_employee_id?: number | string,
+  clerk_name?: string,
+  store_address?: string,
+  store_city?: string,
+  store_state?: string,
+  channel_type?: string,
+  items?: {
+    id: number | string,
+    name: string,
+    quantity: number,
+    price_cents: number,
+    collections?: string,
+    type?: string,
+    vendor?: string
+  }[],
+  customer?: {
+    tags?: string,
+    has_account?: boolean,
+    opted_in?: boolean | null,
+    opted_in_at?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## refund
+
+`loyaltyOrders.refund`
+
+Record a refund of an order in the loyalty program, so that the customer loses the points for it. No money is paid back here. The amount is in cents. Compare it with the order first: Yotpo does not stop a refund that is larger. id is your own ID for this refund. Use the same one when you try again, because a new one takes the points again. Yotpo works on it in the background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyOrders.refund({
+	body: { id: 'example-id', order_id: 'example-order-id', total_amount_cents: 2500 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  order_id: number | string,
+  total_amount_cents: number,
+  items?: {
+    id?: number | string,
+    quantity?: number
+  }[],
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

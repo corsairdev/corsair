@@ -1,0 +1,227 @@
+---
+title: "Yotpo API: Webhook Filters"
+sidebarTitle: "Webhook Filters"
+description: "Yotpo API reference for Webhook Filters: 5 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookFilters.create`
+
+Save a choice of events, such as review_create or swell/points/earned. Yotpo takes a misspelled name without a word, and then nothing is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.webhookFilters.create({
+	body: {
+		webhook_filter: {
+			events: ['review_create', 'review_updated'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_filter: {
+    events: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_filter` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook_filter full type">
+
+```text
+{
+  yotpo_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookFilters.delete`
+
+Delete a saved choice of events. Yotpo refuses it while a subscription uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.webhookFilters.delete({ yotpo_filter_id: 'example-yotpo-filter-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_filter_id` | `number \| string` | Yes | The ID of the filter to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhookFilters.get`
+
+Read one saved choice of events.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.webhookFilters.get({ yotpo_filter_id: '6792' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_filter_id` | `number \| string` | Yes | The ID of the filter to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_filter` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook_filter full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  events?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookFilters.list`
+
+List the saved choices of events.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.webhookFilters.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_filters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_filters full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  events?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookFilters.update`
+
+Replace the events of a saved choice. Every subscription that uses it changes at once. Give the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.webhookFilters.update({
+	yotpo_filter_id: 'example-yotpo-filter-id',
+	body: {
+		webhook_filter: {
+			events: ['review_create', 'review_updated', 'swell/points/earned'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_filter_id` | `number \| string` | Yes | The ID of the filter to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_filter: {
+    events: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

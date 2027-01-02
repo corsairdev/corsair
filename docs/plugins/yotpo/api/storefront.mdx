@@ -1,0 +1,1649 @@
+---
+title: "Yotpo API: Storefront"
+sidebarTitle: "Storefront"
+description: "Yotpo API reference for Storefront: 19 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getGalleryItem
+
+`storefront.getGalleryItem`
+
+Read one photo or video of a gallery.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.getGalleryItem({ albumMediaId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumMediaId` | `number \| string` | Yes | ID of the media item (`albumMediaId` from Retrieve gallery media). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `sourceId` | `number \| string \| null` | No | — |
+| `media` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id?: number | string | null,
+  source_id?: number | string | null,
+  type?: string | null,
+  source?: string | null,
+  url?: string | null,
+  thumbnailUrl?: string | null,
+  mediaContentCreatedAt?: string | null,
+  userDisplayName?: string | null,
+  content?: string | null,
+  voteUp?: number | string | null,
+  voteDown?: number | string | null,
+  taggedProducts?: Record<string, JsonValue>[] | null,
+  review?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductData
+
+`storefront.getProductData`
+
+Read review data of a product by block, such as topics, countries, custom questions or the AI summary. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.getProductData({
+	productId: '2063374417974',
+	include: ['topics', 'reviewsSummary'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the `external_id` you sent in Create product). |
+| `include` | `(topics \| reviewsSummary \| metadata \| customQuestions \| countries \| productVariants)[]` | Yes | Data blocks to include in the response. Required: requests without `include` return `400`. |
+| `lang` | `string` | No | Language code (for example `fr`, `de` or `pt-BR`) to translate the AI-generated review content into: `topics`, `paragraphSummary`, `summaryTopics` (`displayTopic`, `summary` and, for some languages, `topic`) and `summaryHighlights[].highlight`. Leave it out for the original text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  storeId?: number | string | null,
+  productId?: number | string | null,
+  externalId?: number | string | null,
+  topics?: string[] | null,
+  customQuestions?: {
+    questionId?: number | string | null,
+    title?: string | null,
+    question?: string | null,
+    options?: string[] | null,
+    fieldType?: string | null,
+    mandatory?: boolean | null
+  }[] | null,
+  syndicatedCustomQuestions?: {
+    questionId?: number | string | null,
+    title?: string | null,
+    question?: string | null,
+    options?: string[] | null,
+    fieldType?: string | null,
+    mandatory?: boolean | null
+  }[] | null,
+  productVariants?: JsonValue | null,
+  metadata?: JsonValue[] | null,
+  summaryTopics?: {
+    displayTopic?: string | null,
+    topic?: string | null,
+    summary?: string | null,
+    coverage?: string | null,
+    avgSentiment?: number | string | null
+  }[] | null,
+  summaryHighlights?: {
+    reviewId?: number | string | null,
+    reviewerName?: string | null,
+    highlight?: string | null
+  }[] | null,
+  paragraphSummary?: string | null,
+  countries?: {
+    code?: string | null,
+    label?: string | null,
+    count?: number | string | null
+  }[] | null,
+  bundledProductsData?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductFilters
+
+`storefront.getProductFilters`
+
+List the filters shoppers can use on the reviews of a product. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.getProductFilters({ productId: '2063374417974' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID), not Yotpo's internal product ID. |
+| `lang` | `string` | No | Language code (for example `fr`, `de` or `pt-BR`) to translate the AI-generated review content into: `topics`, `paragraphSummary`, `summaryTopics` (`displayTopic`, `summary` and, for some languages, `topic`) and `summaryHighlights[].highlight`. Leave it out for the original text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `number \| string \| null` | No | — |
+| `productId` | `number \| string \| null` | No | — |
+| `externalId` | `number \| string \| null` | No | — |
+| `topics` | `string[] \| null` | No | — |
+| `customQuestions` | `object[] \| null` | No | — |
+| `syndicatedCustomQuestions` | `object[] \| null` | No | — |
+| `productVariants` | `JsonValue \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+| `summaryTopics` | `object[] \| null` | No | — |
+| `summaryHighlights` | `object[] \| null` | No | — |
+| `paragraphSummary` | `string \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `bundledProductsData` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customQuestions full type">
+
+```text
+{
+  questionId?: number | string | null,
+  title?: string | null,
+  question?: string | null,
+  options?: string[] | null,
+  fieldType?: string | null,
+  mandatory?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="syndicatedCustomQuestions full type">
+
+```text
+{
+  questionId?: number | string | null,
+  title?: string | null,
+  question?: string | null,
+  options?: string[] | null,
+  fieldType?: string | null,
+  mandatory?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summaryTopics full type">
+
+```text
+{
+  displayTopic?: string | null,
+  topic?: string | null,
+  summary?: string | null,
+  coverage?: string | null,
+  avgSentiment?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summaryHighlights full type">
+
+```text
+{
+  reviewId?: number | string | null,
+  reviewerName?: string | null,
+  highlight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="countries full type">
+
+```text
+{
+  code?: string | null,
+  label?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductRating
+
+`storefront.getProductRating`
+
+Read the average stars and the number of reviews of one product. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.getProductRating({ productId: '2063374417974' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID), not Yotpo's internal product ID. Use `yotpo_site_reviews` for site reviews. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bottomline` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bottomline full type">
+
+```text
+{
+  totalReviews?: number | string | null,
+  averageScore?: number | string | null,
+  totalOrganicReviews?: number | string | null,
+  organicAverageScore?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReviewMarkup
+
+`storefront.getReviewMarkup`
+
+Read the reviews of a product as HTML to put into the page, so that search engines and AI crawlers can read them. A product that Yotpo does not know gives HTML without reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.getReviewMarkup({ product_id: '2063374417974' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | The product ID your store sends to Yotpo, for example the Shopify product ID, SKU or external ID. Use `yotpo_site_reviews` for site reviews. An unknown ID returns 200 with no reviews, not an error. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getStarDistribution
+
+`storefront.getStarDistribution`
+
+Read how many published reviews a product has for each number of stars. A product that Yotpo does not know gives zeros.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.getStarDistribution({ productId: '2063374417974' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `1` | `number \| string \| null` | No | — |
+| `2` | `number \| string \| null` | No | — |
+| `3` | `number \| string \| null` | No | — |
+| `4` | `number \| string \| null` | No | — |
+| `5` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listGalleryMedia
+
+`storefront.listGalleryMedia`
+
+List the photos and videos of a gallery on the site, in the order the store set. Give source_album_id for a gallery of its own or external_product_id for a product gallery.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listGalleryMedia({
+	widgetInstanceId: '915',
+	source_album_id: 'a1b2c3',
+	size: 20,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetInstanceId` | `number \| string` | Yes | ID of the gallery widget. It's the `data-yotpo-instance-id` value in the gallery's install code in the Yotpo admin. |
+| `source_album_id` | `number \| string` | No | Album the gallery shows (custom galleries). Required unless you send `external_product_id`. |
+| `external_product_id` | `number \| string` | No | Product whose media the gallery shows (product galleries). Required unless you send `source_album_id`. |
+| `size` | `number` | Yes | Number of items to return. Maximum 99. |
+| `offset` | `number` | Yes | Number of items to skip, for paging. Start at 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortedMedia` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sortedMedia full type">
+
+```text
+{
+  id?: number | string | null,
+  albumMediaId?: number | string | null,
+  sortingIndex?: number | string | null,
+  type?: string | null,
+  source?: string | null,
+  url?: string | null,
+  thumbnailUrl?: string | null,
+  isEnlarged?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | string | null,
+  size?: number | string | null,
+  totalItems?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductReviews
+
+`storefront.listProductReviews`
+
+List the published reviews of a product. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listProductReviews({ productId: '2063374417974', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID), not Yotpo's internal product ID. Use `yotpo_site_reviews` for site reviews. |
+| `page` | `number` | No | Page number, starting from 1. Default: 1. |
+| `perPage` | `number` | No | Number of results per page. Default: 5. At most 150. |
+| `sort` | `smart \| date \| rating \| images \| votes_up \| votes_down \| badge` | No | Sort order for reviews: `smart`, `date`, `rating`, `images`, `votes_up`, `votes_down`, `badge`. Unrecognized values are ignored. `smart` (Smart Sorting, part of the Pro and Premium plans) ranks reviews by a quality score based on verified buyer status, review length, photos and videos, and topics. |
+| `direction` | `asc \| desc` | No | Sort direction: `asc` or `desc`. Unrecognized values are ignored. |
+| `lang` | `string` | No | Language code (for example `fr`) to translate review content into. Each translated review's `translatedLanguage` is the language it was originally written in. Codes the service doesn't recognize (for example `zz`) currently return Spanish, not the original text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `bottomline` | `object \| null` | No | — |
+| `products` | `object[]` | Yes | — |
+| `reviews` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | string | null,
+  perPage?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bottomline full type">
+
+```text
+{
+  totalReview?: number | string | null,
+  averageScore?: number | string | null,
+  totalOrganicReviews?: number | string | null,
+  organicAverageScore?: number | string | null,
+  starDistribution?: Record<string, number | string> | null,
+  customFieldsBottomline?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null,
+  domainKey?: string | null,
+  name?: string | null,
+  socialLinks?: {
+    linkedin?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    googleOauth2?: string | null
+  } | null,
+  embeddedWidgetLink?: string | null,
+  testimonialsProductLink?: string | null,
+  productLink?: string | null,
+  imageUrl?: string | null,
+  productTags?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: number | string | null,
+  score?: number | string | null,
+  votesUp?: number | string | null,
+  votesDown?: number | string | null,
+  content?: string | null,
+  title?: string | null,
+  createdAt?: string | null,
+  verifiedBuyer?: boolean | null,
+  sentiment?: number | string | null,
+  isIncentivized?: boolean | null,
+  incentiveType?: string | null,
+  isShop?: boolean | null,
+  topics?: Record<string, {
+    name?: string | null,
+    sentence?: string | null
+  }> | null,
+  fieldsHighlights?: JsonValue | null,
+  customFields?: Record<string, {
+    title?: string | null,
+    formId?: number | string | null,
+    fieldType?: string | null,
+    value?: number | string | null
+  }> | null,
+  metadata?: {
+    title?: string | null,
+    fieldType?: string | null,
+    value?: string | null
+  }[] | null,
+  videosData?: {
+    id?: number | string | null,
+    entryId?: number | string | null,
+    thumbnailUrl?: string | null,
+    galleryMediaId?: number | string | null,
+    syndication?: {
+      partnerId?: number | string | null,
+      playerId?: number | string | null
+    } | null
+  }[] | null,
+  imagesData?: {
+    id?: number | string | null,
+    thumbUrl?: string | null,
+    originalUrl?: string | null,
+    imageWidth?: number | string | null,
+    imageHeight?: number | string | null
+  }[] | null,
+  comment?: {
+    id?: number | string | null,
+    content?: string | null,
+    createdAt?: string | null,
+    displayName?: string | null,
+    commentsAvatar?: string | null
+  } | null,
+  user?: {
+    userId?: number | string | null,
+    socialImage?: string | null,
+    userType?: string | null,
+    isSocialConnected?: number | string | null,
+    displayName?: string | null
+  } | null,
+  sourceReviewId?: JsonValue | null,
+  syndicationData?: {
+    productUrl?: string | null,
+    productAppKey?: string | null,
+    productName?: string | null
+  } | null,
+  groupingData?: {
+    productUrl?: string | null,
+    productName?: string | null,
+    imageUrl?: string | null
+  } | null,
+  bundledProductData?: {
+    productUrl?: string | null,
+    productName?: string | null,
+    productImageUrl?: string | null
+  } | null,
+  country?: {
+    code?: string | null,
+    label?: string | null
+  } | null,
+  productVariants?: Record<string, string> | null,
+  language?: string | null,
+  translatedLanguage?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPromotedForProduct
+
+`storefront.listPromotedForProduct`
+
+List the products that Yotpo shows on the page of a product. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listPromotedForProduct({ productId: '2063374417974' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID). |
+| `algoType` | `ensemble` | No | Set to `ensemble` to use smart recommendations instead of the merchant's manual selection. Leave it out for the manual selection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  position?: number | string | null,
+  name?: string | null,
+  average_score?: number | string | null,
+  total_reviews?: number | string | null,
+  image?: string | null,
+  url?: string | null,
+  full_product_url?: string | null,
+  domain_key?: string | null,
+  algorithm?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPromotedProducts
+
+`storefront.listPromotedProducts`
+
+List the products that Yotpo promotes for the store. This is what shoppers see, up to 3 hours old.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listPromotedProducts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  position?: number | string | null,
+  name?: string | null,
+  average_score?: number | string | null,
+  total_reviews?: number | string | null,
+  image?: string | null,
+  url?: string | null,
+  full_product_url?: string | null,
+  domain_key?: string | null,
+  algorithm?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRatings
+
+`storefront.listRatings`
+
+List the average stars and the number of reviews of every product, 10 products at most on a page. This is what shoppers see, up to 3 hours old.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listRatings({ perPage: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perPage` | `number` | Yes | Number of products per page. Required. Maximum: 10. |
+| `page` | `number` | Yes | Page number, starting from 1. Required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  pagination?: {
+    page?: number | string | null,
+    perPage?: number | string | null,
+    total?: number | string | null
+  } | null,
+  bottomlines?: {
+    productId?: number | string | null,
+    totalReviews?: number | string | null,
+    averageScore?: number | string | null,
+    totalOrganicReviews?: number | string | null,
+    organicAverageScore?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReviewMedia
+
+`storefront.listReviewMedia`
+
+List the photos and videos that came with the reviews of a product. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listReviewMedia({ productId: '2063374417974', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID), not Yotpo's internal product ID. Use `yotpo_site_reviews` for site review media. |
+| `page` | `number` | No | Page number, starting from 1. Default: 1. |
+| `perPage` | `number` | No | Number of results per page. Default: 5. At most 150. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  pagination?: {
+    page?: number | string | null,
+    perPage?: number | string | null,
+    total?: number | string | null
+  } | null,
+  reviewsMedia?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoreReviews
+
+`storefront.listStoreReviews`
+
+List every published review of the store, for products and the shop itself. This is what shoppers see, up to 3 hours old.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listStoreReviews({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting from 1. Default: 1. |
+| `perPage` | `number` | No | Number of results per page. Default: 5. At most 150. |
+| `sort` | `smart \| date \| rating \| images \| votes_up \| votes_down \| badge` | No | Sort order for reviews: `smart`, `date`, `rating`, `images`, `votes_up`, `votes_down`, `badge`. Unrecognized values are ignored. `smart` (Smart Sorting, part of the Pro and Premium plans) ranks reviews by a quality score based on verified buyer status, review length, photos and videos, and topics. |
+| `direction` | `asc \| desc` | No | Sort direction: `asc` or `desc`. Unrecognized values are ignored. |
+| `lang` | `string` | No | Language code (for example `fr`) to translate review content into. Each translated review's `translatedLanguage` is the language it was originally written in. Codes the service doesn't recognize (for example `zz`) currently return Spanish, not the original text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `bottomline` | `object \| null` | No | — |
+| `products` | `object[]` | Yes | — |
+| `reviews` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | string | null,
+  perPage?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bottomline full type">
+
+```text
+{
+  starDistribution?: Record<string, JsonValue> | null,
+  totalReview?: number | string | null,
+  averageScore?: number | string | null,
+  totalOrganicReviews?: number | string | null,
+  organicAverageScore?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null,
+  domainKey?: string | null,
+  name?: string | null,
+  socialLinks?: {
+    linkedin?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    googleOauth2?: string | null
+  } | null,
+  embeddedWidgetLink?: string | null,
+  testimonialsProductLink?: string | null,
+  productLink?: string | null,
+  imageUrl?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: number | string | null,
+  score?: number | string | null,
+  votes_up?: number | string | null,
+  votes_down?: number | string | null,
+  content?: string | null,
+  title?: string | null,
+  created_at?: string | null,
+  deleted?: boolean | null,
+  verified_buyer?: boolean | null,
+  source_review_id?: number | string | null,
+  sentiment?: number | string | null,
+  custom_fields?: Record<string, {
+    title?: string | null,
+    form_id?: number | string | null,
+    field_type?: string | null,
+    value?: JsonValue | null
+  }> | null,
+  videos_data?: {
+    id?: number | string | null,
+    entry_id?: number | string | null,
+    thumbnail_url?: string | null,
+    gallery_media_id?: number | string | null,
+    syndication?: {
+      partner_id?: number | string | null,
+      player_id?: number | string | null
+    } | null
+  }[] | null,
+  images_data?: {
+    id?: number | string | null,
+    thumb_url?: string | null,
+    original_url?: string | null
+  }[] | null,
+  comment?: {
+    id?: number | string | null,
+    content?: string | null,
+    created_at?: string | null,
+    comments_avatar?: string | null,
+    display_name?: string | null
+  } | null,
+  product_id?: number | string | null,
+  user?: {
+    user_id?: number | string | null,
+    social_image?: string | null,
+    user_type?: string | null,
+    is_social_connected?: number | string | null,
+    display_name?: string | null
+  } | null,
+  is_incentivized?: boolean | null,
+  incentive_type?: string | null,
+  isShop?: boolean | null,
+  language?: string | null,
+  translatedLanguage?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopics
+
+`storefront.listTopics`
+
+List the topics that reviews of a product mention most. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listTopics({
+	body: { domain_key: '95035719697' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain_key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top_topics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="top_topics full type">
+
+```text
+{
+  top_mention_topics?: {
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopProductReviews
+
+`storefront.listTopProductReviews`
+
+List the reviews of a product that Yotpo ranks highest. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listTopProductReviews({ productId: '2063374417974', reviewType: 'site' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID), not Yotpo's internal product ID. Ignored when `reviewType` is `site`: the endpoint returns site reviews for any `productId`. |
+| `reviewType` | `site \| product \| both` | Yes | Which reviews to return: `product`, `site` (store reviews) or `both`. Required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bottomline` | `object \| null` | No | — |
+| `products` | `object[]` | Yes | — |
+| `reviews` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bottomline full type">
+
+```text
+{
+  totalReview?: number | string | null,
+  averageScore?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null,
+  domainKey?: string | null,
+  name?: string | null,
+  productLink?: string | null,
+  imageUrl?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  score?: number | string | null,
+  content?: string | null,
+  title?: string | null,
+  verifiedBuyer?: boolean | null,
+  type?: string | null,
+  user?: {
+    id?: number | string | null,
+    displayName?: string | null,
+    reviewerType?: string | null
+  } | null,
+  createdAt?: string | null,
+  isShop?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopStoreReviews
+
+`storefront.listTopStoreReviews`
+
+List the reviews of the store that Yotpo ranks highest. This is what shoppers see, up to 3 hours old.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.listTopStoreReviews({ reviewType: 'site' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewType` | `site \| product \| both` | Yes | Which reviews to return: `product`, `site` (store reviews) or `both`. Required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bottomline` | `object \| null` | No | — |
+| `products` | `object[]` | Yes | — |
+| `reviews` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bottomline full type">
+
+```text
+{
+  totalReview?: number | string | null,
+  averageScore?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null,
+  domainKey?: string | null,
+  name?: string | null,
+  productLink?: string | null,
+  imageUrl?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  score?: number | string | null,
+  content?: string | null,
+  title?: string | null,
+  verifiedBuyer?: boolean | null,
+  type?: string | null,
+  user?: {
+    id?: number | string | null,
+    displayName?: string | null,
+    reviewerType?: string | null
+  } | null,
+  createdAt?: string | null,
+  isShop?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## makeRichSnippet
+
+`storefront.makeRichSnippet`
+
+Make the schema.org markup with the stars of a product, for search engines. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.makeRichSnippet({
+	productId: '2063374417974',
+	body: {
+		name: 'Classic T-Shirt',
+		image: 'https://example.com/images/classic-t-shirt.jpg',
+		price: 29.99,
+		currency: 'USD',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | Your product ID: the same ID your e-commerce platform sends to Yotpo. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  image: string,
+  price?: number,
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `scriptType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  @context?: string | null,
+  @type?: string | null,
+  aggregateRating?: {
+    @type?: string | null,
+    ratingValue?: number | string | null,
+    reviewCount?: number | string | null
+  } | null,
+  name?: string | null,
+  image?: string | null,
+  offers?: {
+    @type?: string | null,
+    availability?: string | null,
+    price?: number | string | null,
+    priceCurrency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchProductReviews
+
+`storefront.searchProductReviews`
+
+Search the published reviews of a product by text, stars, topic, country or other filters. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.searchProductReviews({
+	productId: '2063374417974',
+	page: 1,
+	body: {
+		scores: [5],
+		topicNames: ['quality'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID), not Yotpo's internal product ID. Use `yotpo_site_reviews` for site reviews. |
+| `page` | `number` | No | Page number, starting from 1. Default: 1. |
+| `perPage` | `number` | No | Number of results per page. Default: 5. At most 150. |
+| `sort` | `smart \| date \| rating \| images \| votes_up \| votes_down \| badge` | No | Sort order for reviews: `smart`, `date`, `rating`, `images`, `votes_up`, `votes_down`, `badge`. Unrecognized values are ignored. `smart` (Smart Sorting, part of the Pro and Premium plans) ranks reviews by a quality score based on verified buyer status, review length, photos and videos, and topics. |
+| `direction` | `asc \| desc` | No | Sort direction: `asc` or `desc`. Unrecognized values are ignored. |
+| `lang` | `string` | No | Language code (for example `fr`) to translate review content into. Each translated review's `translatedLanguage` is the language it was originally written in. Codes the service doesn't recognize (for example `zz`) currently return Spanish, not the original text. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids?: (number | string)[],
+  scores?: number[],
+  topicNames?: string[],
+  freeTextSearch?: string,
+  pictured?: boolean,
+  picturesPerReview?: number,
+  country?: string,
+  sortings?: {
+    sortBy?: smart | date | rating | images | votes_up | votes_down | badge,
+    ascending?: boolean
+  }[],
+  crfs?: {
+    questionId?: number | string,
+    answers?: string[],
+    displayAnswers?: string[]
+  }[],
+  orders?: {
+    questionId?: number | string,
+    subType?: string,
+    question?: string,
+    answers?: string[]
+  }[],
+  metadata?: {
+    fieldType?: string,
+    question?: string,
+    answers?: string[]
+  }[],
+  productVariants?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `foundFilteredReviews` | `boolean \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `reviews` | `object[]` | Yes | — |
+| `products` | `object[]` | Yes | — |
+| `groupingData` | `JsonValue \| null` | No | — |
+| `syndicationData` | `JsonValue \| null` | No | — |
+| `productTags` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | string | null,
+  perPage?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: number | string | null,
+  score?: number | string | null,
+  votesUp?: number | string | null,
+  votesDown?: number | string | null,
+  content?: string | null,
+  title?: string | null,
+  createdAt?: string | null,
+  verifiedBuyer?: boolean | null,
+  sentiment?: number | string | null,
+  isIncentivized?: boolean | null,
+  incentiveType?: string | null,
+  isShop?: boolean | null,
+  topics?: Record<string, {
+    name?: string | null,
+    sentence?: string | null
+  }> | null,
+  fieldsHighlights?: {
+    review_content?: string[] | null
+  } | null,
+  customFields?: Record<string, {
+    title?: string | null,
+    formId?: number | string | null,
+    fieldType?: string | null,
+    value?: number | string | null
+  }> | null,
+  metadata?: {
+    title?: string | null,
+    fieldType?: string | null,
+    value?: string | null
+  }[] | null,
+  videosData?: {
+    id?: number | string | null,
+    entryId?: number | string | null,
+    thumbnailUrl?: string | null,
+    galleryMediaId?: number | string | null,
+    syndication?: {
+      partnerId?: number | string | null,
+      playerId?: number | string | null
+    } | null
+  }[] | null,
+  imagesData?: {
+    id?: number | string | null,
+    thumbUrl?: string | null,
+    originalUrl?: string | null,
+    imageWidth?: number | string | null,
+    imageHeight?: number | string | null
+  }[] | null,
+  comment?: {
+    commentsAvatar?: string | null,
+    content?: string | null,
+    createdAt?: string | null,
+    displayName?: string | null,
+    id?: number | string | null
+  } | null,
+  user?: {
+    userId?: number | string | null,
+    socialImage?: string | null,
+    userType?: string | null,
+    isSocialConnected?: number | string | null,
+    displayName?: string | null
+  } | null,
+  sourceReviewId?: JsonValue | null,
+  syndicationData?: {
+    productUrl?: string | null,
+    productAppKey?: string | null,
+    productName?: string | null
+  } | null,
+  groupingData?: {
+    productUrl?: string | null,
+    productName?: string | null,
+    imageUrl?: string | null
+  } | null,
+  bundledProductData?: {
+    productUrl?: string | null,
+    productName?: string | null,
+    productImageUrl?: string | null
+  } | null,
+  country?: {
+    code?: string | null,
+    label?: string | null
+  } | null,
+  productVariants?: Record<string, string> | null,
+  language?: string | null,
+  translatedLanguage?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null,
+  domainKey?: string | null,
+  name?: string | null,
+  socialLinks?: {
+    linkedin?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    googleOauth2?: string | null
+  } | null,
+  embeddedWidgetLink?: string | null,
+  testimonialsProductLink?: string | null,
+  productLink?: string | null,
+  imageUrl?: string | null,
+  productTags?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchStoreReviews
+
+`storefront.searchStoreReviews`
+
+Search all published reviews of the store by text, stars, topic, country or other filters. This is what shoppers see, up to 3 hours old.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.storefront.searchStoreReviews({
+	page: 1,
+	body: {
+		scores: [5],
+		topicNames: ['quality'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting from 1. Default: 1. |
+| `perPage` | `number` | No | Number of results per page. Default: 5. At most 150. |
+| `sort` | `smart \| date \| rating \| images \| votes_up \| votes_down \| badge` | No | Sort order for reviews: `smart`, `date`, `rating`, `images`, `votes_up`, `votes_down`, `badge`. Unrecognized values are ignored. `smart` (Smart Sorting, part of the Pro and Premium plans) ranks reviews by a quality score based on verified buyer status, review length, photos and videos, and topics. |
+| `direction` | `asc \| desc` | No | Sort direction: `asc` or `desc`. Unrecognized values are ignored. |
+| `lang` | `string` | No | Language code (for example `fr`) to translate review content into. Each translated review's `translatedLanguage` is the language it was originally written in. Codes the service doesn't recognize (for example `zz`) currently return Spanish, not the original text. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids?: (number | string)[],
+  scores?: number[],
+  topicNames?: string[],
+  freeTextSearch?: string,
+  pictured?: boolean,
+  picturesPerReview?: number,
+  country?: string,
+  sortings?: {
+    sortBy?: smart | date | rating | images | votes_up | votes_down | badge,
+    ascending?: boolean
+  }[],
+  crfs?: {
+    questionId?: number | string,
+    answers?: string[],
+    displayAnswers?: string[]
+  }[],
+  orders?: {
+    questionId?: number | string,
+    subType?: string,
+    question?: string,
+    answers?: string[]
+  }[],
+  metadata?: {
+    fieldType?: string,
+    question?: string,
+    answers?: string[]
+  }[],
+  productVariants?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  foundFilteredReviews?: boolean | null,
+  pagination?: {
+    page?: number | string | null,
+    perPage?: number | string | null,
+    total?: number | string | null
+  } | null,
+  reviews?: {
+    id?: number | string | null,
+    score?: number | string | null,
+    content?: string | null,
+    title?: string | null,
+    createdAt?: string | null,
+    sentiment?: number | string | null,
+    videosData?: {
+      id?: number | string | null,
+      entryId?: number | string | null,
+      thumbnailUrl?: string | null,
+      galleryMediaId?: number | string | null,
+      syndication?: {
+        partnerId?: number | string | null,
+        playerId?: number | string | null
+      } | null
+    }[] | null,
+    imagesData?: {
+      id?: number | string | null,
+      thumbUrl?: string | null,
+      originalUrl?: string | null,
+      imageWidth?: number | string | null,
+      imageHeight?: number | string | null
+    }[] | null,
+    comment?: JsonValue | null,
+    productId?: number | string | null,
+    user?: {
+      userId?: number | string | null,
+      socialImage?: JsonValue | null,
+      userType?: string | null,
+      isSocialConnected?: number | string | null,
+      displayName?: string | null
+    } | null,
+    isShop?: boolean | null,
+    fieldsHighlights?: JsonValue | null,
+    language?: string | null,
+    translatedLanguage?: JsonValue | null
+  }[] | null,
+  products?: {
+    id?: number | string | null,
+    domainKey?: string | null,
+    name?: string | null,
+    socialLinks?: {
+      linkedin?: string | null,
+      facebook?: string | null,
+      twitter?: string | null,
+      googleOauth2?: string | null
+    } | null,
+    embeddedWidgetLink?: string | null,
+    testimonialsProductLink?: string | null,
+    productLink?: string | null,
+    imageUrl?: string | null,
+    productTags?: JsonValue | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

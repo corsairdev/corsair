@@ -1,0 +1,231 @@
+---
+title: "Yotpo API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Yotpo API reference for Webhook Subscriptions: 5 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Send the events of a filter to a target. When active is true, the real events of the store, with customer data, go there at once. Yotpo does not sign its deliveries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.webhookSubscriptions.create({
+	body: {
+		webhook_subscription: { target_id: 999999999, filter_id: 999999999, active: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_subscription: {
+    target_id: number | string,
+    filter_id: number | string,
+    active: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook_subscription full type">
+
+```text
+{
+  yotpo_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Stop sending events and delete the webhook subscription. The target and the filter stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.webhookSubscriptions.delete({ yotpo_subscription_id: 'example-yotpo-subscription-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_subscription_id` | `number \| string` | Yes | The ID of the subscription to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Read one webhook subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.webhookSubscriptions.get({ yotpo_subscription_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_subscription_id` | `number \| string` | Yes | The ID of the subscription to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook_subscription full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  target_id?: number | string | null,
+  filter_id?: number | string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+List what is sent where.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_subscriptions full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  target_id?: number | string | null,
+  filter_id?: number | string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Pause or start a webhook subscription, or point it to another target or filter. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.webhookSubscriptions.update({
+	yotpo_subscription_id: 'example-yotpo-subscription-id',
+	body: {
+		webhook_subscription: { active: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_subscription_id` | `number \| string` | Yes | The ID of the subscription to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_subscription: {
+    target_id?: number | string,
+    filter_id?: number | string,
+    active?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

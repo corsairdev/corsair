@@ -1,0 +1,291 @@
+---
+title: "Yotpo API: Fulfillments"
+sidebarTitle: "Fulfillments"
+description: "Yotpo API reference for Fulfillments: 4 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fulfillments.create`
+
+Record that items of an order were sent. With the status success, Yotpo can email the customer a review request. To record one without an email, first set custom_properties.suppress_review_request to "true" on its order with orders.update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.fulfillments.create({
+	yotpo_order_id: 'example-yotpo-order-id',
+	body: {
+		fulfillment: {
+			external_id: 'example-external-id',
+			fulfillment_date: '2021-03-31T11:58:51Z',
+			status: 'success',
+			shipment_info: {
+				shipment_status: 'in_transit',
+				tracking_company: 'UPS',
+				tracking_url: 'https://www.ups.com/track?tracknum=1Z999AA10123456784',
+				tracking_number: '1Z999AA10123456784',
+			},
+			fulfilled_items: [{ external_product_id: 'example-external-product-id', quantity: 1 }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_order_id` | `number \| string` | Yes | The Yotpo ID for the order. This ID is created automatically upon creation of the order. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fulfillment: {
+    external_id: number | string,
+    fulfillment_date: string,
+    status: pending | open | success | cancelled | error | failure,
+    shipment_info?: {
+      shipment_status?: label_printed | label_purchased | attempted_delivery | ready_for_pickup | confirmed | in_transit | out_for_delivery | delivered | failure,
+      tracking_company?: string,
+      tracking_url?: string,
+      tracking_number?: string
+    },
+    fulfilled_items: {
+      external_product_id: number | string,
+      quantity: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  yotpo_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`fulfillments.get`
+
+Read one fulfillment of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.fulfillments.get({ yotpo_order_id: '10199744794', yotpo_fulfillment_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_order_id` | `number \| string` | Yes | The Yotpo ID for the order. This ID is created automatically upon creation of the order. You can find it by using the Retrieve endpoint. |
+| `yotpo_fulfillment_id` | `number \| string` | Yes | The Yotpo ID for the order fulfillment. This ID is created automatically upon creation of the fulfillment. You can find it by using the Retrieve endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  id?: number | string | null,
+  external_id?: number | string | null,
+  order_id?: number | string | null,
+  fulfillment_date?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  shipment_info?: {
+    shipment_status?: string | null,
+    tracking_company?: string | null,
+    tracking_url?: string | null,
+    tracking_number?: string | null
+  } | null,
+  fulfilled_items?: {
+    external_product_id?: number | string | null,
+    quantity?: number | string | null
+  }[] | null,
+  store_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fulfillments.list`
+
+List the fulfillments of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.fulfillments.list({ yotpo_order_id: '10199744794', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_order_id` | `number \| string` | Yes | The Yotpo ID for the order. This ID is created automatically upon creation of the order. You can find it by using the Retrieve endpoint. |
+| `page_info` | `string` | No | next_page_info of the reply before. |
+| `limit` | `number` | No | The number of results per page, from 1 to 100. Defaults to 100. |
+| `external_ids` | `(number \| string)[]` | No | Your own IDs, up to 100. Not together with page_info or limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillments` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fulfillments full type">
+
+```text
+{
+  id?: number | string | null,
+  external_id?: number | string | null,
+  order_id?: number | string | null,
+  fulfillment_date?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  shipment_info?: {
+    shipment_status?: string | null,
+    tracking_company?: string | null,
+    tracking_url?: string | null,
+    tracking_number?: string | null
+  } | null,
+  fulfilled_items?: {
+    external_product_id?: number | string | null,
+    quantity?: number | string | null
+  }[] | null,
+  store_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fulfillments.update`
+
+Change the status, date or shipment details of a fulfillment. With the status success, Yotpo can email the customer a review request. To record one without an email, first set custom_properties.suppress_review_request to "true" on its order with orders.update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.fulfillments.update({
+	yotpo_order_id: 'example-yotpo-order-id',
+	yotpo_fulfillment_id: 'example-yotpo-fulfillment-id',
+	body: {
+		fulfillment: {
+			fulfillment_date: '2022-12-06T15:48:22Z',
+			status: 'success',
+			shipment_info: {
+				shipment_status: 'delivered',
+				tracking_company: 'DHL',
+				tracking_url: 'https://www.dhl.com/us-en/home/tracking.html',
+				tracking_number: '6827231234',
+			},
+			fulfilled_items: [{ external_product_id: 'example-external-product-id', quantity: 1 }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_order_id` | `number \| string` | Yes | The Yotpo ID for the order. This ID is created automatically upon creation of the order. You can find it by using the Retrieve endpoint. |
+| `yotpo_fulfillment_id` | `number \| string` | Yes | The Yotpo ID for the order fulfillment. This ID is created automatically upon creation of the fulfillment. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fulfillment: {
+    fulfillment_date?: string,
+    status?: pending | open | success | cancelled | error | failure,
+    shipment_info?: {
+      shipment_status?: label_printed | label_purchased | attempted_delivery | ready_for_pickup | confirmed | in_transit | out_for_delivery | delivered | failure,
+      tracking_company?: string,
+      tracking_url?: string,
+      tracking_number?: string
+    },
+    fulfilled_items?: {
+      external_product_id: number | string,
+      quantity: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

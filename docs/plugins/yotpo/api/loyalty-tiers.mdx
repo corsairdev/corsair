@@ -1,0 +1,230 @@
+---
+title: "Yotpo API: Loyalty Tiers"
+sidebarTitle: "Loyalty Tiers"
+description: "Yotpo API reference for Loyalty Tiers: 4 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`loyaltyTiers.assign`
+
+Put a customer into a VIP tier by hand. AWARD_ENTRY_REWARDS also gives them the rewards for joining it. It lasts until planned_end_at, or without an end when that is null. The customer ID is the yotpo_customer_id from loyaltyCustomers.get. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyTiers.assign({
+	customer_id: 'example-customer-id',
+	body: { tier_id: 'example-tier-id', planned_end_at: '2027-06-30T00:00:00Z', rewards_policy: 'IGNORE_ENTRY_REWARDS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The Yotpo customer ID. This is not the customer ID from your store platform (e.g. Shopify). Get it from the `yotpo_customer_id` field returned by Fetch Customer Details. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tier_id: number | string,
+  planned_end_at: string | null,
+  rewards_policy: AWARD_ENTRY_REWARDS | IGNORE_ENTRY_REWARDS
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getProgram
+
+`loyaltyTiers.getProgram`
+
+Read the VIP program with its tiers, rules and rewards. loyaltyTiers.assign takes the tier IDs from here.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyTiers.getProgram({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tier_placement_start_date` | `string \| null` | No | — |
+| `purchase_effectiveness_delay_in_days` | `number \| string \| null` | No | — |
+| `ignore_pre_opt_in_actions` | `boolean \| null` | No | — |
+| `program_eligibility` | `object \| null` | No | — |
+| `tier_term` | `object \| null` | No | — |
+| `rewards_and_benefits_general_settings` | `object \| null` | No | — |
+| `tiers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="program_eligibility full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tier_term full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rewards_and_benefits_general_settings full type">
+
+```text
+{
+  skip_intermediate_rewards?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  rank?: number | string | null,
+  customer_tag?: string | null,
+  criteria?: {
+    type?: string | null,
+    points?: number | string | null
+  } | null,
+  rewards_and_benefits?: {
+    action_text?: string | null,
+    reward_blueprints?: Record<string, JsonValue>[] | null,
+    benefits?: {
+      points_multiplier?: {
+        multiplier?: number | string | null,
+        apply_to_earning_rules?: (number | string)[] | null,
+        apply_multiplier_to_future_campaigns?: boolean | null
+      } | null,
+      birthday_earning_rule_id?: number | string | null,
+      anniversary_earning_rule_id?: number | string | null,
+      free_shipping_rule_id?: number | string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProgramStatus
+
+`loyaltyTiers.getProgramStatus`
+
+Read whether the VIP program is active.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyTiers.getProgramStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `substatus` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`loyaltyTiers.list`
+
+List the VIP tiers with what a customer has to do to get in and to stay.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyTiers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  points_multiplier?: string | null,
+  points_reward?: number | string | null,
+  coupon_reward?: string | null,
+  entry_threshold?: {
+    points_earned?: number | string | null,
+    amount_spent_cents?: number | string | null,
+    purchases_made?: number | string | null,
+    referrals_completed?: number | string | null,
+    requirements_needed?: string | null
+  } | null,
+  retain_threshold?: {
+    points_earned?: number | string | null,
+    amount_spent_cents?: number | string | null,
+    purchases_made?: number | string | null,
+    referrals_completed?: number | string | null
+  } | null,
+  regain_threshold?: {
+    points_earned?: number | string | null,
+    amount_spent_cents?: number | string | null,
+    purchases_made?: number | string | null,
+    referrals_completed?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

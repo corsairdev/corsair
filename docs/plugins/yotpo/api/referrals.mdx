@@ -1,0 +1,183 @@
+---
+title: "Yotpo API: Referrals"
+sidebarTitle: "Referrals"
+description: "Yotpo API reference for Referrals: 3 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLink
+
+`referrals.getLink`
+
+Get the referral link of a customer and who they referred. A person Yotpo does not know yet is saved as a new customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.referrals.getLink({
+	body: { email: 'referrer@example.com', first_name: 'referring', last_name: 'customer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `merchant_id` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `referral_receipts` | `object[] \| null` | No | — |
+| `referral_link` | `string \| null` | No | — |
+| `referral_discount_code` | `string \| null` | No | — |
+| `referral_discount_code_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="referral_receipts full type">
+
+```text
+{
+  id?: number | string | null,
+  referral_code_id?: number | string | null,
+  customer_id?: number | string | null,
+  signed_up_at?: string | null,
+  completed_at?: string | null,
+  email?: string | null,
+  merchant_id?: number | string | null,
+  source?: string | null,
+  source_host?: JsonValue | null,
+  reminder_job_id?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrograms
+
+`referrals.listPrograms`
+
+List the referral programs with the rewards for both sides.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.referrals.listPrograms({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `programs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="programs full type">
+
+```text
+{
+  external_id?: number | string | null,
+  active?: boolean | null,
+  verification_method?: string | null,
+  landing_page_url?: string | null,
+  store_signup_url?: string | null,
+  show_rewards_button?: boolean | null,
+  friend_reward?: {
+    reward_type?: string | null,
+    reward_option_id?: number | string | null,
+    action_text?: string | null
+  } | null,
+  advocate_reward?: {
+    reward_type?: string | null,
+    reward_option_id?: number | string | null,
+    action_text?: string | null
+  } | null,
+  auto_apply_friend_coupon?: boolean | null,
+  hide_friend_coupon?: boolean | null,
+  advocate_logged_in_requirement?: boolean | null,
+  validation_rules?: {
+    min_spent?: number | string | null
+  } | null,
+  referral_link_host?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendInvites
+
+`referrals.sendInvites`
+
+Email a referral link to friends of a customer, in the name of that customer. Give email or customer_id for the customer. Only use addresses the customer gave for this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.referrals.sendInvites({
+	body: {
+		email: 'sam@example.org',
+		emails: ['kim@example.org'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  customer_id?: number | string,
+  emails: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,166 @@
+---
+title: "Yotpo API: Customers"
+sidebarTitle: "Customers"
+description: "Yotpo API reference for Customers: 2 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`customers.list`
+
+List the customers Yotpo has for the store, or find one by email, phone number or your own customer ID. A new customer shows up after about a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.customers.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `string` | No | next_page_info of the reply before. |
+| `limit` | `number` | No | The number of results per page, from 1 to 100. Defaults to 100. |
+| `external_ids` | `(number \| string)[]` | No | Your own IDs, up to 100. Not together with page_info or limit. |
+| `expand` | `string` | No | Flag for Yotpo product information to be included in the response. Choose one or several of the following: reviews, loyalty, or all. For example "loyalty". Defaults to "all". |
+| `email` | `string` | No | The customer’s email address. |
+| `phone_number` | `string` | No | The customer’s phone number. Should be E.164 format, for example +11231234567. Phone number is not a unique identifier — multiple customers may share a phone number. |
+| `updated_at_min` | `string \| string` | No | Retrieve all customer details updated from this date. The date format is YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customers` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  external_id?: number | string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  gender?: string | null,
+  account_created_at?: string | null,
+  account_updated_at?: string | null,
+  yotpo_ugc?: {
+    total_reviews?: number | string | null,
+    avg_product_rating?: number | string | null,
+    avg_site_rating?: number | string | null,
+    total_avg_rating?: number | string | null,
+    sentiment_avg_product?: number | string | null,
+    sentiment_avg_site?: number | string | null,
+    total_avg_sentiment?: number | string | null,
+    top_topics?: string[] | null,
+    last_star_rating?: number | string | null,
+    last_review_date?: string | null,
+    last_sentiment?: number | string | null
+  } | null,
+  yotpo_loyalty?: {
+    points_earned?: number | string | null,
+    points_balance?: number | string | null,
+    last_seen_at?: string | null,
+    total_redemptions?: number | string | null,
+    total_points_redeemed?: number | string | null,
+    vip_tier_name?: string | null,
+    successful_referrals?: number | string | null,
+    referrals_made_and_clicked?: number | string | null,
+    is_referred_by_other_customer?: boolean | null,
+    points_expire_date?: string | null,
+    credit_balance_amount?: number | string | null,
+    credit_balance_customer_currency?: string | null,
+    is_opt_in?: boolean | null,
+    opt_in_date?: string | null,
+    opt_out_date?: string | null,
+    has_store_account?: boolean | null,
+    referred_by_customer?: string | null,
+    vip_entry_date?: string | null,
+    vip_expiration_date?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`customers.save`
+
+Create a customer, or change the one that has this external_id or email already. Give one of the two: a phone number alone is refused. The API has no way to delete a customer. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.customers.save({
+	body: {
+		customer: {
+			external_id: 'example-external-id',
+			email: 'name@example.com',
+			phone_number: '+14155552671',
+			first_name: 'Tom',
+			last_name: 'Smith',
+			gender: 'M',
+			account_created_at: '2020-09-08T08:43:27Z',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer: {
+    external_id?: number | string,
+    email?: string,
+    phone_number?: string,
+    first_name?: string,
+    last_name?: string,
+    gender?: F | M | Other,
+    account_created_at?: string,
+    account_updated_at?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

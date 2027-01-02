@@ -1,0 +1,199 @@
+---
+title: "Yotpo API: Coupons"
+sidebarTitle: "Coupons"
+description: "Yotpo API reference for Coupons: 3 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteAll
+
+`coupons.deleteAll`
+
+Delete every coupon code of one coupon action. Customers get none until new ones are uploaded. It works in the background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.coupons.deleteAll({
+	body: { coupon_action: 'map_review' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  coupon_action: map_review | map_share | map_review_share
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`coupons.list`
+
+List the coupon codes that are ready for review request emails. Whoever has a code can use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.coupons.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  coupons?: {
+    code?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`coupons.upload`
+
+Add up to 1,000 coupon codes that Yotpo gives to customers who write or share a review. The reply counts the codes it did not take.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.coupons.upload({
+	body: {
+		coupon_action: 'map_review',
+		codes: ['sdfj789klvd', 'sdfsfd1313jkl', 'mkklwlwer43qkjl'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  coupon_action: map_review | map_share | map_review_share,
+  codes: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  total_codes?: number | string | null,
+  errors?: {
+    empty_cell?: {
+      error_text?: string | null,
+      error_count?: number | string | null
+    } | null,
+    code_length?: {
+      error_text?: string | null,
+      error_count?: number | string | null
+    } | null,
+    duplicate_code?: {
+      error_text?: string | null,
+      error_count?: number | string | null
+    } | null
+  } | null,
+  new_codes?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

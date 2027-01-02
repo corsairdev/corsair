@@ -1,0 +1,399 @@
+---
+title: "Yotpo API: Collections"
+sidebarTitle: "Collections"
+description: "Yotpo API reference for Collections: 7 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addProduct
+
+`collections.addProduct`
+
+Add a product to a collection, by your own product ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.collections.addProduct({
+	yotpo_collection_id: 'example-yotpo-collection-id',
+	body: {
+		product: { external_id: 'example-external-id' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_collection_id` | `number \| string` | Yes | The Yotpo ID for the collection. This ID is created automatically upon creation of the collection. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product: {
+    external_id: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`collections.create`
+
+Create a product collection in Yotpo. Yotpo has no way to delete it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.collections.create({
+	body: {
+		collection: { external_id: 'example-external-id', name: 'surfboards' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  collection: {
+    external_id: number | string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  yotpo_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List the product collections.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.collections.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `string` | No | next_page_info of the reply before. |
+| `limit` | `number` | No | The number of results per page, from 1 to 100. Defaults to 100. |
+| `external_ids` | `(number \| string)[]` | No | Your own IDs, up to 100. Not together with page_info or limit. |
+| `names` | `string[]` | No | Only the ones with these names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProduct
+
+`collections.listForProduct`
+
+List the collections a product is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.collections.listForProduct({ yotpo_product_id: '1153559455', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_product_id` | `number \| string` | Yes | The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint. |
+| `page_info` | `string` | No | next_page_info of the reply before. |
+| `limit` | `number` | No | The number of results per page, from 1 to 100. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`collections.listProducts`
+
+List the products in a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.collections.listProducts({ yotpo_collection_id: '2', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_collection_id` | `number \| string` | Yes | The Yotpo ID for the collection. This ID is created automatically upon creation of the collection. You can find it by using the Retrieve endpoint. |
+| `page_info` | `string` | No | next_page_info of the reply before. |
+| `limit` | `number` | No | The number of results per page, from 1 to 100. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  url?: string | null,
+  is_valid_url_format?: boolean | null,
+  image_url?: string | null,
+  price?: number | string | null,
+  compare_at_price?: number | string | null,
+  currency?: string | null,
+  inventory_quantity?: number | string | null,
+  is_discontinued?: boolean | null,
+  group_name?: string | null,
+  brand?: string | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtins?: {
+    declared_type?: string | null,
+    value?: string | null
+  }[] | null,
+  custom_properties?: {
+    is_blocklisted?: boolean | null,
+    review_form_tag?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  store_id?: number | string | null,
+  group_id?: number | string | null,
+  handle?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeProduct
+
+`collections.removeProduct`
+
+Take a product out of a collection, by your own product ID. The product stays in the catalog.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.collections.removeProduct({
+	yotpo_collection_id: 'example-yotpo-collection-id',
+	body: {
+		product: { external_id: 'example-external-id' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_collection_id` | `number \| string` | Yes | The Yotpo ID for the collection. This ID is created automatically upon creation of the collection. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product: {
+    external_id: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`collections.update`
+
+Rename a collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.collections.update({
+	yotpo_collection_id: 'example-yotpo-collection-id',
+	body: {
+		collection: { name: 'winter surfboards' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_collection_id` | `number \| string` | Yes | The Yotpo ID for the collection. This ID is created automatically upon creation of the collection. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  collection: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

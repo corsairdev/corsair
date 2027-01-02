@@ -1,0 +1,166 @@
+---
+title: "Yotpo API: Privacy"
+sidebarTitle: "Privacy"
+description: "Yotpo API reference for Privacy: 3 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`privacy.check`
+
+Check whether Yotpo Reviews has data about an email address. Loyalty is not looked at: use loyaltyPrivacy.check.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.privacy.check({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Check if data exists for the user associated with this email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  has_data?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailShopperData
+
+`privacy.emailShopperData`
+
+Have Yotpo collect the reviews, questions, orders and photos of a person and email them as a file to the address of the store's Yotpo account. The file is not returned here. Loyalty data is not in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.privacy.emailShopperData({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of the user you want to retrieve data about. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eraseShopper
+
+`privacy.eraseShopper`
+
+Erase the personal data of up to 100 people in Yotpo Reviews, for good. About a day later their Loyalty records are made anonymous too. unpublish true also takes their reviews off the site. all_stores true does it in every store of the organization. Wait 5 minutes between calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.privacy.eraseShopper({
+	body: {
+		email: ['sam@example.org'],
+		all_stores: false,
+		unpublish: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string[],
+  all_stores: boolean,
+  unpublish: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

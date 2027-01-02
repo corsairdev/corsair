@@ -1,0 +1,498 @@
+---
+title: "Yotpo API: Media"
+sidebarTitle: "Media"
+description: "Yotpo API reference for Media: 7 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## importImages
+
+`media.importImages`
+
+Import up to 8 pictures by their addresses, each with the name of the person who took it. More than 3 at a time need to be agreed with Yotpo support. They can be shown on the site. Yotpo has no call to delete them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.media.importImages({
+	body: {
+		images: [{
+			user_name: 'Joe User',
+			user_email: 'joe@example.com',
+			tagged_products: ['298686079', '1'],
+			image_url: 'https://upload.storage.org/image_server/user_generated/d/dd/image.jpg',
+			caption: 'Big',
+			creation_date: '2018-01-31',
+		}, { user_name: 'Jane User', user_email: 'jane@example.com', image_url: 'https://upload.storage.org/image_server/user_generated/d/dd/image.jpg' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  images: {
+    user_name: string,
+    user_email?: string,
+    tagged_products?: string[],
+    image_url: string,
+    caption?: string,
+    creation_date?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## importVideos
+
+`media.importVideos`
+
+Import videos by their addresses. They can be shown on the site, and go into the albums and products you name. Yotpo has no call to delete them. It works in the background: media.listVideoErrors shows what failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.media.importVideos({
+	body: {
+		videos: [{
+			source: 'import',
+			url: 'https://sample-videos.com/video123/mp4/720/sunglasses_video.mp4',
+			user_name: 'user_name',
+			user_email: 'user@example.com',
+			caption: 'video_caption',
+			creation_date: '2019-01-22',
+			album_names: ['cats', 'kittens', 'cats_of_instagram'],
+			domain_keys: ['354582790180', '354581544996', '354583674916', '354581544996'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  videos: {
+    source: string,
+    url: string,
+    user_name?: string,
+    user_email?: string,
+    caption?: string,
+    creation_date?: string,
+    album_names?: string[],
+    domain_keys?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `log_file` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`media.list`
+
+List photos and videos from customers by where they came from.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.media.list({ source: 'review', page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `review \| import \| onsite_upload \| manual_upload \| social` | Yes | Media source to export. One of `review`, `import`, `onsite_upload`, `manual_upload`, `social`. |
+| `since` | `string` | No | `since` date must be before the `until` date |
+| `until` | `string` | No | `until` is the current date by default. Must take place after `since` date |
+| `page` | `number` | No | Default is 1 page |
+| `per_page` | `number` | No | Default: 10 Maximum: 100 |
+| `media_type` | `image \| video` | No | Possible values are `video` or `image`. Passing a blank value will return both images and video |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  pagination?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total?: number | string | null
+  } | null,
+  images?: {
+    source?: string | null,
+    media_type?: string | null,
+    tagged_products?: JsonValue | null,
+    post?: {
+      content?: string | null,
+      user_name?: string | null,
+      user_email?: string | null
+    } | null,
+    albums?: {
+      type?: string | null,
+      name?: string | null,
+      id?: number | string | null
+    }[] | null,
+    original_video_url?: string | null,
+    video_id?: number | string | null,
+    video_url?: string | null,
+    video_duration?: number | string | null,
+    thumbnail?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAlbums
+
+`media.listAlbums`
+
+List the names and IDs of the custom albums.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.media.listAlbums({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albums` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="albums full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForAlbum
+
+`media.listForAlbum`
+
+List the photos and videos of a custom album, by its name.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.media.listForAlbum({ album_name: 'Album name', page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `album_name` | `string` | Yes | The name of your custom album. The album name can be found by using the &lt;a href="/reference/get-custom-albums" target="_blank"&gt;Custom albums&lt;/a&gt; endpoint. |
+| `page` | `number` | No | The page number of a paginated response. Must be greater than zero. Default: 1 |
+| `per_page` | `number` | No | The number of results to return per page. Maximum 56 per page. |
+| `favorite` | `boolean` | No | Set to `true` to return only starred images or `false` for only unstarred images. Omit to return both. If the album has no starred images, `true` returns `404 Album not found`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  pagination?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total?: number | string | null
+  } | null,
+  images?: {
+    source?: string | null,
+    image_id?: number | string | null,
+    media_id?: number | string | null,
+    low_resolution_image_url?: string | null,
+    original_image_url?: string | null,
+    image_url?: string | null,
+    medium_image_url?: string | null,
+    external_media_id?: number | string | null,
+    tagged_products?: {
+      id?: number | string | null,
+      name?: string | null,
+      domain_key?: string | null,
+      product_link?: string | null,
+      product_url?: string | null,
+      image_url?: string | null,
+      score?: number | string | null,
+      reviews_count?: number | string | null
+    }[] | null,
+    media_type?: string | null,
+    permission_request_status?: string | null,
+    post?: {
+      profile_picture?: string | null,
+      username?: string | null,
+      location_name?: string | null,
+      created_time?: string | null,
+      hashtags?: string[] | null,
+      content?: string | null,
+      votes_up?: number | string | null,
+      votes_down?: number | string | null,
+      post_id?: number | string | null,
+      post_link?: string | null
+    } | null,
+    review_id?: number | string | null,
+    review?: Record<string, JsonValue> | null,
+    product?: Record<string, JsonValue> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProduct
+
+`media.listForProduct`
+
+List the photos and videos chosen for a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.media.listForProduct({ product_id: '2063374417974', page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | The unique product identifier. |
+| `page` | `number` | No | The page number of a paginated response. Must be greater than zero. Default: 1 |
+| `per_page` | `number` | No | The number of results to return per page. Maximum 100 per page. The default is 10. |
+| `from_date` | `string` | No | Filter images updated on or after this date. Format: 2022-01-01 or 2022-01-01T00:00:00. Results are sorted by updated_at ascending. Can be used alone, with to_date, or omitted. Returns 400 Bad Request if date format is invalid or if from_date is after to_date. |
+| `to_date` | `string` | No | Filter images updated on or before this date. Format: 2022-01-01 or 2022-01-01T00:00:00. Results are sorted by updated_at ascending. Can be used alone, with from_date, or omitted. Returns 400 Bad Request if date format is invalid or if from_date is after to_date. |
+| `favorite` | `boolean` | No | Set to `true` to return only starred images or `false` for only unstarred images. Omit to return both. If the album has no starred images, `true` returns `404 Album not found`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  pagination?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total?: number | string | null
+  } | null,
+  images?: {
+    source?: string | null,
+    image_id?: number | string | null,
+    media_id?: number | string | null,
+    low_resolution_image_url?: string | null,
+    original_image_url?: string | null,
+    image_url?: string | null,
+    medium_image_url?: string | null,
+    external_media_id?: number | string | null,
+    tagged_products?: {
+      id?: number | string | null,
+      name?: string | null,
+      domain_key?: string | null,
+      product_link?: string | null,
+      product_url?: string | null,
+      image_url?: string | null,
+      score?: number | string | null,
+      reviews_count?: number | string | null,
+      social_links?: JsonValue | null
+    }[] | null,
+    media_type?: string | null,
+    permission_request_status?: string | null,
+    post?: {
+      profile_picture?: string | null,
+      username?: string | null,
+      location_name?: string | null,
+      created_time?: string | null,
+      hashtags?: string[] | null,
+      content?: string | null,
+      votes_up?: number | string | null,
+      votes_down?: number | string | null,
+      post_id?: number | string | null,
+      post_link?: string | null,
+      hashtag_name?: string | null
+    } | null,
+    review_id?: number | string | null,
+    review?: Record<string, JsonValue> | null,
+    product?: Record<string, JsonValue> | null,
+    updated_at?: string | null,
+    thumbnail_url?: string | null,
+    standard_resolution_url?: string | null,
+    entry_id?: number | string | null,
+    ref_id?: number | string | null,
+    syndication?: {
+      partner_id?: number | string | null,
+      player_id?: number | string | null
+    } | null,
+    product_info?: JsonValue | null
+  }[] | null,
+  shop_owner?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVideoErrors
+
+`media.listVideoErrors`
+
+List the videos whose import failed, and why.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.media.listVideoErrors({ page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number of the paginated response. |
+| `per_page` | `number` | No | The number of items to return in one paginated page. Must be an integer between 1 and 1,000 |
+| `since` | `string` | No | `since` date must be before the `until` date |
+| `until` | `string` | No | `until` is the current date by default. `until must take place after the `since` date |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  file_name?: string | null,
+  created_time?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

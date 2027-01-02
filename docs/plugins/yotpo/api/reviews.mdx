@@ -1,0 +1,1485 @@
+---
+title: "Yotpo API: Reviews"
+sidebarTitle: "Reviews"
+description: "Yotpo API reference for Reviews: 14 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addImages
+
+`reviews.addImages`
+
+Add up to 4 pictures to a review that reviews.create just sent in. Yotpo writes 3 in one place and 4 in another. They can be shown in the shop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.reviews.addImages({
+	body: {
+		image_upload_token: 'IMAGE_UPLOAD_TOKEN',
+		image_urls: ['http://sample1.jpg', 'http://sample2.jpg', 'http://sample3.jpg', 'http://sample4.jpg'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  image_upload_token: string,
+  image_urls: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## addMetadata
+
+`reviews.addMetadata`
+
+Add details about the order, customer or product to a review. They cannot be removed later. Yotpo works on it in the background: done means accepted, and it takes up to 6 hours to show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.reviews.addMetadata({
+	review_id: 'example-review-id',
+	body: {
+		customer: {
+			state: 'California',
+			country: 'US',
+			custom_properties: [{ name: 'membership_type', value: 'premium' }],
+		},
+		order: {
+			coupon_used: true,
+			delivery_type: 'standard',
+			custom_properties: [{ name: 'order_history', value: '5' }],
+		},
+		product: {
+			color: 'black',
+			size: 'large',
+			material: 'cotton',
+			vendor: 'uniqlo',
+			model: 'hoodie',
+			coupon_used: true,
+			custom_properties: [{ name: 'event_type', value: 'Black Friday' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `number \| string` | Yes | The unique review identifier |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer?: {
+    name?: string,
+    address?: string,
+    phone_number?: string,
+    state?: string,
+    country?: string,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  },
+  order?: {
+    external_order_id?: number | string,
+    currency_iso?: string,
+    coupon_used?: boolean,
+    delivery_type?: string,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  },
+  product?: {
+    price?: number,
+    color?: string,
+    size?: string,
+    material?: string,
+    vendor?: string,
+    model?: string,
+    coupon_used?: boolean,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`reviews.create`
+
+Send in a review that a real customer wrote, such as one from your own form. Yotpo emails that customer to verify it, and it can be published in the shop. There is no call to delete a review. It is saved as an anonymous reviewer. It returns a token for reviews.addImages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.reviews.create({
+	body: {
+		domain: 'http://www.shop.com',
+		sku: '10',
+		product_title: 'Phone',
+		product_description: 'Smart Phone',
+		product_url: 'http://www.shop.com/phone.html',
+		product_image_url: 'http://www.shop.com/phone.jpg',
+		display_name: 'John Smith',
+		email: 'john@example.com',
+		is_incentivized: true,
+		review_content: 'It’s really good',
+		review_title: 'Great Phone',
+		review_score: 5,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain?: string,
+  sku: string,
+  product_title: string,
+  product_description?: string,
+  product_url?: string,
+  product_image_url?: string,
+  display_name: string,
+  email: string,
+  is_incentivized?: boolean,
+  incentive_type?: free_product | coupon | loyalty_points | paid_promotion | employee_review | other,
+  review_content: string,
+  review_title: string,
+  review_score: number,
+  order_metadata?: {
+    external_order_id?: number | string,
+    currency_iso?: string,
+    coupon_used?: boolean,
+    delivery_type?: string,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  },
+  product_metadata?: {
+    price?: number,
+    color?: string,
+    size?: string,
+    material?: string,
+    vendor?: string,
+    model?: string,
+    coupon_used?: boolean,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  },
+  customer_metadata?: {
+    name?: string,
+    address?: string,
+    phone_number?: string,
+    state?: string,
+    country?: string,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  },
+  custom_fields?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `image_upload_token` | `string \| null` | No | — |
+| `creation_request_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`reviews.get`
+
+Read one review by its ID, with the reply of the store.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.reviews.get({ review_id: '85989153' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `number \| string` | Yes | The review id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  review?: {
+    id?: number | string | null,
+    title?: string | null,
+    content?: string | null,
+    score?: number | string | null,
+    sentiment?: number | string | null,
+    user_type?: string | null,
+    users?: {
+      Location_idx?: (number | string)[] | null,
+      User?: {
+        id?: number | string | null,
+        display_name?: string | null,
+        slug?: string | null
+      } | null
+    }[] | null,
+    votes_up?: number | string | null,
+    votes_down?: number | string | null,
+    user_vote?: number | string | null,
+    created_at?: string | null,
+    deleted?: boolean | null,
+    new?: boolean | null,
+    verified_buyer?: boolean | null,
+    archived?: boolean | null,
+    social_pushed?: boolean | null,
+    facebook_pushed?: number | string | null,
+    twitter_pushed?: number | string | null,
+    products?: {
+      Location_idx?: (number | string)[] | null,
+      Product?: {
+        id?: number | string | null,
+        name?: string | null,
+        slug?: string | null,
+        product_url?: string | null,
+        shorten_url?: string | null,
+        images?: {
+          id?: number | string | null,
+          image_url?: string | null,
+          big_image_url?: string | null
+        }[] | null,
+        social_network_links?: {
+          facebook?: string | null,
+          twitter?: string | null,
+          linkedin?: string | null,
+          google_oauth2?: string | null
+        } | null,
+        facebook_testemonials_page_product_url?: string | null
+      } | null
+    }[] | null,
+    user?: {
+      id?: number | string | null,
+      display_name?: string | null,
+      slug?: string | null,
+      social_image?: string | null,
+      is_social_connected?: boolean | null,
+      bio?: string | null,
+      score?: number | string | null,
+      badges?: {
+        id?: number | string | null,
+        name?: string | null,
+        description?: string | null,
+        image_100?: string | null,
+        image_300?: string | null
+      }[] | null
+    } | null,
+    comment?: Record<string, JsonValue> | null,
+    purchase_order_id?: number | string | null,
+    public_comment?: Record<string, JsonValue> | null,
+    products_apps?: {
+      id?: number | string | null,
+      product_url?: string | null,
+      domain_key?: string | null,
+      product?: {
+        id?: number | string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    account?: {
+      id?: number | string | null,
+      domain?: string | null,
+      map_image?: {
+        id?: number | string | null,
+        url?: string | null,
+        image_content_type?: string | null,
+        image_width?: number | string | null,
+        image_height?: number | string | null,
+        kind?: string | null
+      } | null,
+      comments_avatar?: {
+        id?: number | string | null,
+        url?: string | null,
+        image_content_type?: string | null,
+        image_width?: number | string | null,
+        image_height?: number | string | null,
+        kind?: string | null
+      } | null,
+      comments_display_name?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilterValues
+
+`reviews.getFilterValues`
+
+List the values shoppers can filter the reviews of a product by, such as sizes or countries. Name the fields you want, or nothing comes back.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.reviews.getFilterValues({
+	product_id: '2063374417974',
+	order_metadata_fields: {
+		order_product_properties: ['color', 'size'],
+		customer_properties: ['country'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | The product’s unique identifier e.g. product ID |
+| `order_metadata_fields` | `Record<customer_properties \| customer_custom_properties \| product_properties \| product_specs_properties \| order_properties \| order_custom_properties \| order_product_properties \| order_product_custom_properties, string[]>` | Yes | The properties to return, as an object. Each key is a property group and each value is an array of property names. For example: `{"order_product_properties":["color","size"],"customer_properties":["country"]}`. If you leave it out, `orders` is `null`. Invalid JSON returns `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  orders?: Record<string, Record<string, {
+    values?: string[] | null
+  }>> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetadata
+
+`reviews.getMetadata`
+
+Read what is stored about the order, customer and product behind a review.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.reviews.getMetadata({ review_id: '85989153' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `number \| string` | Yes | The unique review identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  app_key?: string | null,
+  payload?: {
+    order?: {
+      date?: string | null,
+      external_order_id?: number | string | null,
+      delivery_type?: string | null
+    } | null,
+    customer?: {
+      email?: string | null,
+      address?: string | null,
+      phone_number?: string | null,
+      state?: string | null,
+      country?: string | null
+    } | null,
+    product?: {
+      url?: string | null,
+      name?: string | null,
+      description?: string | null,
+      size?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`reviews.getMetrics`
+
+Read the review scores of the store for the last 30, 90 and 365 days and for all time, each next to the range of similar stores. Yotpo works them out once a day. Percentages run from 0 to 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.reviews.getMetrics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global_metrics` | `object \| null` | No | — |
+| `timed_metrics` | `object \| null` | No | — |
+| `last_updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="global_metrics full type">
+
+```text
+{
+  reviews_performance_score?: {
+    value?: number | string | null,
+    change?: number | string | null,
+    lower_bound?: number | string | null,
+    upper_bound?: number | string | null,
+    submetrics?: Record<string, number | string> | null
+  } | null,
+  number_of_reviews?: {
+    value?: number | string | null,
+    change?: number | string | null,
+    lower_bound?: number | string | null,
+    upper_bound?: number | string | null,
+    submetrics?: Record<string, number | string> | null
+  } | null,
+  average_star_rating?: {
+    value?: number | string | null,
+    change?: number | string | null,
+    lower_bound?: number | string | null,
+    upper_bound?: number | string | null,
+    submetrics?: Record<string, number | string> | null
+  } | null,
+  reviews_quality_score?: {
+    value?: number | string | null,
+    change?: number | string | null,
+    lower_bound?: number | string | null,
+    upper_bound?: number | string | null,
+    submetrics?: Record<string, number | string> | null
+  } | null,
+  reviews_authenticity_score?: {
+    value?: number | string | null,
+    change?: number | string | null,
+    lower_bound?: number | string | null,
+    upper_bound?: number | string | null,
+    submetrics?: Record<string, number | string> | null
+  } | null,
+  reviews_recency_score?: {
+    value?: number | string | null,
+    change?: number | string | null,
+    lower_bound?: number | string | null,
+    upper_bound?: number | string | null,
+    submetrics?: Record<string, number | string> | null
+  } | null,
+  brand_rank_percentage?: {
+    value?: number | string | null,
+    change?: number | string | null,
+    lower_bound?: number | string | null,
+    upper_bound?: number | string | null,
+    submetrics?: Record<string, number | string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timed_metrics full type">
+
+```text
+{
+  30d?: {
+    number_of_product_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    number_of_site_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    product_star_rating_average?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    site_star_rating_average?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    review_optimal_length?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: {
+        percentage_of_short_reviews?: number | string | null,
+        percentage_of_long_reviews?: number | string | null
+      } | null
+    } | null,
+    images_and_videos?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: {
+        images?: number | string | null,
+        videos?: number | string | null
+      } | null
+    } | null,
+    avg_number_of_topics_per_review?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    verified_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    non_incentivized_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    authentic_product_pages?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null
+  } | null,
+  90d?: {
+    number_of_product_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    number_of_site_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    product_star_rating_average?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    site_star_rating_average?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    review_optimal_length?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: {
+        percentage_of_short_reviews?: number | string | null,
+        percentage_of_long_reviews?: number | string | null
+      } | null
+    } | null,
+    images_and_videos?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: {
+        images?: number | string | null,
+        videos?: number | string | null
+      } | null
+    } | null,
+    avg_number_of_topics_per_review?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    verified_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    non_incentivized_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    authentic_product_pages?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null
+  } | null,
+  365d?: {
+    number_of_product_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    number_of_site_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    product_star_rating_average?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    site_star_rating_average?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    review_optimal_length?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: {
+        percentage_of_short_reviews?: number | string | null,
+        percentage_of_long_reviews?: number | string | null
+      } | null
+    } | null,
+    images_and_videos?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: {
+        images?: number | string | null,
+        videos?: number | string | null
+      } | null
+    } | null,
+    avg_number_of_topics_per_review?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    verified_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    non_incentivized_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    authentic_product_pages?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null
+  } | null,
+  all_time?: {
+    number_of_product_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    number_of_site_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    product_star_rating_average?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    site_star_rating_average?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    review_optimal_length?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: {
+        percentage_of_short_reviews?: number | string | null,
+        percentage_of_long_reviews?: number | string | null
+      } | null
+    } | null,
+    images_and_videos?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: {
+        images?: number | string | null,
+        videos?: number | string | null
+      } | null
+    } | null,
+    avg_number_of_topics_per_review?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    verified_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    non_incentivized_reviews?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null,
+    authentic_product_pages?: {
+      value?: number | string | null,
+      change?: number | string | null,
+      lower_bound?: number | string | null,
+      upper_bound?: number | string | null,
+      submetrics?: Record<string, number | string> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`reviews.getSummary`
+
+Read the summary that Yotpo's AI wrote of the reviews of a product. The fields are empty when there is none, or when the product ID is not known.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.reviews.getSummary({ productId: '2063374417974' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product's ID in your store (the domain key / external product ID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summaryTopics` | `object[] \| null` | No | — |
+| `summaryHighlights` | `object[] \| null` | No | — |
+| `paragraphSummary` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summaryTopics full type">
+
+```text
+{
+  displayTopic?: string | null,
+  topic?: string | null,
+  summary?: string | null,
+  coverage?: string | null,
+  avgSentiment?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summaryHighlights full type">
+
+```text
+{
+  highlight?: string | null,
+  reviewId?: number | string | null,
+  reviewerName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reviews.list`
+
+List the reviews of the store with the email address of each reviewer. Without deleted only published ones come back. The newest can be missing for about an hour. A page holds up to 100, set with count.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.reviews.list({ count: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since_id` | `number \| string` | No | Lowest ID of the returned reviews |
+| `since_date` | `string` | No | Earliest creation date of returned reviews |
+| `since_updated_at` | `string` | No | Earliest update date of returned reviews |
+| `count` | `number` | No | Number of reviews to return |
+| `page` | `number` | No | Page number to return reviews for |
+| `deleted` | `boolean` | No | Set to `true` to also return unpublished reviews (pending, rejected or escalated). By default, only published reviews are returned. |
+| `source` | `native \| syndicated` | No | Return reviews from one source only: `syndicated` (copied to your store from another store by review syndication) or `native` (every other review, including imported ones). Lowercase. Omit to return both. Any other value is ignored and all reviews are returned. |
+| `user_reference` | `string` | No | Filter by user reference |
+| `id` | `number \| string` | No | The ID of the review in Yotpo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  content?: string | null,
+  score?: number | string | null,
+  votes_up?: number | string | null,
+  votes_down?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sentiment?: number | string | null,
+  sku?: string | null,
+  name?: string | null,
+  email?: string | null,
+  reviewer_type?: string | null,
+  deleted?: boolean | null,
+  user_reference?: string | null,
+  is_incentivized?: boolean | null,
+  incentive_type?: string | null,
+  archived?: boolean | null,
+  escalated?: boolean | null,
+  source?: string | null,
+  source_review_id?: number | string | null,
+  purchase_order_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`reviews.listForUser`
+
+List the reviews of one person by the reference your own system uses for them. This needs a premium plan of Yotpo.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.reviews.listForUser({ user_reference: 'crm-1234', count: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_reference` | `string` | Yes | External User ID for which to return the reviews. |
+| `since_id` | `number \| string` | No | Minimum ID of the returned reviews |
+| `since_date` | `string` | No | Earliest creation date of returned reviews |
+| `since_updated_at` | `string` | No | Earliest update date of returned reviews |
+| `count` | `number` | No | Number of reviews to return |
+| `page` | `number` | No | Page number to return reviews for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  bottomline?: {
+    total_reviews?: number | string | null,
+    average_score?: number | string | null
+  } | null,
+  reviews?: {
+    id?: number | string | null,
+    title?: string | null,
+    content?: string | null,
+    score?: number | string | null,
+    votes_up?: number | string | null,
+    votes_down?: number | string | null,
+    user_type?: string | null,
+    user_vote?: number | string | null,
+    deleted?: boolean | null,
+    new?: boolean | null,
+    verified_buyer?: boolean | null,
+    archived?: boolean | null,
+    social_pushed?: boolean | null,
+    facebook_pushed?: number | string | null,
+    twitter_pushed?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    user_reference?: string | null,
+    users?: JsonValue[] | null,
+    user?: {
+      id?: number | string | null,
+      display_name?: string | null,
+      slug?: string | null,
+      social_image?: string | null,
+      is_social_connected?: boolean | null,
+      bio?: JsonValue | null,
+      score?: number | string | null,
+      badges?: JsonValue[] | null
+    } | null,
+    products?: {
+      Location_idx?: (number | string)[] | null,
+      Product?: {
+        id?: number | string | null,
+        name?: string | null,
+        slug?: string | null,
+        product_url?: string | null,
+        shorten_url?: string | null,
+        images?: {
+          id?: JsonValue | null,
+          image_url?: JsonValue | null,
+          big_image_url?: JsonValue | null
+        }[] | null,
+        social_network_links?: {
+          facebook?: string | null,
+          twitter?: string | null,
+          linkedin?: string | null,
+          google_oauth2?: string | null
+        } | null,
+        facebook_testemonials_page_product_url?: string | null
+      } | null
+    }[] | null,
+    products_apps?: {
+      id?: number | string | null,
+      product_url?: string | null,
+      domain_key?: string | null,
+      product?: {
+        id?: number | string | null,
+        name?: string | null
+      } | null
+    } | null,
+    account?: {
+      id?: number | string | null,
+      domain?: string | null,
+      map_image?: {
+        id?: number | string | null,
+        image_url?: string | null,
+        big_image_url?: string | null,
+        image_content_type?: string | null,
+        image_width?: number | string | null,
+        image_height?: number | string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOpportunities
+
+`reviews.listOpportunities`
+
+List what Yotpo suggests to improve the review scores, and what is marked as done.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.reviews.listOpportunities({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="opportunities full type">
+
+```text
+{
+  type?: string | null,
+  category?: string | null,
+  is_user_marked_done?: boolean | null,
+  is_system_marked_done?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markOpportunity
+
+`reviews.markOpportunity`
+
+Mark a suggestion as done or not done. This only records it and turns nothing on.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.reviews.markOpportunity({
+	body: { type: 'ENABLE_COUPONS', action_type: 'mark_done' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: TURN_ON_IMAGE_COLLECTION | TURN_ON_VIDEO_COLLECTION | PUBLISH_IMAGES_THAT_WERE_COLLECTED | PUBLISH_VIDEOS_THAT_WERE_COLLECTED | ENABLE_SMART_PROMPTS | ENABLE_REMINDERS | ENABLE_SMS_REVIEW_COLLECTION | COLLECT_SITE_REVIEWS | ENABLE_MULTILINGUAL_EMAILS | ENABLE_COUPONS | ENABLE_LOYALTY_POINTS | ENABLE_AUTO_PUBLISH | SEND_MULTI_PRODUCT_REVIEW_REQUESTS | SEND_TARGETED_REVIEW_REQUESTS_PAST_SHOPPERS | PUBLISH_REVIEWS_WITH_LOW_STAR_RATING,
+  action_type: mark_done | unmark_done
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setIncentivized
+
+`reviews.setIncentivized`
+
+Mark reviews as given in return for a reward, or not. Shoppers see this as a badge. Up to 5,000 reviews in one call. Reviews that were not changed are listed in errors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.reviews.setIncentivized({
+	body: {
+		reviews: [{ review_id: 999999997, is_incentivized: true, incentive_type: 'employee_review' }, { review_id: 999999997, is_incentivized: false }, { review_id: 999999997, is_incentivized: true }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviews: {
+    review_id: number | string,
+    is_incentivized: boolean,
+    incentive_type?: free_product | coupon | loyalty_points | paid_promotion | employee_review | other
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  invalid_reviews_ids?: (number | string)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetadata
+
+`reviews.updateMetadata`
+
+Change details about the order, customer or product of a review. The old value is lost, and nothing can be removed. Yotpo works on it in the background: done means accepted, and it takes up to 6 hours to show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.reviews.updateMetadata({
+	review_id: 'example-review-id',
+	body: {
+		customer: {
+			state: 'California',
+			country: 'US',
+			custom_properties: [{ name: 'membership_type', value: 'premium' }],
+		},
+		order: {
+			coupon_used: true,
+			delivery_type: 'standard',
+			custom_properties: [{ name: 'order_history', value: '5' }],
+		},
+		product: {
+			color: 'black',
+			size: 'large',
+			material: 'cotton',
+			vendor: 'uniqlo',
+			model: 'hoodie',
+			coupon_used: true,
+			custom_properties: [{ name: 'event_type', value: 'Black Friday' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `number \| string` | Yes | The unique review identifier |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer?: {
+    name?: string,
+    address?: string,
+    phone_number?: string,
+    state?: string,
+    country?: string,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  },
+  order?: {
+    external_order_id?: number | string,
+    currency_iso?: string,
+    coupon_used?: boolean,
+    delivery_type?: string,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  },
+  product?: {
+    price?: number,
+    color?: string,
+    size?: string,
+    material?: string,
+    vendor?: string,
+    model?: string,
+    coupon_used?: boolean,
+    custom_properties?: {
+      name?: string,
+      value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

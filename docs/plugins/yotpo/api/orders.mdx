@@ -1,0 +1,740 @@
+---
+title: "Yotpo API: Orders"
+sidebarTitle: "Orders"
+description: "Yotpo API reference for Orders: 5 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orders.create`
+
+Send an order to Yotpo. Once the order has a fulfillment with the status success, Yotpo can email the customer a review request, unless custom_properties.suppress_review_request is "true". The products in it have to be in the catalog already. An order cannot be deleted. It earns no loyalty points: loyaltyOrders.create does that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.orders.create({
+	body: {
+		order: {
+			external_id: 'example-external-id',
+			order_date: '2021-03-25T13:57:05Z',
+			customer: {
+				external_id: 'example-external-id',
+				email: 'name@example.com',
+				first_name: 'Tom',
+				last_name: 'Smith',
+			},
+			line_items: [{ quantity: 1, external_product_id: 'example-external-product-id' }],
+			fulfillments: [{
+				fulfillment_date: '2021-03-31T11:58:51Z',
+				external_id: 'example-external-id',
+				status: 'success',
+				fulfilled_items: [{ external_product_id: 'example-external-product-id', quantity: 1 }],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order: {
+    external_id: number | string,
+    order_name?: string,
+    order_date: string,
+    checkout_token?: string,
+    payment_method?: string,
+    total_price?: number,
+    subtotal_price?: number,
+    currency?: string,
+    landing_site_url?: string,
+    payment_status?: pending | authorized | partially_paid | paid | partially_refunded | refunded | voided,
+    cancellation?: {
+      cancellation_date: string
+    },
+    customer: {
+      external_id?: number | string,
+      email?: string,
+      phone_number?: string,
+      first_name?: string,
+      last_name?: string
+    },
+    billing_address?: {
+      address1?: string,
+      address2?: string,
+      city?: string,
+      company?: string,
+      state?: string,
+      zip?: string,
+      province_code?: string,
+      country_code?: string,
+      phone_number?: string
+    },
+    shipping_address?: {
+      address1?: string,
+      address2?: string,
+      city?: string,
+      company?: string,
+      state?: string,
+      zip?: string,
+      province_code?: string,
+      country_code?: string,
+      phone_number?: string
+    },
+    custom_properties?: {
+      suppress_review_request?: boolean | true | false,
+      coupon_used?: string,
+      delivery_type?: string,
+      customer_state?: string,
+      customer_country?: string,
+      customer_address?: string,
+      customer_phonenumber?: string,
+      custom?: string
+    },
+    line_items: {
+      external_product_id: number | string,
+      quantity: number,
+      total_price?: number,
+      subtotal_price?: number,
+      coupon_code?: string,
+      custom_properties?: {
+        suppress_review_request?: boolean | true | false,
+        color?: string,
+        size?: string,
+        vendor?: string,
+        material?: string,
+        model?: string,
+        coupon_used?: string,
+        custom?: string
+      },
+      external_variant_id?: number | string
+    }[],
+    fulfillments?: {
+      external_id: number | string,
+      fulfillment_date: string,
+      status: pending | open | success | cancelled | error | failure,
+      shipment_info?: {
+        shipment_status?: label_printed | label_purchased | attempted_delivery | ready_for_pickup | confirmed | in_transit | out_for_delivery | delivered | failure,
+        tracking_company?: string,
+        tracking_url?: string,
+        tracking_number?: string
+      },
+      fulfilled_items: {
+        external_product_id: number | string,
+        quantity: number
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  yotpo_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Read one order by its Yotpo ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.orders.get({ yotpo_order_id: '10199744794' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_order_id` | `number \| string` | Yes | The Yotpo ID for the order. This ID is created automatically upon creation of the order. You can find it by using the Retrieve endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  order_name?: string | null,
+  order_date?: string | null,
+  checkout_token?: string | null,
+  payment_method?: string | null,
+  total_price?: number | string | null,
+  subtotal_price?: number | string | null,
+  currency?: string | null,
+  landing_site_url?: string | null,
+  payment_status?: string | null,
+  cancellation?: {
+    cancellation_date?: string | null
+  } | null,
+  customer?: {
+    external_id?: number | string | null,
+    email?: string | null,
+    phone_number?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    accepts_sms_marketing?: boolean | null,
+    accepts_email_marketing?: boolean | null,
+    custom_properties?: Record<string, string> | null
+  } | null,
+  billing_address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    company?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    province_code?: string | null,
+    country_code?: string | null,
+    phone_number?: string | null
+  } | null,
+  shipping_address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    company?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    province_code?: string | null,
+    country_code?: string | null,
+    phone_number?: string | null
+  } | null,
+  customer_locale?: string | null,
+  custom_properties?: {
+    suppress_review_request?: string | null,
+    coupon_used?: string | null,
+    delivery_type?: string | null,
+    customer_state?: string | null,
+    customer_country?: string | null,
+    customer_address?: string | null,
+    customer_phonenumber?: string | null,
+    custom?: string | null
+  } | null,
+  fulfillments?: {
+    fulfillment_date?: string | null,
+    status?: string | null,
+    shipment_info?: {
+      shipment_status?: string | null,
+      tracking_company?: string | null,
+      tracking_url?: string | null,
+      tracking_number?: string | null
+    } | null,
+    fulfilled_items?: {
+      external_product_id?: number | string | null,
+      quantity?: number | string | null
+    }[] | null,
+    external_id?: number | string | null
+  }[] | null,
+  line_items?: {
+    product_id?: number | string | null,
+    external_product_id?: number | string | null,
+    quantity?: number | string | null,
+    total_price?: number | string | null,
+    subtotal_price?: number | string | null,
+    coupon_code?: string | null,
+    custom_properties?: {
+      suppress_review_request?: string | null,
+      color?: string | null,
+      size?: string | null,
+      vendor?: string | null,
+      material?: string | null,
+      model?: string | null,
+      coupon_used?: string | null,
+      custom?: string | null
+    } | null,
+    yotpo_id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  order_number?: string | null,
+  source?: string | null,
+  store_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List the orders Yotpo has for the store, with their customers and line items. The dates need a time, such as 2027-01-04T00:00:00Z.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.orders.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `string` | No | next_page_info of the reply before. |
+| `limit` | `number` | No | The number of results per page, from 1 to 100. Defaults to 100. |
+| `external_ids` | `(number \| string)[]` | No | Your own IDs, up to 100. Not together with page_info or limit. |
+| `order_date_min` | `string` | No | Show orders created on or after this date and time, in ISO 8601 date-time format (for example `2024-01-01T00:00:00Z`). A date without a time is rejected. Can be used alone or with `order_date_max`. |
+| `order_date_max` | `string` | No | Show orders created on or before this date and time, in ISO 8601 date-time format (for example `2024-01-01T00:00:00Z`). A date without a time is rejected. Can be used alone or with `order_date_min`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  order_name?: string | null,
+  order_date?: string | null,
+  checkout_token?: string | null,
+  payment_method?: string | null,
+  total_price?: number | string | null,
+  subtotal_price?: number | string | null,
+  currency?: string | null,
+  landing_site_url?: string | null,
+  payment_status?: string | null,
+  cancellation?: {
+    cancellation_date?: string | null
+  } | null,
+  customer?: {
+    external_id?: number | string | null,
+    email?: string | null,
+    phone_number?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    accepts_sms_marketing?: boolean | null,
+    accepts_email_marketing?: boolean | null,
+    custom_properties?: Record<string, string> | null
+  } | null,
+  billing_address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    company?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    province_code?: string | null,
+    country_code?: string | null,
+    phone_number?: string | null
+  } | null,
+  shipping_address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    company?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    province_code?: string | null,
+    country_code?: string | null,
+    phone_number?: string | null
+  } | null,
+  customer_locale?: string | null,
+  custom_properties?: {
+    suppress_review_request?: string | null,
+    coupon_used?: string | null,
+    delivery_type?: string | null,
+    customer_state?: string | null,
+    customer_country?: string | null,
+    customer_address?: string | null,
+    customer_phonenumber?: string | null,
+    custom?: string | null
+  } | null,
+  fulfillments?: {
+    fulfillment_date?: string | null,
+    status?: string | null,
+    shipment_info?: {
+      shipment_status?: string | null,
+      tracking_company?: string | null,
+      tracking_url?: string | null,
+      tracking_number?: string | null
+    } | null,
+    fulfilled_items?: {
+      external_product_id?: number | string | null,
+      quantity?: number | string | null
+    }[] | null,
+    external_id?: number | string | null
+  }[] | null,
+  line_items?: {
+    product_id?: number | string | null,
+    external_product_id?: number | string | null,
+    quantity?: number | string | null,
+    total_price?: number | string | null,
+    subtotal_price?: number | string | null,
+    coupon_code?: string | null,
+    custom_properties?: {
+      suppress_review_request?: string | null,
+      color?: string | null,
+      size?: string | null,
+      vendor?: string | null,
+      material?: string | null,
+      model?: string | null,
+      coupon_used?: string | null,
+      custom?: string | null
+    } | null,
+    yotpo_id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  order_number?: string | null,
+  source?: string | null,
+  store_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## record
+
+`orders.record`
+
+Send an order with its customer, products and fulfillments in one go. Products that Yotpo does not know yet are created. Once the order has a fulfillment with the status success, Yotpo can email the customer a review request, unless custom_properties.suppress_review_request is "true". Neither the order nor the products can be deleted. Only set accepts_sms_marketing or accepts_email_marketing to true for a customer who agreed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.orders.record({
+	body: {
+		purchase: {
+			external_order_id: 'example-external-order-id',
+			order_date: '2021-03-25T13:57:05Z',
+			customer: { external_id: 'example-external-id' },
+			line_items: [{
+				product: { external_id: 'example-external-id', name: '0000007' },
+				quantity: 1,
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  purchase: {
+    external_order_id: number | string,
+    order_date: string,
+    checkout_token?: string,
+    payment_method?: string,
+    currency?: string,
+    total_price?: number,
+    subtotal_price?: number,
+    landing_site_url?: string,
+    payment_status?: pending | authorized | partially_paid | paid | partially_refunded | refunded | voided,
+    cancellation?: {
+      cancellation_date: string
+    },
+    customer: {
+      external_id?: number | string,
+      email?: string,
+      phone_number?: string,
+      first_name?: string,
+      last_name?: string,
+      custom_properties?: Record<string, JsonValue>,
+      accepts_sms_marketing?: boolean,
+      accepts_email_marketing?: boolean
+    },
+    billing_address?: {
+      address1?: string,
+      address2?: string,
+      city?: string,
+      company?: string,
+      state?: string,
+      zip?: string,
+      province_code?: string,
+      country_code?: string,
+      phone_number?: string
+    },
+    shipping_address?: {
+      address1?: string,
+      address2?: string,
+      city?: string,
+      company?: string,
+      state?: string,
+      zip?: string,
+      province_code?: string,
+      country_code?: string,
+      phone_number?: string
+    },
+    line_items: {
+      quantity: number,
+      total_price?: number,
+      subtotal_price?: number,
+      coupon_code?: string,
+      custom_properties?: {
+        suppress_review_request?: boolean | true | false,
+        color?: string,
+        size?: string,
+        vendor?: string,
+        material?: string,
+        model?: string,
+        coupon_used?: string,
+        custom?: string
+      },
+      product: {
+        external_id: number | string,
+        name: string,
+        description?: string,
+        url?: string,
+        image_url?: string,
+        price?: number,
+        currency?: string,
+        inventory_quantity?: number,
+        is_discontinued?: boolean,
+        group_name?: string,
+        brand?: string,
+        sku?: string,
+        mpn?: string,
+        gtins?: {
+          declared_type: EAN | UPC | ISBN,
+          value: string
+        }[]
+      }
+    }[],
+    fulfillments?: {
+      external_id: number | string,
+      fulfillment_date: string,
+      status: pending | open | success | cancelled | error | failure,
+      shipment_info?: {
+        shipment_status?: label_printed | label_purchased | attempted_delivery | ready_for_pickup | confirmed | in_transit | out_for_delivery | delivered | failure,
+        tracking_company?: string,
+        tracking_url?: string,
+        tracking_number?: string
+      },
+      fulfilled_items: {
+        external_product_id: number | string,
+        quantity: number
+      }[]
+    }[],
+    custom_properties?: {
+      suppress_review_request?: boolean | true | false,
+      coupon_used?: string,
+      delivery_type?: string,
+      customer_state?: string,
+      customer_country?: string,
+      customer_address?: string,
+      customer_phonenumber?: string,
+      custom?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`orders.update`
+
+Change an order in Yotpo. Fields you leave out stay. Once the order has a fulfillment with the status success, Yotpo can email the customer a review request, unless custom_properties.suppress_review_request is "true". Every fulfillment in it needs external_id, status and fulfillment_date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.orders.update({
+	yotpo_order_id: 'example-yotpo-order-id',
+	body: {
+		order: {
+			customer: { external_id: 'example-external-id' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_order_id` | `number \| string` | Yes | The Yotpo ID for the order. This ID is created automatically upon creation of the order. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order: {
+    order_name?: string,
+    order_date?: string,
+    checkout_token?: string,
+    payment_method?: string,
+    total_price?: number,
+    subtotal_price?: number,
+    currency?: string,
+    landing_site_url?: string,
+    payment_status?: pending | authorized | partially_paid | paid | partially_refunded | refunded | voided,
+    cancellation?: {
+      cancellation_date?: string
+    },
+    customer?: {
+      external_id?: number | string,
+      email?: string,
+      phone_number?: string,
+      first_name?: string,
+      last_name?: string
+    },
+    billing_address?: {
+      address1?: string,
+      address2?: string,
+      city?: string,
+      company?: string,
+      state?: string,
+      zip?: string,
+      province_code?: string,
+      country_code?: string,
+      phone_number?: string
+    },
+    shipping_address?: {
+      address1?: string,
+      address2?: string,
+      city?: string,
+      company?: string,
+      state?: string,
+      zip?: string,
+      province_code?: string,
+      country_code?: string,
+      phone_number?: string
+    },
+    custom_properties?: {
+      suppress_review_request?: boolean | true | false,
+      coupon_used?: string,
+      delivery_type?: string,
+      customer_state?: string,
+      customer_country?: string,
+      customer_address?: string,
+      customer_phonenumber?: string,
+      custom?: string
+    },
+    line_items?: {
+      external_product_id: number | string,
+      quantity: number,
+      total_price?: number,
+      subtotal_price?: number,
+      coupon_code?: string,
+      custom_properties?: {
+        suppress_review_request?: boolean | true | false,
+        color?: string,
+        size?: string,
+        vendor?: string,
+        material?: string,
+        model?: string,
+        coupon_used?: string,
+        custom?: string
+      }
+    }[],
+    fulfillments?: {
+      external_id: number | string,
+      fulfillment_date: string,
+      status: pending | open | success | cancelled | error | failure,
+      shipment_info?: {
+        shipment_status?: label_printed | label_purchased | attempted_delivery | ready_for_pickup | confirmed | in_transit | out_for_delivery | delivered | failure,
+        tracking_company?: string,
+        tracking_url?: string,
+        tracking_number?: string
+      },
+      fulfilled_items?: {
+        external_product_id: number | string,
+        quantity: number
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

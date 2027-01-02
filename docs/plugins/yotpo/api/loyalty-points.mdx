@@ -1,0 +1,185 @@
+---
+title: "Yotpo API: Loyalty Points"
+sidebarTitle: "Loyalty Points"
+description: "Yotpo API reference for Loyalty Points: 3 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjust
+
+`loyaltyPoints.adjust`
+
+Add points to a customer, or take them away with a negative number. Give customer_email or customer_id. Points are worth money in the shop. It shows in the history the customer sees unless visible_to_customer is false. Nothing stops the balance from going below zero, so read it first with loyaltyCustomers.get. A second call counts again. A customer who is not in the program is refused. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyPoints.adjust({
+	body: {
+		customer_email: 'sam@example.org',
+		point_adjustment_amount: 50,
+		apply_adjustment_to_points_earned: true,
+		visible_to_customer: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email?: string,
+  customer_id?: number | string,
+  point_adjustment_amount: number,
+  apply_adjustment_to_points_earned: boolean,
+  history_title?: string,
+  visible_to_customer: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `merchant_id` | `number \| string \| null` | No | — |
+| `customer_id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `referral_id` | `number \| string \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `user_agent_id` | `number \| string \| null` | No | — |
+| `parent_perk_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## endActionTier
+
+`loyaltyPoints.endActionTier`
+
+Take a VIP tier away from a customer who got it through an action. Give customer_email or customer_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyPoints.endActionTier({
+	body: { customer_email: 'john@example.com', type: 'EnterHighestTier' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_email?: string,
+  type: EnterHighestTier,
+  customer_id?: number | string,
+  campaign_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## recordAction
+
+`loyaltyPoints.recordAction`
+
+Record that a customer did something, such as filling in a survey. Give customer_email or customer_id. They get the points or rewards of the custom action campaign with this action_name, or reward_points in their place. Yotpo works on it in the background: done means accepted. loyaltyCustomers.get with with_history shows the result. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.loyaltyPoints.recordAction({
+	body: {
+		type: 'CustomAction',
+		customer_email: 'john@example.com',
+		action_name: 'completed_survey',
+		ip_address: '127.0.0.1',
+		user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_4) AppleWebKit/537.36 (KHTML,like Gecko) Chrome/52.0.2743.116 Safari/537.36',
+		created_at: '2016-06-28T18:41:13.000Z',
+		reward_points: 100,
+		history_title: 'Completed Survey',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: CustomAction,
+  customer_email?: string,
+  customer_id?: number | string,
+  action_name: string,
+  ip_address?: string,
+  user_agent?: string,
+  created_at?: string,
+  reward_points?: number,
+  history_title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `merchant_id` | `number \| string \| null` | No | — |
+| `customer_id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `referral_id` | `number \| string \| null` | No | — |
+| `user_agent_id` | `number \| string \| null` | No | — |
+| `parent_perk_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
