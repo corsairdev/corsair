@@ -1,0 +1,4560 @@
+{
+  "id": "suno",
+  "displayName": "Suno",
+  "description": "Make songs, covers, extensions, mashups, sound effects and speech with a person's own Suno account, and manage their library, playlists, workspaces, stems and music videos.",
+  "npmPackageName": "@corsair-dev/suno",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "managed",
+  "counts": {
+    "api": 67,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "sign_in_note": "Sign in with your Suno account. The Free plan works too. Songs use your own Suno credits and appear in your Suno library."
+  },
+  "api": [
+    {
+      "path": "suno.api.account.costs",
+      "shortPath": "account.costs",
+      "description": "Song credits that stems, MIDI files and sounds cost now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "suno.api.account.me",
+      "shortPath": "account.me",
+      "description": "Who is signed in: name, handle and profile page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.account.upgrade",
+      "shortPath": "account.upgrade",
+      "description": "The page where the user can get more song credits or another plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.account.usage",
+      "shortPath": "account.usage",
+      "description": "Plan, song credits, download credits and Visuals credits left, and the models the plan may use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "suno_account",
+            "optional": false,
+            "type": "{ credits_remaining?: number | null, monthly_limit?: number | null, monthly_usage?: number | null, download_credits_remaining?: number | null, visuals_credits_remaining?: number | null, renews_on?: string | null, plan?: { name?: string | null, period?: string | null } | null }"
+          },
+          {
+            "key": "allowed_models",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "features",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.albums.list",
+      "shortPath": "albums.list",
+      "description": "The user's albums, drafts included.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only albums whose name has this."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 50. Default 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "albums",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, status?: string | null, album_url?: string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.albums.listSongs",
+      "shortPath": "albums.listSongs",
+      "description": "The songs of an album, in order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The album, from albums.list."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 50. Default 10."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, title?: string | null, song_url?: string | null, error?: string | null, moderation_warning?: string | null, visibility?: string | null, created_at?: string | null, cover_image_url?: string | null, cover_image_large_url?: string | null, handle?: string | null, liked?: boolean | null, play_count?: number | null, like_count?: number | null, comment_count?: number | null, metadata?: { duration?: number | null, lyrics?: string | null, style?: string | null, description?: string | null, model?: string | null, type?: string | null } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.characters.list",
+      "shortPath": "characters.list",
+      "description": "Images saved as characters, and the characters and backgrounds that Suno offers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presets",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add the characters and backgrounds that Suno offers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "characters",
+            "optional": false,
+            "type": "{ asset_id?: string | null, thumbnail_url?: string | null }[]"
+          },
+          {
+            "key": "preset_characters",
+            "optional": true,
+            "type": "{ ref?: string | null, label?: string | null, image_url?: string | null }[] | null"
+          },
+          {
+            "key": "preset_backgrounds",
+            "optional": true,
+            "type": "{ ref?: string | null, label?: string | null, image_url?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.characters.save",
+      "shortPath": "characters.save",
+      "description": "Save an image as a character for videos.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The asset_id of a ready image."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "thumbnail_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "used_at",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.customModels.list",
+      "shortPath": "customModels.list",
+      "description": "Models the user trained on their own songs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "own | shared",
+            "description": "own (default), or the ones shared with them."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only models whose name has this."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 100. Default 20."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_models",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, can_use?: boolean | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.images.create",
+      "shortPath": "images.create",
+      "description": "Make images from a prompt. images.quote has the price. Spends the user's Visuals credits, which are separate from song credits.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "visuals.get",
+          "idArg": "id",
+          "statusPath": "jobs.0.status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "What the image shows."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "An image model, from visuals.models. Default: the first choice there."
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "1:1 | 9:16 | 16:9",
+            "description": "Default 1:1."
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string",
+            "description": "The sequence that shot_id belongs to."
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string",
+            "description": "Make it for this shot of a sequence: the first one ready is put there. Needs sequence_id."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing, ready, failed or unread."
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ asset_id?: string | null, status?: string | null, media_type?: string | null, suno_url?: string | null, thumbnail_url?: string | null, url?: string | null, label?: string | null, duration_s?: number | null, width?: number | null, height?: number | null, error?: string | null, failure_reason?: string | null, hint?: string | null }[] | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eta_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_reserved",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_refunded",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.images.quote",
+      "shortPath": "images.quote",
+      "description": "What images.create would cost. Starts nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "What the image shows."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "An image model, from visuals.models. Default: the first choice there."
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "1:1 | 9:16 | 16:9",
+            "description": "Default 1:1."
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string",
+            "description": "The sequence that shot_id belongs to."
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string",
+            "description": "Make it for this shot of a sequence: the first one ready is put there. Needs sequence_id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number",
+            "description": "Price in Visuals credits. Nothing was started."
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ task?: string | null, model?: string | null, model_label?: string | null, takes?: number | null, credits?: number | null, duration_s?: number | null, resolution?: string | null, shot_id?: string | null }[] | null"
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.library.liked",
+      "shortPath": "library.liked",
+      "description": "Songs the user likes, by anyone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 50. Default 10."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, title?: string | null, song_url?: string | null, error?: string | null, moderation_warning?: string | null, visibility?: string | null, created_at?: string | null, cover_image_url?: string | null, cover_image_large_url?: string | null, handle?: string | null, liked?: boolean | null, play_count?: number | null, like_count?: number | null, comment_count?: number | null, metadata?: { duration?: number | null, lyrics?: string | null, style?: string | null, description?: string | null, model?: string | null, type?: string | null } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.library.list",
+      "shortPath": "library.list",
+      "description": "The user's songs, newest first, with filters for a workspace, public, liked or uploaded ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only songs in this workspace, those of other members included."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | private"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "upload | cover | extension | remaster",
+            "description": "Only songs made this way."
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only their own songs they like."
+          },
+          {
+            "key": "downloaded",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only songs they downloaded."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 50. Default 10."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, title?: string | null, song_url?: string | null, error?: string | null, moderation_warning?: string | null, visibility?: string | null, created_at?: string | null, cover_image_url?: string | null, cover_image_large_url?: string | null, handle?: string | null, liked?: boolean | null, play_count?: number | null, like_count?: number | null, comment_count?: number | null, metadata?: { duration?: number | null, lyrics?: string | null, style?: string | null, description?: string | null, model?: string | null, type?: string | null } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.library.search",
+      "shortPath": "library.search",
+      "description": "Find the user's songs by words in the title or style.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Text in the title or the style."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only songs in this workspace, those of other members included."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | private"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "upload | cover | extension | remaster",
+            "description": "Only songs made this way."
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only their own songs they like."
+          },
+          {
+            "key": "downloaded",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only songs they downloaded."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 50. Default 10."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, title?: string | null, song_url?: string | null, error?: string | null, moderation_warning?: string | null, visibility?: string | null, created_at?: string | null, cover_image_url?: string | null, cover_image_large_url?: string | null, handle?: string | null, liked?: boolean | null, play_count?: number | null, like_count?: number | null, comment_count?: number | null, metadata?: { duration?: number | null, lyrics?: string | null, style?: string | null, description?: string | null, model?: string | null, type?: string | null } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.playlists.addSongs",
+      "shortPath": "playlists.addSongs",
+      "description": "Add songs to a playlist.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The playlist, from playlists.list."
+          },
+          {
+            "key": "clip_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "{ id?: string | null, code?: string | null, message?: string | null }[] | null",
+            "description": "Songs that were not added, and why."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.playlists.create",
+      "shortPath": "playlists.create",
+      "description": "Create a private playlist.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "playlist_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clip_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.playlists.createPublic",
+      "shortPath": "playlists.createPublic",
+      "description": "Create a playlist that anyone can see.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "playlist_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clip_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.playlists.list",
+      "shortPath": "playlists.list",
+      "description": "The user's playlists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only playlists whose name has this."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 50. Default 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlists",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, playlist_url?: string | null, visibility?: string | null, clip_count?: number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.playlists.listSongs",
+      "shortPath": "playlists.listSongs",
+      "description": "The songs of a playlist, in order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The playlist, from playlists.list. b5adcaec-2cb5-4c26-93f3-adb91037bc95 is the collection of holiday classics that anyone may cover."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 50. Default 10."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, title?: string | null, song_url?: string | null, error?: string | null, moderation_warning?: string | null, visibility?: string | null, created_at?: string | null, cover_image_url?: string | null, cover_image_large_url?: string | null, handle?: string | null, liked?: boolean | null, play_count?: number | null, like_count?: number | null, comment_count?: number | null, metadata?: { duration?: number | null, lyrics?: string | null, style?: string | null, description?: string | null, model?: string | null, type?: string | null } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.playlists.removeSongs",
+      "shortPath": "playlists.removeSongs",
+      "description": "Take songs out of a playlist. They stay in the library.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The playlist, from playlists.list."
+          },
+          {
+            "key": "clip_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "removed",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.sequences.create",
+      "shortPath": "sequences.create",
+      "description": "Plan a music video as a list of shots over a song. Free.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Default \"Music video\"."
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "song_start_s",
+            "optional": true,
+            "type": "number",
+            "description": "Where in the song the first shot starts. Default 0."
+          },
+          {
+            "key": "shots",
+            "optional": false,
+            "type": "{ duration_s: number, notes?: string, characters?: string[], set?: string }[]",
+            "description": "In the order they play. Suno advises 40 at most."
+          },
+          {
+            "key": "characters",
+            "optional": true,
+            "type": "{ name: string, asset_ids: string[], description?: string }[]",
+            "description": "The people in it."
+          },
+          {
+            "key": "sets",
+            "optional": true,
+            "type": "{ name: string, asset_ids: string[], description?: string }[]",
+            "description": "The places in it."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Any object that says how it should look, such as {look, palette}."
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "1:1 | 9:16 | 16:9"
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Show the words as they are sung. Needs song_id."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sequence_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where the user can edit it on suno.com."
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "characters",
+            "optional": true,
+            "type": "{ name?: string | null, asset_ids?: string[] | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "sets",
+            "optional": true,
+            "type": "{ name?: string | null, asset_ids?: string[] | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "shots",
+            "optional": false,
+            "type": "{ shot_id: string, shot_number?: number | null, status?: string | null, start_s?: number | null, duration_s?: number | null, song_start_s?: number | null, notes?: string | null, characters?: string[] | null, set?: string | null, media_type?: string | null, asset_id?: string | null, generation_id?: string | null, label?: string | null, failure_reason?: string | null, hint?: string | null }[]"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ shots?: number | null, gap?: number | null, processing?: number | null, failed?: number | null, ready_image?: number | null, ready_video?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.sequences.export",
+      "shortPath": "sequences.export",
+      "description": "Turn a planned video into one MP4 with its song, images held and empty shots black. Free.",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "visuals.get",
+          "idArg": "id",
+          "statusPath": "jobs.0.status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The sequence_id, from sequences.create or sequences.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing, ready, failed or unread."
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ asset_id?: string | null, status?: string | null, media_type?: string | null, suno_url?: string | null, thumbnail_url?: string | null, url?: string | null, label?: string | null, duration_s?: number | null, width?: number | null, height?: number | null, error?: string | null, failure_reason?: string | null, hint?: string | null }[] | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eta_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_reserved",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_refunded",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.sequences.generate",
+      "shortPath": "sequences.generate",
+      "description": "Make the opening images or the clips of up to 8 shots. sequences.quote has the price. Shots that come back rate_limited or unknown can be sent again with the idempotency_key of the answer, rate_limited ones after retry_after_seconds. Spends the user's Visuals credits, which are separate from song credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The sequence_id, from sequences.create or sequences.list."
+          },
+          {
+            "key": "step",
+            "optional": false,
+            "type": "keyframes | clips",
+            "description": "keyframes makes the opening image of each shot, clips its video. Make keyframes first."
+          },
+          {
+            "key": "shots",
+            "optional": false,
+            "type": "{ shot_id: string, prompt: string, first_frame_asset_id?: string, last_frame_asset_id?: string, continues_shot_id?: string, leads_into_shot_id?: string, lip_sync?: boolean }[]"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "From visuals.models: an image model for keyframes, a video model for clips."
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "string",
+            "description": "For clips."
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "1:1 | 9:16 | 16:9",
+            "description": "Default: the one of the sequence."
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "turbo | standard",
+            "description": "standard is slower and cheaper on models with standard_discount_percent. Default turbo."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "To send shots again that came back rate_limited or unknown, or after an error: the key of that answer or error. For anything new leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "To send the shots again that are rate_limited (after retry_after_seconds) or unknown, and only those, use this key. With another key Suno makes and charges them again."
+          },
+          {
+            "key": "shots",
+            "optional": false,
+            "type": "{ shot_id: string, status: string, generation_id?: string | null, error?: string | null, note?: string | null, credits_reserved?: number | null, eta_s?: number | null }[]"
+          },
+          {
+            "key": "retry_after_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "How long to wait before rate_limited shots are sent again."
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.sequences.get",
+      "shortPath": "sequences.get",
+      "description": "A planned video: its style, people, places and where each shot stands.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The sequence_id, from sequences.create or sequences.list."
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "full | summary",
+            "description": "summary only says where each shot stands. Default full."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sequence_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where the user can edit it on suno.com."
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "characters",
+            "optional": true,
+            "type": "{ name?: string | null, asset_ids?: string[] | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "sets",
+            "optional": true,
+            "type": "{ name?: string | null, asset_ids?: string[] | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "shots",
+            "optional": false,
+            "type": "{ shot_id: string, shot_number?: number | null, status?: string | null, start_s?: number | null, duration_s?: number | null, song_start_s?: number | null, notes?: string | null, characters?: string[] | null, set?: string | null, media_type?: string | null, asset_id?: string | null, generation_id?: string | null, label?: string | null, failure_reason?: string | null, hint?: string | null }[]"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ shots?: number | null, gap?: number | null, processing?: number | null, failed?: number | null, ready_image?: number | null, ready_video?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.sequences.list",
+      "shortPath": "sequences.list",
+      "description": "The user's planned videos.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the title."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 20. Default 20."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sequences",
+            "optional": false,
+            "type": "{ sequence_id: string, title?: string | null, editor_url?: string | null, duration_s?: number | null, created_at?: number | null, updated_at?: number | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.sequences.quote",
+      "shortPath": "sequences.quote",
+      "description": "What sequences.generate would cost. Starts nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The sequence_id, from sequences.create or sequences.list."
+          },
+          {
+            "key": "step",
+            "optional": false,
+            "type": "keyframes | clips",
+            "description": "keyframes makes the opening image of each shot, clips its video. Make keyframes first."
+          },
+          {
+            "key": "shots",
+            "optional": false,
+            "type": "{ shot_id: string, prompt: string, first_frame_asset_id?: string, last_frame_asset_id?: string, continues_shot_id?: string, leads_into_shot_id?: string, lip_sync?: boolean }[]"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "From visuals.models: an image model for keyframes, a video model for clips."
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "string",
+            "description": "For clips."
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "1:1 | 9:16 | 16:9",
+            "description": "Default: the one of the sequence."
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "turbo | standard",
+            "description": "standard is slower and cheaper on models with standard_discount_percent. Default turbo."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number",
+            "description": "Price in Visuals credits. Nothing was started."
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ task?: string | null, model?: string | null, model_label?: string | null, takes?: number | null, credits?: number | null, duration_s?: number | null, resolution?: string | null, shot_id?: string | null }[] | null"
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.sequences.update",
+      "shortPath": "sequences.update",
+      "description": "Change a planned video: notes, people, places, and the order, length and content of its shots. It can delete shots. Free.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The sequence_id, from sequences.create or sequences.list."
+          },
+          {
+            "key": "shots",
+            "optional": true,
+            "type": "{ shot_id: string, asset_id?: string, notes?: string, characters?: string[], set?: string }[]"
+          },
+          {
+            "key": "ops",
+            "optional": true,
+            "type": "{ action: move | delete | trim | split | add, shot_id?: string, after_shot_id?: string, asset_id?: string, at_s?: number, duration_s?: number, trim_start_s?: number, trim_end_s?: number, notes?: string }[]",
+            "description": "Changes to the order and length of shots, done after shots."
+          },
+          {
+            "key": "characters",
+            "optional": true,
+            "type": "{ name: string, asset_ids?: string[], description?: string, delete?: boolean }[]",
+            "description": "Adds or replaces people, by name."
+          },
+          {
+            "key": "sets",
+            "optional": true,
+            "type": "{ name: string, asset_ids?: string[], description?: string, delete?: boolean }[]",
+            "description": "Adds or replaces places, by name."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Only the keys that change. null deletes one."
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "full | changed",
+            "description": "changed answers only the shots that changed. Default full."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sequence_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where the user can edit it on suno.com."
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "characters",
+            "optional": true,
+            "type": "{ name?: string | null, asset_ids?: string[] | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "sets",
+            "optional": true,
+            "type": "{ name?: string | null, asset_ids?: string[] | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "shots",
+            "optional": false,
+            "type": "{ shot_id: string, shot_number?: number | null, status?: string | null, start_s?: number | null, duration_s?: number | null, song_start_s?: number | null, notes?: string | null, characters?: string[] | null, set?: string | null, media_type?: string | null, asset_id?: string | null, generation_id?: string | null, label?: string | null, failure_reason?: string | null, hint?: string | null }[]"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ shots?: number | null, gap?: number | null, processing?: number | null, failed?: number | null, ready_image?: number | null, ready_video?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.analysis",
+      "shortPath": "songs.analysis",
+      "description": "What a song sounds like: tempo, key, sections, every beat, instruments and mood.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing: call again in a minute. complete or unavailable."
+          },
+          {
+            "key": "bpm",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_signature",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "duration_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "What it sounds like."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ label?: string | null, probability?: number | null }[] | null"
+          },
+          {
+            "key": "sections",
+            "optional": true,
+            "type": "{ label?: string | null, start_s?: number | null, end_s?: number | null }[] | null",
+            "description": "Parts with the same label repeat, such as the chorus."
+          },
+          {
+            "key": "beats",
+            "optional": true,
+            "type": "{ time_s?: number | null, bar_position?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.answer",
+      "shortPath": "songs.answer",
+      "description": "The answer to songs.ask. Waits up to 15 seconds for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The id from songs.ask."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing: call again with the same id. complete or error."
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.ask",
+      "shortPath": "songs.ask",
+      "description": "Ask Suno to listen to a song and answer a question about it, such as its chords or how the mix sounds. Free, 200 a day. songs.answer has the answer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "question",
+            "optional": false,
+            "type": "string",
+            "description": "About anything that can be heard: instruments, mood, chords, notes. Ask for JSON and name the fields to get data."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "audio_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.cover",
+      "shortPath": "songs.cover",
+      "description": "Make a new version of a song in another style or voice. Pass its lyrics to keep the vocals. Spends the user's song credits: 10 for two songs when last measured.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "string",
+            "description": "The new style."
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "string",
+            "description": "Words to sing. Without them the cover is instrumental, so pass the lyrics of the song (songs.get) to keep them."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Default: the title of the song."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string",
+            "description": "A voice of the user, from voices.list. It always sings, whatever instrumental says."
+          },
+          {
+            "key": "negative_style",
+            "optional": true,
+            "type": "string",
+            "description": "Styles to avoid, such as \"polka, accordion\"."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Length to aim for, in seconds. Default: the model decides."
+          },
+          {
+            "key": "controls",
+            "optional": true,
+            "type": "{ audio_influence?: number, style_influence?: number, variety?: number, weirdness?: number }",
+            "description": "Sliders. Leave one out to keep the default of the model: 0 is a setting too."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "One of allowed_models from account.usage. Default: the one of the plan."
+          },
+          {
+            "key": "custom_model_id",
+            "optional": true,
+            "type": "string",
+            "description": "A model the user trained, from customModels.list, in place of model."
+          },
+          {
+            "key": "max_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Max Mode costs several times the credits, on plans that have it. Only when the user asks for it by name."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "File the new one in this workspace, from workspaces.list. Users may call it a project."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.create",
+      "shortPath": "songs.create",
+      "description": "Make a song: from a description, from your own lyrics and style, or from up to 10 songs of the user, to remix them or to change a part of one. Usually two versions. Spends the user's song credits: 10 for two songs when last measured.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The song in plain words. Suno writes lyrics and style. Not together with lyrics or style."
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "string",
+            "description": "Words to sing, with parts marked like [Verse] and [Chorus]."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "string",
+            "description": "With lyrics: genre, mood and instruments, no artist names."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Default: Suno names it."
+          },
+          {
+            "key": "instrumental",
+            "optional": true,
+            "type": "boolean",
+            "description": "No vocals. Default false."
+          },
+          {
+            "key": "vocal_gender",
+            "optional": true,
+            "type": "male | female",
+            "description": "Ignored with voice_id."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string",
+            "description": "A voice of the user, from voices.list. It always sings, whatever instrumental says."
+          },
+          {
+            "key": "negative_style",
+            "optional": true,
+            "type": "string",
+            "description": "Styles to avoid, such as \"polka, accordion\"."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Length to aim for, in seconds. Default: the model decides."
+          },
+          {
+            "key": "duration_guidance",
+            "optional": true,
+            "type": "boolean",
+            "description": "With duration: write words that fit it. On by default. Your own words are never changed."
+          },
+          {
+            "key": "duration_strict",
+            "optional": true,
+            "type": "boolean",
+            "description": "With duration: never run longer, even if it ends abruptly. On by default."
+          },
+          {
+            "key": "controls",
+            "optional": true,
+            "type": "{ audio_influence?: number, style_influence?: number, variety?: number, weirdness?: number }",
+            "description": "Sliders. Leave one out to keep the default of the model: 0 is a setting too."
+          },
+          {
+            "key": "reference_audio_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Songs to work from, with description saying what to do: remix, sample, or change a line or a part of one. Changing one makes a new song and leaves the old one. Leave out duration, instrumental and vocal_gender for such a change."
+          },
+          {
+            "key": "midi_upload_id",
+            "optional": true,
+            "type": "string",
+            "description": "A melody to play, from uploads.midi. With description or alone, on the models v6-wild, v6.1-wild and v6.1."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "One of allowed_models from account.usage. Default: the one of the plan."
+          },
+          {
+            "key": "custom_model_id",
+            "optional": true,
+            "type": "string",
+            "description": "A model the user trained, from customModels.list, in place of model."
+          },
+          {
+            "key": "max_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Max Mode costs several times the credits, on plans that have it. Only when the user asks for it by name."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "File the new one in this workspace, from workspaces.list. Users may call it a project."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.download",
+      "shortPath": "songs.download",
+      "description": "A link to the MP3 or WAV of a song, if it is unlocked. Otherwise it says so and spends nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "mp3 | wav",
+            "description": "Default mp3. WAV needs a plan that has it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "ok: url has the file. processing: call again. requires_credit: songs.unlockDownload would use one download credit."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.edit",
+      "shortPath": "songs.edit",
+      "description": "Change the title, caption, cover or shown lyrics of a song. The recording stays: songs.create with reference_audio_ids changes what it sings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "New title."
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "string",
+            "description": "The words shown with the song, all of them. It still sings the old ones."
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string",
+            "description": "Text on the page of the song. Empty clears it."
+          },
+          {
+            "key": "cover_image_id",
+            "optional": true,
+            "type": "string",
+            "description": "A ready image of the user as its cover, from visuals.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.extend",
+      "shortPath": "songs.extend",
+      "description": "Go on from a second of a song. The result is the new part alone: songs.join puts it together with the start. Spends the user's song credits: 10 for two songs when last measured.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "continue_at",
+            "optional": false,
+            "type": "number",
+            "description": "Second of the song to go on from."
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "string",
+            "description": "Words for the new part. Default: Suno goes on by itself."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "string",
+            "description": "Style of the new part."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Default: the title of the song."
+          },
+          {
+            "key": "instrumental",
+            "optional": true,
+            "type": "boolean",
+            "description": "No vocals in the new part. Default: as in the song."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string",
+            "description": "A voice of the user, from voices.list. It always sings, whatever instrumental says."
+          },
+          {
+            "key": "negative_style",
+            "optional": true,
+            "type": "string",
+            "description": "Styles to avoid, such as \"polka, accordion\"."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Length to aim for, in seconds. Default: the model decides."
+          },
+          {
+            "key": "controls",
+            "optional": true,
+            "type": "{ audio_influence?: number, style_influence?: number, variety?: number, weirdness?: number }",
+            "description": "Sliders. Leave one out to keep the default of the model: 0 is a setting too."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "One of allowed_models from account.usage. Default: the one of the plan."
+          },
+          {
+            "key": "custom_model_id",
+            "optional": true,
+            "type": "string",
+            "description": "A model the user trained, from customModels.list, in place of model."
+          },
+          {
+            "key": "max_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Max Mode costs several times the credits, on plans that have it. Only when the user asks for it by name."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "File the new one in this workspace, from workspaces.list. Users may call it a project."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.get",
+      "shortPath": "songs.get",
+      "description": "One song: whether it is ready, its page, length, lyrics, style and what it was made from.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "submitted, queued, streaming (it can be heard), complete or error."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "song_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Its page on suno.com, where it plays."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "moderation_warning",
+            "optional": true,
+            "type": "string | null",
+            "description": "Set when Suno put genre words in place of an artist name."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cover_image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cover_image_large_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "handle",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who made it."
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "play_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "like_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "comment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ duration?: number | null, lyrics?: string | null, style?: string | null, description?: string | null, model?: string | null, type?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.getStems",
+      "shortPath": "songs.getStems",
+      "description": "The stems of a split, and whether they are ready. Usually a minute or two.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string",
+            "description": "The id from songs.splitStems."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "pending, complete, partial or error."
+          },
+          {
+            "key": "stems",
+            "optional": true,
+            "type": "{ audio_id?: string | null, status?: string | null, take?: number | null }[] | null",
+            "description": "Each is a song of its own."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.join",
+      "shortPath": "songs.join",
+      "description": "Put an extension and everything before it together as one song. Free.",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The last part, from songs.extend. Suno finds the ones before it."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.like",
+      "shortPath": "songs.like",
+      "description": "Like a song, or dislike it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Any song the user can open."
+          },
+          {
+            "key": "dislike",
+            "optional": true,
+            "type": "boolean",
+            "description": "Dislike it. Default false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "disliked",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.lyricsTiming",
+      "shortPath": "songs.lyricsTiming",
+      "description": "When each word of a song is sung, for captions or karaoke.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing: call again in a minute. complete or unavailable."
+          },
+          {
+            "key": "words",
+            "optional": true,
+            "type": "{ word?: string | null, start_s?: number | null, end_s?: number | null, success?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.mashup",
+      "shortPath": "songs.mashup",
+      "description": "Blend two songs into one. Spends the user's song credits: 10 for two songs when last measured.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "additional_audio_id",
+            "optional": false,
+            "type": "string",
+            "description": "The other song."
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "string",
+            "description": "Words to sing."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "string",
+            "description": "Style of the mashup."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Default: Suno names it."
+          },
+          {
+            "key": "negative_style",
+            "optional": true,
+            "type": "string",
+            "description": "Styles to avoid, such as \"polka, accordion\"."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Length to aim for, in seconds. Default: the model decides."
+          },
+          {
+            "key": "controls",
+            "optional": true,
+            "type": "{ audio_influence?: number, style_influence?: number, variety?: number, weirdness?: number }",
+            "description": "Sliders. Leave one out to keep the default of the model: 0 is a setting too."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "One of allowed_models from account.usage. Default: the one of the plan."
+          },
+          {
+            "key": "custom_model_id",
+            "optional": true,
+            "type": "string",
+            "description": "A model the user trained, from customModels.list, in place of model."
+          },
+          {
+            "key": "max_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Max Mode costs several times the credits, on plans that have it. Only when the user asks for it by name."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "File the new one in this workspace, from workspaces.list. Users may call it a project."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.settings",
+      "shortPath": "songs.settings",
+      "description": "Make a song public or private, and let others remix it or not. A public song can be found by anyone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | private",
+            "description": "public: anyone can find it on the profile and in search."
+          },
+          {
+            "key": "can_remix",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether others may cover, extend or mash it up."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "can_remix",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "publish_pending",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: it goes public once it is finished."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.splitStems",
+      "shortPath": "songs.splitStems",
+      "description": "Split a song into vocals and instrumental, or into 12 parts. Spends the user's song credits, see account.costs. Needs a paid plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "two | twelve",
+            "description": "two: vocals and instrumental. twelve: each instrument group. account.costs has both prices."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "For songs.getStems."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.toMidi",
+      "shortPath": "songs.toMidi",
+      "description": "Write a song down as a MIDI file. Call it again with the same id until status is ok: it is charged once, see account.costs. Needs Suno's Premier plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing: call again with the same id. ok or failed."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The .mid file."
+          },
+          {
+            "key": "instruments",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.unlike",
+      "shortPath": "songs.unlike",
+      "description": "Take back a like or dislike.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Any song the user can open."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "disliked",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.unlockDownload",
+      "shortPath": "songs.unlockDownload",
+      "description": "Spend one download credit to unlock a song and all its stems for download, and get the link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "mp3 | wav",
+            "description": "Default mp3."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "ok: url has the file. processing: call again. requires_credit: songs.unlockDownload would use one download credit."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.songs.wait",
+      "shortPath": "songs.wait",
+      "description": "Wait up to 15 seconds for new songs, several at once. When done is false, call it again.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "All clip_ids of the call that made them."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "playable | complete",
+            "description": "playable (default): it can be heard at song_url. complete: it is finished, as covers and extensions of it need."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "boolean",
+            "description": "false: call again with the same ids."
+          },
+          {
+            "key": "songs",
+            "optional": false,
+            "type": "{ id: string, status?: string | null, title?: string | null, song_url?: string | null, error?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.sounds.create",
+      "shortPath": "sounds.create",
+      "description": "Make two short sound effects or loops from a description. Spends the user's song credits, see account.costs. Needs a paid plan.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string",
+            "description": "Such as \"rain on a tin roof\" or \"boom bap drums\"."
+          },
+          {
+            "key": "loop",
+            "optional": true,
+            "type": "boolean",
+            "description": "A seamless loop. Default false."
+          },
+          {
+            "key": "tempo",
+            "optional": true,
+            "type": "number",
+            "description": "In BPM."
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string",
+            "description": "Such as C, F# or Am."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Default: the description."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.speech.create",
+      "shortPath": "speech.create",
+      "description": "Have a voice speak a text, or words that Suno writes. Usually two versions. Spends the user's song credits: 10 for two songs when last measured.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "script",
+            "optional": true,
+            "type": "string",
+            "description": "The words to say, exactly. This or prompt."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string",
+            "description": "What it should be about. Suno writes the words."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "string",
+            "description": "With script: how it is spoken, such as \"calm narrator, warm\"."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Default: Suno names it."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string",
+            "description": "A voice of the user, from voices.list."
+          },
+          {
+            "key": "vocal_gender",
+            "optional": true,
+            "type": "male | female",
+            "description": "Ignored with voice_id."
+          },
+          {
+            "key": "backing_music",
+            "optional": true,
+            "type": "boolean",
+            "description": "Music under the voice. Default false."
+          },
+          {
+            "key": "negative_style",
+            "optional": true,
+            "type": "string",
+            "description": "Styles to avoid, such as \"polka, accordion\"."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Length to aim for, in seconds. Default: the model decides."
+          },
+          {
+            "key": "duration_guidance",
+            "optional": true,
+            "type": "boolean",
+            "description": "With duration: write words that fit it. On by default. Your own words are never changed."
+          },
+          {
+            "key": "duration_strict",
+            "optional": true,
+            "type": "boolean",
+            "description": "With duration: never run longer, even if it ends abruptly. On by default."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "File the new one in this workspace, from workspaces.list. Users may call it a project."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.uploads.audio",
+      "shortPath": "uploads.audio",
+      "description": "Add an audio file to the library, such as a voice memo or a loop, to cover, extend or remix it. Free.",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The audio file, up to 90 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Default: the name of the file."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.uploads.audioLink",
+      "shortPath": "uploads.audioLink",
+      "description": "A page where the user picks an audio file on their own device. Call uploads.completeAudio once they have.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Name for the upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "upload_page_url",
+            "optional": false,
+            "type": "string",
+            "description": "Page where the user picks the file. Only for that person."
+          },
+          {
+            "key": "upload_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Takes the bytes of the file in one PUT."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.uploads.completeAudio",
+      "shortPath": "uploads.completeAudio",
+      "description": "Add the file that was sent with uploads.audioLink to the library.",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "songs.get",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["streaming", "complete"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The id from uploads.audioLink."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "In place of the name given before."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clip_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One per song: a call usually makes two. id is the first of them."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotency_replayed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true: the key was used before, and this is what that call made."
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.uploads.midi",
+      "shortPath": "uploads.midi",
+      "description": "Send a MIDI file as the melody of a new song. Gives the midi_upload_id for songs.create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The MIDI file (.mid), up to 256 KB: a public URL, or {base64}. On Corsair, a fileId (fil_…) works too."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "midi_upload_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.uploads.visual",
+      "shortPath": "uploads.visual",
+      "description": "Add an image or a video to use in music videos or as a cover. The user has to accept a notice of Suno once before the first one.",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "visuals.get",
+          "idArg": "id",
+          "statusPath": "jobs.0.status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "An image (JPEG, PNG, WebP, BMP, up to 10 MB) or a video (MP4, MOV, WebM, AVI, MKV, WMV, up to 90 MB): a public URL, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing, ready, failed or unread."
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ asset_id?: string | null, status?: string | null, media_type?: string | null, suno_url?: string | null, thumbnail_url?: string | null, url?: string | null, label?: string | null, duration_s?: number | null, width?: number | null, height?: number | null, error?: string | null, failure_reason?: string | null, hint?: string | null }[] | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eta_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_reserved",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_refunded",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.videos.assemble",
+      "shortPath": "videos.assemble",
+      "description": "Cut ready clips and images into one video over a song. Free.",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "visuals.get",
+          "idArg": "id",
+          "statusPath": "jobs.0.status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "song_id",
+            "optional": false,
+            "type": "string",
+            "description": "The song, from songs.create, library.list or library.search."
+          },
+          {
+            "key": "clips",
+            "optional": false,
+            "type": "{ asset_id: string, duration_s?: number, trim_start_s?: number, trim_end_s?: number }[]",
+            "description": "In the order they play."
+          },
+          {
+            "key": "song_start_s",
+            "optional": true,
+            "type": "number",
+            "description": "Default 0."
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16",
+            "description": "Default: as the first clip."
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Show the words as they are sung."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing, ready, failed or unread."
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ asset_id?: string | null, status?: string | null, media_type?: string | null, suno_url?: string | null, thumbnail_url?: string | null, url?: string | null, label?: string | null, duration_s?: number | null, width?: number | null, height?: number | null, error?: string | null, failure_reason?: string | null, hint?: string | null }[] | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eta_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_reserved",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_refunded",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.videos.create",
+      "shortPath": "videos.create",
+      "description": "Make a video clip from a prompt, with images and a song if you like. videos.quote has the price. Spends the user's Visuals credits, which are separate from song credits.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "visuals.get",
+          "idArg": "id",
+          "statusPath": "jobs.0.status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "What happens and how the camera moves. Where someone sings, name the words without quote marks: quoted words are drawn as text."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "A video model, from visuals.models. Default: the first choice there."
+          },
+          {
+            "key": "duration_s",
+            "optional": true,
+            "type": "number",
+            "description": "One of durations of the model. Price goes by the second."
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "string",
+            "description": "One of resolutions of the model. Higher costs more."
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16",
+            "description": "One of aspects of the model."
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "turbo | standard",
+            "description": "standard is slower and cheaper on models with standard_discount_percent. Default turbo."
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string",
+            "description": "Make it for this song and play the song under it. Most models hear the song."
+          },
+          {
+            "key": "song_start_s",
+            "optional": true,
+            "type": "number",
+            "description": "Where in the song it starts. Default 0."
+          },
+          {
+            "key": "lip_sync",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: nobody on screen sings along. Needs song_id."
+          },
+          {
+            "key": "first_frame_asset_id",
+            "optional": true,
+            "type": "string",
+            "description": "Image it opens on, or a preset from characters.list."
+          },
+          {
+            "key": "last_frame_asset_id",
+            "optional": true,
+            "type": "string",
+            "description": "Image it ends on. Needs first_frame_asset_id or continues_asset_id."
+          },
+          {
+            "key": "continues_asset_id",
+            "optional": true,
+            "type": "string",
+            "description": "A video of the user to carry on from its last frame. Not with first_frame_asset_id or shot_id."
+          },
+          {
+            "key": "reference_asset_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Images to make it from. prompt calls them \"Image 1\", \"Image 2\". Needs a model with the task reference_to_video, and none of the other image fields."
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string",
+            "description": "The sequence that shot_id belongs to."
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string",
+            "description": "Make it for this shot of a sequence: the first one ready is put there. Needs sequence_id."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing, ready, failed or unread."
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ asset_id?: string | null, status?: string | null, media_type?: string | null, suno_url?: string | null, thumbnail_url?: string | null, url?: string | null, label?: string | null, duration_s?: number | null, width?: number | null, height?: number | null, error?: string | null, failure_reason?: string | null, hint?: string | null }[] | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eta_s",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_reserved",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_refunded",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.videos.quote",
+      "shortPath": "videos.quote",
+      "description": "What videos.create would cost. Starts nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "What happens and how the camera moves. Where someone sings, name the words without quote marks: quoted words are drawn as text."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "A video model, from visuals.models. Default: the first choice there."
+          },
+          {
+            "key": "duration_s",
+            "optional": true,
+            "type": "number",
+            "description": "One of durations of the model. Price goes by the second."
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "string",
+            "description": "One of resolutions of the model. Higher costs more."
+          },
+          {
+            "key": "aspect",
+            "optional": true,
+            "type": "21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16",
+            "description": "One of aspects of the model."
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "turbo | standard",
+            "description": "standard is slower and cheaper on models with standard_discount_percent. Default turbo."
+          },
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string",
+            "description": "Make it for this song and play the song under it. Most models hear the song."
+          },
+          {
+            "key": "song_start_s",
+            "optional": true,
+            "type": "number",
+            "description": "Where in the song it starts. Default 0."
+          },
+          {
+            "key": "lip_sync",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: nobody on screen sings along. Needs song_id."
+          },
+          {
+            "key": "first_frame_asset_id",
+            "optional": true,
+            "type": "string",
+            "description": "Image it opens on, or a preset from characters.list."
+          },
+          {
+            "key": "last_frame_asset_id",
+            "optional": true,
+            "type": "string",
+            "description": "Image it ends on. Needs first_frame_asset_id or continues_asset_id."
+          },
+          {
+            "key": "continues_asset_id",
+            "optional": true,
+            "type": "string",
+            "description": "A video of the user to carry on from its last frame. Not with first_frame_asset_id or shot_id."
+          },
+          {
+            "key": "reference_asset_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Images to make it from. prompt calls them \"Image 1\", \"Image 2\". Needs a model with the task reference_to_video, and none of the other image fields."
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string",
+            "description": "The sequence that shot_id belongs to."
+          },
+          {
+            "key": "shot_id",
+            "optional": true,
+            "type": "string",
+            "description": "Make it for this shot of a sequence: the first one ready is put there. Needs sequence_id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number",
+            "description": "Price in Visuals credits. Nothing was started."
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ task?: string | null, model?: string | null, model_label?: string | null, takes?: number | null, credits?: number | null, duration_s?: number | null, resolution?: string | null, shot_id?: string | null }[] | null"
+          },
+          {
+            "key": "visuals_credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.visuals.download",
+      "shortPath": "visuals.download",
+      "description": "A link to the file of an image or video. A video with a song needs that song unlocked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The asset_id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "ok: url has the file. processing: call again."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.visuals.get",
+      "shortPath": "visuals.get",
+      "description": "Whether images and videos are ready, and their pages. Waits up to 15 seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "From images.create, videos.create, videos.assemble, sequences.export or uploads.visual."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Several at once, in place of id."
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "full | summary",
+            "description": "summary leaves out prompts and files. Default full."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "processing: call again with the same ids. done: see jobs."
+          },
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: string, status: string, assets?: { asset_id?: string | null, status?: string | null, media_type?: string | null, suno_url?: string | null, thumbnail_url?: string | null, url?: string | null, label?: string | null, duration_s?: number | null, width?: number | null, height?: number | null, error?: string | null, failure_reason?: string | null, hint?: string | null }[] | null, model?: string | null, prompt?: string | null, eta_s?: number | null, credits_reserved?: number | null, credits_charged?: number | null, credits_refunded?: number | null, visuals_credits_remaining?: number | null, song_id?: string | null, sequence_id?: string | null, shot_id?: string | null, editor_url?: string | null, error?: string | null, failure_reason?: string | null, hint?: string | null, note?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.visuals.list",
+      "shortPath": "visuals.list",
+      "description": "The user's images and videos, newest first, or the ones made for one song.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "song_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only what was made for this song. Not together with the other filters."
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "image | video"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string",
+            "description": "The sequence_id, from sequences.create or sequences.list."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 50. Default 20."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: string, status: string, assets?: { asset_id?: string | null, status?: string | null, media_type?: string | null, suno_url?: string | null, thumbnail_url?: string | null, url?: string | null, label?: string | null, duration_s?: number | null, width?: number | null, height?: number | null, error?: string | null, failure_reason?: string | null, hint?: string | null }[] | null, model?: string | null, prompt?: string | null, eta_s?: number | null, credits_reserved?: number | null, credits_charged?: number | null, credits_refunded?: number | null, visuals_credits_remaining?: number | null, song_id?: string | null, sequence_id?: string | null, shot_id?: string | null, editor_url?: string | null, error?: string | null, failure_reason?: string | null, hint?: string | null, note?: string | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.visuals.models",
+      "shortPath": "visuals.models",
+      "description": "Image and video models, with lengths, resolutions, shapes and prices in Visuals credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "defaults",
+            "optional": false,
+            "type": "Record<string, string>",
+            "description": "The model each task uses when none is named."
+          },
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ id: string, label?: string | null, description?: string | null, media_type?: string | null, tasks?: string[] | null, durations?: number[] | null, resolutions?: string[] | null, aspects?: string[] | null, audio?: string | null, credits_per_second?: Record<string, number> | null, credits_per_generation?: number | null, standard_discount_percent?: number | null, guidance?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.visuals.show",
+      "shortPath": "visuals.show",
+      "description": "The pictures themselves, or frames from a video, to look at.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "at",
+            "optional": true,
+            "type": "number[]",
+            "description": "For one video alone: the seconds to show frames of."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "images",
+            "optional": false,
+            "type": "{ id?: string | null, media_type?: string | null, url?: string | null, suno_url?: string | null }[]"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }[]",
+            "description": "The pictures, in the order of images."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.voices.list",
+      "shortPath": "voices.list",
+      "description": "Voices the user can sing or speak with.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "own | loved",
+            "description": "own (default), or the ones they saved from others."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only voices whose name has this."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, up to 100. Default 20."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voices",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.voices.start",
+      "shortPath": "voices.start",
+      "description": "The page where the user records their own voice. It is in voices.list afterwards.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Create a workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clip_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "Workspaces: folders of songs, which users may call projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only workspaces whose name has this."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaces",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, description?: string | null, clip_count?: number | null, shared?: boolean | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "suno.api.workspaces.updateSongs",
+      "shortPath": "workspaces.updateSongs",
+      "description": "Put songs in a workspace or take them out. A song is in one workspace at most, and members of a shared one see it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The workspace, from workspaces.list."
+          },
+          {
+            "key": "add",
+            "optional": true,
+            "type": "string[]",
+            "description": "Songs to put in. Each leaves the workspace it was in."
+          },
+          {
+            "key": "remove",
+            "optional": true,
+            "type": "string[]",
+            "description": "Songs to take out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "skipped",
+            "optional": true,
+            "type": "any[] | null",
+            "description": "Songs left where they are."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
