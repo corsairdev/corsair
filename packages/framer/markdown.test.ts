@@ -136,6 +136,85 @@ describe('blocks to Markdown', () => {
 	});
 });
 
+describe('text that Markdown would read as something else comes back the same', () => {
+	const WORDS = [
+		'a|b',
+		'a\\|b',
+		'a\\\\|b\\',
+		'C:\\new\\`x`',
+		'`a``b`',
+		'&lt;b&gt; &#36; R&D',
+		'[a](b) *c* _d_ ![e]',
+	];
+	const paragraph = (words: string, more: object) => ({
+		type: 'TextBlock',
+		tag: 'p',
+		children: [{ type: 'TextRun', text: words, ...more }],
+	});
+	const table = (words: string, more: object) => ({
+		type: 'TextTable',
+		children: [
+			{
+				type: 'TextTableRow',
+				children: [
+					{ type: 'TextTableCell', children: [paragraph(words, more)] },
+					{ type: 'TextTableCell', children: [paragraph('next', {})] },
+				],
+			},
+		],
+	});
+	const words = (spans: object[]) =>
+		spans.map((span) => ('text' in span ? span.text : '\n')).join('');
+	const back = (node: object) =>
+		toBlocks(toMarkdown([node] as never)).map((block) =>
+			block.kind === 'table'
+				? block.rows[0]!.cells.map(words)
+				: block.kind === 'text'
+					? words(block.spans)
+					: block,
+		);
+
+	it.each([
+		['plain', {}],
+		['bold', { bold: true }],
+		['code', { inlineCode: true }],
+		['a link', { link: { href: 'https://x.dev/a_(b)?c=d|e' } }],
+	])('%s', (_what, more) => {
+		// marked reads a link in the text of a link, even where its signs are escaped.
+		for (const word of 'link' in more ? WORDS.slice(0, -1) : WORDS) {
+			expect(back(paragraph(word, more))).toEqual([word]);
+			expect(back(table(word, more))).toEqual([[word, 'next']]);
+		}
+	});
+
+	it('addresses, pictures and code with fences in it', () => {
+		const at = (href: string) =>
+			toBlocks(toMarkdown([paragraph('x', { link: href })] as never));
+		expect(at('https://x.dev/a_(b)')).toEqual([
+			text({ text: 'x', href: 'https://x.dev/a_(b)' }),
+		]);
+		expect(at('https://x.dev/a)b c')).toEqual([
+			text({ text: 'x', href: 'https://x.dev/a%29b%20c' }),
+		]);
+		expect(
+			back({
+				type: 'TextMediaBlock',
+				media: { src: 'https://x.dev/a b.png', alt: 'a [b] \\' },
+			}),
+		).toEqual([
+			{ kind: 'image', src: 'https://x.dev/a%20b.png', alt: 'a [b] \\' },
+		]);
+		const code = '```ts\na\n```';
+		expect(
+			back({
+				type: 'TextComponentInstance',
+				$control__code: code,
+				$control__language: 'Markdown',
+			}),
+		).toEqual([{ kind: 'code', code, language: 'Markdown' }]);
+	});
+});
+
 it('gives the public address of a file in a project', () => {
 	const file = (name: string) =>
 		`data:framer/asset-reference,${name}?originalFilename=a%20b.png&width=1`;

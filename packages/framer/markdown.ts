@@ -91,6 +91,16 @@ const LANGUAGES: Record<string, string> = {
 	yaml: 'YAML',
 };
 
+/** The text alone, as in the description of a picture. */
+const words = (tokens: Token[]): string =>
+	inline(tokens)
+		.flatMap(({ spans, image }) =>
+			image
+				? [image.alt]
+				: spans.map((span) => ('text' in span ? span.text : ' ')),
+		)
+		.join('');
+
 type Inline = { spans: Span[]; image?: { src: string; alt: string } };
 
 /** Text in pieces, cut where an image stands: Framer has images between paragraphs only. */
@@ -116,7 +126,13 @@ function inline(tokens: Token[], style: Style = {}): Inline[] {
 				break;
 			case 'image':
 				parts.push(
-					{ spans: [], image: { src: token.href, alt: plain(token.text) } },
+					{
+						spans: [],
+						image: {
+							src: token.href,
+							alt: nested ? words(nested) : token.text,
+						},
+					},
 					{ spans: [] },
 				);
 				break;
@@ -259,33 +275,62 @@ export function addressOf(value: unknown): string | undefined {
 	return `https://framerusercontent.com/${folder}/${file}`;
 }
 
-const escaped = (text: string) =>
+/** Text as Markdown reads it back. In a table, a bar ends the cell. */
+const escaped = (text: string, inTable = false) =>
 	text
-		.replace(/[\\`*[\]]/g, '\\$&')
+		.replace(inTable ? /[\\`*[\]|]/g : /[\\`*[\]]/g, '\\$&')
+		.replace(/&(?=#?\w+;)/g, '\\&')
 		.replace(/(^|\W)_(?=\S)|(?<=\S)_(?=\W|$)/g, (match) =>
 			match.replace('_', '\\_'),
 		);
 
-function spanText(node: Node): string {
+/** Backticks for around a code: more of them than stand together in it. */
+const ticks = (code: string, least: number) =>
+	'`'.repeat(
+		Math.max(least, ...(code.match(/`+/g) ?? []).map((run) => run.length + 1)),
+	);
+
+function codeText(code: string, inTable: boolean): string {
+	// Code in a table has no way to write a backslash with a bar after it.
+	if (inTable && code.includes('|')) return escaped(code, true);
+	const around = ticks(code, 1);
+	const space = /^`|`$/.test(code) ? ' ' : '';
+	return `${around}${space}${code}${space}${around}`;
+}
+
+/** An address that can't end the link it stands in. */
+const target = (address: string) => {
+	const uneven =
+		address.split('(').length !== address.split(')').length ||
+		/^[^(]*\)/.test(address);
+	return address.replace(
+		uneven ? /[\s\\|<>()]/g : /[\s\\|<>]/g,
+		(sign) =>
+			`%${sign.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`,
+	);
+};
+
+function spanText(node: Node, inTable = false): string {
 	if (node.type === 'TextLineBreak') return '  \n';
 	const text = String(node.text ?? '');
 	if (!text) return '';
 	// Marks may not touch a space, so spaces stand outside of them.
 	const [, before, core, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text)!;
 	if (!core) return text;
-	let shown = node.inlineCode === true ? `\`${core}\`` : escaped(core);
+	let shown =
+		node.inlineCode === true ? codeText(core, inTable) : escaped(core, inTable);
 	if (node.italic === true) shown = `*${shown}*`;
 	if (node.bold === true) shown = `**${shown}**`;
 	const { link } = node;
 	const href =
 		typeof link === 'string' ? link : (link as Node | undefined)?.href;
-	if (typeof href === 'string' && href) shown = `[${shown}](${href})`;
+	if (typeof href === 'string' && href) shown = `[${shown}](${target(href)})`;
 	return `${before}${shown}${after}`;
 }
 
-const textOf = (node: Node) =>
+const textOf = (node: Node, inTable = false) =>
 	childrenOf(node)
-		.map(spanText)
+		.map((span) => spanText(span, inTable))
 		.join('')
 		.replace(/(?: {2}\n)+$/, '');
 
@@ -333,10 +378,9 @@ function blockText(node: Node): string {
 			const rows = childrenOf(node).map((row) =>
 				childrenOf(row).map((part) =>
 					childrenOf(part)
-						.map(textOf)
+						.map((block) => textOf(block, true))
 						.join(' ')
-						.replace(/\s*\n/g, ' ')
-						.replace(/\|/g, '\\|'),
+						.replace(/\s*\n/g, ' '),
 				),
 			);
 			const [head = [], ...rest] = rows;
@@ -347,12 +391,14 @@ function blockText(node: Node): string {
 		}
 		case 'TextMediaBlock': {
 			const media = (node.media ?? {}) as Node;
-			return `![${String(media.alt ?? '')}](${addressOf(media.src) ?? ''})`;
+			return `![${escaped(String(media.alt ?? ''))}](${target(addressOf(media.src) ?? '')})`;
 		}
-		case 'TextComponentInstance':
-			return typeof node.$control__code === 'string'
-				? `\`\`\`${String(node.$control__language ?? '').toLowerCase()}\n${node.$control__code}\n\`\`\``
-				: '[a component]';
+		case 'TextComponentInstance': {
+			const { $control__code: code, $control__language: language } = node;
+			if (typeof code !== 'string') return '[a component]';
+			const around = ticks(code, 3);
+			return `${around}${String(language ?? '').toLowerCase()}\n${code}\n${around}`;
+		}
 		default:
 			return '[something Markdown has no form for]';
 	}
