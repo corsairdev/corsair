@@ -1,6 +1,5 @@
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
-
 import { db } from '@/db';
 import {
 	catalogComboSetId,
@@ -8,6 +7,10 @@ import {
 	fetchCatalogComboByMemberIds,
 	fetchCatalogComboRouteKeys,
 } from '@/db/catalog-combos';
+import {
+	CATALOG_INTEGRATIONS_CACHE_TAG,
+	catalogIntegrationCacheTag,
+} from '@/lib/catalog-cache-tags';
 import type { ComboData } from '@/lib/combo-types';
 import { worksWithFor } from '@/lib/combo-types';
 
@@ -41,10 +44,15 @@ function getCachedCatalogComboByMemberIds(slugA: string, slugB: string) {
 	const setId = catalogComboSetId([a, b]);
 	return unstable_cache(
 		async () => fetchCatalogComboByMemberIds(db, a, b),
-		['catalog-combo-detail', setId],
+		['catalog-combo-detail-v2', setId],
 		{
 			revalidate: 60,
-			tags: [CATALOG_COMBOS_CACHE_TAG],
+			tags: [
+				CATALOG_COMBOS_CACHE_TAG,
+				CATALOG_INTEGRATIONS_CACHE_TAG,
+				catalogIntegrationCacheTag(a),
+				catalogIntegrationCacheTag(b),
+			],
 		},
 	)();
 }

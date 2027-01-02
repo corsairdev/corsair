@@ -6,25 +6,12 @@ import {
 	integrationDocsUrl,
 	integrationPageUrl,
 } from '@/lib/integrations-catalog';
-import { getCatalogIntegrationById } from '@/server/catalog-integration-cache';
 
-export async function AppDetails({ combo }: { combo: ComboData }) {
-	const [integrationA, integrationB] = await Promise.all([
-		getCatalogIntegrationById(combo.slugA),
-		getCatalogIntegrationById(combo.slugB),
-	]);
-
+export function AppDetails({ combo }: { combo: ComboData }) {
 	const cards = [
-		{ slug: combo.slugA, integration: integrationA },
-		{ slug: combo.slugB, integration: integrationB },
-	].filter(
-		(
-			entry,
-		): entry is {
-			slug: string;
-			integration: NonNullable<typeof integrationA>;
-		} => entry.integration != null,
-	);
+		{ id: combo.slugA, displayName: combo.displayA, blurb: combo.introA },
+		{ id: combo.slugB, displayName: combo.displayB, blurb: combo.introB },
+	].filter((card) => card.blurb !== null);
 
 	if (cards.length === 0) {
 		return null;
@@ -37,9 +24,9 @@ export async function AppDetails({ combo }: { combo: ComboData }) {
 					{combo.displayA} and {combo.displayB} details
 				</h2>
 				<div className="mt-7 grid gap-3 md:grid-cols-2">
-					{cards.map(({ slug, integration }) => (
+					{cards.map((integration) => (
 						<article
-							key={slug}
+							key={integration.id}
 							className="rounded-md border border-foreground/10 bg-card px-4 py-5 transition-colors hover:border-foreground/22 sm:px-5"
 						>
 							<div className="flex items-center gap-3">
@@ -58,13 +45,13 @@ export async function AppDetails({ combo }: { combo: ComboData }) {
 							</p>
 							<div className="mt-4 flex flex-wrap gap-3 text-[13px] font-medium">
 								<Link
-									href={integrationPageUrl(slug)}
+									href={integrationPageUrl(integration.id)}
 									className="text-primary no-underline hover:underline"
 								>
 									See {integration.displayName} integration
 								</Link>
 								<a
-									href={integrationDocsUrl(slug)}
+									href={integrationDocsUrl(integration.id)}
 									className="text-primary no-underline hover:underline"
 								>
 									{integration.displayName} docs

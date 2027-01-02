@@ -57,8 +57,9 @@ export const comboDataSchema = z
 		displayB: text,
 		title: text,
 		description: text,
-		introA: text.optional().default(''),
-		introB: text.optional().default(''),
+		// A missing member has no card. An empty description still has one.
+		introA: z.string().nullable().default(''),
+		introB: z.string().nullable().default(''),
 		counts: z.array(comboCountSchema).min(2),
 		triggers: z.array(comboTriggerSchema).min(1),
 		actions: z.array(comboActionSchema).min(1),
