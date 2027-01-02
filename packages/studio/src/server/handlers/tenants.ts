@@ -7,6 +7,7 @@ type DbRow = Record<string, unknown>;
 
 type KyselyDb = {
 	selectFrom: (table: string) => {
+		select: (column: string) => { execute: () => Promise<DbRow[]> };
 		selectAll: () => {
 			where: (
 				column: string,
@@ -70,7 +71,10 @@ export const listTenants: HandlerFn = async (ctx) => {
 	}
 	if (!internal.database) throw new Error('No database configured.');
 	const db = asDb(internal.database);
-	const rows = await db.selectFrom('corsair_accounts').selectAll().execute();
+	const rows = await db
+		.selectFrom('corsair_accounts')
+		.select('tenant_id')
+		.execute();
 	const ids = new Set<string>(['default']);
 	for (const row of rows) {
 		const tenantId = row.tenant_id;
