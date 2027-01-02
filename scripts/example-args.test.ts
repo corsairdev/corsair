@@ -99,3 +99,61 @@ test('fills the required fields of an operation nobody wrote an example for', ()
 	);
 	assert.deepEqual(standInArgs([field('q', 'string', true)]), {});
 });
+
+test('joins both sides of an intersection', () => {
+	const required = (key: string, type: string) => ({
+		key,
+		type,
+		optional: false,
+	});
+	assert.deepEqual(
+		standInArgs([
+			required('app_id', 'string & string'),
+			required('item', '{ a: string } & { b: number, c?: string }'),
+			required('mixed', '({ a: string } | { z: string }) & { b: number }'),
+			required('items', '({ a: string } & { b: number })[]'),
+			required('team', 'Research & Development | Sales'),
+			required('type', 'string & webhook'),
+			required('role', '(User | Group) & Group'),
+			required('kind', 'ingest & ingest'),
+		]),
+		{
+			app_id: '<app_id>',
+			item: { a: '<a>', b: 1 },
+			mixed: { a: '<a>', b: 1 },
+			items: [{ a: '<a>', b: 1 }],
+			team: 'Research & Development',
+			type: 'webhook',
+			role: 'Group',
+			kind: 'ingest',
+		},
+	);
+});
+
+test("the schema decides between 0 and '0'", () => {
+	const accepts = (...values: unknown[]) => ({
+		safeParse: (value: unknown) =>
+			values.includes(value)
+				? { success: true }
+				: { success: false, error: { issues: [{ code: 'invalid_value' }] } },
+	});
+	const fields = [
+		{ key: 'status', type: '0 | 1', optional: false },
+		{ key: 'size', type: '10 | 20', optional: false },
+		{ key: 'open', type: 'true | false', optional: false },
+	];
+	const zodInput = {
+		...accepts(),
+		shape: {
+			status: accepts('0', '1'),
+			size: accepts(10, 20),
+			open: accepts('true', 'false'),
+		},
+	};
+	assert.deepEqual(standInArgs(fields, zodInput), {
+		status: '0',
+		size: 10,
+		open: 'true',
+	});
+	assert.deepEqual(standInArgs(fields), { status: 0, size: 10, open: true });
+});

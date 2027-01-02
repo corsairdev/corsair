@@ -1,4 +1,8 @@
-import { topLevelUnionMembers } from './doc-type-match.ts';
+import {
+	fieldSchemaCheck,
+	topLevelUnionMembers,
+	zodObjectFields,
+} from './doc-type-match.ts';
 
 /** A value as a single-quoted TypeScript string literal, kept on one line. */
 export function quoted(value: string): string {
@@ -103,58 +107,90 @@ export function formatApiEndpointCallArgs(
 	return formatExampleArgs(args);
 }
 
-/** Splits `a: string, b?: { c: number, d: string }` on its top-level commas. */
-function topLevelFields(source: string): string[] {
-	const fields: string[] = [];
+/** Splits a rendered type on a separator that is not inside brackets. */
+function splitTopLevel(source: string, separator: string): string[] {
+	const parts: string[] = [];
 	let depth = 0;
 	let start = 0;
 	for (let i = 0; i < source.length; i++) {
 		const ch = source[i]!;
 		if ('{([<'.includes(ch)) depth++;
 		else if ('})]>'.includes(ch)) depth--;
-		else if (ch === ',' && depth === 0) {
-			fields.push(source.slice(start, i));
-			start = i + 1;
+		else if (depth === 0 && source.startsWith(separator, i)) {
+			parts.push(source.slice(start, i));
+			start = i + separator.length;
 		}
 	}
-	fields.push(source.slice(start));
-	return fields.map((field) => field.trim()).filter(Boolean);
+	parts.push(source.slice(start));
+	return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-/** A stand-in value for a docs type (`string`, `full | none`, `{ a: string }[]`), or undefined when none fits. */
+const isObject = (value: unknown): value is ExampleArgs =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// An enum member may hold ` & ` too (`Research & Development`), so one side has to be a type.
+const TYPE_TEXT =
+	/^(?:string|number|boolean|any|unknown|object|JsonValue|[{(].*|Record<.*|.*\[\])$/s;
+
+/**
+ * A stand-in value for a docs type (`string`, `full | none`, `{ a: string }[]`), or undefined when none fits.
+ * The docs write the string '0' and the number 0 alike; `literalsAsText` picks the string.
+ */
 // unknown: the stand-in can be any JSON value.
-function standIn(key: string, type: string): unknown {
+function standIn(key: string, type: string, literalsAsText: boolean): unknown {
 	const [first, ...others] = topLevelUnionMembers(type).filter(
 		(member) => member !== 'null' && member !== 'undefined',
 	);
 	if (first === undefined) return null;
+	const sides = splitTopLevel(first, ' & ');
+	if (
+		sides.length > 1 &&
+		(sides.some((side) => TYPE_TEXT.test(side)) || new Set(sides).size === 1)
+	) {
+		// `string & webhook` only takes the literal.
+		const literal = sides.find((side) => !TYPE_TEXT.test(side));
+		if (literal) return standIn(key, literal, literalsAsText);
+		const values = sides
+			.map((side) => standIn(key, side, literalsAsText))
+			.filter((value) => value !== undefined);
+		return values.length > 0 && values.every(isObject)
+			? Object.assign({}, ...values)
+			: values[0];
+	}
 	const member = first.replace(/^\((.*)\)$/s, '$1');
-	if (member !== first) return standIn(key, member);
+	if (member !== first) return standIn(key, member, literalsAsText);
 	if (first.endsWith('[]')) {
-		const item = standIn(key, first.slice(0, -2));
+		const item = standIn(key, first.slice(0, -2), literalsAsText);
 		return item === undefined ? [] : [item];
 	}
 	if (first.startsWith('{') && first.endsWith('}')) {
-		const fields = topLevelFields(first.slice(1, -1)).flatMap((field) => {
+		const fields = splitTopLevel(first.slice(1, -1), ',').flatMap((field) => {
 			const match = /^(.+?)(\?)?:\s*([\s\S]+)$/.exec(field);
-			return match
-				? [{ key: match[1]!, optional: Boolean(match[2]), type: match[3]! }]
-				: [];
+			return match && !match[2] ? [{ key: match[1]!, type: match[3]! }] : [];
 		});
-		return standInArgs(fields);
+		return Object.fromEntries(
+			fields.map((field) => [
+				field.key,
+				standIn(field.key, field.type, literalsAsText) ?? `<${field.key}>`,
+			]),
+		);
 	}
 	if (/^(?:Record<|object$)/.test(first)) return {};
 	if (first === 'string') return `<${key}>`;
 	if (first === 'number') return 1;
 	if (first === 'boolean') return true;
-	if (/^-?\d+(?:\.\d+)?$/.test(first)) return Number(first);
-	if (first === 'true' || first === 'false') return first === 'true';
+	if (!literalsAsText) {
+		if (/^-?\d+(?:\.\d+)?$/.test(first)) return Number(first);
+		if (first === 'true' || first === 'false') return first === 'true';
+	}
 	// Enum members render bare. Anything else with brackets, or a type name, has no safe stand-in.
 	if (
 		/^(?:any|unknown|JsonValue|\(recursive\))$/.test(first) ||
 		/[{}<>[\]]/.test(first)
 	) {
-		return others.length > 0 ? standIn(key, others.join(' | ')) : undefined;
+		return others.length > 0
+			? standIn(key, others.join(' | '), literalsAsText)
+			: undefined;
 	}
 	return first.replace(/^"(.*)"$/, '$1');
 }
@@ -162,16 +198,23 @@ function standIn(key: string, type: string): unknown {
 /**
  * Arguments for an operation nobody wrote an example for: its required fields,
  * each with a stand-in such as `'<noteId>'`, so the call shows what it needs.
+ * The operation's own schema, when given, decides between `0` and `'0'`.
  */
 export function standInArgs(
 	fields: readonly { key: string; optional: boolean; type: string }[],
+	// unknown: a plugin's zod schema, read structurally like the other checks here.
+	zodInput?: unknown,
 ): ExampleArgs {
+	const schemas = zodObjectFields(zodInput);
 	return Object.fromEntries(
 		fields
 			.filter((field) => !field.optional)
-			.map((field) => [
-				field.key,
-				standIn(field.key, field.type) ?? `<${field.key}>`,
-			]),
+			.map(({ key, type }) => {
+				const value = standIn(key, type, false) ?? `<${key}>`;
+				const schema = schemas?.[key];
+				if (!schema || !fieldSchemaCheck(schema, value)) return [key, value];
+				const text = standIn(key, type, true) ?? `<${key}>`;
+				return [key, fieldSchemaCheck(schema, text) ? value : text];
+			}),
 	);
 }
