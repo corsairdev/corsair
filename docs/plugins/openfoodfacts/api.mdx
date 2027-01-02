@@ -442,7 +442,7 @@ await corsair.openfoodfacts.api.panels.listSources({});
 
 `products.get`
 
-Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. When you ask for allergens_tags, traces_tags or additives_tags, an empty or missing one means that none is recorded, not that there is none. A field you did not ask for is left out too. In nutrition, aggregated_set is for 100 g or 100 ml, with the unit at each amount. The input_sets are what was entered, each for the amount in its own per, which can be a serving. The source estimate means worked out from the ingredients. In nutriscore_score lower is better.
+Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. For several products use products.search with barcodes, which reads up to 100 in one call: this one works 15 times a minute. Say the facts are from Open Food Facts. When you ask for allergens_tags, traces_tags or additives_tags, an empty or missing one means that none is recorded, not that there is none. A field you did not ask for is left out too. In nutrition, aggregated_set is for 100 g or 100 ml, with the unit at each amount. The input_sets are what was entered, each for the amount in its own per, which can be a serving. The source estimate means worked out from the ingredients. In nutriscore_score lower is better.
 
 **Risk:** `read`
 
@@ -643,7 +643,7 @@ await corsair.openfoodfacts.api.products.get({ barcode: '3017620422003' });
 
 `products.search`
 
-Search products by words in the name or brand, and by category, brand, label, country, ingredient, allergen, score or nutrition. It covers foods only, and only what people entered: a product without the information you filter by is missing from the results, unless you leave something out. An empty reply has a note with what to check.
+Search products by words in the name or brand, and by category, brand, label, country, ingredient, allergen, score or nutrition, or read up to 100 barcodes at once. Say the facts are from Open Food Facts. It covers foods only, and only what people entered: a product without the information you filter by is missing from the results, unless you leave something out. An empty reply has a note with what to check.
 
 **Risk:** `read`
 
@@ -678,7 +678,7 @@ await corsair.openfoodfacts.api.products.search({ categories_tags: 'en:chocolate
 | `fields` | `string[]` | No | Fields to return for each product. A short set without it. Open Food Facts asks to keep this small. Nutrition is in nutriments: the main amounts for 100 g or 100 ml, in grams, kJ or kcal. products.get has the others and those for a serving. |
 | `sort_by` | `popularity_key \| product_name \| last_modified_t \| created_t \| completeness \| scans_n \| unique_scans_n \| nutriscore_score \| nova_score \| nothing` | No | Order. The most popular first without it, and the best match first with nothing and a text. The scores put the best first, dates the newest. Dates in replies are in seconds since 1970. |
 | `page` | `number` | No | Page, from 1. Without an account Open Food Facts stops at page 10. |
-| `page_size` | `number` | No | Products on a page, up to 100. 20 without it. |
+| `page_size` | `number` | No | Products on a page, up to 100. Without it 20, or as many as the barcodes you ask for. |
 | `lc` | `string` | No | Two-letter language of names and texts, such as fr. English without it. |
 
 

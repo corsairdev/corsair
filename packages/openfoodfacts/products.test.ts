@@ -131,6 +131,37 @@ describe('products.search', () => {
 			page_size: '5',
 		});
 	});
+	it.each([
+		['the index', {}, 'https://search.openfoodfacts.org'],
+		[
+			'the server',
+			{ packaging_tags: 'en:glass' },
+			'https://world.openfoodfacts.org',
+		],
+	])(
+		'asks %s for as many products as barcodes',
+		async (_name, filter, origin) => {
+			const sent = index([]);
+			const barcodes = Array.from(
+				{ length: 25 },
+				(_, i) => `30176204220${i + 10}`,
+			);
+			const sizes: (string | null | undefined)[] = [];
+			for (const more of [
+				{},
+				{ page_size: 5 },
+				{ barcodes: ['3017620422003'] },
+			]) {
+				sent.mockClear();
+				await api.products
+					.search({ barcodes, ...filter, ...more })
+					.catch(() => undefined);
+				const url = searched(sent).find((u) => u.origin === origin);
+				sizes.push(url?.searchParams.get('page_size'));
+			}
+			expect(sizes).toEqual(['25', '5', '20']);
+		},
+	);
 	it("looks for words in the search index, in the language asked for and each product's own", async () => {
 		const sent = index([
 			{

@@ -10,6 +10,8 @@ Use **Open Food Facts** through Corsair: one client, typed API calls.
 
 **Add your own email address.** Open Food Facts needs no account for reading, but it asks every caller for a contact address. The plugin sends yours in the `User-Agent` of each call, and to nobody else. When `product_type` asks for more than food, its sister databases Open Beauty Facts, Open Pet Food Facts and Open Products Facts get it too. Without your address, or with one at example.com, calls stop with an error.
 
+In Corsair Cloud you can also use `authType: 'managed_pricing'`: calls run on Corsair's contact, free, with nothing to fill in. Do not pass `key` with it. Open Food Facts limits the calls of each IP address, so Corsair limits how many calls each workspace makes an hour and a month. With a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`.
+
 `products.get` takes a barcode. `products.search` finds products by words, tags and nutrition. Tags have IDs such as `en:organic`: use `taxonomies.findTags` or `taxonomies.suggest` to get them. In a filter, a comma means AND, a pipe means OR, and a leading minus leaves something out: `en:chocolates,-en:dark-chocolates`.
 
 **Leaving out does not mean free from.** `allergens_tags` with `-en:milk` also returns products whose allergens nobody entered. An empty `allergens_tags` means that none is recorded, not that there is none. Always check allergens on the pack.
@@ -20,7 +22,7 @@ Both return a short set of fields. Ask for others with `fields`. A search goes u
 
 Most searches go to the search index of Open Food Facts at search.openfoodfacts.org, which answers in about a second. The plugin first asks it for the real tag behind each name or synonym, such as `en:peanuts` for `en:peanut`. The main server gets the searches that the index can't answer in full, such as a name it doesn't know or a filter by packaging. It is often too busy. A `count` from the index stops at 10,000, with a `note` that says so. Brands and shops are written in many ways, such as `Côte d'Or` and `cote-d-or`, so the plugin also asks which spellings the index has. In a search, `nutriments` has the main amounts. `products.get` has all of them.
 
-The main server allows 15 product reads and 10 searches a minute for each IP address, and can block an address that goes over. When it is too busy, the plugin asks two more times. Several people can share an address on a hosted service. For large jobs use its [data exports](https://world.openfoodfacts.org/data).
+**For several products, pass their barcodes to `products.search`**: it reads up to 100 in one call. The main server allows 15 product reads and 10 searches a minute for each IP address, and can block an address that goes over. When it is too busy, the plugin asks two more times. Several people can share an address on a hosted service. For large jobs use its [data exports](https://world.openfoodfacts.org/data).
 
 The data is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) and the photos under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Its [terms of use](https://world.openfoodfacts.org/terms-of-use) allow commercial use. Name Open Food Facts as the source with a link to https://openfoodfacts.org or the product's page, and share a database you build from it under the same license. The data can be wrong, old or incomplete, and must not be used for medical purposes.
 

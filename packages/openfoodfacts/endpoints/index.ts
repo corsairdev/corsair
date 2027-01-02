@@ -85,7 +85,7 @@ const noNames = (reply: { suggestions: string[] }) =>
 
 const operations = {
 	'products.get': operation(
-		'Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. When you ask for allergens_tags, traces_tags or additives_tags, an empty or missing one means that none is recorded, not that there is none. A field you did not ask for is left out too. In nutrition, aggregated_set is for 100 g or 100 ml, with the unit at each amount. The input_sets are what was entered, each for the amount in its own per, which can be a serving. The source estimate means worked out from the ingredients. In nutriscore_score lower is better.',
+		'Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. For several products use products.search with barcodes, which reads up to 100 in one call: this one works 15 times a minute. Say the facts are from Open Food Facts. When you ask for allergens_tags, traces_tags or additives_tags, an empty or missing one means that none is recorded, not that there is none. A field you did not ask for is left out too. In nutrition, aggregated_set is for 100 g or 100 ml, with the unit at each amount. The input_sets are what was entered, each for the amount in its own per, which can be a serving. The source estimate means worked out from the ingredients. In nutriscore_score lower is better.',
 		z.strictObject({
 			barcode: z
 				.string()
@@ -144,7 +144,7 @@ const operations = {
 		}),
 	),
 	'products.search': operation(
-		'Search products by words in the name or brand, and by category, brand, label, country, ingredient, allergen, score or nutrition. It covers foods only, and only what people entered: a product without the information you filter by is missing from the results, unless you leave something out. An empty reply has a note with what to check.',
+		'Search products by words in the name or brand, and by category, brand, label, country, ingredient, allergen, score or nutrition, or read up to 100 barcodes at once. Say the facts are from Open Food Facts. It covers foods only, and only what people entered: a product without the information you filter by is missing from the results, unless you leave something out. An empty reply has a note with what to check.',
 		z.strictObject({
 			text: words
 				.optional()
@@ -302,7 +302,9 @@ const operations = {
 				.min(1)
 				.max(100)
 				.optional()
-				.describe('Products on a page, up to 100. 20 without it.'),
+				.describe(
+					'Products on a page, up to 100. Without it 20, or as many as the barcodes you ask for.',
+				),
 			lc: language
 				.optional()
 				.describe(

@@ -10,13 +10,17 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { isContact } from './client';
 import {
 	openfoodfactsEndpointMeta,
 	openfoodfactsEndpointSchemas,
 	openfoodfactsEndpoints,
 } from './endpoints';
-import { errorHandlers } from './error-handlers';
+import { cloudRateLimit, errorHandlers } from './error-handlers';
 import { OpenFoodFactsSchema } from './schema';
 
 export { openfoodfactsEndpointMeta, openfoodfactsEndpointSchemas };
@@ -29,11 +33,14 @@ export {
 	openfoodfactsEndpointOutputSchemas,
 } from './endpoints/types';
 
+const managedCache = createManagedPricingCredentialCache();
+
 export const openfoodfactsAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
 export type OpenFoodFactsPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/** `managed_pricing` runs calls on Corsair's contact, in Corsair Cloud. */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** Your email address. Open Food Facts asks every caller for one, so it goes into the User-Agent of each call. */
 	key?: string;
 	hooks?: OpenFoodFactsPlugin<OpenFoodFactsPluginOptions>['hooks'];
@@ -64,8 +71,18 @@ export function openfoodfacts<const T extends OpenFoodFactsPluginOptions>(
 	incoming: OpenFoodFactsPluginOptions & T = {} as OpenFoodFactsPluginOptions &
 		T,
 ): OpenFoodFactsPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
-	const { DEFAULT, ...specific } = errorHandlers;
+	const options = { ...incoming, authType: incoming.authType ?? 'api_key' };
+	const managed = options.authType === 'managed_pricing';
+	// managed_pricing runs on Corsair's contact, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently.
+	if (managed && options.key)
+		throw new Error(
+			"openfoodfacts: `key` can't be used with authType 'managed_pricing', which runs on Corsair's contact. Drop `key`, or use authType 'api_key' to send your own email address.",
+		);
+	const { DEFAULT, ...specific } = {
+		...errorHandlers,
+		...(managed ? { RATE_LIMIT_ERROR: cloudRateLimit } : {}),
+	};
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'openfoodfacts',
@@ -78,6 +95,12 @@ export function openfoodfacts<const T extends OpenFoodFactsPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed_pricing')
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'openfoodfacts',
+					cache: managedCache,
+					operation: ctx.meteredOperationId,
+				});
 			let saved: string | null | undefined;
 			try {
 				saved = await ctx.keys?.get_api_key?.();

@@ -135,13 +135,22 @@ async function send(
 		throw new Error('Could not reach Open Food Facts. Try again in a moment.');
 	}
 	const { status, headers } = response;
-	if (!response.ok)
+	if (!response.ok) {
+		const message = explain(status, text, path);
 		throw new ApiError(
 			{ url: base, method },
-			{ url: base, status, ok: false, statusText: 'Refused', body: undefined },
-			`Open Food Facts answered ${status}. ${explain(status, text)}`,
+			// Corsair Cloud shows an agent this message, not the one of the error.
+			{
+				url: base,
+				status,
+				ok: false,
+				statusText: 'Refused',
+				body: { error: { message } },
+			},
+			`Open Food Facts answered ${status}. ${message}`,
 			{ retryAfter: retryDelay(headers.get('retry-after')) },
 		);
+	}
 	try {
 		return JSON.parse(text);
 	} catch {
