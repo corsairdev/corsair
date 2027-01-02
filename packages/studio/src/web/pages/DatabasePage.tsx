@@ -30,64 +30,45 @@ export function DatabasePage() {
 	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {
-		setError(null);
+		let ignore = false;
 		Promise.all([api.listTenants(), api.listOperations({ type: 'db' })])
 			.then(([tenantResp, operationResp]) => {
+				if (ignore) return;
 				setTenants(tenantResp.tenants);
-				setSelectedTenant(
-					(current) => current ?? tenantResp.tenants[0] ?? null,
-				);
+				setSelectedTenant(tenantResp.tenants[0] ?? null);
 				const tree = toDbTree(operationResp);
 				setDbTree(tree);
 				const firstIntegration = Object.keys(tree).sort()[0] ?? null;
-				setSelectedIntegration((current) => current ?? firstIntegration);
+				setSelectedIntegration(firstIntegration);
+				setSelectedEntity(
+					firstIntegration ? (tree[firstIntegration]?.[0] ?? null) : null,
+				);
 			})
-			.catch((e) => setError(e.message));
+			.catch((e) => {
+				if (!ignore) setError(e.message);
+			});
+		return () => {
+			ignore = true;
+		};
 	}, []);
 
+	const trimmedSearch = search.trim();
 	useEffect(() => {
-		const integrationEntities = selectedIntegration
-			? dbTree?.[selectedIntegration]
-			: undefined;
-		if (!integrationEntities?.length) {
-			setSelectedEntity(null);
-			return;
-		}
-		setSelectedEntity((current) => {
-			if (
-				current &&
-				integrationEntities.some((entity) => entity.entity === current.entity)
-			) {
-				return current;
-			}
-			return integrationEntities[0] ?? null;
-		});
-	}, [selectedIntegration, dbTree]);
-
-	useEffect(() => {
+		if (trimmedSearch === debouncedSearch) return;
 		const timer = window.setTimeout(() => {
-			setDebouncedSearch(search.trim());
+			setDebouncedSearch(trimmedSearch);
+			setOffset(0);
 		}, 250);
 		return () => window.clearTimeout(timer);
-	}, [search]);
-
-	useEffect(() => {
-		setOffset(0);
-	}, [
-		selectedTenant,
-		selectedIntegration,
-		selectedEntity?.entity,
-		debouncedSearch,
-		sortField,
-		sortDirection,
-	]);
+	}, [trimmedSearch, debouncedSearch]);
 
 	useEffect(() => {
 		const activeEntity = selectedEntity;
+		setError(null);
 		if (!selectedTenant || !selectedIntegration || !activeEntity) return;
+		let ignore = false;
 		setLoading(true);
 		setRows([]);
-		setError(null);
 		api
 			.dbEntityRows({
 				tenant: selectedTenant,
@@ -100,12 +81,20 @@ export function DatabasePage() {
 				sortDirection,
 			})
 			.then((result) => {
+				if (ignore) return;
 				setRows(toRows(result.rows));
 				setTotal(result.total);
 				setHasMore(result.hasMore);
 			})
-			.catch((e) => setError(e.message))
-			.finally(() => setLoading(false));
+			.catch((e) => {
+				if (!ignore) setError(e.message);
+			})
+			.finally(() => {
+				if (!ignore) setLoading(false);
+			});
+		return () => {
+			ignore = true;
+		};
 	}, [
 		selectedTenant,
 		selectedIntegration,
@@ -135,7 +124,11 @@ export function DatabasePage() {
 					<select
 						value={selectedTenant ?? ''}
 						aria-label="Tenant"
-						onChange={(e) => setSelectedTenant(e.target.value)}
+						onChange={(e) => {
+							if (e.target.value === selectedTenant) return;
+							setSelectedTenant(e.target.value);
+							setOffset(0);
+						}}
 						className="h-8 min-w-[220px] px-2 rounded-md text-xs bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent-dim)]"
 					>
 						{tenants.map((tenantId) => (
@@ -161,9 +154,11 @@ export function DatabasePage() {
 						<select
 							value={sortField}
 							aria-label="Sort field"
-							onChange={(e) =>
-								setSortField(e.target.value as 'created_at' | 'updated_at')
-							}
+							onChange={(e) => {
+								if (e.target.value === sortField) return;
+								setSortField(e.target.value as 'created_at' | 'updated_at');
+								setOffset(0);
+							}}
 							className="h-8 px-2 rounded-md text-xs bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent-dim)]"
 						>
 							<option value="updated_at">Updated At</option>
@@ -172,11 +167,12 @@ export function DatabasePage() {
 						<button
 							type="button"
 							aria-label={`Sort direction: ${sortDirection}`}
-							onClick={() =>
+							onClick={() => {
 								setSortDirection((current) =>
 									current === 'asc' ? 'desc' : 'asc',
-								)
-							}
+								);
+								setOffset(0);
+							}}
 							className="h-8 px-2 rounded-md text-xs bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-bg-hover)]"
 						>
 							{sortDirection.toUpperCase()}
@@ -190,16 +186,28 @@ export function DatabasePage() {
 					title="Integration"
 					items={integrations}
 					selected={selectedIntegration}
-					onSelect={(integration) => setSelectedIntegration(integration)}
+					onSelect={(integration) => {
+						if (integration === selectedIntegration) return;
+						const next = dbTree[integration] ?? [];
+						setSelectedIntegration(integration);
+						setSelectedEntity(
+							next.find((item) => item.entity === selectedEntity?.entity) ??
+								next[0] ??
+								null,
+						);
+						setOffset(0);
+					}}
 				/>
 				<BrowserPanel
 					title="Entity"
 					items={entities.map((e) => e.entity)}
 					selected={selectedEntity?.entity ?? null}
 					onSelect={(entity) => {
-						const next =
-							entities.find((item) => item.entity === entity) ?? null;
-						setSelectedEntity(next);
+						if (entity === selectedEntity?.entity) return;
+						setSelectedEntity(
+							entities.find((item) => item.entity === entity) ?? null,
+						);
+						setOffset(0);
 					}}
 					extraHint={(entity) => {
 						const candidate = entities.find((item) => item.entity === entity);
