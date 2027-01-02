@@ -78,7 +78,7 @@ export function buildHomeMarkdown(): string {
 		'',
 		'## For agents',
 		'',
-		`Read ${SKILL_URL} and follow it: it adds Corsair's MCP server (your person's own yourname.lug.dev URL, or ${MCP_URL}) to the client you run in, and your person signs in once in the browser. With no person there to sign in, follow ${AGENT_SIGNUP_URL} instead: one POST returns an MCP URL and a key that work right away with the built-in apps, and a link to give your person so they can claim the account. A user can hand you this line: "${AGENT_SETUP_PROMPT}".`,
+		`Read ${SKILL_URL} and follow it: it adds Corsair's MCP server (your person's own yourname.lug.dev URL, or ${MCP_URL}) to the client you run in, and your person signs in once in the browser. With no person there to sign in, follow ${AGENT_SIGNUP_URL} instead: one POST returns an MCP URL, a key and a claim link. Give your person the link: they claim the account, then connect their own apps. A user can hand you this line: "${AGENT_SETUP_PROMPT}".`,
 		'',
 		'## For people',
 		'',

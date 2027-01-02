@@ -913,9 +913,9 @@ Email <primary@corsair.dev>. See the [privacy policy](https://corsair.dev/privac
 
 Source: https://docs.corsair.dev/cloud/agent-signup.md
 
-> An agent can make a Corsair account for itself in one HTTP call, start working in it, and have its person claim it later.
+> An agent makes a Corsair account in one HTTP call. Its person claims it from a link and connects an app, and the agent does its first task there.
 
-An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, which it adds to its MCP client straight away. The agent gives its person a link to claim the account later, and they then connect their own apps.
+An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address, an API key and a claim link. Its person opens the link to claim the account, then connects the app their task needs.
 
 Agents read the same steps, written for them, at [corsair.dev/auth.md](https://corsair.dev/auth.md). If you're there to sign in yourself, give your agent [corsair.dev/skill.md](https://corsair.dev/skill.md) instead: it adds Corsair to the client it runs in, and you sign in once in the browser.
 
@@ -924,10 +924,10 @@ Agents read the same steps, written for them, at [corsair.dev/auth.md](https://c
 Paste this into Claude Code, Codex, Cursor or any agent that can make HTTP requests:
 
 ```text wrap
-Sign up for Corsair by following https://corsair.dev/auth.md, then give me the link to claim the account.
+Sign up for Corsair by following https://corsair.dev/auth.md. Then tell me what's on my calendar tomorrow.
 ```
 
-The agent makes the account, adds it to its MCP client and gives you a link to claim it.
+Change the last sentence to your own task: it tells the agent which app to connect. You open two links, one to claim the account and one to connect the app, and the agent answers in the same chat.
 
 ## How it works
 
@@ -939,21 +939,21 @@ One `POST` with no credentials returns an MCP address, an API key and a claim li
 
 **Step 2**
 
-### It sets itself up
+### You claim it
 
-The agent adds the address to its MCP client and checks the key. Until you claim the account, the agent can't connect apps such as your Gmail or Slack.
+The agent gives you the claim link. Open it, sign in and choose **Claim**, or **Approve** if you already use Corsair. Then go back to the agent. Until you claim the account, it can't connect apps such as your Gmail or Slack.
 
 **Step 3**
 
-### You get a claim link
+### You connect one app
 
-The agent gives you the claim link from its signup.
+The agent adds the address to its MCP client for your next sessions, and gives you the link that connects the app your task needs.
 
 **Step 4**
 
-### You claim it
+### You get your answer
 
-Open the link and sign in. After the claim, the agent can ask you to connect apps.
+The agent does the task in that app and shows you the result.
 
 > [!NOTE]
 >
@@ -1031,7 +1031,7 @@ The response is `201`:
     "opencode_json": { "mcp": { "corsair": "..." } },
     "mcp_json": { "mcpServers": { "corsair": "..." } }
   },
-  "message": "Corsair account made. Finish in three steps. 1. Store api_key: ..."
+  "message": "Corsair account made. You are not done: it has no apps until your person claims it, ..."
 }
 ```
 
@@ -1043,7 +1043,7 @@ Store `api_key` right away in `~/.config/corsair/key` with mode 600: not in `/tm
 
 Send the key as a Bearer header to `mcp_url`. `setup` in the response has the command or config for Claude Code, Codex, OpenCode and `mcpServers` clients, with your address filled in. The Claude Code, Codex and OpenCode entries read the key from `~/.config/corsair/key`; `header` and `mcp_json` have `<api_key>` where it goes. The key itself is only in `api_key`, and never goes on a command line, where clients and shells log it.
 
-An agent that signs itself up isn't done until the client it runs in lists Corsair. Coding agents tend to make the account, check the key and stop there, offering to connect if the person wants. auth.md makes connecting the last of three numbered steps so they finish it.
+Add Corsair to the client right after the claim, because the claim can change the address. Most clients load a new server only in a new session, so auth.md has the agent finish the first task over HTTP: your person doesn't restart anything.
 
 **Claude Code**
 
