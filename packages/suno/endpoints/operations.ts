@@ -164,20 +164,29 @@ export const songsSettings = operation(
 	'songs.settings',
 	async (suno, { id, can_remix, visibility }) => {
 		const lookAt = 'library.list';
-		const remix =
-			can_remix === undefined
-				? undefined
-				: await suno.call('audio-settings', { id, can_remix }, { lookAt });
-		if (remix && visibility === undefined) return remix;
-		try {
-			const shown = await suno.call(
+		const set = async (setting: Args, done?: string) => {
+			const change = { lookAt, ...(done ? { done } : {}) };
+			const reply = await suno.call(
 				'audio-settings',
-				{ id, ...(visibility === undefined ? {} : { visibility }) },
-				{ lookAt, ...(remix ? { done: 'can_remix was changed.' } : {}) },
+				{ id, ...setting },
+				change,
 			);
-			return { ...remix, ...shown };
+			// Each answer confirms its own setting. Merged, one could pass for the other.
+			if (refusals(SunoEndpointOutputSchemas['songs.settings'], reply).length)
+				throw new SunoUnconfirmedError(change);
+			return reply;
+		};
+		if (visibility === undefined)
+			return set(can_remix === undefined ? {} : { can_remix });
+		if (can_remix === undefined) return set({ visibility });
+		const remix = await set({ can_remix });
+		try {
+			return {
+				...remix,
+				...(await set({ visibility }, 'can_remix was changed.')),
+			};
 		} catch (error) {
-			if (!remix || !(error instanceof ApiError)) throw error;
+			if (!(error instanceof ApiError)) throw error;
 			throw new SunoUnconfirmedError(
 				{ lookAt, done: 'can_remix was changed, and visibility was not.' },
 				error.message,

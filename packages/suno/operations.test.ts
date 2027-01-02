@@ -690,6 +690,20 @@ describe('settings of a song', () => {
 		);
 	});
 
+	it('does not take the answer to one setting for the other', async () => {
+		answer = ({ args }) => json('visibility' in args ? {} : args);
+		expect((await failing('songs.settings', both)).message).toBe(
+			'can_remix was changed. Suno did not confirm this. Check library.list before you try again.',
+		);
+		sent.length = 0;
+		answer = ({ args }) => json('visibility' in args ? args : {});
+		expect((await failing('songs.settings', both)).message).toBe(
+			'Suno did not confirm this. Check library.list before you try again.',
+		);
+		// Nothing is published after a first step that wasn't confirmed.
+		expect(sent).toHaveLength(1);
+	});
+
 	it.each([both, { id, visibility: 'public' } as const])(
 		'is a plain refusal when nothing was changed: %j',
 		async (input) => {
