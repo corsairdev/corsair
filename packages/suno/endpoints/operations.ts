@@ -156,10 +156,44 @@ export const songsWait = operation(
 );
 
 export const songsEdit = changes('songs.edit', 'audio-edit', 'songs.get');
-export const songsSettings = changes(
+/**
+ * Suno sets can_remix first and can then refuse to publish. Sent one by one, it is
+ * known which of them is in place, and a refusal never hides a change that was made.
+ */
+export const songsSettings = operation(
 	'songs.settings',
-	'audio-settings',
-	'library.list',
+	async (suno, { id, can_remix, visibility }) => {
+		const lookAt = 'library.list';
+		const set = async (setting: Args, done?: string) => {
+			const change = { lookAt, ...(done ? { done } : {}) };
+			const reply = await suno.call(
+				'audio-settings',
+				{ id, ...setting },
+				change,
+			);
+			// Each answer confirms its own setting. Merged, one could pass for the other.
+			if (refusals(SunoEndpointOutputSchemas['songs.settings'], reply).length)
+				throw new SunoUnconfirmedError(change);
+			return reply;
+		};
+		if (visibility === undefined)
+			return set(can_remix === undefined ? {} : { can_remix });
+		if (can_remix === undefined) return set({ visibility });
+		const remix = await set({ can_remix });
+		try {
+			return {
+				...remix,
+				...(await set({ visibility }, 'can_remix was changed.')),
+			};
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			throw new SunoUnconfirmedError(
+				{ lookAt, done: 'can_remix was changed, and visibility was not.' },
+				// True of the second call alone, and here it would deny the first.
+				error.message.replace(' Nothing was done.', ''),
+			);
+		}
+	},
 );
 export const songsLike = changes('songs.like', 'audio-like', 'library.liked');
 export const songsUnlike = changes(

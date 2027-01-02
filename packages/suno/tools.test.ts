@@ -16,6 +16,8 @@ const listed = (
 ).tools;
 
 type Operation = keyof typeof sunoEndpointSchemas;
+// unknown: zod gives each input its own object type, and an index into 67 of them has
+// no common `shape`. All are made with z.object, so each has one.
 const shapeOf = (operation: Operation) =>
 	(
 		sunoEndpointSchemas[operation].input as unknown as {

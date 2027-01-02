@@ -1,4 +1,4 @@
-import { logEventFromContext } from 'corsair/core';
+import { createCorsair, logEventFromContext } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { SunoContext, SunoEndpointInputs } from './index';
 import { SunoUnconfirmedError, suno, sunoEndpointSchemas } from './index';
@@ -174,6 +174,28 @@ describe('one tool each', () => {
 		answer = () => reply(operation);
 		await run(operation, input as never);
 		expect(sent).toEqual([{ tool, args }]);
+	});
+
+	it('reads the songs of an album', async () => {
+		answer = () => reply('playlists.listSongs');
+		const input = { id: 'album-1', limit: 5, cursor: 'c' };
+		const { items } = await run('albums.listSongs', input);
+		expect(sent).toEqual([{ tool: 'albums-list-clips', args: input }]);
+		expect(items).toHaveLength(1);
+		answer = () => failure({ error: 'album not found', code: 'not_found' });
+		const error = await failing('albums.listSongs', { id: 'album-1' });
+		expect([error.status, error.message]).toEqual([404, 'Album not found.']);
+	});
+
+	it('saves an image as a character', async () => {
+		answer = () => json({ asset_id: 'ast_1', used_at: 1_798_865_755_348 });
+		const saved = await run('characters.save', { id: 'ast_1' });
+		expect(sent).toEqual([{ tool: 'characters-save', args: { id: 'ast_1' } }]);
+		expect(saved.asset_id).toBe('ast_1');
+		answer = () => json({ used_at: 1 });
+		expect(await failing('characters.save', { id: 'ast_1' })).toBeInstanceOf(
+			SunoUnconfirmedError,
+		);
 	});
 
 	it('creates a public playlist only with the operation for that', async () => {
@@ -634,7 +656,95 @@ describe('uploads', () => {
 	});
 });
 
+describe('settings of a song', () => {
+	const both = { id, can_remix: false, visibility: 'public' } as const;
+
+	it('sends the two settings one by one and gives one answer', async () => {
+		answer = ({ args }) => json(args);
+		expect(await run('songs.settings', both)).toEqual(both);
+		expect(sent.map(({ args }) => args)).toEqual([
+			{ id, can_remix: false },
+			{ id, visibility: 'public' },
+		]);
+	});
+
+	it('says what changed when Suno then refuses to publish', async () => {
+		answer = ({ args }) =>
+			'visibility' in args
+				? failure({ error: 'daily limit reached', code: 'quota_exceeded' })
+				: json(args);
+		const error = await failing('songs.settings', both);
+		// No 4xx: core would give the approval back, though the song was changed.
+		expect(error).toBeInstanceOf(SunoUnconfirmedError);
+		expect(error.status).toBeUndefined();
+		expect(error.message).toBe(
+			'can_remix was changed, and visibility was not. Suno said: Daily limit reached. Check library.list before you try again.',
+		);
+	});
+
+	it('says so too when Suno goes silent in between', async () => {
+		answer = (call) =>
+			'visibility' in call.args ? timeout() : json(call.args);
+		expect((await failing('songs.settings', both)).message).toBe(
+			'can_remix was changed. Suno did not confirm this. Check library.list before you try again.',
+		);
+	});
+
+	it('does not say that nothing was done after the first change', async () => {
+		answer = ({ args }) =>
+			'visibility' in args ? new Response('{}', { status: 400 }) : json(args);
+		expect((await failing('songs.settings', both)).message).toBe(
+			'can_remix was changed, and visibility was not. Suno did not accept the request (400). Check library.list before you try again.',
+		);
+	});
+
+	it('does not take the answer to one setting for the other', async () => {
+		answer = ({ args }) => json('visibility' in args ? {} : args);
+		expect((await failing('songs.settings', both)).message).toBe(
+			'can_remix was changed. Suno did not confirm this. Check library.list before you try again.',
+		);
+		sent.length = 0;
+		answer = ({ args }) => json('visibility' in args ? args : {});
+		expect((await failing('songs.settings', both)).message).toBe(
+			'Suno did not confirm this. Check library.list before you try again.',
+		);
+		// Nothing is published after a first step that wasn't confirmed.
+		expect(sent).toHaveLength(1);
+	});
+
+	it.each([both, { id, visibility: 'public' } as const])(
+		'is a plain refusal when nothing was changed: %j',
+		async (input) => {
+			answer = () => failure({ error: 'not your song', code: 'forbidden' });
+			expect((await failing('songs.settings', input)).status).toBe(403);
+			expect(sent).toHaveLength(1);
+		},
+	);
+});
+
 describe('when it fails', () => {
+	it('is never run again by an error handler of the app', async () => {
+		answer = timeout;
+		const { songs } = createCorsair({
+			plugins: [
+				suno({
+					key: 'token-1',
+					errorHandlers: {
+						DEFAULT: {
+							match: () => true,
+							handler: async () => ({ maxRetries: 3 }),
+						},
+					},
+				}),
+			],
+		}).suno.api;
+		await expect(songs.create({ description: 'x' })).rejects.toMatchObject({
+			name: 'SunoUnconfirmedError',
+			outcomeUnknown: true,
+		});
+		expect(sent).toHaveLength(1);
+	});
+
 	it.each<[Recorded, number, string]>([
 		['no such song', 404, 'Audio not found.'],
 		[
