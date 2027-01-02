@@ -49,6 +49,7 @@ const PLUGIN_DOMAIN_OVERRIDES: Record<string, string> = {
 	pdfco: 'pdf.co',
 	replyio: 'reply.io',
 	tpscheck: 'tpscheck.uk',
+	kernel: 'kernel.sh',
 	kibana: 'elastic.co',
 	kittai: 'trykitt.ai',
 	customgpt: 'customgpt.ai',
