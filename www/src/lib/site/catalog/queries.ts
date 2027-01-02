@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, notInArray, or } from 'drizzle-orm';
 
 import type { DB } from '@/db';
 import {
@@ -357,6 +357,27 @@ export type ComboSummary = {
 
 /** Every combo's two members and their "works with" lines: enough for links and lists. */
 export async function fetchComboSummaries(db: DB): Promise<ComboSummary[]> {
+	// Keep broken detail links off the cards without loading each pair's content.
+	const tools = catalogIntegrationComboKbTools;
+	const apps = catalogIntegrationComboKbToolApps;
+	const workflows = catalogIntegrationComboWorkflows;
+	const items = catalogIntegrationComboPickerItems;
+	const missingApps = db
+		.select({ id: tools.comboId })
+		.from(tools)
+		.leftJoin(apps, eq(apps.toolId, tools.id))
+		.where(isNull(apps.toolId));
+	const foreignPickers = db
+		.select({ id: workflows.comboId })
+		.from(workflows)
+		.innerJoin(
+			items,
+			or(
+				eq(items.id, workflows.triggerPickerItemId),
+				eq(items.id, workflows.actionPickerItemId),
+			),
+		)
+		.where(ne(items.comboId, workflows.comboId));
 	const rows = await db
 		.select({
 			comboId: catalogIntegrationComboMembers.comboId,
@@ -374,6 +395,12 @@ export async function fetchComboSummaries(db: DB): Promise<ComboSummary[]> {
 			catalogIntegrationCombos,
 			eq(catalogIntegrationComboMembers.comboId, catalogIntegrationCombos.id),
 		)
+		.where(
+			and(
+				notInArray(catalogIntegrationComboMembers.comboId, missingApps),
+				notInArray(catalogIntegrationComboMembers.comboId, foreignPickers),
+			),
+		)
 		.orderBy(
 			asc(catalogIntegrationComboMembers.comboId),
 			asc(catalogIntegrationComboMembers.sortOrder),
@@ -387,8 +414,8 @@ export async function fetchComboSummaries(db: DB): Promise<ComboSummary[]> {
 	}
 	const out: ComboSummary[] = [];
 	byCombo.forEach((m) => {
-		if (m.length < 2) return;
-		const [a, b] = m as [(typeof rows)[number], (typeof rows)[number]];
+		const [a, b] = m;
+		if (!a?.integrationId || !b?.integrationId) return;
 		out.push({
 			slugA: a.integrationId,
 			slugB: b.integrationId,

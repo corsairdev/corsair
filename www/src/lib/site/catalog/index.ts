@@ -22,6 +22,7 @@ import type {
 // with one, a failure is thrown so an outage shows instead of an empty catalog.
 
 const REVALIDATE = 60;
+export const CATALOG_COMBOS_CACHE_TAG = 'catalog-combos';
 
 function hasDatabase() {
 	return Boolean(process.env.DATABASE_URL);
@@ -59,6 +60,7 @@ export const getComboSummaries = cache(
 		orEmpty(
 			unstable_cache(() => fetchComboSummaries(db), ['site-combo-summaries'], {
 				revalidate: REVALIDATE,
+				tags: [CATALOG_COMBOS_CACHE_TAG],
 			}),
 			[],
 		),
@@ -84,7 +86,11 @@ export function comboPath(c: { slugA: string; slugB: string }) {
 }
 
 /** The apps an integration has a combo page with, and the line about each pairing. */
-export async function getWorksWith(id: string): Promise<ComboWorksWithItem[]> {
+export async function getWorksWith(
+	integrationId: string,
+): Promise<ComboWorksWithItem[]> {
+	const id = integrationId.toLowerCase().trim();
+	if (!id) return [];
 	const combos = await getComboSummaries();
 	return combos.flatMap((c) =>
 		c.slugA === id

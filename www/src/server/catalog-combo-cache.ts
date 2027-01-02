@@ -9,9 +9,9 @@ import {
 	fetchCatalogComboRouteKeys,
 } from '@/db/catalog-combos';
 import type { ComboData } from '@/lib/combo-types';
-import { worksWithFor } from '@/lib/combo-types';
+import { CATALOG_COMBOS_CACHE_TAG, getWorksWith } from '@/lib/site/catalog';
 
-export const CATALOG_COMBOS_CACHE_TAG = 'catalog-combos';
+export { CATALOG_COMBOS_CACHE_TAG, getWorksWith };
 
 function getCachedCatalogCombosList() {
 	return unstable_cache(
@@ -79,8 +79,3 @@ export const getCatalogComboByMemberIds = cache(
 		}
 	},
 );
-
-export async function getWorksWith(integrationId: string) {
-	const combos = await getCatalogCombosList();
-	return worksWithFor({ combos, integrationId });
-}
