@@ -367,6 +367,45 @@ const SandboxesCreateInputSchema = z.object({
 		.describe(
 			'Customer-defined key/value pairs; the platform does not interpret them.',
 		),
+	product: z
+		.string()
+		.optional()
+		.describe(
+			'Product SKU from sandboxProducts.list, e.g. gmi.sandbox.large. Not supported in every IDC.',
+		),
+	secure: z
+		.boolean()
+		.optional()
+		.describe(
+			'Require the traffic access token on the user endpoint. False by default.',
+		),
+	auto_pause: z
+		.boolean()
+		.optional()
+		.describe(
+			'Pause the sandbox instead of deleting it when the timeout expires.',
+		),
+	egress_control: z
+		.boolean()
+		.optional()
+		.describe(
+			'Deny all outbound traffic except the egress allowlist. Cannot be changed after creation.',
+		),
+	egress: z
+		.object({
+			allowed_hostnames: z.array(z.string()).max(128).optional(),
+			allowed_cidrs: z.array(z.string()).max(128).optional(),
+		})
+		.optional()
+		.describe(
+			'Allowlist used when egress_control is true; empty means deny all.',
+		),
+	default_user: z
+		.object({ username: z.literal('root'), uid: z.literal(0) })
+		.optional()
+		.describe(
+			'User for data-plane operations that name none. Not supported in every IDC.',
+		),
 });
 const SandboxesCreateResponseSchema = Sandbox.CreateSandboxControlResponse;
 
