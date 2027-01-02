@@ -325,7 +325,9 @@ export const FramerEndpointInputSchemas = {
 	'items.delete': inProject({ collection, items: many(itemIs) }),
 	'publishing.status': inProject({}),
 	'publishing.getVersion': inProject({
-		version: id('The id of a version, from publishing.publish or .status.'),
+		version: id(
+			'The id of a version, from publishing.publish. domains.list has the one that is online.',
+		),
 	}),
 	'publishing.publish': inProject({
 		target: z

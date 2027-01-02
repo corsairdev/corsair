@@ -187,6 +187,60 @@ describe('text that Markdown would read as something else comes back the same', 
 		}
 	});
 
+	it('any mix of signs, wherever it stands', () => {
+		const SIGNS = [
+			...['a', 'b c', 'é', 'x_y', ' ', '  ', '\t', '\\', '|', '`', '``'],
+			...['*', '**', '_', '__', '~', '~~', '[', ']', '(', ')', '!', ':'],
+			...['#', '##', '-', '---', '=', '===', '+', '1.', '2)', '>', '<'],
+			...['&', '&amp;', '&#38;', '<br>', '<b>'],
+		];
+		// The same mixes each time.
+		let seed = 7;
+		const pick = (from: number) => {
+			seed = (seed * 48271) % 2147483647;
+			return seed % from;
+		};
+		const run = (words: string, more = {}) => ({
+			type: 'TextRun',
+			text: words,
+			...more,
+		});
+		const block = (tag: string, ...children: object[]) => ({
+			type: 'TextBlock',
+			tag,
+			children,
+		});
+		// Spaces at the ends are not kept, as in Markdown.
+		const same = (words: string) => words.replace(/\s+/g, ' ').trim();
+		for (let count = 0; count < 3000; count++) {
+			const mix = Array.from(
+				{ length: 1 + pick(7) },
+				() => SIGNS[pick(SIGNS.length)],
+			).join('');
+			if (!mix.trim()) continue;
+			for (const [node, whole] of [
+				[block('p', run(mix)), mix],
+				[block('h2', run(mix)), mix],
+				[block('p', run('x'), { type: 'TextLineBreak' }, run(mix)), `x ${mix}`],
+				[block('p', run('x '), run(mix, { inlineCode: true })), `x ${mix}`],
+			] as const)
+				expect(back(node).map((got) => same(String(got)))).toEqual([
+					same(whole),
+				]);
+			expect(same(String((back(table(mix, {})) as string[][])[0]![0]))).toBe(
+				same(mix),
+			);
+		}
+	});
+
+	it('code with a bar stays code in a table', () => {
+		const code = table('a | b', { inlineCode: true });
+		expect(toMarkdown([code] as never)).toContain('| `a \\| b` | next |');
+		expect(toBlocks(toMarkdown([code] as never))).toMatchObject([
+			{ rows: [{ cells: [[{ text: 'a | b', inlineCode: true }], [{}]] }] },
+		]);
+	});
+
 	it('addresses, pictures and code with fences in it', () => {
 		const at = (href: string) =>
 			toBlocks(toMarkdown([paragraph('x', { link: href })] as never));

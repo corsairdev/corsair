@@ -117,7 +117,8 @@ export type Framer = {
 		remove(input: object): Promise<object>;
 	};
 	domains: {
-		list(): Promise<{ hostname: string }[]>;
+		/** `version` is null for a domain that shows nothing. */
+		list(): Promise<{ hostname: string; version?: object | null }[]>;
 		getAddOptions(): Promise<{ freeDomains: string[] }>;
 		add(hostname: string): Promise<object>;
 		remove(hostname: string): Promise<object>;
@@ -225,7 +226,6 @@ type Ids = { last: number };
 type Values = {
 	attributes: Record<string, unknown>;
 	texts: { key: string; blocks: Block[] }[];
-	codeBlock?: string;
 };
 
 /**
@@ -237,6 +237,12 @@ type Cms = {
 	collection(framer: Framer, shared: Shared, wanted: string): FramerNode;
 	fieldsOf(collection: FramerNode): Field[];
 	item(collection: FramerNode, item: FramerNode, only?: string[]): object;
+	/** An item by its id, and by its slug when no item has that id. */
+	find(
+		shared: Shared,
+		collection: FramerNode | undefined,
+		wanted: unknown,
+	): FramerNode | undefined;
 	file(
 		tree: Framer['tree'],
 		shared: Shared,
@@ -253,6 +259,7 @@ type Cms = {
 	reference(
 		tree: Framer['tree'],
 		shared: Shared,
+		cms: Cms,
 		field: Field,
 		value: unknown,
 	): string;
@@ -273,6 +280,15 @@ type Cms = {
 		/** The same text values, read as Markdown, for the fields that hold formatted text. */
 		markdown: Record<string, Block[]>,
 	): Promise<Values>;
+	/**
+	 * The component that Framer shows code in. A project has to have it first, so it
+	 * is installed when all items are checked and one of them has code.
+	 */
+	codeBlock(
+		framer: Framer,
+		cms: Cms,
+		ready: Values[],
+	): Promise<string | undefined>;
 	/** New fields as Framer defines them. `gallery` is a list of images. */
 	definitions(
 		shared: Shared,
@@ -357,6 +373,14 @@ const cms: Cms = {
 			...(leftOut.length > 0 ? { leftOut } : {}),
 		};
 	},
+	find: ({ same }, collection, wanted) => {
+		const items = collection?.children ?? [];
+		const slug = collection?.variables?.find(({ type }) => type === 'slug');
+		return (
+			items.find(({ id }) => id === wanted) ??
+			(slug && items.find((item) => same(item[`$control__${slug.id}`], wanted)))
+		);
+	},
 	file: async (tree, { refuse }, name, url) => {
 		try {
 			return await tree.assetReference(String(url));
@@ -371,22 +395,25 @@ const cms: Cms = {
 	image: async (tree, shared, { file }, name, value) => {
 		if (typeof value === 'string') return file(tree, shared, name, value);
 		const { url, alt } = (value ?? {}) as { url?: unknown; alt?: unknown };
+		if (
+			(url === undefined && alt === undefined) ||
+			(url !== undefined && typeof url !== 'string')
+		)
+			return shared.refuse(
+				400,
+				`"${name}" takes the address of a picture, or its url and alt.`,
+			);
 		return {
 			...(url ? { src: await file(tree, shared, name, url) } : {}),
 			...(alt === undefined ? {} : { alt: String(alt) }),
 		};
 	},
-	reference: (tree, { refuse, same }, field, value) => {
+	reference: (tree, shared, { find }, field, value) => {
 		const target = tree.get(String(field.collection));
-		const slugs = target?.variables?.find(({ type }) => type === 'slug');
-		const found = (target?.children ?? []).find(
-			(item) =>
-				item.id === value ||
-				(slugs && same(item[`$control__${slugs.id}`], value)),
-		);
+		const found = find(shared, target ?? undefined, value);
 		return (
 			found?.id ??
-			refuse(
+			shared.refuse(
 				404,
 				`"${field.name}" points to an item of ${target?.name ?? 'another collection'}, and there is none with the id or slug "${String(value)}".`,
 			)
@@ -486,12 +513,12 @@ const cms: Cms = {
 					else takes = 'the address of a file';
 					break;
 				case 'collectionreference':
-					attributes[key] = cms.reference(tree, shared, field, value);
+					attributes[key] = cms.reference(tree, shared, cms, field, value);
 					break;
 				case 'multicollectionreference':
 					if (list)
 						attributes[key] = list.map((entry) =>
-							cms.reference(tree, shared, field, entry),
+							cms.reference(tree, shared, cms, field, entry),
 						);
 					else takes = 'a list of ids or slugs';
 					break;
@@ -517,17 +544,22 @@ const cms: Cms = {
 		}
 		for (const { blocks } of texts)
 			await cms.loadImages(tree, shared, cms, blocks);
-		// Framer puts code in a component of its own, which a project has to have first.
-		let codeBlock: string | undefined;
-		if (texts.some(({ blocks }) => cms.hasCode(cms, blocks))) {
-			const { external, additional } = await framer.components.list();
-			const [installed, offered] = [external, additional].map((list) =>
-				list.find(({ displayName }) => displayName === 'Code Block'),
-			);
-			codeBlock =
-				installed?.id ?? (offered && (await tree.installComponent(offered.id)));
-		}
-		return { attributes, texts, codeBlock };
+		return { attributes, texts };
+	},
+	codeBlock: async ({ components, tree }, cms, ready) => {
+		if (
+			!ready.some(({ texts }) =>
+				texts.some(({ blocks }) => cms.hasCode(cms, blocks)),
+			)
+		)
+			return undefined;
+		const { external, additional } = await components.list();
+		const [installed, offered] = [external, additional].map((list) =>
+			list.find(({ displayName }) => displayName === 'Code Block'),
+		);
+		return (
+			installed?.id ?? (offered && (await tree.installComponent(offered.id)))
+		);
 	},
 	definitions: (
 		{ refuse }: Shared,
@@ -1138,15 +1170,10 @@ export const itemsGet = program<{ collection: string; item: string }>(
 		framer,
 		{ collection: wanted, item: id },
 		shared,
-		{ collection, fieldsOf, item },
+		{ collection, fieldsOf, item, find },
 	) => {
 		const found = collection(framer, shared, wanted);
-		const slug = fieldsOf(found).find(({ type }) => type === 'slug');
-		const node = (found.children ?? []).find(
-			(known) =>
-				known.id === id ||
-				(slug && shared.same(known[`$control__${slug.id}`], id)),
-		);
+		const node = find(shared, found, id);
 		if (!node)
 			return shared.refuse(
 				404,
@@ -1189,10 +1216,11 @@ export const itemsCreate = program<{
 		if (draft) values.attributes.draft = true;
 		ready.push(values);
 	}
+	const codeBlock = await cms.codeBlock(framer, cms, ready);
 	const last = found.children?.length ?? 0;
 	const ids = { last: 0 };
 	const made = [];
-	for (const [index, { attributes, texts, codeBlock }] of ready.entries()) {
+	for (const [index, { attributes, texts }] of ready.entries()) {
 		const { id } = tree.insert('CollectionItemNode', `corsair-item-${index}`, {
 			parent: found.id,
 			index: input.position === 'end' ? last + index : index,
@@ -1228,11 +1256,7 @@ export const itemsUpdate = program<{
 	const slugs = cms.fieldsOf(found).find(({ type }) => type === 'slug');
 	const ready = [];
 	for (const { item, fields, markdown, slug, draft } of input.items) {
-		const node = (found.children ?? []).find(
-			(known) =>
-				known.id === item ||
-				(slugs && shared.same(known[`$control__${slugs.id}`], item)),
-		);
+		const node = cms.find(shared, found, item);
 		if (!node)
 			return shared.refuse(
 				404,
@@ -1251,8 +1275,9 @@ export const itemsUpdate = program<{
 		if (draft !== undefined) values.attributes.draft = draft ? true : null;
 		ready.push({ id: node.id, ...values });
 	}
+	const codeBlock = await cms.codeBlock(framer, cms, ready);
 	const ids = { last: 0 };
-	for (const { id, attributes, texts, codeBlock } of ready) {
+	for (const { id, attributes, texts } of ready) {
 		if (Object.keys(attributes).length > 0) tree.patch(id, attributes);
 		for (const { key, blocks } of texts) {
 			tree.patch(id, { [key]: '' });
@@ -1279,11 +1304,7 @@ export const itemsDelete = program<{ collection: string; items: string[] }>(
 		const found = cms.collection(framer, shared, wanted);
 		const slugs = cms.fieldsOf(found).find(({ type }) => type === 'slug');
 		const gone = items.map((item) => {
-			const node = (found.children ?? []).find(
-				(known) =>
-					known.id === item ||
-					(slugs && shared.same(known[`$control__${slugs.id}`], item)),
-			);
+			const node = cms.find(shared, found, item);
 			return node
 				? { id: node.id, slug: slugs ? node[`$control__${slugs.id}`] : null }
 				: shared.refuse(
@@ -1291,7 +1312,8 @@ export const itemsDelete = program<{ collection: string; items: string[] }>(
 						`${found.name} has no item with the id or slug "${item}". Nothing was deleted.`,
 					);
 		});
-		for (const { id } of gone) framer.tree.remove(id);
+		for (const id of new Set(gone.map((item) => item.id)))
+			framer.tree.remove(id);
 		return { deleted: gone };
 	},
 );
@@ -1368,9 +1390,9 @@ export const publishingDeploy = program<{ version: string }>(
 
 export const publishingUnpublish = program(
 	async ({ publishing, domains }, _input, { refuse }) =>
-		(await domains.list()).length === 0
-			? refuse(409, "The site isn't published.")
-			: publishing.unpublish(),
+		(await domains.list()).some(({ version }) => version)
+			? publishing.unpublish()
+			: refuse(409, "The site isn't published."),
 );
 
 export const publishingSetStaging = program<{

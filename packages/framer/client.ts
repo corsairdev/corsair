@@ -129,7 +129,10 @@ export function words(text: string): string {
 		.replace(/\s+/g, ' ')
 		.trim();
 	const [first = '', ...rest] = line.split(/(?<=[.!?]) (?=[A-Z])/);
-	const said = [first, ...rest.filter((part) => !ADVICE.test(part))].join(' ');
+	const said = [
+		first,
+		...rest.filter((part) => !ADVICE.test(part) && !/\bapi\.\w/.test(part)),
+	].join(' ');
 	const short = said.length > 600 ? `${said.slice(0, 597)}...` : said;
 	return /[.!?)]$/.test(short) ? short : `${short}.`;
 }
@@ -259,10 +262,13 @@ export async function callFramer(
 		.map((block) => (typeof block.text === 'string' ? block.text : ''))
 		.join('\n');
 	if (result.isError === true) {
-		if (SESSION_ENDED.test(text)) throw new SessionEnded();
 		// A few refusals come as the JSON that a program's error comes in.
 		const inner = parse(text);
 		const output = isObject(inner) ? inner.output : undefined;
+		// A program that stopped. runProgram reads how far it came.
+		if (isObject(inner) && isObject(output) && 'program' in args)
+			return { data: inner, text, meta: {} };
+		if (SESSION_ENDED.test(text)) throw new SessionEnded();
 		const error = isObject(output) ? output.error : undefined;
 		const said = words(
 			(typeof error === 'string' ? error : text) || 'Framer could not do this.',
@@ -299,9 +305,13 @@ type Opened = { session: string; projectId: string };
  */
 class Session {
 	readonly until = Date.now() + SESSION_MS;
-	private lastChange: Promise<unknown> = Promise.resolve();
-	private readonly reads = new Set<Promise<unknown>>();
-	constructor(readonly opened: Promise<Opened>) {}
+	private lastChange: Promise<void> = Promise.resolve();
+	private readonly reads = new Set<Promise<void>>();
+	constructor(
+		readonly opened: Promise<Opened>,
+		/** What the session is open for now, or nothing when nobody knows. */
+		public key: string | undefined,
+	) {}
 
 	inTurn<T>(changes: boolean, call: () => Promise<T>): Promise<T> {
 		const before = changes
@@ -309,8 +319,8 @@ class Session {
 			: this.lastChange;
 		const done = before.then(call);
 		const settled = done.then(
-			() => undefined,
-			() => undefined,
+			() => {},
+			() => {},
 		);
 		if (changes) this.lastChange = settled;
 		else {
@@ -334,8 +344,10 @@ function keep(key: string, session: Session) {
 	sessions.set(key, session);
 }
 
-/** Forgets a session, unless a newer one has its place already. */
-function forget(key: string, session: Session) {
+/** Takes a session out of use. The calls that wait for it open another. */
+function leave(key: string, session: Session) {
+	session.key = undefined;
+	// A newer session can have its place already.
 	if (sessions.get(key) === session) sessions.delete(key);
 }
 
@@ -357,9 +369,9 @@ async function open(accessToken: string, project: Project): Promise<Opened> {
 function sessionOf(key: string, accessToken: string, project: Project) {
 	const known = sessions.get(key);
 	if (known && known.until > Date.now()) return known;
-	const session = new Session(open(accessToken, project));
+	const session = new Session(open(accessToken, project), key);
 	keep(key, session);
-	session.opened.catch(() => forget(key, session));
+	session.opened.catch(() => leave(key, session));
 	return session;
 }
 
@@ -391,18 +403,19 @@ export async function inProject<T>(
 		try {
 			const opened = await session.opened;
 			const answer = await session.inTurn(changes, async () => {
-				if (sessions.get(key) !== session) return MOVED;
+				if (session.key !== key) return MOVED;
 				return call(opened, (branch) => {
-					forget(key, session);
-					keep(keyOf(accessToken, { ...project, branch }), session);
+					leave(key, session);
+					session.key = keyOf(accessToken, { ...project, branch });
+					keep(session.key, session);
 				});
 			});
 			if (answer !== MOVED) return answer;
 		} catch (error) {
 			// Without an answer, nobody knows which branch the session is on.
-			if (error instanceof FramerUnconfirmedError) forget(key, session);
+			if (error instanceof FramerUnconfirmedError) leave(key, session);
 			if (!(error instanceof SessionEnded)) throw error;
-			forget(key, session);
+			leave(key, session);
 			if (ended)
 				throw refused(
 					503,
@@ -485,7 +498,10 @@ export async function runProgram(
 			? new FramerUnconfirmedError(change)
 			: refused(503, 'Framer sent an answer that could not be read.');
 	const tree = isObject(output.tree) ? output.tree : {};
-	const changed = Number(tree.changedNodeCount) || 0;
+	const changed =
+		typeof tree.changedNodeCount === 'number'
+			? tree.changedNodeCount
+			: undefined;
 	if (typeof output.error === 'string')
 		throw programFailure(output, changed, options);
 	const ids = Object.fromEntries(
@@ -497,7 +513,7 @@ export async function runProgram(
 	return {
 		result: output.result,
 		...(typeof output.output === 'string' ? { log: output.output } : {}),
-		changed,
+		changed: changed ?? 0,
 		problems: sentences(tree.errors, ids),
 		notes: [tree.warnings, linter.warnings, linter.errors].flatMap((said) =>
 			sentences(said, ids),
@@ -509,7 +525,8 @@ export async function runProgram(
 
 function programFailure(
 	{ error, errorType: kind }: Record<string, unknown>,
-	changed: number,
+	/** Nothing when Framer didn't say, and then nobody knows. */
+	changed: number | undefined,
 	{ change, written }: { change?: Change; written?: boolean },
 ): Error {
 	const text = String(error).replace(
@@ -552,6 +569,11 @@ export async function sendFile(
 	if (typeof url !== 'string' || !url.startsWith(UPLOADS))
 		throw failed('it gave no address for it');
 	let response: Response;
+	// The file may be there. Nothing in the project uses it, so sending it again is safe.
+	const unclear = refused(
+		503,
+		'Framer did not confirm the file. Nothing in the project uses it yet, so it can be sent again.',
+	);
 	try {
 		response = await fetch(url, {
 			method: 'PUT',
@@ -560,11 +582,11 @@ export async function sendFile(
 			signal: AbortSignal.timeout(UPLOAD_MS),
 		});
 	} catch {
-		throw failed('no answer');
+		throw unclear;
 	}
 	const stored = parse(await response.text().catch(() => ''));
+	if (response.status >= 500) throw unclear;
 	if (!response.ok) throw failed(String(response.status));
-	if (!isObject(stored) || typeof stored.url !== 'string')
-		throw failed('it gave no address back');
+	if (!isObject(stored) || typeof stored.url !== 'string') throw unclear;
 	return stored.url;
 }

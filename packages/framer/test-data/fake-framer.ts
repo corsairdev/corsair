@@ -23,6 +23,8 @@ export class FakeFramer {
 	plan: 'free' | 'paid' = 'paid';
 	published: string[] = [];
 	status = 'ready';
+	offline = false;
+	installed: string[] = [];
 	target = 'production';
 	members = [{ id: 'user-1', status: 'member', name: 'Ada' }];
 	threads = [{ id: 'thread-1', resolved: false, comments: [] }];
@@ -225,7 +227,11 @@ export class FakeFramer {
 					throw new Error(`could not get asset, response code 404`);
 				return `data:framer/asset-reference,${url.split('/').pop()}?originalFilename=a`;
 			},
-			installComponent: async (id: string) => `module:${id}`,
+			installComponent: async (id: string) => {
+				this.write('tree.installComponent');
+				this.installed.push(id);
+				return `module:${id}`;
+			},
 			screenshot: async (target: unknown) =>
 				`https://framerusercontent.com/${this.find(target)!.id}.jpg`,
 			getActiveBranch: () => ({ id: 'main', title: 'main', joined: true }),
@@ -360,7 +366,15 @@ export class FakeFramer {
 			domains: {
 				list: async () =>
 					this.published.length > 0
-						? [{ hostname: 'test.framer.app', kind: 'framer', status: 'ready' }]
+						? [
+								{
+									hostname: 'test.framer.app',
+									kind: 'framer',
+									status: 'ready',
+									// Framer keeps the address of a site that was taken offline.
+									version: this.offline ? null : { id: this.published.at(-1) },
+								},
+							]
 						: [],
 				getAddOptions: async () => ({ freeDomains: ['framer.website'] }),
 				add: async (hostname: string) => ({ hostname, domain: {} }),

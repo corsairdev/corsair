@@ -271,6 +271,17 @@ describe('the connection to Framer', () => {
 		expect(tools().slice(3)).toEqual(['exec']);
 	});
 
+	it('opens each of many projects once, also when it keeps fewer', async () => {
+		const pages = (projectId: string) =>
+			endpoints.pages!.list!({ key: token } as unknown as FramerContext, {
+				projectId,
+			});
+		await Promise.all(
+			Array.from({ length: 250 }, (_, index) => pages(`p${index}`)),
+		);
+		expect(tools().filter((tool) => tool === 'open_project')).toHaveLength(250);
+	});
+
 	it('leaves a session when nobody knows which branch it is on', async () => {
 		answers.exec = () => new Response('no', { status: 502 });
 		const error = await failing('pages.create', { path: '/one' });
@@ -355,6 +366,25 @@ describe('a change whose outcome is not clear', () => {
 		});
 		expect(error).toBeInstanceOf(FramerUnconfirmedError);
 		expect(error.message).toMatch(/part of the changes \(1 places\).*half way/);
+	});
+
+	it.each([
+		['in a refusal', { isError: true }, { changedNodeCount: 1 }],
+		['without a count', {}, {}],
+	])('reads how far a program came %s', async (_where, more, tree) => {
+		const output = {
+			error: 'Agent script line 1, column 1: Error: half way',
+			errorType: 'script_error',
+			tree,
+		};
+		answers.exec = () =>
+			rpc({
+				...more,
+				content: [{ type: 'text', text: JSON.stringify({ output }) }],
+			});
+		const error = await failing('pages.create', { path: '/about' });
+		expect(error).toBeInstanceOf(FramerUnconfirmedError);
+		expect(error.message).toContain('half way');
 	});
 
 	it('keeps an invite that broke open, and a refused one not', async () => {
@@ -635,6 +665,59 @@ describe('the CMS', () => {
 		expect(await list()).toEqual(['two', 'three']);
 	});
 
+	it('checks every item before it changes anything', async () => {
+		await posts();
+		for (const fields of [
+			{ Title: 'B', Cover: 42 },
+			{ Title: 'B', Cover: true },
+			{ Title: 'B', Photos: [42] },
+			{ Title: 'B', Photos: [{ src: 'https://example.com/p.png' }] },
+			{ Title: 'B', Minutes: '4' },
+		]) {
+			const error = await failing('items.create', {
+				collection: 'Posts',
+				items: [
+					{ fields: { Title: 'A', Body: '```js\na\n```' } },
+					// Safe: a wrong value, as an agent could send it.
+					{ fields: fields as never },
+				],
+			});
+			expect(error.status).toBe(400);
+		}
+		expect((await run('items.list', { collection: 'Posts' })).total).toBe(0);
+		expect(site.installed).toEqual([]);
+		await run('items.create', {
+			collection: 'Posts',
+			items: [{ fields: { Title: 'A', Body: '```js\na\n```' } }],
+		});
+		expect(site.installed).toEqual(['code-1']);
+	});
+
+	it('takes an id for an id, also when another item has it as its slug', async () => {
+		await posts();
+		const create = async (title: string, slug?: string) => {
+			const { items } = await run('items.create', {
+				collection: 'Posts',
+				items: [{ fields: { Title: title }, ...(slug ? { slug } : {}) }],
+				position: 'end',
+			});
+			return (items as { id: string }[])[0]!.id;
+		};
+		// The slug is the id that the second item will have.
+		const first = await create('First');
+		const second = await create('Second');
+		await run('items.update', {
+			collection: 'Posts',
+			items: [{ item: first, fields: {}, slug: second }],
+		});
+		expect(
+			(await run('items.get', { collection: 'Posts', item: second })).fields,
+		).toMatchObject({ Title: 'Second' });
+		await run('items.delete', { collection: 'Posts', items: [second, second] });
+		const { items } = await run('items.list', { collection: 'Posts' });
+		expect(items).toMatchObject([{ id: first }]);
+	});
+
 	it('takes nothing in the values for code', async () => {
 		await posts();
 		const Title =
@@ -680,6 +763,21 @@ describe('publishing', () => {
 		expect(site.published).toEqual(['v0']);
 	});
 
+	it("keeps Framer's advice for programs out of its answer", async () => {
+		answers.exec = () =>
+			structured({
+				output: {
+					error:
+						'Agent script line 1, column 1: AgentScriptApiError: Version v9 was not found. Use the exact version id returned by api.publishing.publish() or api.publishing.status().',
+					errorType: 'script_error',
+					tree: { changedNodeCount: 0 },
+				},
+			});
+		const error = await failing('publishing.getVersion', { version: 'v9' });
+		expect(error.status).toBe(404);
+		expect(error.message).toBe('Version v9 was not found.');
+	});
+
 	it('gives the page where the user confirms taking the site offline', async () => {
 		expect((await failing('publishing.unpublish', {})).status).toBe(409);
 		await run('publishing.publish', {});
@@ -687,6 +785,9 @@ describe('publishing', () => {
 			status: 'confirmInFramer',
 			confirmUrl: 'https://framer.com/confirm',
 		});
+		// Framer keeps the address of a site that is offline.
+		site.offline = true;
+		expect((await failing('publishing.unpublish', {})).status).toBe(409);
 	});
 });
 
@@ -823,6 +924,26 @@ describe('the rest of a site', () => {
 		expect(uploads).toHaveLength(1);
 	});
 
+	it.each([
+		['no answer', () => Promise.reject(new TypeError('fetch failed')), 503],
+		['a fault', () => new Response('no', { status: 502 }), 503],
+		['an unreadable answer', () => new Response('ok'), 503],
+		['a refusal', () => new Response('no', { status: 413 }), 424],
+	])('says what became of a file after %s', async (_what, answer, status) => {
+		answers.create_upload_url = () =>
+			structured({ uploadUrl: 'https://mcp.framer.com/mcp/uploads/abc' });
+		const framer = globalThis.fetch;
+		globalThis.fetch = (async (url: string, init: RequestInit) =>
+			init.method === 'PUT' ? answer() : framer(url, init)) as typeof fetch;
+		const error = await failing('assets.upload', {
+			file: { base64: 'aGVsbG8=', filename: 'a.png' },
+		});
+		expect(error.status).toBe(status);
+		expect(error.message).toContain(
+			status === 503 ? 'can be sent again' : 'Nothing was added',
+		);
+	});
+
 	it('gives the result, the log and the ids of a program', async () => {
 		const ran = await run('programs.run', {
 			program:
@@ -842,6 +963,169 @@ describe('the rest of a site', () => {
 			[expect.anything(), 'framer.text.search', {}, 'completed'],
 		]);
 	});
+});
+
+describe('each of the other operations', () => {
+	type Case = {
+		[K in Operation]?: [
+			input: (at: Record<string, string>) => InputOf<K>,
+			tool: 'exec' | 'read_only_exec',
+			reply: object,
+		];
+	};
+	const cases: Case = {
+		'projects.get': [
+			() => ({}),
+			'read_only_exec',
+			{ title: 'Test', pages: 2, can: { canPublish: true } },
+		],
+		'projects.rename': [() => ({ title: 'Acme' }), 'exec', { title: 'Acme' }],
+		'site.update': [
+			() => ({ title: 'Acme' }),
+			'exec',
+			{ site: { title: 'Acme' } },
+		],
+		'pages.delete': [
+			({ about }) => ({ pageId: about! }),
+			'exec',
+			{ deleted: { path: '/about' } },
+		],
+		'pages.screenshot': [
+			({ home }) => ({ id: home! }),
+			'read_only_exec',
+			{ breakpoint: 'Desktop', url: expect.stringMatching(/\.jpg$/) },
+		],
+		'collections.get': [
+			() => ({ collection: 'Posts' }),
+			'read_only_exec',
+			{ name: 'Posts', fields: [{ name: 'Title' }, { type: 'slug' }] },
+		],
+		'collections.addFields': [
+			() => ({
+				collection: 'Posts',
+				fields: [{ name: 'Author', type: 'string' }],
+			}),
+			'exec',
+			{ fields: [{}, {}, { name: 'Author', type: 'string' }] },
+		],
+		'collections.delete': [
+			() => ({ collection: 'Posts' }),
+			'exec',
+			{ deleted: { name: 'Posts', items: 0 } },
+		],
+		'publishing.status': [
+			() => ({}),
+			'exec',
+			{ status: 'ready', target: 'production', versions: [{ id: 'v1' }] },
+		],
+		'publishing.getVersion': [
+			() => ({ version: 'v2' }),
+			'exec',
+			{ id: 'v2', status: 'ready' },
+		],
+		'branches.list': [
+			() => ({}),
+			'read_only_exec',
+			{ branches: [{ id: 'main' }, { id: 'b1', baseId: 'main' }] },
+		],
+		'branches.create': [
+			() => ({ title: 'New' }),
+			'exec',
+			{ id: 'b2', title: 'New' },
+		],
+		'branches.getChanges': [
+			() => ({ branch: 'b1' }),
+			'read_only_exec',
+			{ into: { id: 'main' }, changes: [{ type: 'page', name: '/about' }] },
+		],
+		'customCode.delete': [
+			({ snippet }) => ({ ids: [snippet!] }),
+			'exec',
+			{ deleted: [expect.any(String)] },
+		],
+		'code.list': [() => ({}), 'read_only_exec', { files: [{ path: 'A.tsx' }] }],
+		'code.search': [
+			() => ({ pattern: 'use' }),
+			'read_only_exec',
+			{ matches: '1:match' },
+		],
+		'members.list': [
+			() => ({}),
+			'read_only_exec',
+			{ members: [{ id: 'user-1', name: 'Ada' }] },
+		],
+		'members.add': [
+			() => ({ email: 'sam@example.com', permissions: ['content'] }),
+			'exec',
+			{ status: 'invited', email: 'sam@example.com' },
+		],
+		'members.update': [
+			() => ({ id: 'user-1', permissions: ['content'] }),
+			'exec',
+			{ status: 'updated' },
+		],
+		'domains.list': [
+			() => ({}),
+			'read_only_exec',
+			{
+				domains: [{ hostname: 'test.framer.app' }],
+				freeDomains: [expect.any(String)],
+			},
+		],
+		'domains.add': [
+			() => ({ hostname: 'acme.framer.website' }),
+			'exec',
+			{ hostname: 'acme.framer.website' },
+		],
+		'domains.remove': [
+			() => ({ hostname: 'test.framer.app' }),
+			'exec',
+			{ status: 'removed', hostname: 'test.framer.app' },
+		],
+		'analytics.query': [
+			() => ({ sql: 'SELECT 1', from: '2026-12-01' }),
+			'read_only_exec',
+			{ rows: [{ visitors: 3 }] },
+		],
+		'analytics.listFunnels': [() => ({}), 'read_only_exec', { funnels: [] }],
+		'analytics.getFunnel': [
+			() => ({ id: 'f1', from: '2026-12-01' }),
+			'read_only_exec',
+			{ id: 'f1', steps: [] },
+		],
+		'analytics.getAbTest': [
+			() => ({ id: 'f1' }),
+			'read_only_exec',
+			{ id: 'f1', variants: [] },
+		],
+		'programs.read': [
+			() => ({ program: 'return 1' }),
+			'read_only_exec',
+			{ result: 1, changed: 0 },
+		],
+	};
+
+	it.each(Object.entries(cases))(
+		'%s',
+		async (operation, [input, tool, reply]) => {
+			const at = {
+				home: site.page('/', ['Hello']).id,
+				about: site.page('/about').id,
+				snippet: String(
+					(await run('customCode.create', { name: 'A', code: '<meta>' })).id,
+				),
+			};
+			await run('code.create', { path: 'A.tsx', code: 'use' });
+			await run('collections.create', {
+				name: 'Posts',
+				fields: [{ name: 'Title', type: 'string' }],
+			});
+			await run('publishing.publish', {});
+			const answer = await run(operation as Operation, input(at) as never);
+			expect(sent.at(-1)!.tool).toBe(tool);
+			expect(answer).toMatchObject(reply);
+		},
+	);
 });
 
 it('reads workspaces and projects, and creates a copy', async () => {

@@ -276,13 +276,19 @@ export function addressOf(value: unknown): string | undefined {
 }
 
 /** Text as Markdown reads it back. In a table, a bar ends the cell. */
-const escaped = (text: string, inTable = false) =>
-	text
+const escaped = (text: string, inTable = false) => {
+	const signs = text
 		.replace(inTable ? /[\\`*[\]|]/g : /[\\`*[\]]/g, '\\$&')
 		.replace(/&(?=#?\w+;)/g, '\\&')
-		.replace(/(^|\W)_(?=\S)|(?<=\S)_(?=\W|$)/g, (match) =>
-			match.replace('_', '\\_'),
+		// The only tag that is read as something, a new line.
+		.replace(/<(?=br\s*\/?>)/gi, '\\<')
+		// A "_" inside of a word is only a sign.
+		.replace(/(?<![\p{L}\p{N}])_+|_{2,}|_(?![\p{L}\p{N}])/gu, (run) =>
+			run.replace(/_/g, '\\_'),
 		);
+	// One "~" means about. Two of them strike out what stands between.
+	return signs.split('~').length > 2 ? signs.replace(/~/g, '\\~') : signs;
+};
 
 /** Backticks for around a code: more of them than stand together in it. */
 const ticks = (code: string, least: number) =>
@@ -292,10 +298,11 @@ const ticks = (code: string, least: number) =>
 
 function codeText(code: string, inTable: boolean): string {
 	// Code in a table has no way to write a backslash with a bar after it.
-	if (inTable && code.includes('|')) return escaped(code, true);
+	if (inTable && code.includes('\\|')) return escaped(code, true);
 	const around = ticks(code, 1);
 	const space = /^`|`$/.test(code) ? ' ' : '';
-	return `${around}${space}${code}${space}${around}`;
+	const shown = inTable ? code.split('|').join('\\|') : code;
+	return `${around}${space}${shown}${space}${around}`;
 }
 
 /** An address that can't end the link it stands in. */
@@ -334,7 +341,22 @@ const textOf = (node: Node, inTable = false) =>
 		.join('')
 		.replace(/(?: {2}\n)+$/, '');
 
-const startsLikeMarkup = /^(?:#{1,6}(?=\s)|[>+-](?=\s)|\d+[.)](?=\s))/;
+const startsLikeMarkup =
+	/^( {0,3})(?:(#{1,6}(?=\s|$)|>|[+-](?=\s|$)|(?:[-:|](?=[-:| \t]*$)|=)(?![^\n]*[^-:|=\s]))|(\d+)([.)](?=\s|$)))/gm;
+/** Text as the lines of a paragraph, none of which starts anything else. */
+const lines = (text: string) =>
+	text
+		.replace(
+			startsLikeMarkup,
+			(_all, space: string, mark?: string, number?: string, dot?: string) =>
+				mark ? `${space}\\${mark}` : `${space}${number}\\${dot}`,
+		)
+		// Four spaces in front would make it code.
+		.replace(/^(?:\t| (?= {3}| *\t))/gm, (space) =>
+			space === ' ' ? '&#32;' : '&#9;',
+		);
+/** Text that has to stay in one line. */
+const oneLine = (text: string) => text.replace(/(?: {2})?\n/g, '<br>');
 
 const indented = (text: string, by: string) =>
 	text.replace(/\n(?=[^\n])/g, `\n${by}`);
@@ -345,12 +367,10 @@ function blockText(node: Node): string {
 			const level = /^h([1-6])$/.exec(String(node.tag))?.[1];
 			const text = textOf(node);
 			return level
-				? `${'#'.repeat(Number(level))} ${text}`
-				: text.replace(startsLikeMarkup, (mark) =>
-						/^\d/.test(mark)
-							? `${mark.slice(0, -1)}\\${mark.slice(-1)}`
-							: `\\${mark}`,
-					);
+				? `${'#'.repeat(Number(level))} ${oneLine(text)
+						.trimEnd()
+						.replace(/(^|\s)(#+)$/, '$1\\$2')}`
+				: lines(text);
 		}
 		case 'TextBulletList':
 		case 'TextNumberedList':
@@ -377,10 +397,11 @@ function blockText(node: Node): string {
 		case 'TextTable': {
 			const rows = childrenOf(node).map((row) =>
 				childrenOf(row).map((part) =>
-					childrenOf(part)
-						.map((block) => textOf(block, true))
-						.join(' ')
-						.replace(/\s*\n/g, ' '),
+					oneLine(
+						childrenOf(part)
+							.map((block) => textOf(block, true))
+							.join(' '),
+					),
 				),
 			);
 			const [head = [], ...rest] = rows;
