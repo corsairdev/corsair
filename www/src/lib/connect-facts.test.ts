@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
+import { APP_FAQS } from '@/data/app-faqs';
 import {
 	connectFacts,
 	connectFactsChecked,
 	connectFactsLastModified,
 } from './connect-facts';
 import { integrationAsks } from './integration-asks';
+import { shutDownApp } from './shut-down-apps';
 
 describe('connectFacts', () => {
 	it('gives each written app 2 to 5 facts, most from a page of the app', () => {
@@ -58,12 +62,31 @@ describe('connectFacts', () => {
 		assert.equal(connectFactsChecked('linear'), '28 December 2026');
 	});
 
-	it('gives the sitemap that day, and nothing for an unchanged page', () => {
+	it('gives the sitemap the day the page changed, and nothing for an unchanged page', () => {
 		assert.equal(
-			connectFactsLastModified('jira')?.toISOString(),
+			connectFactsLastModified('promptlayer')?.toISOString(),
 			'2026-12-29T00:00:00.000Z',
 		);
 		assert.equal(connectFactsLastModified('notion'), undefined);
+	});
+
+	it('has a day for each page with words of its own, not before its facts were read', () => {
+		const { plugins } = JSON.parse(
+			readFileSync(
+				join(process.cwd(), '..', 'explorer', 'data', 'catalog.json'),
+				'utf8',
+			),
+		) as { plugins: { id: string }[] };
+		for (const { id } of plugins) {
+			const changed = connectFactsLastModified(id);
+			if (APP_FAQS[id] || integrationAsks(id).length || shutDownApp(id))
+				assert.ok(changed, id);
+			if (connectFacts(id).length)
+				assert.ok(
+					changed && changed >= new Date(`${connectFactsChecked(id)} UTC`),
+					id,
+				);
+		}
 	});
 
 	// One-click Fitbit sign-in is read-only, for activity, health metrics and sleep.

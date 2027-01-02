@@ -453,9 +453,91 @@ export function connectFactsChecked(id: string): string {
 	return CHECKED_LATER[id] ?? CHECKED;
 }
 
-/** For the sitemap: a day only where the page text really changed, so Google can trust it. */
+/**
+ * The day (UTC) an app page's own words last changed on corsair.dev. Google uses
+ * a sitemap date only while the dates prove true: set it by hand in the pull
+ * request that changes the page, never from a build. Leave out a page nobody
+ * changed, and a change of the same sentence on every page.
+ */
+const TEXT_CHANGED: Record<string, string> = {
+	apollo: '2026-12-22',
+	linkedin: '2026-12-22',
+	dribbble: '2026-12-23',
+	garmin: '2026-12-23',
+	github: '2026-12-23',
+	pexels: '2026-12-23',
+	slack: '2026-12-23',
+	artic: '2026-12-25',
+	censusbureau: '2026-12-25',
+	cratesio: '2026-12-25',
+	defillama: '2026-12-25',
+	hackernews: '2026-12-25',
+	hexpm: '2026-12-25',
+	internetarchive: '2026-12-25',
+	lichess: '2026-12-25',
+	listenbrainz: '2026-12-25',
+	mastodon: '2026-12-25',
+	musicbrainz: '2026-12-25',
+	npm: '2026-12-25',
+	nuget: '2026-12-25',
+	openfda: '2026-12-25',
+	openfoodfacts: '2026-12-25',
+	packagist: '2026-12-25',
+	rubygems: '2026-12-25',
+	wikidata: '2026-12-25',
+	wikipedia: '2026-12-25',
+	zotero: '2026-12-25',
+	coinranking: '2026-12-26',
+	microsoftplanner: '2026-12-26',
+	revolutbusiness: '2026-12-26',
+	splitwise: '2026-12-26',
+	tripo: '2026-12-26',
+	twitterapiio: '2026-12-26',
+	wave: '2026-12-26',
+	alpaca: '2026-12-28',
+	fitbit: '2026-12-28',
+	fooddatacentral: '2026-12-28',
+	gmail: '2026-12-28',
+	googlesheets: '2026-12-28',
+	kalshi: '2026-12-28',
+	linear: '2026-12-28',
+	nasa: '2026-12-28',
+	openalex: '2026-12-28',
+	outlook: '2026-12-28',
+	quickbooks: '2026-12-28',
+	secedgar: '2026-12-28',
+	weatherapi: '2026-12-28',
+	whoop: '2026-12-28',
+	googlecalendar: '2026-12-29',
+	googledrive: '2026-12-29',
+	jira: '2026-12-29',
+	promptlayer: '2026-12-29',
+	squarespace: '2026-12-29',
+	stripe: '2026-12-29',
+	arxiv: '2026-12-30',
+	chembl: '2026-12-30',
+	clinicaltrials: '2026-12-30',
+	crossref: '2026-12-30',
+	ensembl: '2026-12-30',
+	europepmc: '2026-12-30',
+	eurostat: '2026-12-30',
+	gbif: '2026-12-30',
+	jsdelivr: '2026-12-30',
+	nagerdate: '2026-12-30',
+	openverse: '2026-12-30',
+	pixabay: '2026-12-30',
+	pokeapi: '2026-12-30',
+	pubmed: '2026-12-30',
+	pypi: '2026-12-30',
+	rcsbpdb: '2026-12-30',
+	ror: '2026-12-30',
+	uniprot: '2026-12-30',
+	usgsearthquakes: '2026-12-30',
+	worldbank: '2026-12-30',
+};
+
+/** For the sitemap. */
 export function connectFactsLastModified(id: string): Date | undefined {
-	return connectFacts(id).length
-		? new Date(`${connectFactsChecked(id)} UTC`)
-		: undefined;
+	const day = TEXT_CHANGED[id];
+	return day ? new Date(day) : undefined;
 }
