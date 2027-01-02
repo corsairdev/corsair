@@ -2,29 +2,26 @@
 displayName: "Shopify"
 description: "Read and manage products, variants, inventory, collections, orders and customers in a Shopify store, and verify the webhooks Shopify sends."
 domain: "shopify.com"
-recommendedAuth: "managed"
+# The one-click sign-in waits for Shopify's approval of Corsair's app. Back to "managed" once it is on again.
+recommendedAuth: "api_key"
 connect:
+  key_help:
+    url: "https://dev.shopify.com/dashboard/"
+    label: "Open Shopify's Dev Dashboard"
+    steps: "Sign in with the account that owns the store. Choose Create app, then Start from Dev Dashboard, and name it Corsair. Under Versions add these scopes and press Release: read_products, write_products, read_orders, write_orders, read_customers, write_customers, read_inventory, write_inventory, read_locations. Then press Install app and pick your store. The Client ID and Client secret are under Settings. The app has to belong to the same Shopify organization as the store."
+    guide: { url: "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard", label: "Shopify's guide" }
   fields:
-    shop_domain: { required: true }
-    api_key: { label: Admin API access token, placeholder: "shpat_…" }
+    shop_domain: { required: true, label: Store address, placeholder: your-store.myshopify.com, example: your-store.myshopify.com }
+    client_id: { label: Client ID }
+    client_secret: { label: Client secret, placeholder: "shpss_…" }
+    api_key: { label: Admin API access token, placeholder: "shpat_…", needed_for: apps made before 2026 }
   instead_of_key: [client_id, client_secret]
   check:
     op: shop.get
 overviewNote: |
-  **One click (`managed`), recommended.** Connect uses Corsair's Shopify app.
-  The merchant installs it from Shopify and approves its access there, so
-  nobody types the store address. Hub runs the store's OAuth, keeps the 1-hour
-  token fresh with Shopify's rotating refresh token, and delivers the store as
-  `shop_domain`. In Corsair, open Apps, pick Shopify and click Connect. In the
-  SDK it needs `hub` in `createCorsair()`. Corsair's Shopify app only accepts
-  Admin API calls from Corsair's networks (Shopify requires an IP allowlist for
-  public apps), so in this mode the plugin sends each call to Hub, which makes
-  it for a store the tenant connected and keeps nothing. That works the same
-  wherever the SDK runs.
-
-  **Your own app (self-hosted or SDK).** If you would rather use your own
-  Shopify app, connecting a store takes its `*.myshopify.com` domain plus one
-  of two credentials, all stored on the account:
+  **Your own Shopify app (`api_key`).** This is how a store connects today. It
+  takes its `*.myshopify.com` domain plus one of two credentials, all stored on
+  the account:
 
   - **Client ID and Client secret** of a Dev Dashboard app (every app created
     since January 2026). The plugin exchanges them for an Admin API token with
@@ -45,9 +42,11 @@ overviewNote: |
   To make a Dev Dashboard app, open dev.shopify.com, create the app, add a
   version with the scopes the operations you call need (`read_products`,
   `write_products`, `read_orders`, `write_orders`, `read_customers`,
-  `write_customers`, `read_inventory`, `write_inventory`), release it, and
-  install it on the store. Copy the Client ID and Client secret from the app's
-  Settings. The client credentials grant only works when the app and the store
+  `write_customers`, `read_inventory`, `write_inventory`, `read_locations`),
+  release it, and install it on the store. Copy the Client ID and Client secret
+  from the app's Settings. A call that lacks a scope fails with the scope's
+  name: add it in a new version, release it, and approve it in the Shopify
+  admin. The client credentials grant only works when the app and the store
   belong to the same organisation in the Dev Dashboard: if a call fails with
   `shop_not_permitted`, create the store from the Dev Dashboard's Dev stores
   page; `app_not_installed` means the app is not installed on the store yet.
@@ -59,6 +58,16 @@ overviewNote: |
   Store get it without review. Until then Shopify refuses every query that
   touches the Customer object, so `customers.list` and `customers.get` fail with
   "This app is not approved to access the Customer object".
+
+  **One click (`managed`).** Not open yet. It uses Corsair's Shopify app, which
+  a store can install once Shopify has approved it. With it the merchant
+  installs the app from Shopify and approves its access there. Hub runs the
+  store's OAuth, keeps the 1-hour token fresh with Shopify's rotating refresh
+  token, and delivers the store as `shop_domain`. In the SDK it needs `hub` in
+  `createCorsair()`. Corsair's Shopify app only accepts Admin API calls from
+  Corsair's networks (Shopify requires an IP allowlist for public apps), so in
+  this mode the plugin sends each call to Hub, which makes it for a store the
+  tenant connected and keeps nothing. That works the same wherever the SDK runs.
 
   The Admin API is GraphQL and versioned quarterly. This plugin calls
   `2026-10`, the newest stable version. Shopify throttles by calculated query
