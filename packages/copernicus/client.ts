@@ -21,6 +21,17 @@ export const credentials = z.object({
 });
 type Credentials = z.infer<typeof credentials>;
 
+/**
+ * What the key builder hands over: a dashboard client, the token of a person who
+ * signed in, or which sign-in is missing. Searches run with any of them.
+ */
+const keySchema = z.union([
+	credentials,
+	z.object({ accessToken: z.string().min(1) }),
+	z.object({ signIn: z.enum(['missing', 'revoked']) }),
+]);
+export type CopernicusKey = z.infer<typeof keySchema> | Record<string, never>;
+
 type QueryValue = string | number | boolean | string[] | undefined;
 export type Request = {
 	host: keyof typeof hosts;
@@ -292,12 +303,23 @@ async function accessToken(app: Credentials, refused?: string) {
 	}
 }
 
-function readCredentials(key: string): Credentials {
+function readKey(key: string) {
+	let parsed: z.infer<typeof keySchema> | undefined;
 	try {
-		return credentials.parse(JSON.parse(key));
+		parsed = keySchema.parse(JSON.parse(key));
 	} catch {
 		throw new AuthMissingError('copernicus', 'api_key');
 	}
+	if ('signIn' in parsed)
+		throw new AuthMissingError(
+			'copernicus',
+			'managed',
+			undefined,
+			parsed.signIn === 'revoked'
+				? { connectUrl: null, tenantId: null, reason: 'revoked' }
+				: undefined,
+		);
+	return parsed;
 }
 
 // Core hands back geo+json and schema+json bodies as text. `unknown` in and out, as nothing has checked them yet.
@@ -316,8 +338,15 @@ const refusedToken = (error: unknown) =>
 	(error.status === 401 ||
 		(error.status === 403 && error.body?.code === 'TokenInvalid'));
 
-// The operation's schema parses the reply, so its type stays open here.
-export async function send(key: string, wire: Request): Promise<unknown> {
+/**
+ * `renew` gets a new token for a person who signed in. The operation's schema
+ * parses the reply, so its type stays open here.
+ */
+export async function send(
+	key: string,
+	wire: Request,
+	renew?: () => Promise<string>,
+): Promise<unknown> {
 	const method = wire.method ?? 'GET';
 	const options: ApiRequestOptions = {
 		method,
@@ -345,7 +374,8 @@ export async function send(key: string, wire: Request): Promise<unknown> {
 			await call(origin, options, headers, secrets, wire.timeout),
 		);
 
-	const app = readCredentials(key);
+	const access = readKey(key);
+	const app = 'accessToken' in access ? undefined : access;
 	const run = (token: string) =>
 		call(
 			origin,
@@ -354,15 +384,18 @@ export async function send(key: string, wire: Request): Promise<unknown> {
 				...headers,
 				Authorization: `Bearer ${wire.host === 'openeo' ? 'oidc/CDSE/' : ''}${token}`,
 			},
-			[...secrets, token, app.clientSecret],
+			[...secrets, token, ...(app ? [app.clientSecret] : [])],
 			wire.timeout,
 		);
-	const token = await accessToken(app);
+	const token =
+		'accessToken' in access ? access.accessToken : await accessToken(access);
 	try {
 		return decode(wire, await run(token));
 	} catch (error) {
 		// Copernicus refused the token before running anything, so a write is safe to send again.
 		if (!refusedToken(error)) throw error;
-		return decode(wire, await run(await accessToken(app, token)));
+		if (app) return decode(wire, await run(await accessToken(app, token)));
+		if (!renew) throw error;
+		return decode(wire, await run(await renew()));
 	}
 }
