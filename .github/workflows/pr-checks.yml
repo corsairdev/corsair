@@ -126,12 +126,18 @@ jobs:
       - name: Check connect forms
         run: pnpm check:connect --changed "${{ steps.base.outputs.ref }}"
 
-      # The check imports every plugin into one process and ran out of Node's
-      # default 4 GB heap; it peaks near 5 GB. The runner has 16 GB.
+      # The plugin lane only installs the changed plugin. Importing every
+      # other plugin just to skip it starts dozens of extra Node processes.
       - name: Check plugin READMEs and npm metadata
         env:
           NODE_OPTIONS: --max-old-space-size=8192
-        run: pnpm generate:readmes:all --check
+          PLUGIN: ${{ needs.scope.outputs.plugin }}
+        run: |
+          if [[ -n "$PLUGIN" ]]; then
+            pnpm generate:readmes --check --plugin="$PLUGIN"
+          else
+            pnpm generate:readmes:all --check
+          fi
 
       # Sends each changed plugin's webhook contract deliveries no vendor sent. New webhooks can't ship without one:
       # Hub has no other way to check them, and refuses them all.
