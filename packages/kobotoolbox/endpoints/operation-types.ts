@@ -383,7 +383,11 @@ export type KoboToolboxContentResponse = {
 	uid?: string | null;
 	data?: {
 		survey?: Array<Record<string, KoboToolboxJsonValue>> | null;
-		settings?: Record<string, KoboToolboxJsonValue> | null;
+		/** The spec says an object. The servers send a list with one object in it. */
+		settings?:
+			| Array<Record<string, KoboToolboxJsonValue>>
+			| Record<string, KoboToolboxJsonValue>
+			| null;
 	} | null;
 };
 
