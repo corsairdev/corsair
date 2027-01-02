@@ -1,0 +1,140 @@
+---
+title: "Mnemoverse plugin"
+sidebarTitle: "Overview"
+description: "Long-term memory for AI agents with Mnemoverse - store memories one at a time or in batches, search them by meaning, list the newest first, rate what a search returned, and count what is stored."
+---
+
+Use **Mnemoverse** through Corsair: one client, typed API calls.
+
+Create a key in the Mnemoverse console (console.mnemoverse.com, API Keys). Keys start with `mk_live_`, and every call acts on the memory of the key's organization. Before you write:
+
+- **A write can be refused without an error.** `memory.write` answers with `stored: false` when the new memory is too close to one already stored in the same domain. On accounts that refuse only exact copies, the answer has `reason: "exact_duplicate"` and the stored copy's ID in `duplicate_of`. Nothing is written in either case. To correct a stored memory, find it with `memory.read` and write again with `supersedes: [<its atom_id>]`.
+- **Corrections keep history.** A superseded memory is not deleted. It gains `superseded_by` and stays readable by ID, and searches still return it unless the organization turned on "Hide replaced memories" in the console. `supersedes` works on single writes only: a batch item that carries it fails the whole batch with 422.
+- **Domains.** Every memory sits in a domain such as `general`, `user:alice` or `project:billing`. `memory.read` and `memory.recent` without `domain` cover all of the organization's own domains. A shared room is addressed as `xroom:<room_id>`.
+- **Batches.** `memory.writeBatch` takes 1 to 500 items. With `idempotency_key`, a retry under the same key within 24 hours gets the first answer back instead of writing the batch twice. The plugin retries a batch after a server error only when the key is set.
+- **Limits.** The Free plan allows 60 requests a minute and 1,000 a day; reads, writes and feedback count together, and the day starts again at 00:00 UTC. The plugin retries the per-minute 429 up to three times, waiting as Retry-After says. It does not retry a spent daily quota or a write refused by the plan's atom limit. `memory.stats` does not count against the daily quota, so it also works as a key check.
+- **Paging.** `memory.recent` lists newest first. Pass `next_cursor` back as `cursor` until it comes back `null`.
+
+**What you get:**
+
+- 6 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mnemoverse better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mnemoverse better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mnemoverse better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mnemoverse better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mnemoverse } from '@corsair-dev/mnemoverse';
+
+export const corsair = createCorsair({
+	plugins: [
+		mnemoverse(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Mnemoverse API key before the first call: `pnpm corsair setup --plugin=mnemoverse --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mnemoverse()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mnemoverse',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search what the agent remembers**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mnemoverse.api.memory.read({ query: 'How do we deploy the billing service?', domain: 'project:billing', top_k: 5 });
+```
+
+
+**Remember a decision**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mnemoverse.api.memory.write({
+	content: 'Billing deploys go out on Tuesdays, after the 10:00 UTC freeze lifts.',
+	concepts: ['billing', 'deploys'],
+	domain: 'project:billing',
+});
+```
+
+
+See the full list on the [API](/plugins/mnemoverse/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mnemoverse/api">
+    Every `mnemoverse.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
