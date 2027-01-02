@@ -840,3 +840,62 @@ describe('documented request routes', () => {
 		expect(plugin.webhooks).toEqual({});
 	});
 });
+
+// Replies recorded from the live API on 2027-01-02.
+describe('a read that finds nothing', () => {
+	const nothing = (Locator: string) => ({
+		Response: {
+			Uri: '/api/v2/test',
+			Locator,
+			LocatorType: 'Object',
+			UriDescription: 'What this read looks for',
+			EndpointType: 'Test',
+		},
+		Code: 200,
+		Message: 'Ok',
+	});
+	const missing = {
+		status: 404,
+		message: 'SmugMug found nothing there. Check the id, name or address.',
+	};
+
+	it.each([
+		[
+			'lookup.webUri',
+			'Folder,Album,Page,AlbumImage',
+			() =>
+				Lookup.webUri(ctx, { WebUri: 'https://ada.example.test/wrong-name' }),
+		],
+		[
+			'lookup.nicknameUrlPath',
+			'Folder,Album,Page',
+			() => Lookup.nicknameUrlPath(ctx, { nickname: 'ada', urlpath: '/wrong' }),
+		],
+		[
+			'user.urlPathLookup',
+			'Folder,Album,Page',
+			() => User.urlPathLookup(ctx, { nickname: 'ada', urlpath: '/wrong' }),
+		],
+		[
+			'user.bioImage',
+			'BioImage',
+			() => User.bioImage(ctx, { nickname: 'ada' }),
+		],
+		['node.cover', 'Image', () => Node.cover(ctx, { nodeId: 'node-1' })],
+	])('%s says so with a 404', async (_name, locator, read) => {
+		mockedRequest.mockResolvedValueOnce(nothing(locator));
+		await expect(read()).rejects.toMatchObject(missing);
+		expect(mockedLog).not.toHaveBeenCalled();
+	});
+
+	it('still refuses a reply that holds something else than it names', async () => {
+		const other = nothing('Folder,Album,Page');
+		mockedRequest.mockResolvedValueOnce({
+			...other,
+			Response: { ...other.Response, Uris: {} },
+		});
+		await expect(
+			User.urlPathLookup(ctx, { nickname: 'ada', urlpath: '/wrong' }),
+		).rejects.toThrow('Missing or invalid SmugMug response resource');
+	});
+});

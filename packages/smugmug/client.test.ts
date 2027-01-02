@@ -33,9 +33,9 @@ const answers = (status: number, body: Record<string, unknown>) => {
 	return calls;
 };
 
-describe('an API key alone', () => {
-	const keyOnly = JSON.stringify({ consumerKey: 'key-123' });
+const keyOnly = JSON.stringify({ consumerKey: 'key-123' });
 
+describe('an API key alone', () => {
 	it('reads public resources unsigned, with the key in the query', async () => {
 		const calls = answers(200, { Code: 200 });
 		await makeSmugMugRequest(keyOnly, {
@@ -101,6 +101,23 @@ describe('which value SmugMug refused', () => {
 			status: 401,
 			message: `SmugMug request failed with HTTP 401: ${said}`,
 			body: { message: `SmugMug request failed with HTTP 401: ${said}` },
+		});
+	});
+
+	it('says what a 404 means, and that a key alone cannot see private galleries', async () => {
+		const found = (credentials: string) =>
+			makeSmugMugRequest(credentials, {
+				method: 'GET',
+				path: '/api/v2/node/gone',
+			});
+		answers(404, { Code: 404, Message: 'Not Found' });
+		await expect(found(key)).rejects.toMatchObject({
+			status: 404,
+			message: 'SmugMug found nothing there. Check the id, name or address.',
+		});
+		await expect(found(keyOnly)).rejects.toMatchObject({
+			status: 404,
+			message: expect.stringContaining('For private ones, add the API secret'),
 		});
 	});
 

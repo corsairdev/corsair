@@ -1,10 +1,16 @@
 import { logEventFromContext } from 'corsair/core';
 import type { z } from 'zod';
 import type { SmugMugRequestOptions } from '../client';
-import { makeSmugMugRequest, makeSmugMugUpload, oauthEncode } from '../client';
+import {
+	makeSmugMugRequest,
+	makeSmugMugUpload,
+	nothingFound,
+	oauthEncode,
+} from '../client';
 import type { SmugMugContext } from '../index';
 import type { SmugMugEndpointInputs } from './types';
 import {
+	isNothing,
 	SmugMugDeleteResponseSchema,
 	SmugMugEndpointInputSchemas,
 	SmugMugEndpointOutputSchemas,
@@ -20,6 +26,8 @@ async function request<TOutput>(
 	schema: z.ZodType<TOutput>,
 ): Promise<TOutput> {
 	const result = await makeSmugMugRequest(ctx.key, options);
+	if (options.method === 'GET' && isNothing(result))
+		throw nothingFound(ctx.key);
 	const parsed = schema.parse(result);
 	await logEventFromContext(ctx, event, {}, 'completed');
 	return parsed;
