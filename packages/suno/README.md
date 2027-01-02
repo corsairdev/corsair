@@ -34,7 +34,7 @@ pnpm add @corsair-dev/suno
 | `playlists.removeSongs` | `suno.api.playlists.removeSongs` | `write` | Take songs out of a playlist. They stay in the library. |
 | `sequences.create` | `suno.api.sequences.create` | `write` | Plan a music video as a list of shots over a song. Free. |
 | `sequences.export` | `suno.api.sequences.export` | `write` | Turn a planned video into one MP4 with its song, images held and empty shots black. Free. |
-| `sequences.generate` | `suno.api.sequences.generate` | `destructive` | Make the opening images or the clips of up to 8 shots. sequences.quote has the price. Send shots that come back rate_limited or unknown again with the idempotency_key of the answer. Spends the user's Visuals credits, which are separate from song credits. |
+| `sequences.generate` | `suno.api.sequences.generate` | `destructive` | Make the opening images or the clips of up to 8 shots. sequences.quote has the price. Shots that come back rate_limited or unknown can be sent again with the idempotency_key of the answer, rate_limited ones after retry_after_seconds. Spends the user's Visuals credits, which are separate from song credits. |
 | `sequences.get` | `suno.api.sequences.get` | `read` | A planned video: its style, people, places and where each shot stands. |
 | `sequences.list` | `suno.api.sequences.list` | `read` | The user's planned videos. |
 | `sequences.quote` | `suno.api.sequences.quote` | `read` | What sequences.generate would cost. Starts nothing. |

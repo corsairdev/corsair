@@ -234,7 +234,7 @@ await corsair.suno.api.sequences.export({ id: 'cmp_faf3ca53-2919-48dd-a0c2-35992
 
 `sequences.generate`
 
-Make the opening images or the clips of up to 8 shots. sequences.quote has the price. Send shots that come back rate_limited or unknown again with the idempotency_key of the answer. Spends the user's Visuals credits, which are separate from song credits.
+Make the opening images or the clips of up to 8 shots. sequences.quote has the price. Shots that come back rate_limited or unknown can be sent again with the idempotency_key of the answer, rate_limited ones after retry_after_seconds. Spends the user's Visuals credits, which are separate from song credits.
 
 **Risk:** `destructive`
 
@@ -257,7 +257,7 @@ await corsair.suno.api.sequences.generate({
 | `resolution` | `string` | No | For clips. |
 | `aspect` | `1:1 \| 9:16 \| 16:9` | No | Default: the one of the sequence. |
 | `speed` | `turbo \| standard` | No | standard is slower and cheaper on models with standard_discount_percent. Default turbo. |
-| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+| `idempotency_key` | `string` | No | To send shots again that came back rate_limited or unknown, or after an error: the key of that answer or error. For anything new leave it out. |
 
 <AccordionGroup>
 <Accordion title="shots full type">
@@ -283,9 +283,9 @@ await corsair.suno.api.sequences.generate({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sequence_id` | `string \| null` | No | — |
-| `idempotency_key` | `string` | Yes | Send only the shots that are rate_limited or unknown again, with this key. With another key Suno makes and charges them again. |
+| `idempotency_key` | `string` | Yes | To send the shots again that are rate_limited (after retry_after_seconds) or unknown, and only those, use this key. With another key Suno makes and charges them again. |
 | `shots` | `object[]` | Yes | — |
-| `retry_after_seconds` | `number \| null` | No | — |
+| `retry_after_seconds` | `number \| null` | No | How long to wait before rate_limited shots are sent again. |
 | `visuals_credits_remaining` | `number \| null` | No | — |
 
 <AccordionGroup>

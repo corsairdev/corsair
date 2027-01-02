@@ -839,7 +839,12 @@ export const SunoEndpointInputSchemas = {
 			.describe('changed answers only the shots that changed. Default full.'),
 		idempotency_key,
 	}),
-	'sequences.generate': fields({ ...Shots, idempotency_key }),
+	'sequences.generate': fields({
+		...Shots,
+		idempotency_key: idempotency_key.describe(
+			'To send shots again that came back rate_limited or unknown, or after an error: the key of that answer or error. For anything new leave it out.',
+		),
+	}),
 	'sequences.quote': fields(Shots),
 	'sequences.export': fields({ id: sequence }),
 } as const;
@@ -1272,7 +1277,7 @@ export const SunoEndpointOutputSchemas = {
 		idempotency_key: z
 			.string()
 			.describe(
-				'Send only the shots that are rate_limited or unknown again, with this key. With another key Suno makes and charges them again.',
+				'To send the shots again that are rate_limited (after retry_after_seconds) or unknown, and only those, use this key. With another key Suno makes and charges them again.',
 			),
 		shots: z.array(
 			row({
@@ -1289,7 +1294,9 @@ export const SunoEndpointOutputSchemas = {
 				eta_s: num,
 			}),
 		),
-		retry_after_seconds: num,
+		retry_after_seconds: num.describe(
+			'How long to wait before rate_limited shots are sent again.',
+		),
 		visuals_credits_remaining: num,
 	}),
 	'sequences.quote': Quote,

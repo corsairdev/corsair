@@ -356,7 +356,7 @@ export const sunoEndpointMeta = {
 		'Change a planned video: notes, people, places, and the order, length and content of its shots. It can delete shots. Free.',
 	),
 	'sequences.generate': destructive(
-		`Make the opening images or the clips of up to 8 shots. sequences.quote has the price. Send shots that come back rate_limited or unknown again with the idempotency_key of the answer. ${VISUALS_CREDITS}`,
+		`Make the opening images or the clips of up to 8 shots. sequences.quote has the price. Shots that come back rate_limited or unknown can be sent again with the idempotency_key of the answer, rate_limited ones after retry_after_seconds. ${VISUALS_CREDITS}`,
 	),
 	'sequences.quote': read(
 		'What sequences.generate would cost. Starts nothing.',
