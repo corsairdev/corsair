@@ -1,71 +1,117 @@
+import * as crypto from 'node:crypto';
 import type { WebhookRequest } from 'corsair/core';
-import { verifyHmacSignature } from 'corsair/http';
 import { verifyTwitterWebhookSignature } from './webhooks/types';
 
-jest.mock('corsair/http', () => ({
-	verifyHmacSignature: jest.fn(),
-}));
-
-const mockedVerify = verifyHmacSignature as jest.Mock;
+function signTwitterBody(rawBody: string, secret: string): string {
+	return `sha256=${crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('base64')}`;
+}
 
 describe('Twitter Webhooks Tests', () => {
-	beforeEach(() => {
-		jest.clearAllMocks();
-	});
-
 	describe('Signature Verification', () => {
-		it('Should verify correct signature via HMAC SHA256', async () => {
-			mockedVerify.mockReturnValue(true);
-
+		it('verifies a valid sha256=<base64> HMAC-SHA256 signature', () => {
+			const rawBody = '{"tweet_create_events":[{"id_str":"123"}]}';
+			const secret = 'my-app-secret';
 			const mockRequest: WebhookRequest<unknown> = {
 				payload: {},
-				rawBody: 'mock-body-string',
+				rawBody,
 				headers: {
-					'x-twitter-webhooks-signature': 'sha256=valid-signature',
+					'x-twitter-webhooks-signature': signTwitterBody(rawBody, secret),
 				},
 			};
 
-			const result = verifyTwitterWebhookSignature(
-				mockRequest,
-				'my-app-secret',
-			);
-
-			expect(mockedVerify).toHaveBeenCalledWith(
-				'mock-body-string',
-				'my-app-secret',
-				'sha256=valid-signature',
-				'sha256',
-			);
+			const result = verifyTwitterWebhookSignature(mockRequest, secret);
 			expect(result.valid).toBe(true);
 		});
 
-		it('should reject when verification fails', async () => {
-			mockedVerify.mockReturnValue(false);
-
+		it('accepts header values passed as an array', () => {
+			const rawBody = '{"tweet_create_events":[]}';
+			const secret = 'my-app-secret';
 			const mockRequest: WebhookRequest<unknown> = {
 				payload: {},
-				rawBody: 'mock-body-string',
+				rawBody,
 				headers: {
-					'x-twitter-webhooks-signature': 'sha256=invalid-signature',
+					'x-twitter-webhooks-signature': [signTwitterBody(rawBody, secret)],
 				},
 			};
 
-			const result = verifyTwitterWebhookSignature(
-				mockRequest,
-				'my-app-secret',
-			);
-
-			expect(result.valid).toBe(false);
+			const result = verifyTwitterWebhookSignature(mockRequest, secret);
+			expect(result.valid).toBe(true);
 		});
 
-		it('Should reject when webhook secret is missing', () => {
-			mockedVerify.mockReturnValue(false);
+		it('rejects a tampered body or wrong secret', () => {
+			const rawBody = '{"tweet_create_events":[{"id_str":"123"}]}';
+			const mockRequest: WebhookRequest<unknown> = {
+				payload: {},
+				rawBody: '{"tweet_create_events":[{"id_str":"456"}]}',
+				headers: {
+					'x-twitter-webhooks-signature': signTwitterBody(
+						rawBody,
+						'my-app-secret',
+					),
+				},
+			};
 
+			expect(
+				verifyTwitterWebhookSignature(mockRequest, 'my-app-secret'),
+			).toEqual({
+				valid: false,
+				error: 'Invalid webhook signature',
+			});
+			expect(
+				verifyTwitterWebhookSignature(
+					{ ...mockRequest, rawBody },
+					'wrong-secret',
+				),
+			).toEqual({
+				valid: false,
+				error: 'Invalid webhook signature',
+			});
+		});
+
+		it('rejects a signature missing the sha256= prefix or hex-encoded', () => {
+			const rawBody = 'mock-body-string';
+			const secret = 'my-app-secret';
+			const bareBase64 = crypto
+				.createHmac('sha256', secret)
+				.update(rawBody, 'utf8')
+				.digest('base64');
+			const hexSig = crypto
+				.createHmac('sha256', secret)
+				.update(rawBody, 'utf8')
+				.digest('hex');
+
+			expect(
+				verifyTwitterWebhookSignature(
+					{
+						payload: {},
+						rawBody,
+						headers: { 'x-twitter-webhooks-signature': bareBase64 },
+					},
+					secret,
+				).valid,
+			).toBe(false);
+
+			expect(
+				verifyTwitterWebhookSignature(
+					{
+						payload: {},
+						rawBody,
+						headers: { 'x-twitter-webhooks-signature': hexSig },
+					},
+					secret,
+				).valid,
+			).toBe(false);
+		});
+
+		it('rejects when webhook secret is missing', () => {
 			const mockRequest: WebhookRequest<unknown> = {
 				payload: {},
 				rawBody: 'mock-body-string',
 				headers: {
-					'x-twitter-webhooks-signature': 'sha256=valid-signature',
+					'x-twitter-webhooks-signature': signTwitterBody(
+						'mock-body-string',
+						'my-app-secret',
+					),
 				},
 			};
 
@@ -75,9 +121,7 @@ describe('Twitter Webhooks Tests', () => {
 			expect(result.error).toMatch('Missing webhook secret');
 		});
 
-		it('Should reject when signature is missing with configured secret', () => {
-			mockedVerify.mockReturnValue(false);
-
+		it('rejects when signature is missing with configured secret', () => {
 			const mockRequest: WebhookRequest<unknown> = {
 				payload: {},
 				rawBody: 'mock-body-string',
@@ -95,9 +139,7 @@ describe('Twitter Webhooks Tests', () => {
 			);
 		});
 
-		it('should reject when both signature and secret missing', () => {
-			mockedVerify.mockReturnValue(false);
-
+		it('rejects when both signature and secret missing', () => {
 			const mockRequest: WebhookRequest<unknown> = {
 				payload: {},
 				rawBody: 'mock-body-string',

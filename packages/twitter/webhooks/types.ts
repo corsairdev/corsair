@@ -1,5 +1,5 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { RawWebhookRequest, WebhookRequest } from 'corsair/core';
-import { verifyHmacSignature } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Event Schemas ─────────────────────────────────────────────────────────────
@@ -81,10 +81,8 @@ export function verifyTwitterWebhookSignature(
 	request: WebhookRequest<unknown>,
 	secret: string,
 ): { valid: boolean; error?: string } {
-	// headers typing is Record<string, string | string[] | undefined>; normalise to scalar string | undefined
-	const signature = request.headers['x-twitter-webhooks-signature'] as
-		| string
-		| undefined;
+	const rawHeader = request.headers['x-twitter-webhooks-signature'];
+	const signature = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
 
 	if (!signature) {
 		return {
@@ -105,8 +103,18 @@ export function verifyTwitterWebhookSignature(
 		};
 	}
 
-	const isValid = verifyHmacSignature(rawBody, secret, signature, 'sha256');
-	if (!isValid) {
+	if (!signature.startsWith('sha256=')) {
+		return { valid: false, error: 'Invalid webhook signature' };
+	}
+
+	const expected = `sha256=${createHmac('sha256', secret).update(rawBody, 'utf8').digest('base64')}`;
+	const providedBuf = Buffer.from(signature, 'utf8');
+	const expectedBuf = Buffer.from(expected, 'utf8');
+
+	if (
+		providedBuf.length !== expectedBuf.length ||
+		!timingSafeEqual(providedBuf, expectedBuf)
+	) {
 		return { valid: false, error: 'Invalid webhook signature' };
 	}
 
