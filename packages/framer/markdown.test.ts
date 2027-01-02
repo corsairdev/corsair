@@ -70,6 +70,23 @@ describe('Markdown to blocks', () => {
 				text({ text: 'end' }),
 			],
 		],
+		[
+			'tags in tags',
+			'<strong>a<b>b</b>c</strong>d <em>e*f*<i>g</i>h</em>i',
+			[
+				text(
+					{ text: 'a', bold: true },
+					{ text: 'b', bold: true },
+					{ text: 'c', bold: true },
+					{ text: 'd ' },
+					{ text: 'e', italic: true },
+					{ text: 'f', italic: true },
+					{ text: 'g', italic: true },
+					{ text: 'h', italic: true },
+					{ text: 'i' },
+				),
+			],
+		],
 		['nothing', '\n\n', []],
 	])('%s', (_what, markdown, blocks) => {
 		expect(toBlocks(markdown)).toEqual(blocks);
@@ -278,6 +295,11 @@ describe('text that Markdown would read as something else comes back the same', 
 			'a "!" before a link',
 			[{ text: 'See!' }, { text: 'a', link: 'https://x.dev' }],
 			'See\\![a](https://x.dev)',
+		],
+		[
+			'code in a link',
+			[{ text: 'a`b', inlineCode: true, link: 'https://x.dev' }],
+			'[``a`b``](https://x.dev)',
 		],
 		[
 			'an address that is no link',

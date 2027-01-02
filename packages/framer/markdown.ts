@@ -111,6 +111,7 @@ function inline(tokens: Token[], style: Style = {}): Inline[] {
 	const parts: Inline[] = [{ spans: [] }];
 	const add = (span: Span) => parts[parts.length - 1]!.spans.push(span);
 	const outside = style;
+	const open = { bold: 0, italic: 0 };
 	for (const token of tokens) {
 		const nested = 'tokens' in token && token.tokens ? token.tokens : undefined;
 		const inside = (more: Style) => {
@@ -154,7 +155,11 @@ function inline(tokens: Token[], style: Style = {}): Inline[] {
 				else if (TAG.test(token.raw)) {
 					const [, close, name] = TAG.exec(token.raw)!;
 					const mark = /^(?:b|strong)$/i.test(name!) ? 'bold' : 'italic';
-					style = { ...style, [mark]: close ? outside[mark] : true };
+					open[mark] = Math.max(0, open[mark] + (close ? -1 : 1));
+					style = {
+						...style,
+						[mark]: open[mark] > 0 ? true : outside[mark],
+					};
 				} else add({ text: token.raw, ...style });
 				break;
 			default:
@@ -318,11 +323,9 @@ const ticks = (code: string, least: number) =>
 		Math.max(least, ...(code.match(/`+/g) ?? []).map((run) => run.length + 1)),
 	);
 
-function codeText(text: string, inTable: boolean, inLink: boolean): string {
-	// Code in a table has no way to write a backslash with a bar after it, and in a
-	// link marked misreads a backtick and a backslash before a bracket.
-	if ((inTable && text.includes('\\|')) || (inLink && /`|\\[[\]]/.test(text)))
-		return escaped(text, inTable);
+function codeText(text: string, inTable: boolean): string {
+	// Code in a table has no way to write a backslash with a bar after it.
+	if (inTable && text.includes('\\|')) return escaped(text, inTable);
 	const [, before, code, after] = EDGES.exec(text)!;
 	const around = ticks(code!, 1);
 	const space = /^`|`$/.test(code!) ? ' ' : '';
@@ -389,13 +392,13 @@ function runsOf(nodes: Node[]): Line {
 }
 
 /** Every sign with its marks, to see whether two paragraphs look the same. */
-const looks = (runs: Line) =>
+const looks = (runs: Line, withCode: boolean) =>
 	runs
 		.flatMap((run) =>
 			run === 'break'
 				? [run]
 				: [...run.text.replace(/\s/g, '')].map((sign) =>
-						[sign, run.code, run.href, run.bold, run.italic].join(),
+						[sign, withCode && run.code, run.href, run.bold, run.italic].join(),
 					),
 		)
 		.join(' ');
@@ -405,14 +408,21 @@ const STARS: Record<string, string> = { strong: '**', em: '*' };
 /** Runs that share a mark stand in it together. */
 function write(
 	runs: Run[],
-	how: { inTable: boolean; signs: Signs; tags: boolean },
+	how: {
+		inTable: boolean;
+		signs: Signs;
+		/** Tags instead of stars. */
+		tags: boolean;
+		/** Code in a link as plain text. */
+		plain: boolean;
+	},
 	[mark, ...inner]: readonly Mark[] = MARKS,
 ): string {
 	if (!mark)
 		return runs
 			.map(({ text, code, href }) =>
-				code
-					? codeText(text, how.inTable, href !== '')
+				code && !(how.plain && href)
+					? codeText(text, how.inTable)
 					: escaped(text, how.inTable, how.signs),
 			)
 			.join('');
@@ -458,19 +468,27 @@ function textOf(node: Node, inTable = false): string {
 	)
 		? '<br>'
 		: '  \n';
-	const shown = (tags: boolean) =>
-		lines.map((line) => write(line, { inTable, signs, tags })).join(between);
-	const text = shown(false);
-	if (!runs.some((run) => run !== 'break' && (run.bold || run.italic)))
-		return text;
-	// Stars mark nothing in `**Note:**text` and when two marks touch. Tags do.
-	const [back] = inline(
-		Lexer.lexInline(inTable ? text.replace(/\\\|/g, '|') : text),
-	);
-	return looks(runsOf(back!.spans.map(nodeOf))) === looks(runs)
-		? text
-		: shown(true);
+	const shown = (tags: boolean, plain: boolean) =>
+		lines
+			.map((line) => write(line, { inTable, signs, tags, plain }))
+			.join(between);
+	// Stars mark nothing in `**Note:**text` and when two marks touch, and marked
+	// misreads some code in a link. So each way to write it is read back.
+	for (const plain of [false, true])
+		for (const tags of [false, true]) {
+			const text = shown(tags, plain);
+			if (!runs.some(isMarked)) return text;
+			const [back] = inline(
+				Lexer.lexInline(inTable ? text.replace(/\\\|/g, '|') : text),
+			);
+			const read = runsOf(back!.spans.map(nodeOf));
+			if (looks(read, !plain) === looks(runs, !plain)) return text;
+		}
+	return shown(true, true);
 }
+
+const isMarked = (run: Line[number]) =>
+	run !== 'break' && Boolean(run.bold || run.italic || (run.code && run.href));
 
 /** A span as Framer would have it. */
 const nodeOf = (span: Span): Node =>

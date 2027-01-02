@@ -739,6 +739,9 @@ describe('the CMS', () => {
 			{ Title: 'B', Photos: [42] },
 			{ Title: 'B', Photos: [{ src: 'https://example.com/p.png' }] },
 			{ Title: 'B', Minutes: '4' },
+			{ Title: 'B', Date: '2027-02-30' },
+			{ Title: 'B', Date: '2027-02-30T09:00:00+02:00' },
+			{ Title: 'B', Date: '1/31/2027' },
 		]) {
 			const error = await failing('items.create', {
 				collection: 'Posts',
@@ -883,6 +886,15 @@ describe('the rest of a site', () => {
 		const made = await run('redirects.create', { redirects });
 		const [{ id }] = made.redirects as [{ id: string }];
 		expect((await failing('redirects.create', { redirects })).status).toBe(409);
+		const more = await run('redirects.create', {
+			redirects: [{ from: '/else', to: '/new' }],
+		});
+		const [{ id: other }] = more.redirects as [{ id: string }];
+		expect(
+			(await failing('redirects.update', { id: other, from: '/old' })).status,
+		).toBe(409);
+		await run('redirects.update', { id: other, from: '/else', to: '/x' });
+		await run('redirects.delete', { ids: [other] });
 		expect(await run('redirects.update', { id, to: '/newer' })).toEqual({
 			id,
 			to: '/newer',

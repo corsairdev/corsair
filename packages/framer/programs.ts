@@ -483,7 +483,13 @@ const cms: Cms = {
 					break;
 				case 'date': {
 					const date = new Date(isText ? value : Number.NaN);
-					if (Number.isNaN(date.getTime()))
+					// JavaScript reads February 30 as March 2.
+					const [, year, month, day] =
+						/^(\d{4})-(\d\d)-(\d\d)(?:T|$)/.exec(String(value)) ?? [];
+					const onThatDay = new Date(
+						Date.UTC(Number(year), Number(month) - 1, Number(day)),
+					).getUTCDate();
+					if (Number.isNaN(date.getTime()) || onThatDay !== Number(day))
 						takes = 'a date such as 2027-01-31 or 2027-01-31T09:00:00Z';
 					else attributes[key] = date.toISOString();
 					break;
@@ -1539,6 +1545,17 @@ export const settingUpdate = program<{
 }>(({ tree }, { kind, what, id, changes }, { refuse }) => {
 	if (tree.get(id)?.type !== kind)
 		return refuse(404, `There is no ${what} ${id}.`);
+	const other =
+		kind === 'RedirectNode' &&
+		changes.from !== undefined &&
+		tree
+			.getNodesOfTypes(kind)
+			.find((known) => known.from === changes.from && known.id !== id);
+	if (other)
+		return refuse(
+			409,
+			`There is a redirect from ${other.from} already. Nothing was changed.`,
+		);
 	tree.patch(id, changes);
 	const node = tree.get(id)!;
 	return {
