@@ -9,6 +9,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { endpointSchemas, endpoints, meta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import { OrshotSchema } from './schema';
@@ -19,14 +20,21 @@ import {
 	webhooks,
 } from './webhooks';
 
+const webhookFields = [
+	'workspace_id',
+	'webhook_secrets',
+	'render_webhook_secret',
+] as const;
+
+/**
+ * `api_key`: a workspace API key, which reaches every operation the plan has.
+ * `managed`: people sign in through Corsair Hub, which holds the app and renews
+ * the token. Orshot lets a sign-in use some endpoints only, and answers 403
+ * `oauth_not_allowed` on the others.
+ */
 const authConfig = {
-	api_key: {
-		account: [
-			'workspace_id',
-			'webhook_secrets',
-			'render_webhook_secret',
-		] as const,
-	},
+	api_key: { account: webhookFields },
+	managed: { account: webhookFields },
 } as const satisfies PluginAuthConfig;
 const endpointMeta = meta satisfies RequiredPluginEndpointMeta<
 	typeof endpoints
@@ -48,8 +56,8 @@ type AfterHooks<T> = {
 };
 
 export type OrshotOptions = {
-	authType?: PickAuth<'api_key'>;
-	/** Orshot API key for the default tenant. */
+	authType?: PickAuth<'api_key' | 'managed'>;
+	/** Orshot API key for the default tenant. `managed` ignores it. */
 	key?: string;
 	hooks?: Plugin<OrshotOptions>['hooks'];
 	webhookHooks?: AfterHooks<NonNullable<Plugin<OrshotOptions>['webhookHooks']>>;
@@ -134,6 +142,17 @@ export function orshot<const T extends OrshotOptions>(
 					readStored(() => ctx.keys?.get_render_webhook_secret()),
 				]);
 				return JSON.stringify({ workspaceId, endpointSecrets, renderSecret });
+			}
+			// Corsair's Orshot app issued the token. A missing connection never
+			// falls back to the key option, which is someone's own account.
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('orshot', 'managed');
+				const token = await readStored(() =>
+					resolveManagedAccessToken(ctx, 'orshot'),
+				);
+				if (!token) throw new AuthMissingError('orshot', 'managed');
+				return token;
 			}
 			const stored = await readStored(() => ctx.keys?.get_api_key());
 			const key =
