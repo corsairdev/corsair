@@ -118,6 +118,10 @@ describe('pluginDocsProblemsIn and listPluginDirs', () => {
 			'displayName: Good\ndescription: Good API for widgets, gadgets and the rest of it.\ncategory: developer\n',
 		);
 		assert.deepEqual(listPluginDirs(root).sort(), ['good', 'missing']);
+		assert.deepEqual(listPluginDirs(root, ['good', 'good']), ['good']);
+		for (const id of ['corsair', 'frpc-linux-x64', '../good', 'typo']) {
+			assert.throws(() => listPluginDirs(root, ['good', id]), /Unknown plugin/);
+		}
 		assert.deepEqual(pluginDocsProblemsIn(path.join(root, 'good')), []);
 		assert.deepEqual(pluginDocsProblemsIn(path.join(root, 'missing')), [
 			'Missing plugin-docs.yaml',
