@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 const SECURITY_CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 25, 2026';
+const LAST_UPDATED = 'January 2, 2027';
 const ENVELOPE_ENCRYPTION_URL =
 	'https://en.wikipedia.org/wiki/Hybrid_cryptosystem#Envelope_encryption';
 const ENCRYPTION_SOURCE_URL = `${GITHUB_URL}/blob/main/packages/corsair/core/auth/encryption.ts`;
@@ -338,6 +338,12 @@ export default function SecurityPage() {
 					Remove an app, a connection or a person from a project, and Corsair
 					deletes that account&apos;s credentials and everything synced from it.
 					Adding it back means connecting again.
+				</p>
+				<p>
+					To delete your whole account, choose &ldquo;Delete account&rdquo; in
+					Hub&apos;s account menu. Once you confirm from the link we email you,
+					Corsair ends its access to your apps where the app supports it, and
+					deletes your data. If an app refuses, we tell you which one.
 				</p>
 				<p>
 					Workflow run records are deleted 30 days after the run. The{' '}

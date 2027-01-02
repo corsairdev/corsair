@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 31, 2026';
+const LAST_UPDATED = 'January 2, 2027';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -1259,6 +1259,15 @@ export default function PrivacyPolicyPage() {
 					the Service.
 				</p>
 				<p>
+					When you delete your Hub account, we end Corsair&apos;s access to your
+					connected apps where the app supports it, and delete your account, the
+					workspaces only you are in, and the data Corsair keeps for them. We
+					keep a record of the deletion without your name or email address: an
+					internal ID, when the account was made and deleted, whether it was on
+					a paid plan, any app we could not sign out of, and the reason if you
+					chose one.
+				</p>
+				<p>
 					If you unsubscribe from product and marketing emails, we keep your
 					email address on a suppression list so that we do not send them to you
 					again.
@@ -1297,8 +1306,9 @@ export default function PrivacyPolicyPage() {
 						;
 					</li>
 					<li>
-						Request deletion of your Hub account and associated control-plane
-						data by contacting{' '}
+						Delete your Hub account and its data yourself: choose &ldquo;Delete
+						account&rdquo; in Hub&apos;s account menu and confirm from the link
+						we email you. You can also ask us to do it by contacting{' '}
 						<a href={`mailto:${CONTACT_EMAIL}`} className={legalLinkClassName}>
 							{CONTACT_EMAIL}
 						</a>
