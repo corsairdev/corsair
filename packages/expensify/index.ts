@@ -10,7 +10,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { decodeCredential, tryGetStoredKey } from './client';
 import {
 	expensifyEndpointSchemas,
@@ -25,7 +26,7 @@ import { errorHandlers } from './error-handlers';
 import { ExpensifySchema } from './schema';
 
 export type ExpensifyPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Integration Server partner user ID. */
 	partnerUserID?: string;
 	/** Integration Server partner user secret. */
@@ -41,9 +42,15 @@ export type ExpensifyPluginOptions = {
  * `api_key` holds the partner user secret, `partner_user_id` the ID that goes
  * with it. A connection saved before the two had their own fields holds both,
  * or an OAuth token, as JSON in `api_key`.
+ *
+ * `managed`: people sign in through Corsair Hub, which holds the Expensify
+ * OAuth client. `oauth_2`: the same sign-in with your own client. Expensify
+ * gives clients to approved partners only.
  */
 export const expensifyAuthConfig = {
 	api_key: { account: ['partner_user_id'] as const },
+	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type ExpensifyContext = CorsairPluginContext<
@@ -80,6 +87,8 @@ const expensifyEndpointMeta =
 
 const defaultAuthType = 'api_key' as const;
 
+const EXPENSIFY_OAUTH_TOKEN_URL = 'https://www.expensify.com/oauth/token';
+
 export type BaseExpensifyPlugin<T extends ExpensifyPluginOptions> =
 	CorsairPlugin<
 		'expensify',
@@ -114,6 +123,14 @@ export function expensify<const T extends ExpensifyPluginOptions>(
 		endpoints: expensifyEndpointsNested,
 		webhooks: {},
 		authConfig: expensifyAuthConfig,
+		oauthConfig: {
+			providerName: 'Expensify',
+			authUrl: 'https://www.expensify.com/oauth/authorize',
+			tokenUrl: EXPENSIFY_OAUTH_TOKEN_URL,
+			scopes: ['integrations:api'],
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+		},
 		endpointMeta: expensifyEndpointMeta,
 		endpointSchemas: expensifyEndpointSchemas,
 		pluginWebhookMatcher: () => false,
@@ -136,6 +153,41 @@ export function expensify<const T extends ExpensifyPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ExpensifyKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// A sign-in uses its own token. It never falls back to the partner
+			// credentials in the options, which are someone else's account.
+			const signedIn = async (
+				authType: 'managed' | 'oauth_2',
+				getToken: () => Promise<string>,
+			) => {
+				const authToken = await tryGetStoredKey(getToken);
+				if (!authToken) throw new AuthMissingError('expensify', authType);
+				// Core replaces the key with the renewed token after a 401, so it
+				// gets the same wrapping.
+				const retry = ctx as { _refreshAuth?: () => Promise<string> };
+				const renew = retry._refreshAuth;
+				if (renew)
+					retry._refreshAuth = async () =>
+						JSON.stringify({ authToken: await renew() });
+				return JSON.stringify({ authToken });
+			};
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('expensify', 'managed');
+				return signedIn('managed', () =>
+					resolveManagedAccessToken(ctx, 'expensify'),
+				);
+			}
+			if (options.authType === 'oauth_2' || ctx.authType === 'oauth_2') {
+				if (ctx.authType !== 'oauth_2' || !ctx.keys)
+					throw new AuthMissingError('expensify', 'oauth_2');
+				return signedIn('oauth_2', () =>
+					getOAuthAccessToken(ctx, {
+						plugin: 'expensify',
+						tokenUrl: EXPENSIFY_OAUTH_TOKEN_URL,
+						tokenAuthMethod: 'body',
+					}),
+				);
+			}
 			const saved = await tryGetStoredKey(async () => ctx.keys?.get_api_key());
 			if (saved?.trimStart().startsWith('{'))
 				return JSON.stringify(decodeCredential(saved));
