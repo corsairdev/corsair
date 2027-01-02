@@ -95,6 +95,7 @@ export type WaveAccountCreateInputInput = {
 	businessId: string;
 	/** The account subtype classification. */
 	subtype:
+		| 'CASH_AND_BANK'
 		| 'COST_OF_GOODS_SOLD'
 		| 'CREDIT_CARD'
 		| 'CUSTOMER_PREPAYMENTS_AND_CREDITS'
@@ -122,6 +123,7 @@ export type WaveAccountCreateInputInput = {
 		| 'VENDOR_PREPAYMENTS_AND_CREDITS';
 	/** Currency of the account. Will default to business's currency. */
 	currency?:
+		| 'AED'
 		| 'AFN'
 		| 'ALL'
 		| 'AMD'
@@ -315,6 +317,7 @@ export type WaveAddressInputInput = {
 	provinceCode?: string | null;
 	/** Country Code. */
 	countryCode?:
+		| 'AD'
 		| 'AE'
 		| 'AF'
 		| 'AG'
@@ -602,6 +605,7 @@ export type WaveCustomerCreateInputInput = {
 	internalNotes?: string | null;
 	/** Default currency used by the customer. */
 	currency?:
+		| 'AED'
 		| 'AFN'
 		| 'ALL'
 		| 'AMD'
@@ -801,6 +805,7 @@ export type WaveCustomerPatchInputInput = {
 	internalNotes?: string | null;
 	/** Default currency used by the customer. */
 	currency?:
+		| 'AED'
 		| 'AFN'
 		| 'ALL'
 		| 'AMD'
@@ -1004,7 +1009,7 @@ export type WaveEstimateCreateDiscountInputInput = {
 	/** Discount name. */
 	name?: string | null;
 	/** Discount type. */
-	discountType: 'PERCENTAGE';
+	discountType: 'FIXED' | 'PERCENTAGE';
 	/** Discount percentage (for PERCENTAGE-type discounts). */
 	percentage?: (string | number) | null;
 };
@@ -1015,9 +1020,10 @@ export type WaveEstimateCreateInputInput = {
 	/** The customer identifier to associate with estimate. */
 	customerId: string;
 	/** Status of the estimate */
-	status?: never | null;
+	status?: 'DRAFT' | null;
 	/** Currency of the estimate. If not provided, will use the business's default currency. */
 	currency?:
+		| 'AED'
 		| 'AFN'
 		| 'ALL'
 		| 'AMD'
@@ -1230,11 +1236,11 @@ export type WaveEstimateCreateInputInput = {
 	/** Indicates whether the customer is required to accept the terms of service. */
 	requireTermsOfServiceAgreement?: boolean | null;
 	/** Indicates whether the deposits can be accepted on the estimate */
-	depositStatus?: 'ENABLED_MANDATORY' | 'ENABLED_OPTIONAL' | null;
+	depositStatus?: 'DISABLED' | 'ENABLED_MANDATORY' | 'ENABLED_OPTIONAL' | null;
 	/** Indicates the value of the deposit either amount in cents or percentage */
 	depositValue?: (string | number) | null;
 	/** Indicates the unit of the deposit value */
-	depositUnit?: 'PERCENTAGE' | null;
+	depositUnit?: 'AMOUNT' | 'PERCENTAGE' | null;
 	/** Indicates whether the estimate memo (notes) should not be carried over when the estimate is converted to an invoice. */
 	dontCarryOverNotesToInvoice?: boolean | null;
 };
@@ -1272,7 +1278,13 @@ export type WaveEstimateDepositPaymentCreateManualInputInput = {
 	/** Payment amount in dollars and cents. eg 123.45 */
 	amount: string | number;
 	/** Payment method. */
-	paymentMethod: 'CASH' | 'CHEQUE' | 'CREDIT_CARD' | 'OTHER' | 'PAYPAL';
+	paymentMethod:
+		| 'BANK_TRANSFER'
+		| 'CASH'
+		| 'CHEQUE'
+		| 'CREDIT_CARD'
+		| 'OTHER'
+		| 'PAYPAL';
 	/** The unique identifier for the payment account. */
 	paymentAccountId?: string | null;
 	/** Memo / Notes. */
@@ -1308,7 +1320,14 @@ export type WaveEstimateDepositPaymentUpdateManualInputInput = {
 	/** Payment amount in dollars and cents. eg 123.45 */
 	amount?: (string | number) | null;
 	/** Payment method. */
-	paymentMethod?: 'CASH' | 'CHEQUE' | 'CREDIT_CARD' | 'OTHER' | 'PAYPAL' | null;
+	paymentMethod?:
+		| 'BANK_TRANSFER'
+		| 'CASH'
+		| 'CHEQUE'
+		| 'CREDIT_CARD'
+		| 'OTHER'
+		| 'PAYPAL'
+		| null;
 	/** The unique identifier for the payment account. */
 	paymentAccountId?: string | null;
 	/** Memo / Notes. */
@@ -1325,6 +1344,7 @@ export type WaveEstimateMarkSentInputInput = {
 	estimateId: string;
 	/** How the estimate was sent. */
 	sendMethod:
+		| 'EXPORT_PDF'
 		| 'GMAIL'
 		| 'MARKED_SENT'
 		| 'NOT_SENT'
@@ -1344,6 +1364,7 @@ export type WaveEstimatePatchInputInput = {
 	customerId: string;
 	/** Status of the Estimate. */
 	status:
+		| 'ACCEPTED'
 		| 'APPROVED'
 		| 'CONVERTED'
 		| 'DELETED'
@@ -1360,6 +1381,7 @@ export type WaveEstimatePatchInputInput = {
 	estimateDate: string;
 	/** Currency of the estimate. */
 	currency:
+		| 'AED'
 		| 'AFN'
 		| 'ALL'
 		| 'AMD'
@@ -1565,11 +1587,11 @@ export type WaveEstimatePatchInputInput = {
 	/** Indicates whether the customer is required to accept the terms of service. */
 	requireTermsOfServiceAgreement?: boolean | null;
 	/** Indicates whether the deposits can be accepted on the estimate */
-	depositStatus?: 'ENABLED_MANDATORY' | 'ENABLED_OPTIONAL' | null;
+	depositStatus?: 'DISABLED' | 'ENABLED_MANDATORY' | 'ENABLED_OPTIONAL' | null;
 	/** Indicates the value of the deposit either amount in cents or percentage */
 	depositValue?: (string | number) | null;
 	/** Indicates the unit of the deposit value */
-	depositUnit?: 'PERCENTAGE' | null;
+	depositUnit?: 'AMOUNT' | 'PERCENTAGE' | null;
 	/** Indicates whether the estimate memo (notes) should not be carried over when the estimate is converted to an invoice. */
 	dontCarryOverNotesToInvoice?: boolean | null;
 };
@@ -1626,9 +1648,10 @@ export type WaveInvoiceCreateInputInput = {
 	/** The customer identifier to associate with invoice. */
 	customerId: string;
 	/** Status of the Invoice. */
-	status?: 'SAVED' | null;
+	status?: 'DRAFT' | 'SAVED' | null;
 	/** Currency of the invoice. If not provided, will use the business's default currency. */
 	currency?:
+		| 'AED'
 		| 'AFN'
 		| 'ALL'
 		| 'AMD'
@@ -1871,7 +1894,7 @@ export type WaveInvoiceDiscountInputInput = {
 	/** Discount name. */
 	name?: string | null;
 	/** Discount type. */
-	discountType: 'PERCENTAGE';
+	discountType: 'FIXED' | 'PERCENTAGE';
 	/** Discount percentage (for PERCENTAGE-type discounts). */
 	percentage?: (string | number) | null;
 };
@@ -1881,6 +1904,7 @@ export type WaveInvoiceMarkSentInputInput = {
 	invoiceId: string;
 	/** How the invoice was sent. */
 	sendMethod:
+		| 'EXPORT_PDF'
 		| 'GMAIL'
 		| 'MARKED_SENT'
 		| 'NOT_SENT'
@@ -1899,7 +1923,7 @@ export type WaveInvoicePatchInputInput = {
 	/** The customer identifier to associate with invoice. */
 	customerId?: string | null;
 	/** Status of the Invoice. */
-	status?: 'SAVED' | null;
+	status?: 'DRAFT' | 'SAVED' | null;
 	/** Invoice title at the top of the document. */
 	title?: string | null;
 	/** Invoice subheading text. */
@@ -1908,6 +1932,7 @@ export type WaveInvoicePatchInputInput = {
 	invoiceDate?: string | null;
 	/** Currency of the invoice. */
 	currency?:
+		| 'AED'
 		| 'AFN'
 		| 'ALL'
 		| 'AMD'
@@ -2124,6 +2149,7 @@ export type WaveInvoicePaymentCreateManualInputInput = {
 	paymentDate: string;
 	/** Payment method. */
 	paymentMethod:
+		| 'BANK_TRANSFER'
 		| 'CASH'
 		| 'CHEQUE'
 		| 'CREDIT_CARD'
@@ -2152,6 +2178,7 @@ export type WaveInvoicePaymentPatchInputInput = {
 	paymentDate?: string | null;
 	/** Payment method. */
 	paymentMethod?:
+		| 'BANK_TRANSFER'
 		| 'CASH'
 		| 'CHEQUE'
 		| 'CREDIT_CARD'
@@ -2207,7 +2234,7 @@ export type WaveMoneyTransactionCreateAnchorInputInput = {
 	/** Amount of the transaction (unsigned). */
 	amount: string | number;
 	/** Direction of a transaction */
-	direction: 'WITHDRAWAL';
+	direction: 'DEPOSIT' | 'WITHDRAWAL';
 };
 
 export type WaveMoneyTransactionCreateInputInput = {
@@ -2233,7 +2260,7 @@ export type WaveMoneyTransactionCreateLineItemInputInput = {
 	/** Amount of the line item (unsigned). */
 	amount: string | number;
 	/** How the account should change in relation to the amount. */
-	balance: 'DEBIT' | 'DECREASE' | 'INCREASE';
+	balance: 'CREDIT' | 'DEBIT' | 'DECREASE' | 'INCREASE';
 	/** ID of the customer associated with the line item. */
 	customerId?: string | null;
 	/** Optional description for line item. */
@@ -2382,6 +2409,7 @@ export type WaveOperationInputs = {
 		pageSize?: number | null;
 		/** Find accounts matching one of these subtypes. */
 		subtypes?: Array<
+			| 'CASH_AND_BANK'
 			| 'COST_OF_GOODS_SOLD'
 			| 'CREDIT_CARD'
 			| 'CUSTOMER_PREPAYMENTS_AND_CREDITS'
@@ -2422,6 +2450,7 @@ export type WaveOperationInputs = {
 		> | null;
 		/** Excludes accounts matching one of these subtypes. */
 		excludedSubtypes?: Array<
+			| 'CASH_AND_BANK'
 			| 'COST_OF_GOODS_SOLD'
 			| 'CREDIT_CARD'
 			| 'CUSTOMER_PREPAYMENTS_AND_CREDITS'
@@ -2461,7 +2490,9 @@ export type WaveOperationInputs = {
 			| 'VENDOR_PREPAYMENTS_AND_CREDITS'
 		> | null;
 		/** Find accounts matching one of these types. */
-		types?: Array<'EQUITY' | 'EXPENSE' | 'INCOME' | 'LIABILITY'> | null;
+		types?: Array<
+			'ASSET' | 'EQUITY' | 'EXPENSE' | 'INCOME' | 'LIABILITY'
+		> | null;
 		/** Find accounts matching isArchived. Use null to not filter. */
 		isArchived?: boolean | null;
 	};
@@ -2486,6 +2517,7 @@ export type WaveOperationInputs = {
 	'countries.get': {
 		/** Code of country. */
 		code:
+			| 'AD'
 			| 'AE'
 			| 'AF'
 			| 'AG'
@@ -2739,6 +2771,7 @@ export type WaveOperationInputs = {
 	'currencies.get': {
 		/** Code of currency. */
 		code:
+			| 'AED'
 			| 'AFN'
 			| 'ALL'
 			| 'AMD'
@@ -2921,7 +2954,8 @@ export type WaveOperationInputs = {
 		/** Limit on how many items each page should return. */
 		pageSize?: number | null;
 		/** Order result by specified options. */
-		sort: Array<
+		sort?: Array<
+			| 'CREATED_AT_ASC'
 			| 'CREATED_AT_DESC'
 			| 'MODIFIED_AT_ASC'
 			| 'MODIFIED_AT_DESC'
@@ -2991,7 +3025,8 @@ export type WaveOperationInputs = {
 		/** Limit on how many items each page should return. */
 		pageSize?: number | null;
 		/** Order result by specified option. */
-		sort:
+		sort?:
+			| 'AMOUNT_DUE_ASC'
 			| 'AMOUNT_DUE_DESC'
 			| 'AMOUNT_PAID_ASC'
 			| 'AMOUNT_PAID_DESC'
@@ -3013,6 +3048,7 @@ export type WaveOperationInputs = {
 			| 'TOTAL_DESC';
 		/** Find estimates by status. */
 		status?:
+			| 'ACCEPTED'
 			| 'ACTIVE'
 			| 'APPROVED'
 			| 'CONVERTED'
@@ -3029,6 +3065,7 @@ export type WaveOperationInputs = {
 		customerId?: string | null;
 		/** Find estimates in a currency. */
 		currency?:
+			| 'AED'
 			| 'AFN'
 			| 'ALL'
 			| 'AMD'
@@ -3269,7 +3306,8 @@ export type WaveOperationInputs = {
 		/** Limit on how many items each page should return. */
 		pageSize?: number | null;
 		/** Order result by specified options. */
-		sort: Array<
+		sort?: Array<
+			| 'AMOUNT_DUE_ASC'
 			| 'AMOUNT_DUE_DESC'
 			| 'AMOUNT_PAID_ASC'
 			| 'AMOUNT_PAID_DESC'
@@ -3292,6 +3330,7 @@ export type WaveOperationInputs = {
 		>;
 		/** Find invoices by status. */
 		status?:
+			| 'DRAFT'
 			| 'OVERDUE'
 			| 'OVERPAID'
 			| 'PAID'
@@ -3305,6 +3344,7 @@ export type WaveOperationInputs = {
 		customerId?: string | null;
 		/** Find invoices in a currency. */
 		currency?:
+			| 'AED'
 			| 'AFN'
 			| 'ALL'
 			| 'AMD'
@@ -3516,7 +3556,8 @@ export type WaveOperationInputs = {
 		/** Limit on how many items each page should return. */
 		pageSize?: number | null;
 		/** Order result by specified options. */
-		sort: Array<
+		sort?: Array<
+			| 'CREATED_AT_ASC'
 			| 'CREATED_AT_DESC'
 			| 'MODIFIED_AT_ASC'
 			| 'MODIFIED_AT_DESC'

@@ -50,6 +50,49 @@ describe('wave-manifest.json', () => {
 		visit(waveManifest);
 		expect([...missing]).toEqual([]);
 	});
+
+	// A list names its first value and how many it has, as in Wave's reference,
+	// and the number of places it stands in: one value fewer in any one place, and
+	// the plugin refuses there what Wave accepts.
+	it('has every value of every list in the Wave reference', () => {
+		const places: Record<string, number> = {};
+		const visit = (value: unknown) => {
+			if (typeof value !== 'object' || value === null) return;
+			if ('enum' in value && Array.isArray(value.enum)) {
+				const list = `${value.enum[0]} ${value.enum.length}`;
+				places[list] = (places[list] ?? 0) + 1;
+			}
+			Object.values(value).forEach(visit);
+		};
+		visit(waveManifest);
+		expect(places).toEqual({
+			'ACCEPTED 12': 1,
+			'ACCEPTED 9': 12,
+			'AD 249': 4,
+			'ADYEN 3': 3,
+			'AED 161': 151,
+			'AMOUNT 2': 13,
+			'AMOUNT_DUE_ASC 20': 2,
+			'ASSET 5': 11,
+			'BANK_TRANSFER 6': 5,
+			'BANK_TRANSFER 7': 2,
+			'CASH_AND_BANK 26': 1,
+			'CASH_AND_BANK 38': 7,
+			'CORPORATION 3': 2,
+			'CREATED_AT_ASC 6': 2,
+			'CREDIT 2': 14,
+			'CREDIT 4': 1,
+			'DEPOSIT 2': 1,
+			'DEPOSIT 3': 3,
+			'DISABLED 3': 13,
+			'DRAFT 1': 1,
+			'DRAFT 2': 2,
+			'DRAFT 9': 9,
+			'EXPORT_PDF 9': 21,
+			'FIXED 2': 2,
+			'PAID_FULL 3': 11,
+		});
+	});
 });
 
 describe('schemas', () => {
