@@ -60,12 +60,13 @@ export async function makeRemovebgRequest<T>(
 	options: {
 		method?: 'GET' | 'POST';
 		body?: Record<string, unknown>;
+		baseUrl?: string;
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body } = options;
+	const { method = 'GET', body, baseUrl } = options;
 
 	const config: OpenAPIConfig = {
-		BASE: REMOVEBG_API_BASE,
+		BASE: (baseUrl ?? REMOVEBG_API_BASE).replace(/\/+$/, ''),
 		VERSION: '1.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
