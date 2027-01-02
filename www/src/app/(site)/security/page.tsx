@@ -341,8 +341,9 @@ export default function SecurityPage() {
 				</p>
 				<p>
 					To delete your whole account, choose &ldquo;Delete account&rdquo; in
-					Hub&apos;s account menu. Corsair signs out of your apps and deletes
-					your data once you confirm from the link we email you.
+					Hub&apos;s account menu. Once you confirm from the link we email you,
+					Corsair ends its access to your apps where the app supports it, and
+					deletes your data. If an app refuses, we tell you which one.
 				</p>
 				<p>
 					Workflow run records are deleted 30 days after the run. The{' '}
