@@ -136,6 +136,30 @@ describe('renewAccounts (BYO subscription renewal)', () => {
 		]);
 		expect(result.renewed).toEqual(['outlook/t1']);
 	});
+
+	it('passes tenantId to keyBuilder so Hub and OAuth refreshes scope the tenant', async () => {
+		const seenTenantIds: Array<string | undefined> = [];
+		const gmail = {
+			id: 'gmail',
+			subscribe: async () => ({}),
+			keyBuilder: async (ctx: any) => {
+				seenTenantIds.push(ctx.tenantId);
+				return 'fresh-token';
+			},
+		};
+		const result = await renewAccounts({
+			corsair: {},
+			internal: { ...internalBase, plugins: [gmail] },
+			rows: [
+				{ tenantId: 'tenant-alpha', integrationName: 'gmail' },
+				{ tenantId: 'tenant-beta', integrationName: 'gmail' },
+			],
+			subscribeAndReport: async () => undefined,
+		});
+
+		expect(seenTenantIds).toEqual(['tenant-alpha', 'tenant-beta']);
+		expect(result.renewed).toEqual(['gmail/tenant-alpha', 'gmail/tenant-beta']);
+	});
 });
 
 describe('renewal per account', () => {
