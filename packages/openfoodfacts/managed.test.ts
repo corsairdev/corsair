@@ -88,7 +88,7 @@ it('says at once how to go on when the minute is used up', async () => {
 	const working = jest.mocked(globalThis.fetch).getMockImplementation()!;
 	jest.mocked(globalThis.fetch).mockImplementation(async (input, init) => {
 		const reply = await working(input, init);
-		return String(input).startsWith(HUB)
+		return new URL(String(input)).origin === HUB
 			? reply
 			: new Response('', { status: 429, headers: { 'Retry-After': '60' } });
 	});

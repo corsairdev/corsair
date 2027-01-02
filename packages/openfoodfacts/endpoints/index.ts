@@ -302,7 +302,9 @@ const operations = {
 				.min(1)
 				.max(100)
 				.optional()
-				.describe('Products on a page, up to 100. 20 without it.'),
+				.describe(
+					'Products on a page, up to 100. Without it 20, or as many as the barcodes you ask for.',
+				),
 			lc: language
 				.optional()
 				.describe(

@@ -32,6 +32,10 @@ export type Search = Partial<
 	page_size?: number;
 };
 
+/** Every barcode asked for fits on the page, or the rest would look like barcodes that nobody entered. */
+const pageSize = (a: Search) =>
+	a.page_size ?? Math.max(20, a.barcodes?.length ?? 0);
+
 /**
  * The server's own search. It knows every filter, field and synonym, but it is
  * slow and often too busy. Only its older address looks for words. Both take
@@ -52,7 +56,7 @@ function onServer(a: Search): Request {
 			fields: a.fields.join(','),
 			sort_by: a.sort_by,
 			page: a.page,
-			page_size: a.page_size ?? 20,
+			page_size: pageSize(a),
 			lc: a.lc,
 		},
 	};
@@ -354,7 +358,7 @@ async function inIndex(a: Search, ask: Ask): Promise<Request | undefined> {
 			fields: [...fields].join(','),
 			sort_by: best ? undefined : order,
 			page: a.page,
-			page_size: a.page_size ?? 20,
+			page_size: pageSize(a),
 		},
 		read: (reply) =>
 			page.parse(asPage(found.parse(reply), a.fields, translated)),
