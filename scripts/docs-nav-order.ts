@@ -17,8 +17,11 @@ import type {
  * it plus smaller keys after it. Ties go to the earliest gap.
  */
 export function navInsertIndex(keys: string[], key: string): number {
-	const compare = (other: string) =>
-		other.localeCompare(key, undefined, { sensitivity: 'base', numeric: true });
+	const collator = new Intl.Collator(undefined, {
+		sensitivity: 'base',
+		numeric: true,
+	});
+	const compare = (other: string) => collator.compare(other, key);
 	let misplaced = keys.filter((other) => compare(other) < 0).length;
 	let best = 0;
 	let bestMisplaced = misplaced;
