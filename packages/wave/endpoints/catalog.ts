@@ -434,7 +434,8 @@ export const waveEndpointMeta = {
 	},
 	'invoices.update': {
 		riskLevel: 'destructive',
-		description: 'Patch an invoice. Runs the documented Wave GraphQL mutation.',
+		description:
+			'Change an invoice: `input` takes its `id` and only the fields to change. `items` replaces every line item, so send them all. Runs the documented Wave GraphQL mutation.',
 	},
 	'moneyTransactions.create': {
 		riskLevel: 'destructive',

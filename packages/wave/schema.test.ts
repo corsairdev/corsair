@@ -50,6 +50,46 @@ describe('wave-manifest.json', () => {
 		visit(waveManifest);
 		expect([...missing]).toEqual([]);
 	});
+
+	// A list names its first value and how many it has, as in Wave's reference:
+	// one value fewer, and the plugin refuses what Wave accepts.
+	it('has every value of every list in the Wave reference', () => {
+		const lists = new Set<string>();
+		const visit = (value: unknown) => {
+			if (typeof value !== 'object' || value === null) return;
+			if ('enum' in value && Array.isArray(value.enum))
+				lists.add(`${value.enum[0]} ${value.enum.length}`);
+			Object.values(value).forEach(visit);
+		};
+		visit(waveManifest);
+		expect([...lists].sort()).toEqual([
+			'ACCEPTED 12',
+			'ACCEPTED 9',
+			'AD 249',
+			'ADYEN 3',
+			'AED 161',
+			'AMOUNT 2',
+			'AMOUNT_DUE_ASC 20',
+			'ASSET 5',
+			'BANK_TRANSFER 6',
+			'BANK_TRANSFER 7',
+			'CASH_AND_BANK 26',
+			'CASH_AND_BANK 38',
+			'CORPORATION 3',
+			'CREATED_AT_ASC 6',
+			'CREDIT 2',
+			'CREDIT 4',
+			'DEPOSIT 2',
+			'DEPOSIT 3',
+			'DISABLED 3',
+			'DRAFT 1',
+			'DRAFT 2',
+			'DRAFT 9',
+			'EXPORT_PDF 9',
+			'FIXED 2',
+			'PAID_FULL 3',
+		]);
+	});
 });
 
 describe('schemas', () => {

@@ -197,3 +197,40 @@ it('refreshes a named tenant using the registered redirect URI', async () => {
 	});
 	expect(setAccessToken).toHaveBeenCalledWith('mock-wave-refreshed');
 });
+
+it.each([
+	['customers', '[CustomerSort!]! = [CREATED_AT_DESC]'],
+	['estimates', 'EstimateSort! = CREATED_AT_DESC'],
+	['invoices', '[InvoiceSort!]! = [CREATED_AT_DESC]'],
+	['products', '[ProductSort!]! = [CREATED_AT_DESC]'],
+] as const)(
+	'lists %s without a sort, in the order Wave uses itself',
+	async (group, sort) => {
+		const fetch = respond({ data: { business: { [group]: { edges: [] } } } });
+		const input = { businessId: 'QnVzaW5lc3M6MTIzNDU=' };
+		await expect(api()[group].list(input)).resolves.toEqual({ edges: [] });
+		const sent = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body));
+		expect(sent.query).toContain(`$sort: ${sort}`);
+		expect(sent.variables).toEqual(input);
+	},
+);
+
+it('takes a draft invoice: as a filter, and as the status to save', async () => {
+	const fetch = respond({ data: { business: { invoices: { edges: [] } } } });
+	await api().invoices.list({
+		businessId: 'QnVzaW5lc3M6MTIzNDU=',
+		status: 'DRAFT',
+		sort: ['AMOUNT_DUE_ASC'],
+	});
+	fetch.mockResolvedValueOnce(
+		Response.json({ data: { invoicePatch: { didSucceed: true } } }),
+	);
+	const input = {
+		id: 'QnVzaW5lc3M6MTIzNDU7SW52b2ljZToxMjM0NQ==',
+		status: 'DRAFT',
+	} as const;
+	await api().invoices.update({ input });
+	expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body)).variables).toEqual({
+		input,
+	});
+});

@@ -63,7 +63,7 @@ pnpm add @corsair-dev/wave
 | `invoices.list` | `wave.api.invoices.list` | `read` | List of invoices for the business. Runs the documented Wave GraphQL query. |
 | `invoices.markSent` | `wave.api.invoices.markSent` | `destructive` | Mark the invoice as sent. Runs the documented Wave GraphQL mutation. |
 | `invoices.send` | `wave.api.invoices.send` | `destructive` | Send an invoice. Requires `Business.emailSendEnabled` to be true. Runs the documented Wave GraphQL mutation. |
-| `invoices.update` | `wave.api.invoices.update` | `destructive` | Patch an invoice. Runs the documented Wave GraphQL mutation. |
+| `invoices.update` | `wave.api.invoices.update` | `destructive` | Change an invoice: `input` takes its `id` and only the fields to change. `items` replaces every line item, so send them all. Runs the documented Wave GraphQL mutation. |
 | `moneyTransactions.create` | `wave.api.moneyTransactions.create` | `destructive` | Create money transaction. Requires `isClassicAccounting` to be `false`. Runs the documented Wave GraphQL mutation. |
 | `moneyTransactions.createMany` | `wave.api.moneyTransactions.createMany` | `destructive` | Bulk create money transactions. Requires `isClassicAccounting` to be `false`. Runs the documented Wave GraphQL mutation. |
 | `products.archive` | `wave.api.products.archive` | `destructive` | Archive a product. Runs the documented Wave GraphQL mutation. |
