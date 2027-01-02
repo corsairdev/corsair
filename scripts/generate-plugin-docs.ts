@@ -66,6 +66,7 @@ import {
 	formatExampleKey,
 	normalizeApiExampleEntry,
 	quoted,
+	standInArgs,
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
 import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
@@ -1861,9 +1862,11 @@ function renderApiEndpoint(
 	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
 	const [, ...pathParts] = ep.path.split('.');
 	const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
-	const callArgs = formatApiEndpointCallArgs(
-		findApiExample(apiExamples, ep.shortPath),
-	);
+	const example = findApiExample(apiExamples, ep.shortPath);
+	const callArgs =
+		example === undefined && ep.input.kind === 'object'
+			? formatExampleArgs(standInArgs(ep.input.fields))
+			: formatApiEndpointCallArgs(example);
 	return [
 		`${headingLevel} ${method}`,
 		'',

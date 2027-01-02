@@ -4,6 +4,7 @@ import {
 	formatApiEndpointCallArgs,
 	formatExampleArgs,
 	formatExampleKey,
+	standInArgs,
 } from './example-args.ts';
 
 const evaluate = (source: string) => new Function(`return (${source});`)();
@@ -58,4 +59,43 @@ test('explicit overview arguments win even when empty', () => {
 	assert.equal(formatApiEndpointCallArgs(entry, { limit: 5 }), '{ limit: 5 }');
 	assert.equal(formatApiEndpointCallArgs(entry, {}), '{}');
 	assert.equal(formatApiEndpointCallArgs({ call: 'requestBody' }, {}), '{}');
+});
+
+test('fills the required fields of an operation nobody wrote an example for', () => {
+	const field = (key: string, type: string, optional = false) => ({
+		key,
+		type,
+		optional,
+	});
+	assert.deepEqual(
+		standInArgs([
+			field('noteId', 'string'),
+			field('emoji', 'string', true),
+			field('mode', 'full | none | null'),
+			field('limit', 'number'),
+			field('size', '10 | 20'),
+			field('open', 'boolean'),
+			field('tags', 'string[]'),
+			field('kinds', '(full | none)[]'),
+			field('meta', 'Record<string, any>'),
+			field('value', 'any'),
+			field(
+				'blocks',
+				'{ id: string, text?: string, at: { x: number, y: number } }[]',
+			),
+		]),
+		{
+			noteId: '<noteId>',
+			mode: 'full',
+			limit: 1,
+			size: 10,
+			open: true,
+			tags: ['<tags>'],
+			kinds: ['full'],
+			meta: {},
+			value: '<value>',
+			blocks: [{ id: '<id>', at: { x: 1, y: 1 } }],
+		},
+	);
+	assert.deepEqual(standInArgs([field('q', 'string', true)]), {});
 });

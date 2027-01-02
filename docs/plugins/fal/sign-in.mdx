@@ -19,7 +19,7 @@ Cancel a running fal.ai queue job. Only use this when the user explicitly asks t
 **Risk:** `destructive`
 
 ```ts
-await corsair.fal.api.mcp.cancelJob({});
+await corsair.fal.api.mcp.cancelJob({ endpoint_id: '<endpoint_id>', request_id: '<request_id>' });
 ```
 
 **Input**
@@ -362,7 +362,7 @@ Recover the exact retained input and output for one existing model request from 
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.getJobRecipe({});
+await corsair.fal.api.mcp.getJobRecipe({ endpoint_id: '<endpoint_id>', request_id: '<request_id>' });
 ```
 
 **Input**
@@ -430,7 +430,7 @@ Get the input/output schema for a specific fal.ai model. Returns every parameter
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.getModelSchema({});
+await corsair.fal.api.mcp.getModelSchema({ endpoint_id: '<endpoint_id>' });
 ```
 
 **Input**
@@ -495,7 +495,7 @@ Read the shared journal for a client-generated submission_key after a lost tool 
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.getSubmission({});
+await corsair.fal.api.mcp.getSubmission({ submission_key: '<submission_key>' });
 ```
 
 **Input**
@@ -558,7 +558,9 @@ Read actual bounded preview pixels for up to 4 saved images or public HTTPS imag
 **Risk:** `write`
 
 ```ts
-await corsair.fal.api.mcp.inspectImages({});
+await corsair.fal.api.mcp.inspectImages({
+	sources: [{ kind: 'asset', assetRecordId: '<assetRecordId>' }],
+});
 ```
 
 **Input**
@@ -638,7 +640,9 @@ Save existing media, save results as a project or create an item in fal Assets o
 **Risk:** `write`
 
 ```ts
-await corsair.fal.api.mcp.libraryCreate({});
+await corsair.fal.api.mcp.libraryCreate({
+	request: { url: '<url>', type: 'image', operation: 'save_asset' },
+});
 ```
 
 **Input**
@@ -808,7 +812,9 @@ Find saved media, characters, props, environments, styles, scenes, collections, 
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.librarySearch({});
+await corsair.fal.api.mcp.librarySearch({
+	request: { operation: 'search_assets' },
+});
 ```
 
 **Input**
@@ -937,7 +943,9 @@ Overwrite existing Assets metadata or a project only when requested. update_asse
 **Risk:** `destructive`
 
 ```ts
-await corsair.fal.api.mcp.libraryUpdate({});
+await corsair.fal.api.mcp.libraryUpdate({
+	request: { assetRecordId: '<assetRecordId>', prompt: '<prompt>', operation: 'update_asset_prompt' },
+});
 ```
 
 **Input**
@@ -1056,7 +1064,12 @@ Extract audio from video (extract_audio), split audio into clips (split_audio), 
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.prepareMediaTransform({});
+await corsair.fal.api.mcp.prepareMediaTransform({
+	request: {
+		operation: 'upscale_image',
+		source: { url: '<url>' },
+	},
+});
 ```
 
 **Input**
@@ -1197,7 +1210,13 @@ Check at most eight exact endpoint/input nodes with explicit typed output-pointe
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.prepareMediaWorkflow({});
+await corsair.fal.api.mcp.prepareMediaWorkflow({
+	nodes: [{
+		id: '<id>',
+		endpoint_id: '<endpoint_id>',
+		input: {},
+	}],
+});
 ```
 
 **Input**
@@ -1289,7 +1308,7 @@ Read one published official skill body, a reference from its exact version, or a
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.readGuidance({});
+await corsair.fal.api.mcp.readGuidance({ kind: 'skill', id: '<id>' });
 ```
 
 **Input**
@@ -1356,7 +1375,7 @@ First step to create, generate, make or edit a picture, photo, logo, ad, video, 
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.recommendModel({});
+await corsair.fal.api.mcp.recommendModel({ task: '<task>' });
 ```
 
 **Input**
@@ -1492,7 +1511,10 @@ Resolve saved fal asset, smart entity, or existing job IDs into schema-supported
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.resolveModelInputs({});
+await corsair.fal.api.mcp.resolveModelInputs({
+	endpoint_id: '<endpoint_id>',
+	input: {},
+});
 ```
 
 **Input**
@@ -1556,7 +1578,10 @@ Run a fal.ai model: submits to the queue and waits a short, bounded time for the
 **Risk:** `destructive`
 
 ```ts
-await corsair.fal.api.mcp.runModel({});
+await corsair.fal.api.mcp.runModel({
+	endpoint_id: '<endpoint_id>',
+	input: {},
+});
 ```
 
 **Input**
@@ -1627,7 +1652,7 @@ Search ONLY fal.ai technical documentation for API references, SDK/integration g
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.searchDocs({});
+await corsair.fal.api.mcp.searchDocs({ query: '<query>' });
 ```
 
 **Input**
@@ -1896,7 +1921,7 @@ Save the fal account to use for future OAuth MCP operations, only when the user 
 **Risk:** `write`
 
 ```ts
-await corsair.fal.api.mcp.selectAccount({});
+await corsair.fal.api.mcp.selectAccount({ account_id: '<account_id>' });
 ```
 
 **Input**
@@ -1959,7 +1984,13 @@ Submit 1–16 independent model requests in parallel without waiting for generat
 **Risk:** `destructive`
 
 ```ts
-await corsair.fal.api.mcp.submitJobs({});
+await corsair.fal.api.mcp.submitJobs({
+	requests: [{
+		index: 1,
+		endpoint_id: '<endpoint_id>',
+		input: {},
+	}],
+});
 ```
 
 **Input**
@@ -2109,7 +2140,7 @@ After a successful direct PUT, or to reconcile an uncertain server import, verif
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.verifyUpload({});
+await corsair.fal.api.mcp.verifyUpload({ file_url: '<file_url>', file_size: 1 });
 ```
 
 **Input**
@@ -2173,7 +2204,9 @@ Observe one or several existing jobs with a jobs list. For known completed jobs,
 **Risk:** `read`
 
 ```ts
-await corsair.fal.api.mcp.waitForJobs({});
+await corsair.fal.api.mcp.waitForJobs({
+	jobs: [{ index: 1, endpoint_id: '<endpoint_id>', request_id: '<request_id>' }],
+});
 ```
 
 **Input**

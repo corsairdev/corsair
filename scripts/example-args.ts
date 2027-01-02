@@ -1,3 +1,5 @@
+import { topLevelUnionMembers } from './doc-type-match.ts';
+
 /** A value as a single-quoted TypeScript string literal, kept on one line. */
 export function quoted(value: string): string {
 	const escaped = value
@@ -99,4 +101,77 @@ export function formatApiEndpointCallArgs(
 	const { args, call } = normalizeApiExampleEntry(raw);
 	if (call) return call;
 	return formatExampleArgs(args);
+}
+
+/** Splits `a: string, b?: { c: number, d: string }` on its top-level commas. */
+function topLevelFields(source: string): string[] {
+	const fields: string[] = [];
+	let depth = 0;
+	let start = 0;
+	for (let i = 0; i < source.length; i++) {
+		const ch = source[i]!;
+		if ('{([<'.includes(ch)) depth++;
+		else if ('})]>'.includes(ch)) depth--;
+		else if (ch === ',' && depth === 0) {
+			fields.push(source.slice(start, i));
+			start = i + 1;
+		}
+	}
+	fields.push(source.slice(start));
+	return fields.map((field) => field.trim()).filter(Boolean);
+}
+
+/** A stand-in value for a docs type (`string`, `full | none`, `{ a: string }[]`), or undefined when none fits. */
+// unknown: the stand-in can be any JSON value.
+function standIn(key: string, type: string): unknown {
+	const [first, ...others] = topLevelUnionMembers(type).filter(
+		(member) => member !== 'null' && member !== 'undefined',
+	);
+	if (first === undefined) return null;
+	const member = first.replace(/^\((.*)\)$/s, '$1');
+	if (member !== first) return standIn(key, member);
+	if (first.endsWith('[]')) {
+		const item = standIn(key, first.slice(0, -2));
+		return item === undefined ? [] : [item];
+	}
+	if (first.startsWith('{') && first.endsWith('}')) {
+		const fields = topLevelFields(first.slice(1, -1)).flatMap((field) => {
+			const match = /^(.+?)(\?)?:\s*([\s\S]+)$/.exec(field);
+			return match
+				? [{ key: match[1]!, optional: Boolean(match[2]), type: match[3]! }]
+				: [];
+		});
+		return standInArgs(fields);
+	}
+	if (/^(?:Record<|object$)/.test(first)) return {};
+	if (first === 'string') return `<${key}>`;
+	if (first === 'number') return 1;
+	if (first === 'boolean') return true;
+	if (/^-?\d+(?:\.\d+)?$/.test(first)) return Number(first);
+	if (first === 'true' || first === 'false') return first === 'true';
+	// Enum members render bare. Anything else with brackets, or a type name, has no safe stand-in.
+	if (
+		/^(?:any|unknown|JsonValue|\(recursive\))$/.test(first) ||
+		/[{}<>[\]]/.test(first)
+	) {
+		return others.length > 0 ? standIn(key, others.join(' | ')) : undefined;
+	}
+	return first.replace(/^"(.*)"$/, '$1');
+}
+
+/**
+ * Arguments for an operation nobody wrote an example for: its required fields,
+ * each with a stand-in such as `'<noteId>'`, so the call shows what it needs.
+ */
+export function standInArgs(
+	fields: readonly { key: string; optional: boolean; type: string }[],
+): ExampleArgs {
+	return Object.fromEntries(
+		fields
+			.filter((field) => !field.optional)
+			.map((field) => [
+				field.key,
+				standIn(field.key, field.type) ?? `<${field.key}>`,
+			]),
+	);
 }
