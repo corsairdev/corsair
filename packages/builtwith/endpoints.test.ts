@@ -344,15 +344,28 @@ describe('BuiltWith HTTP errors', () => {
 	});
 
 	it('surfaces 429 with Retry-After as retryAfter milliseconds', async () => {
-		global.fetch = async () =>
-			new Response('{"message":"slow down"}', {
+		const attempts: number[] = [];
+		global.fetch = async () => {
+			attempts.push(Date.now());
+			return new Response('{"message":"slow down"}', {
 				status: 429,
 				headers: { 'Content-Type': 'application/json', 'Retry-After': '7' },
 			});
+		};
 
-		await expect(
-			BuiltWithEndpoints.freeApiLookup(makeCtx(), { lookup: 'example.com' }),
-		).rejects.toMatchObject({ status: 429, retryAfter: 7000 });
+		jest.useFakeTimers({ now: 0 });
+		try {
+			const lookup = BuiltWithEndpoints.freeApiLookup(makeCtx(), {
+				lookup: 'example.com',
+			});
+			await Promise.all([
+				expect(lookup).rejects.toMatchObject({ status: 429, retryAfter: 7000 }),
+				jest.runAllTimersAsync(),
+			]);
+			expect(attempts).toEqual([0, 7000, 14_000, 21_000]);
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 });
 
