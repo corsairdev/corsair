@@ -200,4 +200,44 @@ describe('refreshOAuthTokensLocal', () => {
 			);
 		}
 	});
+
+	it('parses form-urlencoded refresh responses (e.g. GitHub)', async () => {
+		jest.spyOn(global, 'fetch').mockResolvedValue(
+			new Response(
+				'access_token=at-gh&refresh_token=rt-gh&expires_in=28800&scope=repo',
+				{
+					status: 200,
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				},
+			),
+		);
+
+		const res = await refreshOAuthTokensLocal(input);
+		expect(res).toEqual({
+			access_token: 'at-gh',
+			refresh_token: 'rt-gh',
+			expires_in: 28800,
+			scope: 'repo',
+		});
+	});
+
+	it('coerces string expires_in in JSON responses to a number', async () => {
+		stubFetch({ access_token: 'at-str', expires_in: '600' });
+
+		const res = await refreshOAuthTokensLocal(input);
+		expect(res).toEqual({
+			access_token: 'at-str',
+			expires_in: 600,
+		});
+	});
+
+	it('rejects null JSON response cleanly without TypeError', async () => {
+		jest
+			.spyOn(global, 'fetch')
+			.mockResolvedValue(new Response('null', { status: 200 }));
+
+		await expect(refreshOAuthTokensLocal(input)).rejects.toThrow(
+			'OAuth token refresh returned no access_token',
+		);
+	});
 });
