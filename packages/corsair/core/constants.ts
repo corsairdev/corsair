@@ -863,6 +863,7 @@ export const BaseProviders = [
 	'ontraport',
 	'openobserve',
 	'ortto',
+	'otilabs',
 	'ovhcloud',
 	'ownerrez',
 	'paperlessngx',
@@ -2888,6 +2889,7 @@ export const ProviderDisplayNames = {
 	ontraport: 'Ontraport',
 	openobserve: 'OpenObserve',
 	ortto: 'Ortto',
+	otilabs: 'OTI Labs',
 	ovhcloud: 'OVHcloud',
 	ownerrez: 'OwnerRez',
 	paperlessngx: 'Paperless-ngx',
@@ -4920,6 +4922,7 @@ export type AllProviders =
 	| 'ontraport'
 	| 'openobserve'
 	| 'ortto'
+	| 'otilabs'
 	| 'ovhcloud'
 	| 'ownerrez'
 	| 'paperlessngx'

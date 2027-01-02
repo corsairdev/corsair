@@ -1,0 +1,558 @@
+---
+title: "OTI Labs API reference"
+sidebarTitle: "API"
+description: "API reference for the OTI Labs plugin in Corsair: every `otilabs.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### usage
+
+`account.usage`
+
+Get the lookups left on the OTI Labs key and its daily usage. Uses no lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.otilabs.api.account.usage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | active, paused or revoked |
+| `unlimited` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Lookups left now, free and paid. null on an unlimited key |
+| `credits_paid` | `number \| null` | No | Paid lookups left |
+| `free_monthly` | `number \| null` | No | Free lookups a month on this key |
+| `free_left` | `number \| null` | No | Free lookups left this month |
+| `free_renews` | `string \| null` | No | When the free lookups renew |
+| `created_at` | `string \| null` | No | — |
+| `last_used_at` | `string \| null` | No | — |
+| `used_today` | `number \| null` | No | Lookups used today |
+| `used_last_30_days` | `number \| null` | No | Lookups used in the last 30 days |
+| `used_total` | `number \| null` | No | Lookups used since the key was made |
+| `usage` | `object[] \| null` | No | Lookups per day for the last 30 days |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  day: string,
+  count: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Domain
+
+### dns
+
+`domain.dns`
+
+Get a domain's A, AAAA, MX, TXT, NS, CAA and SOA records, with the network that announces each address. Uses one lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.otilabs.api.domain.dns({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain such as example.com, or a hostname such as mail.example.com. No https:// or path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | Why this part could not be read |
+| `source` | `string \| null` | No | With `error`: the part that failed |
+| `timeout_seconds` | `number \| null` | No | With `error: "timeout"`: how long it was given |
+| `attempts` | `string[] \| null` | No | With a WHOIS `error`: what each source answered |
+| `registered` | `boolean \| null` | No | false when the domain is not registered, otherwise left out |
+| `note` | `string \| null` | No | Set when the domain is not registered, or is a hostname below one that is |
+| `report_url` | `string \| null` | No | The domain's full report as a web page |
+| `A` | `string[] \| null` | No | IPv4 addresses |
+| `AAAA` | `string[] \| null` | No | IPv6 addresses |
+| `MX` | `string[] \| null` | No | Mail servers, as "priority host" |
+| `TXT` | `string[] \| null` | No | Text records, in quotes |
+| `NS` | `string[] \| null` | No | Nameservers in DNS |
+| `CAA` | `string[] \| null` | No | Certificate authorities allowed to issue |
+| `SOA` | `string[] \| null` | No | Start of authority |
+| `networks` | `object \| null` | No | The network that announces each A and AAAA address |
+
+<AccordionGroup>
+<Accordion title="networks full type">
+
+```text
+Record<string, {
+  asn?: number | null,
+  as_name?: string | null,
+  network?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### emailSecurity
+
+`domain.emailSecurity`
+
+Get a domain's SPF and DMARC records, the DMARC policy that applies, and DKIM keys found on common selectors. Uses one lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.otilabs.api.domain.emailSecurity({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain such as example.com, or a hostname such as mail.example.com. No https:// or path. |
+
+DKIM keys are looked for on common selectors only, so an empty `dkim.found` doesn't mean the domain has no DKIM.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | Why this part could not be read |
+| `source` | `string \| null` | No | With `error`: the part that failed |
+| `timeout_seconds` | `number \| null` | No | With `error: "timeout"`: how long it was given |
+| `attempts` | `string[] \| null` | No | With a WHOIS `error`: what each source answered |
+| `registered` | `boolean \| null` | No | false when the domain is not registered, otherwise left out |
+| `note` | `string \| null` | No | Set when the domain is not registered, or is a hostname below one that is |
+| `report_url` | `string \| null` | No | The domain's full report as a web page |
+| `spf` | `object \| null` | No | Which servers may send mail for the domain |
+| `dmarc` | `object \| null` | No | What receivers do with mail that fails: policy none, quarantine or reject |
+| `dkim` | `object \| null` | No | Signing keys found on common selectors |
+
+<AccordionGroup>
+<Accordion title="spf full type">
+
+```text
+{
+  present?: boolean | null,
+  records?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dmarc full type">
+
+```text
+{
+  present?: boolean | null,
+  records?: string[] | null,
+  policy?: string | null,
+  inherited_from?: string | null,
+  inherited_records?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  found?: string[] | null,
+  records?: {
+    selector?: string | null,
+    records?: string[] | null
+  }[] | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookup
+
+`domain.lookup`
+
+Get a domain's WHOIS registration, DNS records, SSL certificate, subdomains and email security (SPF, DMARC, DKIM) in one call. Uses one lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.otilabs.api.domain.lookup({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain such as example.com, or a hostname such as mail.example.com. No https:// or path. |
+| `wait` | `boolean` | No | Wait for every subdomain source, up to about 25 seconds. By default the answer comes after about 3 seconds and slower sources finish in the background. |
+
+`whois`, `dns`, `ssl`, `subdomains` and `email_security` are looked up at the same time, and `cached` says which came from cache. The subdomain search answers after about 3 seconds by default; ask again later, or pass `wait: true`, for the full list.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain that was looked up |
+| `registered` | `boolean \| null` | No | false: not registered. null: could not tell, or a hostname below a registered domain |
+| `note` | `string \| null` | No | Set when the domain is not registered, or is a hostname below one that is |
+| `report_url` | `string \| null` | No | The same result as a web page |
+| `elapsed_ms` | `number \| null` | No | Time the lookup took |
+| `cached` | `Record<string, boolean> \| null` | No | Which parts came from cache |
+| `whois` | `object` | Yes | Same as domain.whois |
+| `dns` | `object` | Yes | Same as domain.dns |
+| `ssl` | `object` | Yes | Same as domain.ssl |
+| `subdomains` | `object` | Yes | Same as domain.subdomains |
+| `email_security` | `object` | Yes | Same as domain.emailSecurity |
+
+<AccordionGroup>
+<Accordion title="whois full type">
+
+```text
+{
+  error?: string | null,
+  source?: string | null,
+  timeout_seconds?: number | null,
+  attempts?: string[] | null,
+  registered?: boolean | null,
+  note?: string | null,
+  report_url?: string | null,
+  registrar?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  expires?: string | null,
+  nameservers?: string[] | null,
+  status?: string[] | null,
+  dnssec?: boolean | null,
+  abuse_email?: string | null,
+  abuse_phone?: string | null,
+  handle?: string | null,
+  ldhName?: string | null,
+  registered_domain?: string | null,
+  _source?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="dns full type">
+
+```text
+{
+  error?: string | null,
+  source?: string | null,
+  timeout_seconds?: number | null,
+  attempts?: string[] | null,
+  registered?: boolean | null,
+  note?: string | null,
+  report_url?: string | null,
+  A?: string[] | null,
+  AAAA?: string[] | null,
+  MX?: string[] | null,
+  TXT?: string[] | null,
+  NS?: string[] | null,
+  CAA?: string[] | null,
+  SOA?: string[] | null,
+  networks?: Record<string, {
+    asn?: number | null,
+    as_name?: string | null,
+    network?: string | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="ssl full type">
+
+```text
+{
+  error?: string | null,
+  source?: string | null,
+  timeout_seconds?: number | null,
+  attempts?: string[] | null,
+  registered?: boolean | null,
+  note?: string | null,
+  report_url?: string | null,
+  issuer?: string | null,
+  subject?: string | null,
+  valid_from?: string | null,
+  valid_to?: string | null,
+  days_until_expiry?: number | null,
+  serial_number?: string | null,
+  sans?: string[] | null,
+  signature_algorithm?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="subdomains full type">
+
+```text
+{
+  error?: string | null,
+  source?: string | null,
+  timeout_seconds?: number | null,
+  attempts?: string[] | null,
+  registered?: boolean | null,
+  note?: string | null,
+  report_url?: string | null,
+  count?: number | null,
+  returned?: number | null,
+  subdomains?: string[] | null,
+  live_count?: number | null,
+  live?: {
+    host: string,
+    ip?: string | null,
+    asn?: number | null,
+    as_name?: string | null,
+    network?: string | null
+  }[] | null,
+  pools?: {
+    zone?: string | null,
+    count?: number | null
+  }[] | null,
+  sources_used?: string[] | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="email_security full type">
+
+```text
+{
+  error?: string | null,
+  source?: string | null,
+  timeout_seconds?: number | null,
+  attempts?: string[] | null,
+  registered?: boolean | null,
+  note?: string | null,
+  report_url?: string | null,
+  spf?: {
+    present?: boolean | null,
+    records?: string[] | null
+  } | null,
+  dmarc?: {
+    present?: boolean | null,
+    records?: string[] | null,
+    policy?: string | null,
+    inherited_from?: string | null,
+    inherited_records?: string[] | null
+  } | null,
+  dkim?: {
+    found?: string[] | null,
+    records?: {
+      selector?: string | null,
+      records?: string[] | null
+    }[] | null,
+    note?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ssl
+
+`domain.ssl`
+
+Read the SSL/TLS certificate a domain serves on port 443: issuer, subject, validity dates, days until expiry and alternative names. Uses one lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.otilabs.api.domain.ssl({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain such as example.com, or a hostname such as mail.example.com. No https:// or path. |
+
+The certificate is read even when it is expired, self-signed or issued for another name. The chain is not validated.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | Why this part could not be read |
+| `source` | `string \| null` | No | With `error`: the part that failed |
+| `timeout_seconds` | `number \| null` | No | With `error: "timeout"`: how long it was given |
+| `attempts` | `string[] \| null` | No | With a WHOIS `error`: what each source answered |
+| `registered` | `boolean \| null` | No | false when the domain is not registered, otherwise left out |
+| `note` | `string \| null` | No | Set when the domain is not registered, or is a hostname below one that is |
+| `report_url` | `string \| null` | No | The domain's full report as a web page |
+| `issuer` | `string \| null` | No | Certificate authority, as a distinguished name |
+| `subject` | `string \| null` | No | Who it was issued to, as a distinguished name |
+| `valid_from` | `string \| null` | No | — |
+| `valid_to` | `string \| null` | No | — |
+| `days_until_expiry` | `number \| null` | No | Negative once expired |
+| `serial_number` | `string \| null` | No | — |
+| `sans` | `string[] \| null` | No | Every DNS name the certificate covers |
+| `signature_algorithm` | `string \| null` | No | — |
+
+
+
+---
+
+### subdomains
+
+`domain.subdomains`
+
+Find a domain's subdomains and which of them resolve now, with their IP address and network. Uses one lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.otilabs.api.domain.subdomains({ domain: 'example.com', wait: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain such as example.com, or a hostname such as mail.example.com. No https:// or path. |
+| `wait` | `boolean` | No | Wait for every subdomain source, up to about 25 seconds. By default the answer comes after about 3 seconds and slower sources finish in the background. |
+
+Sources are passive DNS, certificate transparency logs and DNS brute force. While `sources_used` still says `enriching`, more names are on the way and `live_count` can be null. Up to 2,000 names are returned; `count` is the full total.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | Why this part could not be read |
+| `source` | `string \| null` | No | With `error`: the part that failed |
+| `timeout_seconds` | `number \| null` | No | With `error: "timeout"`: how long it was given |
+| `attempts` | `string[] \| null` | No | With a WHOIS `error`: what each source answered |
+| `registered` | `boolean \| null` | No | false when the domain is not registered, otherwise left out |
+| `note` | `string \| null` | No | Set when the domain is not registered, or is a hostname below one that is |
+| `report_url` | `string \| null` | No | The domain's full report as a web page |
+| `count` | `number \| null` | No | Every name found |
+| `returned` | `number \| null` | No | Names in this answer, 2,000 at most |
+| `subdomains` | `string[] \| null` | No | Names, those that resolve now first |
+| `live_count` | `number \| null` | No | Names that resolve now. null until that check has run |
+| `live` | `object[] \| null` | No | Names that resolve now, with where they point. Left out until that check has run |
+| `pools` | `object[] \| null` | No | Large shared-infrastructure zones, collapsed |
+| `sources_used` | `string[] \| null` | No | What each source found. "enriching" means it is still running |
+| `warnings` | `string[] \| null` | No | Set when few names were found and some sources failed |
+
+<AccordionGroup>
+<Accordion title="live full type">
+
+```text
+{
+  host: string,
+  ip?: string | null,
+  asn?: number | null,
+  as_name?: string | null,
+  network?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pools full type">
+
+```text
+{
+  zone?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### whois
+
+`domain.whois`
+
+Get a domain's registration from RDAP or WHOIS: registrar, created, updated and expiry dates, nameservers, status, DNSSEC and the registrar's abuse contact. Uses one lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.otilabs.api.domain.whois({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain such as example.com, or a hostname such as mail.example.com. No https:// or path. |
+
+Registries decide what they publish: `.de` gives no registrar or dates, and `.es`, `.gr` and `.hu` can't be read at all, so those answer with an `error`. Registrant contact details are not returned. A hostname gets its registered domain's record, with `registered_domain` naming it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | Why this part could not be read |
+| `source` | `string \| null` | No | With `error`: the part that failed |
+| `timeout_seconds` | `number \| null` | No | With `error: "timeout"`: how long it was given |
+| `attempts` | `string[] \| null` | No | With a WHOIS `error`: what each source answered |
+| `registered` | `boolean \| null` | No | false when the domain is not registered, otherwise left out |
+| `note` | `string \| null` | No | Set when the domain is not registered, or is a hostname below one that is |
+| `report_url` | `string \| null` | No | The domain's full report as a web page |
+| `registrar` | `string \| null` | No | Company the domain is registered through |
+| `created` | `string \| null` | No | Registration date as the registry gives it, usually ISO 8601 |
+| `updated` | `string \| null` | No | Last change to the registration |
+| `expires` | `string \| null` | No | Date the registration runs out |
+| `nameservers` | `string[] \| null` | No | Nameservers on file at the registry |
+| `status` | `string[] \| null` | No | Registry status codes, such as client transfer prohibited |
+| `dnssec` | `boolean \| null` | No | Whether the domain is signed. null when the registry does not say |
+| `abuse_email` | `string \| null` | No | The registrar's abuse address |
+| `abuse_phone` | `string \| null` | No | The registrar's abuse phone number |
+| `handle` | `string \| null` | No | The registry's own ID for the domain |
+| `ldhName` | `string \| null` | No | The domain as the registry writes it |
+| `registered_domain` | `string \| null` | No | For a hostname: the registered domain this record belongs to |
+| `_source` | `string \| null` | No | RDAP or WHOIS server that answered |
+
+
+
+---
+

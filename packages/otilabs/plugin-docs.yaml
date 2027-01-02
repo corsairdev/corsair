@@ -1,0 +1,52 @@
+displayName: OTI Labs
+description: "Domain intelligence: WHOIS/RDAP registration, DNS records, SSL certificates, subdomains and email security (SPF, DMARC, DKIM) for any domain, in one call or one part at a time."
+domain: oti-labs.com
+category: security
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://oti-labs.com/free-api-key
+    label: Get a free OTI Labs key
+    steps: Enter your email address, open the link we send you and copy the key. It starts with oti_ and includes 1,000 lookups a month. A RapidAPI key does not work here.
+  fields:
+    api_key: { label: OTI Labs API key, placeholder: oti_… }
+  check:
+    op: account.usage
+overviewNote: |
+  Keys come from [oti-labs.com/free-api-key](https://oti-labs.com/free-api-key): 1,000 lookups a month for free, and prepaid credits for more. Each `domain.*` call that answers uses one lookup, whichever part you ask for. A failed call, or an answer with nothing in it but an `error`, uses none, and neither does `account.usage`.
+
+  - **A 200 can hold a part that failed.** When a part can't be read (no HTTPS on the domain, a registry that doesn't answer), it has an `error` string instead of its data. Check for `error` before reading the fields.
+  - **Limits.** 120 requests a minute per key. WHOIS registries have limits of their own, so a long list on one domain ending runs slower.
+  - **An unregistered domain is an answer, not an error.** It comes back with `registered: false` and a note.
+examples:
+  read:
+    path: domain.lookup
+    title: Look up everything about a domain
+    args:
+      domain: example.com
+apiNotes:
+  domain.lookup: |
+    `whois`, `dns`, `ssl`, `subdomains` and `email_security` are looked up at the same time, and `cached` says which came from cache. The subdomain search answers after about 3 seconds by default; ask again later, or pass `wait: true`, for the full list.
+  domain.whois: |
+    Registries decide what they publish: `.de` gives no registrar or dates, and `.es`, `.gr` and `.hu` can't be read at all, so those answer with an `error`. Registrant contact details are not returned. A hostname gets its registered domain's record, with `registered_domain` naming it.
+  domain.ssl: |
+    The certificate is read even when it is expired, self-signed or issued for another name. The chain is not validated.
+  domain.subdomains: |
+    Sources are passive DNS, certificate transparency logs and DNS brute force. While `sources_used` still says `enriching`, more names are on the way and `live_count` can be null. Up to 2,000 names are returned; `count` is the full total.
+  domain.emailSecurity: |
+    DKIM keys are looked for on common selectors only, so an empty `dkim.found` doesn't mean the domain has no DKIM.
+apiExamples:
+  domain.lookup:
+    args: { domain: example.com }
+  domain.whois:
+    args: { domain: example.com }
+  domain.dns:
+    args: { domain: example.com }
+  domain.ssl:
+    args: { domain: example.com }
+  domain.subdomains:
+    args: { domain: example.com, wait: true }
+  domain.emailSecurity:
+    args: { domain: example.com }
+  account.usage:
+    args: {}
