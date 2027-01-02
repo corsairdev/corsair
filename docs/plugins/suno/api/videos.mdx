@@ -1,0 +1,253 @@
+---
+title: "Suno API: Videos"
+sidebarTitle: "Videos"
+description: "Suno API reference for Videos: 3 `suno.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assemble
+
+`videos.assemble`
+
+Cut ready clips and images into one video over a song. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.videos.assemble({
+	song_id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0',
+	clips: [{ asset_id: 'ast_ddef4593-0ffe-4e7f-ae65-39f81feda059' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `song_id` | `string` | Yes | The song, from songs.create, library.list or library.search. |
+| `clips` | `object[]` | Yes | In the order they play. |
+| `song_start_s` | `number` | No | Default 0. |
+| `aspect` | `21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | Default: as the first clip. |
+| `lyrics` | `boolean` | No | Show the words as they are sung. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+<AccordionGroup>
+<Accordion title="clips full type">
+
+```text
+{
+  asset_id: string,
+  duration_s?: number,
+  trim_start_s?: number,
+  trim_end_s?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | processing, ready, failed or unread. |
+| `assets` | `object[] \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `prompt` | `string \| null` | No | — |
+| `eta_s` | `number \| null` | No | — |
+| `credits_reserved` | `number \| null` | No | — |
+| `credits_charged` | `number \| null` | No | — |
+| `credits_refunded` | `number \| null` | No | — |
+| `visuals_credits_remaining` | `number \| null` | No | — |
+| `song_id` | `string \| null` | No | — |
+| `sequence_id` | `string \| null` | No | — |
+| `shot_id` | `string \| null` | No | — |
+| `editor_url` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `hint` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id?: string | null,
+  status?: string | null,
+  media_type?: string | null,
+  suno_url?: string | null,
+  thumbnail_url?: string | null,
+  url?: string | null,
+  label?: string | null,
+  duration_s?: number | null,
+  width?: number | null,
+  height?: number | null,
+  error?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`videos.create`
+
+Make a video clip from a prompt, with images and a song if you like. videos.quote has the price. Spends the user's Visuals credits, which are separate from song credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.videos.create({ prompt: 'Waves roll in, the camera rises slowly', song_id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', duration_s: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | What happens and how the camera moves. Where someone sings, name the words without quote marks: quoted words are drawn as text. |
+| `model` | `string` | No | A video model, from visuals.models. Default: the first choice there. |
+| `duration_s` | `number` | No | One of durations of the model. Price goes by the second. |
+| `resolution` | `string` | No | One of resolutions of the model. Higher costs more. |
+| `aspect` | `21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | One of aspects of the model. |
+| `speed` | `turbo \| standard` | No | standard is slower and cheaper on models with standard_discount_percent. Default turbo. |
+| `song_id` | `string` | No | Make it for this song and play the song under it. Most models hear the song. |
+| `song_start_s` | `number` | No | Where in the song it starts. Default 0. |
+| `lip_sync` | `boolean` | No | false: nobody on screen sings along. Needs song_id. |
+| `first_frame_asset_id` | `string` | No | Image it opens on, or a preset from characters.list. |
+| `last_frame_asset_id` | `string` | No | Image it ends on. Needs first_frame_asset_id or continues_asset_id. |
+| `continues_asset_id` | `string` | No | A video of the user to carry on from its last frame. Not with first_frame_asset_id or shot_id. |
+| `reference_asset_ids` | `string[]` | No | Images to make it from. prompt calls them "Image 1", "Image 2". Needs a model with the task reference_to_video, and none of the other image fields. |
+| `sequence_id` | `string` | No | The sequence that shot_id belongs to. |
+| `shot_id` | `string` | No | Make it for this shot of a sequence: the first one ready is put there. Needs sequence_id. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | processing, ready, failed or unread. |
+| `assets` | `object[] \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `prompt` | `string \| null` | No | — |
+| `eta_s` | `number \| null` | No | — |
+| `credits_reserved` | `number \| null` | No | — |
+| `credits_charged` | `number \| null` | No | — |
+| `credits_refunded` | `number \| null` | No | — |
+| `visuals_credits_remaining` | `number \| null` | No | — |
+| `song_id` | `string \| null` | No | — |
+| `sequence_id` | `string \| null` | No | — |
+| `shot_id` | `string \| null` | No | — |
+| `editor_url` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `hint` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id?: string | null,
+  status?: string | null,
+  media_type?: string | null,
+  suno_url?: string | null,
+  thumbnail_url?: string | null,
+  url?: string | null,
+  label?: string | null,
+  duration_s?: number | null,
+  width?: number | null,
+  height?: number | null,
+  error?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quote
+
+`videos.quote`
+
+What videos.create would cost. Starts nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.videos.quote({ prompt: 'Waves roll in, the camera rises slowly', song_id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0', duration_s: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | What happens and how the camera moves. Where someone sings, name the words without quote marks: quoted words are drawn as text. |
+| `model` | `string` | No | A video model, from visuals.models. Default: the first choice there. |
+| `duration_s` | `number` | No | One of durations of the model. Price goes by the second. |
+| `resolution` | `string` | No | One of resolutions of the model. Higher costs more. |
+| `aspect` | `21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | One of aspects of the model. |
+| `speed` | `turbo \| standard` | No | standard is slower and cheaper on models with standard_discount_percent. Default turbo. |
+| `song_id` | `string` | No | Make it for this song and play the song under it. Most models hear the song. |
+| `song_start_s` | `number` | No | Where in the song it starts. Default 0. |
+| `lip_sync` | `boolean` | No | false: nobody on screen sings along. Needs song_id. |
+| `first_frame_asset_id` | `string` | No | Image it opens on, or a preset from characters.list. |
+| `last_frame_asset_id` | `string` | No | Image it ends on. Needs first_frame_asset_id or continues_asset_id. |
+| `continues_asset_id` | `string` | No | A video of the user to carry on from its last frame. Not with first_frame_asset_id or shot_id. |
+| `reference_asset_ids` | `string[]` | No | Images to make it from. prompt calls them "Image 1", "Image 2". Needs a model with the task reference_to_video, and none of the other image fields. |
+| `sequence_id` | `string` | No | The sequence that shot_id belongs to. |
+| `shot_id` | `string` | No | Make it for this shot of a sequence: the first one ready is put there. Needs sequence_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | Price in Visuals credits. Nothing was started. |
+| `items` | `object[] \| null` | No | — |
+| `visuals_credits_remaining` | `number \| null` | No | — |
+| `notes` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  task?: string | null,
+  model?: string | null,
+  model_label?: string | null,
+  takes?: number | null,
+  credits?: number | null,
+  duration_s?: number | null,
+  resolution?: string | null,
+  shot_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,265 @@
+---
+title: "Suno API: Uploads"
+sidebarTitle: "Uploads"
+description: "Suno API reference for Uploads: 5 `suno.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## audio
+
+`uploads.audio`
+
+Add an audio file to the library, such as a voice memo or a loop, to cover, extend or remix it. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.uploads.audio({ file: 'https://example.com/voice-memo.mp3', title: 'Voice memo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The audio file, up to 90 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
+| `title` | `string` | No | Default: the name of the file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+
+## audioLink
+
+`uploads.audioLink`
+
+A page where the user picks an audio file on their own device. Call uploads.completeAudio once they have.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.uploads.audioLink({ title: 'Voice memo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Name for the upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `upload_page_url` | `string` | Yes | Page where the user picks the file. Only for that person. |
+| `upload_url` | `string \| null` | No | Takes the bytes of the file in one PUT. |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## completeAudio
+
+`uploads.completeAudio`
+
+Add the file that was sent with uploads.audioLink to the library.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.uploads.completeAudio({ id: 'ac3e12d7-7d11-47d0-a71d-1dd03d4b56ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id from uploads.audioLink. |
+| `title` | `string` | No | In place of the name given before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+
+## midi
+
+`uploads.midi`
+
+Send a MIDI file as the melody of a new song. Gives the midi_upload_id for songs.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.uploads.midi({ file: 'https://example.com/melody.mid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The MIDI file (.mid), up to 256 KB: a public URL, or &#123;base64&#125;. On Corsair, a fileId (fil_…) works too. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `midi_upload_id` | `string` | Yes | — |
+
+
+
+---
+
+## visual
+
+`uploads.visual`
+
+Add an image or a video to use in music videos or as a cover. The user has to accept a notice of Suno once before the first one.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.uploads.visual({ file: 'https://example.com/cover.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | An image (JPEG, PNG, WebP, BMP, up to 10 MB) or a video (MP4, MOV, WebM, AVI, MKV, WMV, up to 90 MB): a public URL, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | processing, ready, failed or unread. |
+| `assets` | `object[] \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `prompt` | `string \| null` | No | — |
+| `eta_s` | `number \| null` | No | — |
+| `credits_reserved` | `number \| null` | No | — |
+| `credits_charged` | `number \| null` | No | — |
+| `credits_refunded` | `number \| null` | No | — |
+| `visuals_credits_remaining` | `number \| null` | No | — |
+| `song_id` | `string \| null` | No | — |
+| `sequence_id` | `string \| null` | No | — |
+| `shot_id` | `string \| null` | No | — |
+| `editor_url` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `hint` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id?: string | null,
+  status?: string | null,
+  media_type?: string | null,
+  suno_url?: string | null,
+  thumbnail_url?: string | null,
+  url?: string | null,
+  label?: string | null,
+  duration_s?: number | null,
+  width?: number | null,
+  height?: number | null,
+  error?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

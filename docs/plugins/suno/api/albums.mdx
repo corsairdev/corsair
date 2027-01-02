@@ -1,0 +1,124 @@
+---
+title: "Suno API: Albums"
+sidebarTitle: "Albums"
+description: "Suno API reference for Albums: 2 `suno.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`albums.list`
+
+The user's albums, drafts included.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.albums.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Only albums whose name has this. |
+| `limit` | `number` | No | How many, up to 50. Default 25. |
+| `cursor` | `string` | No | next_cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albums` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="albums full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  album_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSongs
+
+`albums.listSongs`
+
+The songs of an album, in order.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.albums.listSongs({ id: 'f983d830-00f8-4aeb-ac0f-ee5f53e7f755' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The album, from albums.list. |
+| `limit` | `number` | No | How many, up to 50. Default 10. |
+| `cursor` | `string` | No | next_cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  title?: string | null,
+  song_url?: string | null,
+  error?: string | null,
+  moderation_warning?: string | null,
+  visibility?: string | null,
+  created_at?: string | null,
+  cover_image_url?: string | null,
+  cover_image_large_url?: string | null,
+  handle?: string | null,
+  liked?: boolean | null,
+  play_count?: number | null,
+  like_count?: number | null,
+  comment_count?: number | null,
+  metadata?: {
+    duration?: number | null,
+    lyrics?: string | null,
+    style?: string | null,
+    description?: string | null,
+    model?: string | null,
+    type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

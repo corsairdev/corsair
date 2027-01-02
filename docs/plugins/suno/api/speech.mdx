@@ -1,0 +1,57 @@
+---
+title: "Suno API: Speech"
+sidebarTitle: "Speech"
+description: "Suno API reference for Speech: 1 `suno.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`speech.create`
+
+Have a voice speak a text, or words that Suno writes. Usually two versions. Spends the user's song credits: 10 for two songs when last measured.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.speech.create({ script: 'Welcome to the show.', style: 'calm narrator, warm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `script` | `string` | No | The words to say, exactly. This or prompt. |
+| `prompt` | `string` | No | What it should be about. Suno writes the words. |
+| `style` | `string` | No | With script: how it is spoken, such as "calm narrator, warm". |
+| `title` | `string` | No | Default: Suno names it. |
+| `voice_id` | `string` | No | A voice of the user, from voices.list. |
+| `vocal_gender` | `male \| female` | No | Ignored with voice_id. |
+| `backing_music` | `boolean` | No | Music under the voice. Default false. |
+| `negative_style` | `string` | No | Styles to avoid, such as "polka, accordion". |
+| `duration` | `number` | No | Length to aim for, in seconds. Default: the model decides. |
+| `duration_guidance` | `boolean` | No | With duration: write words that fit it. On by default. Your own words are never changed. |
+| `duration_strict` | `boolean` | No | With duration: never run longer, even if it ends abruptly. On by default. |
+| `workspace_id` | `string` | No | File the new one in this workspace, from workspaces.list. Users may call it a project. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `clip_ids` | `string[] \| null` | No | One per song: a call usually makes two. id is the first of them. |
+| `created_at` | `string \| null` | No | — |
+| `idempotency_replayed` | `boolean \| null` | No | true: the key was used before, and this is what that call made. |
+
+
+
+---
+

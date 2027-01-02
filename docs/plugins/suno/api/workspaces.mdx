@@ -1,0 +1,130 @@
+---
+title: "Suno API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Suno API reference for Workspaces: 3 `suno.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Create a workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.workspaces.create({ name: 'Podcast music' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `clip_count` | `number \| null` | No | — |
+| `shared` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+Workspaces: folders of songs, which users may call projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Only workspaces whose name has this. |
+| `cursor` | `string` | No | next_cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaces` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  clip_count?: number | null,
+  shared?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSongs
+
+`workspaces.updateSongs`
+
+Put songs in a workspace or take them out. A song is in one workspace at most, and members of a shared one see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.workspaces.updateSongs({
+	id: 'f24ea743-fe9c-492a-aa9c-84c084533d2a',
+	add: ['c62fecee-2ebe-4759-aa09-dcf823c15aa0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The workspace, from workspaces.list. |
+| `add` | `string[]` | No | Songs to put in. Each leaves the workspace it was in. |
+| `remove` | `string[]` | No | Songs to take out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `string[] \| null` | No | — |
+| `removed` | `string[] \| null` | No | — |
+| `skipped` | `any[] \| null` | No | Songs left where they are. |
+
+
+
+---
+

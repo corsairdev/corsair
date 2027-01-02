@@ -1,0 +1,147 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub.
+displayName: Suno
+description: Make songs, covers, extensions, mashups, sound effects and speech with a person's own Suno account, and manage their library, playlists, workspaces, stems and music videos.
+domain: suno.com
+category: ai
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with their Suno account, on any plan, Free included. There is no API key. Songs use the credits of their plan.
+  oauth_2: Register a client once at https://studio-api-prod.suno.com/api/v2/external/oauth/register/ with the redirect URL shown here. Suno returns a client ID and a secret.
+connect:
+  sign_in_note: Sign in with your Suno account. The Free plan works too. Songs use your own Suno credits and appear in your Suno library.
+overviewNote: |
+  This plugin talks to [Suno's own MCP server](https://suno.com/mcp) and needs a Suno account. Any plan works, Free included. Suno has no API key for this.
+
+  **Songs cost the person's Suno credits.** When last measured, a call that makes songs used 10 credits and made two of them. Everything that spends credits is `destructive`, so your Corsair permissions decide whether an agent has to ask first. `account.usage` shows what is left, and `account.costs` what stems, MIDI files and sounds cost.
+
+  **A song takes a moment.** `songs.create`, `songs.cover`, `songs.extend`, `songs.mashup`, `sounds.create` and `speech.create` answer at once with `clip_ids`. Pass all of them to `songs.wait`, which waits up to 15 seconds: when `done` is false, call it again. A `streaming` song can already be heard at its `song_url`. To cover, extend or download it, wait until it is `complete`. New songs are private.
+
+  **Nothing has to be paid for twice.** When Suno doesn't confirm a call that makes something, the error names an `idempotency_key`. Repeat the call with that key, and Suno returns what it already made. For any other change, the error names the operation that shows whether it went through: look there before you try again. `sequences.generate` always returns its key, for the shots that Suno didn't take.
+
+  **Changing what a song sings makes a new song.** `songs.edit` changes only the text shown with it. To change a line, call `songs.create` with the song in `reference_audio_ids` and say the change in `description`.
+
+  **Downloads have their own credits.** `songs.download` never spends one. If it answers `requires_credit`, `songs.unlockDownload` spends one for the song and all its stems.
+
+  **Images and videos use Visuals credits,** which Suno sells apart from song credits. `images.quote`, `videos.quote` and `sequences.quote` give the price and start nothing. Planning a video as a sequence, and exporting it with still images, is free.
+
+  Some things need a paid Suno plan: stems, sounds, and MIDI files, which need Premier. Before the first image or video upload, the person has to accept Suno's notice about uploads on suno.com.
+
+  Left out: making or publishing an album, which Suno's server doesn't offer, and accepting the upload notice, which only the person can do.
+
+  **Bring your own client.** Register it once, with your own redirect URL:
+  ```bash
+  curl -X POST https://studio-api-prod.suno.com/api/v2/external/oauth/register/ -H "Content-Type: application/json" -d '{"client_name": "My app", "redirect_uris": ["https://auth.corsair.dev/oauth/callback"], "token_endpoint_auth_method": "client_secret_post"}'
+  ```
+  Store the returned `client_id` and `client_secret`.
+examples:
+  read:
+    path: library.search
+    title: Find songs by title or style
+    args: {"query": "lo-fi", "limit": 5}
+  write:
+    path: songs.create
+    title: Make a song from a description
+    args: {"description": "A calm lo-fi beat with soft piano for studying, no vocals", "instrumental": true}
+apiExamples:
+  songs.cover:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "style": "jazz trio, brushed drums", "lyrics": "[Verse]\nThe lights go down on Main Street"}
+  songs.extend:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "continue_at": 90}
+  songs.mashup:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "additional_audio_id": "fb300b7d-01a7-4cce-a815-5f19f2b2a6d7"}
+  songs.join:
+    args: {"id": "c2b9d031-4ea9-4d2f-a8e8-493cba91513a"}
+  songs.get:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0"}
+  songs.wait:
+    args: {"ids": ["c62fecee-2ebe-4759-aa09-dcf823c15aa0", "fb300b7d-01a7-4cce-a815-5f19f2b2a6d7"]}
+  songs.edit:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "title": "Learning the Road"}
+  songs.settings:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "visibility": "public"}
+  songs.like:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0"}
+  songs.unlike:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0"}
+  songs.download:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "format": "mp3"}
+  songs.unlockDownload:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0"}
+  songs.analysis:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0"}
+  songs.lyricsTiming:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0"}
+  songs.ask:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "question": "Which chords does the chorus use?"}
+  songs.answer:
+    args: {"id": "c2d94976-62fa-4e70-a1f1-4e3e265e291e"}
+  songs.splitStems:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "mode": "two"}
+  songs.getStems:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "group_id": "b8e3f3d3-a8b1-4562-a7ce-37b6366a9c95"}
+  songs.toMidi:
+    args: {"id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0"}
+  sounds.create:
+    args: {"description": "Rain on a tin roof", "loop": true}
+  speech.create:
+    args: {"script": "Welcome to the show.", "style": "calm narrator, warm"}
+  uploads.audio:
+    args: {"file": "https://example.com/voice-memo.mp3", "title": "Voice memo"}
+  uploads.audioLink:
+    args: {"title": "Voice memo"}
+  uploads.completeAudio:
+    args: {"id": "ac3e12d7-7d11-47d0-a71d-1dd03d4b56ce"}
+  uploads.midi:
+    args: {"file": "https://example.com/melody.mid"}
+  uploads.visual:
+    args: {"file": "https://example.com/cover.png"}
+  albums.listSongs:
+    args: {"id": "f983d830-00f8-4aeb-ac0f-ee5f53e7f755"}
+  playlists.listSongs:
+    args: {"id": "b5adcaec-2cb5-4c26-93f3-adb91037bc95", "limit": 50}
+  playlists.create:
+    args: {"name": "Study beats"}
+  playlists.createPublic:
+    args: {"name": "My best songs"}
+  playlists.addSongs:
+    args: {"id": "9ef6943b-c291-4d83-aa10-2f3dd2010c3e", "clip_ids": ["c62fecee-2ebe-4759-aa09-dcf823c15aa0"]}
+  playlists.removeSongs:
+    args: {"id": "9ef6943b-c291-4d83-aa10-2f3dd2010c3e", "clip_ids": ["c62fecee-2ebe-4759-aa09-dcf823c15aa0"]}
+  workspaces.create:
+    args: {"name": "Podcast music"}
+  workspaces.updateSongs:
+    args: {"id": "f24ea743-fe9c-492a-aa9c-84c084533d2a", "add": ["c62fecee-2ebe-4759-aa09-dcf823c15aa0"]}
+  visuals.list:
+    args: {"song_id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0"}
+  visuals.get:
+    args: {"id": "ast_ddef4593-0ffe-4e7f-ae65-39f81feda059"}
+  visuals.show:
+    args: {"ids": ["ast_ddef4593-0ffe-4e7f-ae65-39f81feda059"]}
+  visuals.download:
+    args: {"id": "ast_ddef4593-0ffe-4e7f-ae65-39f81feda059"}
+  characters.list:
+    args: {"presets": true}
+  characters.save:
+    args: {"id": "ast_ddef4593-0ffe-4e7f-ae65-39f81feda059"}
+  images.create:
+    args: {"prompt": "A lighthouse at dawn, film photo", "aspect": "16:9"}
+  images.quote:
+    args: {"prompt": "A lighthouse at dawn, film photo", "aspect": "16:9"}
+  videos.create:
+    args: {"prompt": "Waves roll in, the camera rises slowly", "song_id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "duration_s": 5}
+  videos.quote:
+    args: {"prompt": "Waves roll in, the camera rises slowly", "song_id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "duration_s": 5}
+  videos.assemble:
+    args: {"song_id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "clips": [{"asset_id": "ast_ddef4593-0ffe-4e7f-ae65-39f81feda059"}]}
+  sequences.create:
+    args: {"title": "Learning the Road", "song_id": "c62fecee-2ebe-4759-aa09-dcf823c15aa0", "shots": [{"duration_s": 5, "notes": "Wide shot of an empty road"}, {"duration_s": 4, "notes": "Hands on the wheel"}]}
+  sequences.get:
+    args: {"id": "cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da"}
+  sequences.update:
+    args: {"id": "cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da", "ops": [{"action": "add", "duration_s": 3, "notes": "The road at night"}]}
+  sequences.generate:
+    args: {"id": "cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da", "step": "keyframes", "shots": [{"shot_id": "abdf2298-6a9b-4c25-afe4-2ab2fa222842", "prompt": "An empty road at dawn"}]}
+  sequences.quote:
+    args: {"id": "cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da", "step": "keyframes", "shots": [{"shot_id": "abdf2298-6a9b-4c25-afe4-2ab2fa222842", "prompt": "An empty road at dawn"}]}
+  sequences.export:
+    args: {"id": "cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da"}

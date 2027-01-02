@@ -1,0 +1,709 @@
+---
+title: "Suno API: Sequences"
+sidebarTitle: "Sequences"
+description: "Suno API reference for Sequences: 7 `suno.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Suno API reference](/plugins/suno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sequences.create`
+
+Plan a music video as a list of shots over a song. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.sequences.create({
+	title: 'Learning the Road',
+	song_id: 'c62fecee-2ebe-4759-aa09-dcf823c15aa0',
+	shots: [{ duration_s: 5, notes: 'Wide shot of an empty road' }, { duration_s: 4, notes: 'Hands on the wheel' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Default "Music video". |
+| `song_id` | `string` | No | The song, from songs.create, library.list or library.search. |
+| `song_start_s` | `number` | No | Where in the song the first shot starts. Default 0. |
+| `shots` | `object[]` | Yes | In the order they play. Suno advises 40 at most. |
+| `characters` | `object[]` | No | The people in it. |
+| `sets` | `object[]` | No | The places in it. |
+| `style` | `Record<string, any>` | No | Any object that says how it should look, such as &#123;look, palette&#125;. |
+| `aspect` | `1:1 \| 9:16 \| 16:9` | No | — |
+| `lyrics` | `boolean` | No | Show the words as they are sung. Needs song_id. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+<AccordionGroup>
+<Accordion title="shots full type">
+
+```text
+{
+  duration_s: number,
+  notes?: string,
+  characters?: string[],
+  set?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="characters full type">
+
+```text
+{
+  name: string,
+  asset_ids: string[],
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="sets full type">
+
+```text
+{
+  name: string,
+  asset_ids: string[],
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequence_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `editor_url` | `string \| null` | No | Where the user can edit it on suno.com. |
+| `song_id` | `string \| null` | No | — |
+| `duration_s` | `number \| null` | No | — |
+| `aspect` | `string \| null` | No | — |
+| `lyrics` | `boolean \| null` | No | — |
+| `style` | `Record<string, any> \| null` | No | — |
+| `characters` | `object[] \| null` | No | — |
+| `sets` | `object[] \| null` | No | — |
+| `shots` | `object[]` | Yes | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="characters full type">
+
+```text
+{
+  name?: string | null,
+  asset_ids?: string[] | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sets full type">
+
+```text
+{
+  name?: string | null,
+  asset_ids?: string[] | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shots full type">
+
+```text
+{
+  shot_id: string,
+  shot_number?: number | null,
+  status?: string | null,
+  start_s?: number | null,
+  duration_s?: number | null,
+  song_start_s?: number | null,
+  notes?: string | null,
+  characters?: string[] | null,
+  set?: string | null,
+  media_type?: string | null,
+  asset_id?: string | null,
+  generation_id?: string | null,
+  label?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  shots?: number | null,
+  gap?: number | null,
+  processing?: number | null,
+  failed?: number | null,
+  ready_image?: number | null,
+  ready_video?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`sequences.export`
+
+Turn a planned video into one MP4 with its song, images held and empty shots black. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.suno.api.sequences.export({ id: 'cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sequence_id, from sequences.create or sequences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | processing, ready, failed or unread. |
+| `assets` | `object[] \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `prompt` | `string \| null` | No | — |
+| `eta_s` | `number \| null` | No | — |
+| `credits_reserved` | `number \| null` | No | — |
+| `credits_charged` | `number \| null` | No | — |
+| `credits_refunded` | `number \| null` | No | — |
+| `visuals_credits_remaining` | `number \| null` | No | — |
+| `song_id` | `string \| null` | No | — |
+| `sequence_id` | `string \| null` | No | — |
+| `shot_id` | `string \| null` | No | — |
+| `editor_url` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `hint` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id?: string | null,
+  status?: string | null,
+  media_type?: string | null,
+  suno_url?: string | null,
+  thumbnail_url?: string | null,
+  url?: string | null,
+  label?: string | null,
+  duration_s?: number | null,
+  width?: number | null,
+  height?: number | null,
+  error?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generate
+
+`sequences.generate`
+
+Make the opening images or the clips of up to 8 shots. sequences.quote has the price. Shots that come back rate_limited or unknown can be sent again with the idempotency_key of the answer, rate_limited ones after retry_after_seconds. Spends the user's Visuals credits, which are separate from song credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.sequences.generate({
+	id: 'cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da',
+	step: 'keyframes',
+	shots: [{ shot_id: 'abdf2298-6a9b-4c25-afe4-2ab2fa222842', prompt: 'An empty road at dawn' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sequence_id, from sequences.create or sequences.list. |
+| `step` | `keyframes \| clips` | Yes | keyframes makes the opening image of each shot, clips its video. Make keyframes first. |
+| `shots` | `object[]` | Yes | — |
+| `model` | `string` | No | From visuals.models: an image model for keyframes, a video model for clips. |
+| `resolution` | `string` | No | For clips. |
+| `aspect` | `1:1 \| 9:16 \| 16:9` | No | Default: the one of the sequence. |
+| `speed` | `turbo \| standard` | No | standard is slower and cheaper on models with standard_discount_percent. Default turbo. |
+| `idempotency_key` | `string` | No | To send shots again that came back rate_limited or unknown, or after an error: the key of that answer or error. For anything new leave it out. |
+
+<AccordionGroup>
+<Accordion title="shots full type">
+
+```text
+{
+  shot_id: string,
+  prompt: string,
+  first_frame_asset_id?: string,
+  last_frame_asset_id?: string,
+  continues_shot_id?: string,
+  leads_into_shot_id?: string,
+  lip_sync?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequence_id` | `string \| null` | No | — |
+| `idempotency_key` | `string` | Yes | To send the shots again that are rate_limited (after retry_after_seconds) or unknown, and only those, use this key. With another key Suno makes and charges them again. |
+| `shots` | `object[]` | Yes | — |
+| `retry_after_seconds` | `number \| null` | No | How long to wait before rate_limited shots are sent again. |
+| `visuals_credits_remaining` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shots full type">
+
+```text
+{
+  shot_id: string,
+  status: string,
+  generation_id?: string | null,
+  error?: string | null,
+  note?: string | null,
+  credits_reserved?: number | null,
+  eta_s?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sequences.get`
+
+A planned video: its style, people, places and where each shot stands.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.sequences.get({ id: 'cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sequence_id, from sequences.create or sequences.list. |
+| `view` | `full \| summary` | No | summary only says where each shot stands. Default full. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequence_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `editor_url` | `string \| null` | No | Where the user can edit it on suno.com. |
+| `song_id` | `string \| null` | No | — |
+| `duration_s` | `number \| null` | No | — |
+| `aspect` | `string \| null` | No | — |
+| `lyrics` | `boolean \| null` | No | — |
+| `style` | `Record<string, any> \| null` | No | — |
+| `characters` | `object[] \| null` | No | — |
+| `sets` | `object[] \| null` | No | — |
+| `shots` | `object[]` | Yes | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="characters full type">
+
+```text
+{
+  name?: string | null,
+  asset_ids?: string[] | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sets full type">
+
+```text
+{
+  name?: string | null,
+  asset_ids?: string[] | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shots full type">
+
+```text
+{
+  shot_id: string,
+  shot_number?: number | null,
+  status?: string | null,
+  start_s?: number | null,
+  duration_s?: number | null,
+  song_start_s?: number | null,
+  notes?: string | null,
+  characters?: string[] | null,
+  set?: string | null,
+  media_type?: string | null,
+  asset_id?: string | null,
+  generation_id?: string | null,
+  label?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  shots?: number | null,
+  gap?: number | null,
+  processing?: number | null,
+  failed?: number | null,
+  ready_image?: number | null,
+  ready_video?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sequences.list`
+
+The user's planned videos.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.sequences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Text in the title. |
+| `limit` | `number` | No | How many, up to 20. Default 20. |
+| `cursor` | `string` | No | cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequences` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequences full type">
+
+```text
+{
+  sequence_id: string,
+  title?: string | null,
+  editor_url?: string | null,
+  duration_s?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quote
+
+`sequences.quote`
+
+What sequences.generate would cost. Starts nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.suno.api.sequences.quote({
+	id: 'cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da',
+	step: 'keyframes',
+	shots: [{ shot_id: 'abdf2298-6a9b-4c25-afe4-2ab2fa222842', prompt: 'An empty road at dawn' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sequence_id, from sequences.create or sequences.list. |
+| `step` | `keyframes \| clips` | Yes | keyframes makes the opening image of each shot, clips its video. Make keyframes first. |
+| `shots` | `object[]` | Yes | — |
+| `model` | `string` | No | From visuals.models: an image model for keyframes, a video model for clips. |
+| `resolution` | `string` | No | For clips. |
+| `aspect` | `1:1 \| 9:16 \| 16:9` | No | Default: the one of the sequence. |
+| `speed` | `turbo \| standard` | No | standard is slower and cheaper on models with standard_discount_percent. Default turbo. |
+
+<AccordionGroup>
+<Accordion title="shots full type">
+
+```text
+{
+  shot_id: string,
+  prompt: string,
+  first_frame_asset_id?: string,
+  last_frame_asset_id?: string,
+  continues_shot_id?: string,
+  leads_into_shot_id?: string,
+  lip_sync?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | Price in Visuals credits. Nothing was started. |
+| `items` | `object[] \| null` | No | — |
+| `visuals_credits_remaining` | `number \| null` | No | — |
+| `notes` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  task?: string | null,
+  model?: string | null,
+  model_label?: string | null,
+  takes?: number | null,
+  credits?: number | null,
+  duration_s?: number | null,
+  resolution?: string | null,
+  shot_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sequences.update`
+
+Change a planned video: notes, people, places, and the order, length and content of its shots. It can delete shots. Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.suno.api.sequences.update({
+	id: 'cmp_faf3ca53-2919-48dd-a0c2-35992d48c1da',
+	ops: [{ action: 'add', duration_s: 3, notes: 'The road at night' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sequence_id, from sequences.create or sequences.list. |
+| `shots` | `object[]` | No | — |
+| `ops` | `object[]` | No | Changes to the order and length of shots, done after shots. |
+| `characters` | `object[]` | No | Adds or replaces people, by name. |
+| `sets` | `object[]` | No | Adds or replaces places, by name. |
+| `style` | `Record<string, any>` | No | Only the keys that change. null deletes one. |
+| `view` | `full \| changed` | No | changed answers only the shots that changed. Default full. |
+| `idempotency_key` | `string` | No | Only to repeat a call that Suno did not confirm: the key that error names. Otherwise leave it out, and each call makes something new. |
+
+<AccordionGroup>
+<Accordion title="shots full type">
+
+```text
+{
+  shot_id: string,
+  asset_id?: string,
+  notes?: string,
+  characters?: string[],
+  set?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ops full type">
+
+```text
+{
+  action: move | delete | trim | split | add,
+  shot_id?: string,
+  after_shot_id?: string,
+  asset_id?: string,
+  at_s?: number,
+  duration_s?: number,
+  trim_start_s?: number,
+  trim_end_s?: number,
+  notes?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="characters full type">
+
+```text
+{
+  name: string,
+  asset_ids?: string[],
+  description?: string,
+  delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="sets full type">
+
+```text
+{
+  name: string,
+  asset_ids?: string[],
+  description?: string,
+  delete?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequence_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `editor_url` | `string \| null` | No | Where the user can edit it on suno.com. |
+| `song_id` | `string \| null` | No | — |
+| `duration_s` | `number \| null` | No | — |
+| `aspect` | `string \| null` | No | — |
+| `lyrics` | `boolean \| null` | No | — |
+| `style` | `Record<string, any> \| null` | No | — |
+| `characters` | `object[] \| null` | No | — |
+| `sets` | `object[] \| null` | No | — |
+| `shots` | `object[]` | Yes | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="characters full type">
+
+```text
+{
+  name?: string | null,
+  asset_ids?: string[] | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sets full type">
+
+```text
+{
+  name?: string | null,
+  asset_ids?: string[] | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shots full type">
+
+```text
+{
+  shot_id: string,
+  shot_number?: number | null,
+  status?: string | null,
+  start_s?: number | null,
+  duration_s?: number | null,
+  song_start_s?: number | null,
+  notes?: string | null,
+  characters?: string[] | null,
+  set?: string | null,
+  media_type?: string | null,
+  asset_id?: string | null,
+  generation_id?: string | null,
+  label?: string | null,
+  failure_reason?: string | null,
+  hint?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  shots?: number | null,
+  gap?: number | null,
+  processing?: number | null,
+  failed?: number | null,
+  ready_image?: number | null,
+  ready_video?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
